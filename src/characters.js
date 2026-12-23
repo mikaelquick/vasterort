@@ -17,6 +17,11 @@ export function human(o) {
     if (o.ribs) for (let i = 0; i < 4; i++) b.box(0, .2 + i * .09, .21, .28 - i * .02, .03, .06, 0, C.skin);
     if (o.scarf) { b.geom(new THREE.TorusGeometry(.17, .07, 5, 8).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(0, .64, 0), C.scarf); b.box(.12, .44, .2, .13, .34, .04, 0, C.scarf, 1, .1, .2); }
     if (o.track) { b.box(0, .36, .235, .02, .5, .015, 0, C.stripe); b.cyl(0, .63, 0, .13 * thin, .17 * thin, .1, 7, C.coat); for (let i = -1; i < 2; i++) b.box(i * .09 * thin, .36 + i * .03, -.25 * thin, .042, .17 + (i + 1) * .06, .03, 0, C.stripe, 1, 0, -.4); }
+    if (o.collar) { b.box(0, .59, .03, .3 * thin, .07, .27, 0, C.collar); b.box(0, .34, .236, .035, .46, .012, 0, C.collar); }
+    if (o.badge) { b.box(.14 * thin, .43, .236, .13, .05, .02, 0, C.badge); }
+    if (o.apron) { b.box(0, .2, .2 * thin, .4 * thin, .56, .09, 0, C.apron); for (const s of [-1, 1]) b.box(s * .13 * thin, .5, .165, .045, .2, .04, 0, C.apron); }
+    if (o.reflex) for (const y of [.14, .4]) b.box(0, y, 0, .5 * thin, .05, .46, 0, C.stripe);
+    if (o.blod) { b.box(.06, .3, .238, .22, .3, .015, .1, [.2, .015, .01]); b.box(-.1, .14, .232, .12, .16, .015, -.2, [.16, .01, .01]); }
     if (o.chain) b.geom(new THREE.TorusGeometry(.095, .016, 4, 12), new THREE.Matrix4().makeTranslation(0, .5, .228), C.metal);
     if (o.buttons) for (let i = 0; i < 4; i++) for (const s of [-1, 1]) b.box(s * .1, .12 + i * .13, .245, .045, .045, .03, 0, C.metal);
   });
@@ -24,6 +29,13 @@ export function human(o) {
   const head = part(torso, 0, .72, 0, b => {
     if (o.skull) { b.box(0, .15, 0, .24, .24, .27, 0, C.skin); b.box(0, .02, .05, .16, .1, .18, 0, C.skin); b.box(-.06, .16, .135, .07, .07, .02, 0, [.02, .01, .01]); b.box(.06, .16, .135, .07, .07, .02, 0, [.02, .01, .01]); b.box(0, .02, .145, .12, .025, .02, 0, [.05, .03, .02]); }
     else { b.box(0, .13, 0, .23, .28, .25, 0, C.skin); b.box(0, .11, .14, .05, .08, .05, 0, C.skin); b.box(0, .02, .03, .2, .1, .21, 0, C.hair); b.box(0, .2, -.03, .25, .16, .24, 0, C.hair); }
+    if (o.face) { for (const s of [-1, 1]) { b.box(s * .055, .15, .127, .034, .03, .012, 0, [.03, .03, .04]); if (!o.lang) b.box(s * .055, .19, .128, .05, .012, .012, 0, C.hair); } b.box(0, .045, .137, .07, .014, .012, 0, [.32, .12, .1]); if (!o.beard) b.box(0, .02, .04, .205, .105, .212, 0, C.skin); }
+    if (o.lang) { b.box(0, .2, -.08, .28, .22, .17, 0, C.hair); for (const s of [-1, 1]) b.box(s * .125, .06, -.02, .05, .32, .17, 0, C.hair); b.box(0, 0, -.12, .26, .36, .07, 0, C.hair); }
+    if (o.bun) { b.box(0, .22, -.06, .27, .16, .2, 0, C.hair); b.geom(new THREE.IcosahedronGeometry(.08, 0), new THREE.Matrix4().makeTranslation(0, .33, -.1), C.hair); }
+    if (o.sjal) { b.box(0, .27, -.02, .28, .07, .28, 0, C.scarf); b.box(0, .1, -.09, .29, .36, .16, 0, C.scarf); for (const s of [-1, 1]) b.box(s * .125, .08, .03, .05, .34, .17, 0, C.scarf); b.box(0, -.07, .02, .3, .12, .28, 0, C.scarf); }
+    if (o.glas) for (const s of [-1, 1]) b.box(s * .058, .15, .135, .08, .055, .01, 0, [.1, .12, .16]);
+    if (o.hat === 'hjälm') { b.cyl(0, .3, 0, .12, .18, .13, 9, C.hat); b.box(0, .25, .14, .26, .03, .14, 0, C.hat); }
+    if (o.hat === 'skärm') { b.cyl(0, .3, 0, .13, .175, .12, 9, C.hat); b.box(0, .26, .2, .22, .025, .18, 0, C.hat); }
     if (o.hat === 'bucket') { b.cyl(0, .275, 0, .2, .3, .09, 10, C.hat); b.cyl(0, .38, 0, .165, .2, .17, 10, C.hat); for (let i = -1; i < 2; i++) b.box(i * .05, .37, .185, .022, .1, .03, 0, C.stripe || C.shirt, 1, -.2); }
     if (o.hat === 'keps') { b.cyl(0, .31, 0, .13, .175, .14, 9, C.hat); b.box(0, .26, -.2, .24, .025, .2, 0, C.hat); }
     if (o.hat === 'cap') { b.cyl(0, .33, 0, .22, .16, .12, 8, C.hat); b.box(0, .28, .17, .24, .03, .14, 0, [.02, .02, .02], 1, .25); b.box(0, .34, .19, .08, .07, .03, 0, C.metal); }
@@ -35,7 +47,7 @@ export function human(o) {
   // three stripes down the outside of sleeves and trouser legs
   const bars = (b, s, r, y, h) => { if (o.track) for (let i = -1; i < 2; i++) b.box(s * r * .92, y, i * .044, .03, h, .024, 0, C.stripe); };
   const L = o.long || 1, arm = s => { const u = part(torso, s * .35 * thin, .54, 0, b => { b.cyl(0, -.17 * L, 0, .09 * thin, .075 * thin, .38 * L, 6, o.bare ? C.skin : C.coat); bars(b, s, .085 * thin, -.17 * L, .37 * L); }); const f = part(u, 0, -.36 * L, 0, b => { b.cyl(0, -.14 * L, 0, .075 * thin, .06 * thin, .32 * L, 6, o.bare ? C.skin : C.coat); bars(b, s, .07 * thin, -.14 * L, .3 * L); b.box(0, -.34 * L, .01, .1, .13, .1, 0, C.skin); if (o.claws) for (let i = -1; i < 2; i++) b.box(i * .045, -.5 * L, .03, .02, .26, .02, 0, C.horn, 1, -.2); }); u.f = f; return u; };
-  const leg = s => { const u = part(body, s * .13, 0, 0, b => { b.cyl(0, -.22, 0, .115 * thin, .09 * thin, .48, 6, C.pants); bars(b, s, .105 * thin, -.22, .46); }); const f = part(u, 0, -.45, 0, b => { b.cyl(0, -.2, 0, .085 * thin, .07 * thin, .46, 6, o.track ? C.pants : C.boots); bars(b, s, .08 * thin, -.18, .38); b.box(0, -.45, .06, .15, .1, .3, 0, C.boots); if (o.track) { b.box(0, -.49, .06, .165, .03, .32, 0, [.9, .9, .9]); for (let i = 0; i < 3; i++) b.box(0, -.44, .02 + i * .05, .16, .075, .02, 0, C.lace, 1, .4); } }); u.f = f; return u; };
+  const skirt = o.kjol ? part(body, 0, 0, 0, b => b.cyl(0, -.26, 0, .2 * thin, .31 * thin, .56, 8, C.pants)) : null; const leg = s => { const u = part(body, s * .13, 0, 0, b => { b.cyl(0, -.22, 0, .115 * thin, .09 * thin, .48, 6, C.pants); bars(b, s, .105 * thin, -.22, .46); }); const f = part(u, 0, -.45, 0, b => { b.cyl(0, -.2, 0, .085 * thin, .07 * thin, .46, 6, o.track ? C.pants : C.boots); bars(b, s, .08 * thin, -.18, .38); if (o.kjol) b.cyl(0, -.12, 0, .087 * thin, .075 * thin, .3, 6, C.skin); b.box(0, -.45, .06, .15, .1, .3, 0, C.boots); if (o.track) { b.box(0, -.49, .06, .165, .03, .32, 0, [.9, .9, .9]); for (let i = 0; i < 3; i++) b.box(0, -.44, .02 + i * .05, .16, .075, .02, 0, C.lace, 1, .4); } }); u.f = f; return u; };
   const r = { root, body, torso, head, tails, aR: arm(-1), aL: arm(1), lR: leg(-1), lL: leg(1), ph: 0, kind: 'human' };
   r.hand = part(r.aR.f, 0, -.35 * L, .02); r.handL = part(r.aL.f, 0, -.35 * L, .02); r.back = part(torso, 0, .35, -.24);
   root.scale.setScalar(o.scale || 1); r.meshes = []; root.traverse(m => m.isMesh && m.material.vertexColors && r.meshes.push(m)); return r;
@@ -53,12 +65,38 @@ export const weapon = {
   spade: () => part(new THREE.Group(), 0, 0, 0, b => { b.box(0, 0, .3, .05, .05, 1.9, 0, c('#3a2416')); b.cyl(0, 0, 1.35, .24, .24, .04, 12, c('#b8231a'), 0, 0, Math.PI / 2); b.cyl(0, 0, 1.35, .12, .12, .06, 12, c('#e8e0c8'), 0, 0, Math.PI / 2); b.box(0, -.26, 1.35, .03, .2, .4, 0, c('#9a9a92')); }),
   lantern: () => part(new THREE.Group(), 0, 0, 0, b => { b.box(0, -.34, 0, .2, .04, .2, 0, c('#2a2420')); b.box(0, -.04, 0, .2, .05, .2, 0, c('#2a2420')); for (const s of [-.08, .08]) for (const t of [-.08, .08]) b.box(s, -.19, t, .02, .3, .02, 0, c('#2a2420')); }, [[0, -.19, 0, .12, '#ff7a20', 3]])
 };
+// everyday clothes, worn by the living in the shops and by the dead in the streets
+const WEAR = {
+  apotek: { col: { coat: '#eef2ee', pants: '#e4e8e4', shirt: '#eef2ee', belt: '#eef2ee', metal: '#eef2ee', skin: '#c99a78', hair: '#241812', boots: '#e8e8e4', collar: '#1f9a4c', badge: '#1fae54' }, collar: 1, badge: 1, tails: 1, beard: 1 },
+  apotek2: { col: { coat: '#eef2ee', pants: '#2a3038', shirt: '#eef2ee', belt: '#eef2ee', metal: '#eef2ee', skin: '#e0b494', hair: '#8a5a2c', boots: '#e8e8e4', collar: '#1f9a4c', badge: '#1fae54' }, collar: 1, badge: 1, lang: 1, glas: 1, thin: .9 },
+  coop: { col: { coat: '#0f9a48', pants: '#1c2026', shirt: '#0f9a48', belt: '#16191e', metal: '#0f9a48', skin: '#c99a78', hair: '#2a1a10', boots: '#1a1a1c', hat: '#0c7a38', badge: '#f2f4ee' }, badge: 1, hat: 'skärm' },
+  coop2: { col: { coat: '#0f9a48', pants: '#1c2026', shirt: '#f0f2ea', belt: '#16191e', metal: '#0f9a48', skin: '#8a5a3c', hair: '#140e0a', boots: '#1a1a1c', apron: '#0a5a2c', badge: '#f2f4ee' }, badge: 1, lang: 1, apron: 1, thin: .9 },
+  hemkop: { col: { coat: '#c8182c', pants: '#1c2026', shirt: '#c8182c', belt: '#16191e', metal: '#c8182c', skin: '#d8ac8c', hair: '#5a3a20', boots: '#1a1a1c', apron: '#23252a', badge: '#f2f4ee' }, badge: 1, apron: 1 },
+  sl: { col: { coat: '#1d2c58', pants: '#161c30', shirt: '#b8cce8', belt: '#0e1220', metal: '#c8ccd4', skin: '#c99a78', hair: '#30241c', boots: '#121214', hat: '#1d2c58', tie: '#c8182c', badge: '#e8eaf0' }, tie: 1, badge: 1, hat: 'cap' },
+  barista: { col: { coat: '#1c1c20', pants: '#23252c', shirt: '#1c1c20', belt: '#1c1c20', metal: '#444', skin: '#a87450', hair: '#120c08', boots: '#1a1a1c', apron: '#7a4a26' }, apron: 1, beard: 1, bare: 1 },
+  florist: { col: { coat: '#d8c8a0', pants: '#4a5a78', shirt: '#d8c8a0', belt: '#4a5a78', metal: '#888', skin: '#e0b494', hair: '#c88a3c', boots: '#5a3a24', apron: '#2f6a3c' }, apron: 1, bun: 1, thin: .9 },
+  pressbyran: { col: { coat: '#1c3f8c', pants: '#1c2026', shirt: '#1c3f8c', belt: '#16191e', metal: '#1c3f8c', skin: '#8a5a3c', hair: '#140e0a', boots: '#1a1a1c', hat: '#f0c020', collar: '#f0c020', badge: '#f0c020' }, collar: 1, hat: 'skärm' },
+  kjell: { col: { coat: '#c42030', pants: '#2c3c5c', shirt: '#c42030', belt: '#1c1c20', metal: '#aaa', skin: '#d8ac8c', hair: '#7a5228', boots: '#e0e0da', badge: '#f2f4ee' }, badge: 1, glas: 1 },
+  butik: { col: { coat: '#23232a', pants: '#23232a', shirt: '#e8e4dc', belt: '#23232a', metal: '#c8a850', skin: '#c99a78', hair: '#1c120c', boots: '#121214', badge: '#f2f4ee' }, badge: 1, lang: 1, thin: .86 },
+  tant: { col: { coat: '#8a4a6a', pants: '#5a4a52', shirt: '#e8dcc8', belt: '#8a4a6a', metal: '#c8a850', skin: '#e0bca4', hair: '#d0ccc8', boots: '#3a2a24', scarf: '#d8c088' }, bun: 1, kjol: 1, glas: 1, scarf: 1, scale: .92 },
+  gubbe: { col: { coat: '#7a6a4c', pants: '#4c4438', shirt: '#b84a30', belt: '#2c241c', metal: '#888', skin: '#dcb298', hair: '#b8b4ac', boots: '#3a2a1c', hat: '#5a5040' }, hat: 'skärm', beard: 1, glas: 1, scale: .97 },
+  kontor: { col: { coat: '#3a4254', pants: '#3a4254', shirt: '#e8ecf0', belt: '#1c1c20', metal: '#3a4254', skin: '#d8ac8c', hair: '#4a321c', boots: '#1c1410', tie: '#2a5a9a' }, tie: 1, tails: 0 },
+  bygg: { col: { coat: '#f07a14', pants: '#23262e', shirt: '#f07a14', belt: '#6a4a24', metal: '#c8c8c0', skin: '#c98a68', hair: '#5a3a20', boots: '#6a4a28', hat: '#f0d020', stripe: '#f0f2d8' }, reflex: 1, hat: 'hjälm', beard: 1, thin: 1.08 },
+  sjal: { col: { coat: '#2c4a6a', pants: '#26364a', shirt: '#2c4a6a', belt: '#26364a', metal: '#888', skin: '#b8845c', hair: '#1c120c', boots: '#1c1c20', scarf: '#c8a0a8' }, sjal: 1, kjol: 1, thin: .92 },
+  mamma: { col: { coat: '#c8a02c', pants: '#34486c', shirt: '#e8e8e0', belt: '#34486c', metal: '#888', skin: '#e0b494', hair: '#d8b060', boots: '#e8e8e0' }, lang: 1, thin: .88 },
+  ung: { col: { coat: '#3c8a8c', pants: '#23252c', shirt: '#e8e8e0', belt: '#23252c', metal: '#d0a840', skin: '#6a4028', hair: '#100a08', boots: '#f0f0ea', hat: '#e8e8e0', stripe: '#f0f0ea', lace: '#c42030' }, track: 1, hat: 'keps', chain: 1, thin: .92 }
+};
+const dead = (w, skin) => ({ thin: .9, ...w, col: { ...w.col, skin }, skull: 1, blod: 1, face: 0, beard: 0, glas: 0, eyes: '#ffb030' });
+// what the dead wore, by number: 0-2 tracksuits, then these
+export const DEAD = ['coop', 'coop2', 'hemkop', 'sl', 'apotek', 'apotek2', 'tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung'];
 export const SKINS = {
+  ...Object.fromEntries(Object.entries(WEAR).map(([k, w]) => [k, { ...w, face: 1 }])),
   hero: { col: { coat: '#2450d8', pants: '#2450d8', shirt: '#f0f0ec', belt: '#16328c', metal: '#e0b040', skin: '#b08a70', hair: '#1c1512', hat: '#f0f0ec', stripe: '#ffffff', boots: '#f4f4f0', lace: '#14161c' }, hat: 'bucket', track: 1, chain: 1 },
   gast: [
     { col: { coat: '#1f5a40', pants: '#1f5a40', shirt: '#9a9c92', belt: '#123626', metal: '#777', skin: '#a39c7c', hair: '#222', hat: '#1a1c20', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, eyes: '#ffb030', thin: .88, hat: 'keps' },
     { col: { coat: '#6a1f2c', pants: '#23252c', shirt: '#8a8a86', belt: '#17181c', metal: '#777', skin: '#b0a888', hair: '#222', hat: '#6a1f2c', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, ribs: 1, eyes: '#ffb030', thin: .85, hat: 'beanie' },
-    { col: { coat: '#23252c', pants: '#23252c', shirt: '#8a8a86', belt: '#17181c', metal: '#777', skin: '#98a07c', hair: '#222', hat: '#3c4a78', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, eyes: '#ffb030', thin: .9, hat: 'bucket' }],
+    { col: { coat: '#23252c', pants: '#23252c', shirt: '#8a8a86', belt: '#17181c', metal: '#777', skin: '#98a07c', hair: '#222', hat: '#3c4a78', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, eyes: '#ffb030', thin: .9, hat: 'bucket' },
+    ...DEAD.map((k, i) => dead(WEAR[k], ['#a39c7c', '#98a07c', '#b0a888'][i % 3]))],
   skytt: { col: { coat: '#c4202a', pants: '#17181c', shirt: '#d8d8d0', belt: '#17181c', metal: '#d0a840', skin: '#c0b490', hair: '#222', hat: '#c4202a', stripe: '#f0f0ec', boots: '#e0e0d8', lace: '#c4202a' }, skull: 1, track: 1, chain: 1, eyes: '#ff4020', hat: 'bucket', thin: .92 },
   ra: { col: { coat: '#33281f', pants: '#2b221b', shirt: '#4a3a2c', belt: '#2b221b', metal: '#444', skin: '#c8bfa2', hair: '#222', hat: '#222', boots: '#1f1813', horn: '#8c7a5c' }, skull: 1, ribs: 1, antlers: 1, claws: 1, long: 1.6, thin: .8, eyes: '#50ffb0', scale: 1.75 },
   stins: { col: { coat: '#161d33', pants: '#10131f', shirt: '#b0a684', belt: '#3a0c0a', metal: '#d8a838', skin: '#cfc4a0', hair: '#222', hat: '#141a2e', boots: '#0b0a0a', scarf: '#7a1010' }, skull: 1, buttons: 1, tails: 1, scarf: 1, hat: 'cap', eyes: '#ff3010', scale: 2.35 },

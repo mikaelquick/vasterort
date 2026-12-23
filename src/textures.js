@@ -54,6 +54,12 @@ function teak() {
   for (let i = 0; i < 8; i++) { const x = i * 32 + 4, on = r() < .5; g.fillStyle = '#7a4018'; g.fillRect(x - 2, 14, 28, 58); for (let k = 0; k < 14; k++) { g.fillStyle = on ? shade('#e0b070', 1 - k * .03) : shade('#4a6a88', 1.2 - k * .06); g.fillRect(x, 16 + k * 4, 24, 4); if (on) { q.fillStyle = shade('#b87a38', 1 - k * .05); q.fillRect(x, 16 + k * 4, 24, 4); } } g.fillStyle = '#e8e0d0'; g.fillRect(x, 42, 24, 1); q.fillStyle = '#000'; q.fillRect(x, 42, 24, 1); g.fillStyle = '#8a4c1e'; g.fillRect(x - 5, 6, 3, 78); }
   grit(g, W, H, r, 16); return { map: tex(c), glow: tex(e) };
 }
+// Kulturhuset Trappan: white plaster and tall windows in thin brass frames
+function trappan() {
+  const r = rng(72), W = 256, H = 96, [c, g] = cv(W, H), [e, q] = cv(W, H); g.fillStyle = '#d6d2c8'; g.fillRect(0, 0, W, H); q.fillStyle = '#000'; q.fillRect(0, 0, W, H);
+  for (let i = 0; i < 8; i++) { const x = i * 32 + 5, on = r() < .6; g.fillStyle = '#8a6a34'; g.fillRect(x - 2, 10, 26, 78); for (let k = 0; k < 19; k++) { g.fillStyle = on ? shade('#d8b078', 1 - k * .02) : shade('#4a6a88', 1.25 - k * .04); g.fillRect(x, 12 + k * 4, 22, 4); if (on) { q.fillStyle = shade('#a87038', .55 + k * .025); q.fillRect(x, 12 + k * 4, 22, 4); } } for (const y of [34, 62]) { g.fillStyle = '#8a6a34'; g.fillRect(x, y, 22, 2); q.fillStyle = '#000'; q.fillRect(x, y, 22, 2); } g.fillStyle = '#8a6a34'; g.fillRect(x + 10, 12, 1, 76); }
+  g.fillStyle = '#8a8478'; g.fillRect(0, 90, W, 6); grit(g, W, H, r, 12); return { map: tex(c), glow: tex(e) };
+}
 function shopfront() {
   const r = rng(77), W = 256, H = 40, [c, g] = cv(W, H), [e, q] = cv(W, H);
   g.fillStyle = '#17120f'; g.fillRect(0, 0, W, H); q.fillStyle = '#000'; q.fillRect(0, 0, W, H);
@@ -123,7 +129,7 @@ export function makeTextures() {
       cream: facade(23, { base: '#cdbd8e', frame: '#e8e2d0', win: [13, 12], lit: .25, spandrel: '#2f4568' }),
       bronze: facade(24, { base: '#5a5040', frame: '#2c2822', corrugated: true, ribbon: true, win: [30, 5], lit: .2 }),
       lakar: facade(25, { base: '#7a4634', brick: true, frame: '#2c1a16', ribbon: true, win: [28, 11], lit: .3, bands: '#d8321e' }),
-      teak: teak(),
+      teak: teak(), trappan: trappan(),
       tbana: facade(19, { base: '#c4c4be', frame: '#5a5a56', ribbon: true, win: [28, 15], corrugated: true, lit: .25 }),
       cinema: facade(20, { base: '#efb02c', frame: '#3a2a14', ribbon: true, win: [28, 3], lit: 0 }),
       darkbrick: facade(21, { base: '#5e2b22', brick: true, frame: '#1b1210', ribbon: true, win: [28, 8], lit: .3 }),
@@ -131,7 +137,7 @@ export function makeTextures() {
       kfem: kfem()
     },
     shopfront: shopfront(),
-    churchbrick: plain(31, '#59281f', { brick: true }), pinkwall: plain(32, '#a5604f', { amt: 18 }), planks: plain(33, '#6b4a2e', { planks: true }),
+    mosaic: plain(54, '#c08a22', { tiles: true, amt: 26 }), churchbrick: plain(31, '#59281f', { brick: true }), pinkwall: plain(32, '#a5604f', { amt: 18 }), planks: plain(33, '#6b4a2e', { planks: true }),
     rooftile: plain(34, '#9a4127', { tiles: true }), rooftar: plain(35, '#3a3533'), concrete: plain(36, '#7d776c'), metal: plain(37, '#77756e', { corr: true }),
     redglass: plain(38, '#a51f1a', { tiles: true, amt: 12 }), stone: plain(39, '#857d70', { amt: 40 }), noise: plain(40, '#c8c0b8', { amt: 90 }),
     cobble: tex(cobble()), asphalt: tex(dirt(6, '#4b4a4c')), grass: tex(dirt(7, '#3c5634', true)), dust: tex(dirt(8, '#5f5d5c')), ring: ring(),

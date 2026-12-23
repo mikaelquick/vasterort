@@ -4,11 +4,12 @@ import { makeTextures, signTexture, rng, tex } from './textures.js';
 import { logoTexture, SHOPS } from './logos.js';
 import { planRooms, gapsOf, buildRooms, nearFront, ROOMS, DOOR_H } from './rooms.js';
 import { T, trenchLocal, trenchWorld, metroY, metroGaps, metroHoles, buildMetro, METRO } from './metro.js';
+import { buildTorget, onStair, stairY, stairTaken, TRAPPAN, FONTANEN } from './torget.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
 export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262 };
 export { trenchLocal, trenchWorld };
-export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z) ? storeY(x, z) : metroY(x, z, y); }
+export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z) ? storeY(x, z) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y); }
 
 // ---------------------------------------------------------------- collision (2D segments with a height range)
 const CELL = 8, segGrid = new Map(), circGrid = new Map();
@@ -53,7 +54,7 @@ export function inPoly(x, z, P) { let c = false; for (let i = 0, j = P.length - 
 for (const b of MAP.buildings) { b.bb = [Math.min(...b.p.map(p => p[0])), Math.min(...b.p.map(p => p[1])), Math.max(...b.p.map(p => p[0])), Math.max(...b.p.map(p => p[1]))]; }
 export const inBuilding = (x, z, m = 0) => MAP.buildings.some(b => x > b.bb[0] - m && x < b.bb[2] + m && z > b.bb[1] - m && z < b.bb[3] + m && inPoly(x, z, b.p));
 export function isFree(x, z, r) {
-  if (x < BOUNDS.x0 + 3 || x > BOUNDS.x1 - 3 || z < BOUNDS.z0 + 3 || z > BOUNDS.z1 - 3 || inBuilding(x, z) || nearFront(x, z)) return false; const [mt, ms] = trenchLocal(x, z); if (Math.abs(ms) < 10.5 && mt > T.open - 2 && mt < T.len + 2) return false; if (Math.abs(ms) < 4 && mt > T.a - 5 && mt < T.b + 5) return false;
+  if (x < BOUNDS.x0 + 3 || x > BOUNDS.x1 - 3 || z < BOUNDS.z0 + 3 || z > BOUNDS.z1 - 3 || inBuilding(x, z) || nearFront(x, z) || stairTaken(x, z)) return false; const [mt, ms] = trenchLocal(x, z); if (Math.abs(ms) < 10.5 && mt > T.open - 2 && mt < T.len + 2) return false; if (Math.abs(ms) < 4 && mt > T.a - 5 && mt < T.b + 5) return false;
   const p = { x, y: groundY(x, z), z }; collide(p, r); return Math.hypot(p.x - x, p.z - z) < .02;
 }
 export function place(x, z, r = 1) { // nearest free spot
@@ -88,7 +89,7 @@ export function buildWorld(scene) {
 
   // ---- buildings
   const SHOPWALLS = [63795, 63800, 77704, 77712, 77713, 77711, 21556, 63794, 68190, 63968, 14349, 77715];
-  planRooms(MAP, SHOPWALLS, inPoly, inBuilding, (x, z) => { const [t, s] = trenchLocal(x, z); return x > BOUNDS.x0 + 6 && x < BOUNDS.x1 - 6 && z > BOUNDS.z0 + 6 && z < BOUNDS.z1 - 6 && !(t > T.open - 5 && t < T.len + 5 && Math.abs(s) < T.w + 3) && !(t > T.a - 6 && t < T.b + 6 && Math.abs(s) < 13.5); });
+  planRooms(MAP, SHOPWALLS, inPoly, inBuilding, (x, z) => { const [t, s] = trenchLocal(x, z); return !stairTaken(x, z) && x > BOUNDS.x0 + 6 && x < BOUNDS.x1 - 6 && z > BOUNDS.z0 + 6 && z < BOUNDS.z1 - 6 && !(t > T.open - 5 && t < T.len + 5 && Math.abs(s) < T.w + 3) && !(t > T.a - 6 && t < T.b + 6 && Math.abs(s) < 13.5); });
   // one face of a wall from a to b, leaving out the doorways
   let gaps = [];
   const face = (k, a, b, y0, y1, u0, v0, u1, v1, n) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y) => { if (t1 - t0 < .01 || y >= y1) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], y1, p[1]], [q[0], y1, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v1, n); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1] of gaps) { put(t, g0, y0); put(g0, g1, DOOR_H); t = g1; } put(t, l, y0); };
@@ -108,11 +109,13 @@ export function buildWorld(scene) {
     const P = b.p, k = 'f_' + b.s, shop = ['shop', 'shopflats', 'cinema', 'tbana', 'cream', 'bronze'].includes(b.s), y0 = shop ? 3.8 : 0;
     const per = P.reduce((s, p, i) => s + Math.hypot(p[0] - P[(i + 1) % P.length][0], p[1] - P[(i + 1) % P.length][1]), 0), area = Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
     P.forEach((a, i) => {
-      const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]), n = nrm(a, q);
+      const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]), n = nrm(a, q), blind = b.id === FONTANEN && i !== 1 && i !== 2; // only the front of Fontänen has windows
       const gap = b.id === 77704 && DOORS[i], at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len];
       if (gap) { addSeg(...a, ...at(gap[0]), -.5, b.h); addSeg(...at(gap[1]), ...q, -.5, b.h); addSeg(...at(gap[0]), ...at(gap[1]), 3.1, b.h); for (const [t0, t1] of [[0, gap[0]], [gap[1], len]]) { const u = at(t0), v = at(t1), c = Math.max(1, Math.round((t1 - t0) / 4)); B('shopfront').quad([v[0], 0, v[1]], [u[0], 0, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], .25, 0, .25 + c / 8, 1, [n[0], 0, n[1]]); } const u = at(gap[0]), v = at(gap[1]); B('concrete').quad([v[0], 3.1, v[1]], [u[0], 3.1, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], 0, 0, 1, .2, [n[0], 0, n[1]], [.2, .2, .22]); }
       else { gaps = b.id === METRO ? [...gapsOf(b.id, i), ...metroGaps(i, len)].sort((a, b) => a[0] - b[0]) : gapsOf(b.id, i); let t = 0; for (const [g0, g1] of gaps) { if (g0 > t) addSeg(...at(t), ...at(g0), -.5, b.h); addSeg(...at(g0), ...at(g1), DOOR_H, b.h); t = g1; } if (t < len - .01) addSeg(...at(t), ...q, -.5, b.h); }
-      if (shop) {
+      gaps = gaps.length && ROOMS.some(R => R.b === b.id && R.i === i && R.logo) && b.id !== METRO ? gapsOf(b.id, i, true) : gaps;
+      if (blind) { r(); face('churchbrick', a, q, 0, b.h, 0, 0, len / 3, b.h / 3, [n[0], 0, n[1]]); }
+      if (shop && !blind) {
         const c = Math.max(1, Math.round(len / 4)), o = (r() * 8 | 0) / 8; if (!gap) face('shopfront', a, q, 0, 3.8, o, 0, o + c / 8, 1, [n[0], 0, n[1]]);
         if (len > 7) { const d = b.s === 'tbana' ? 4 : 2.3, m = b.s === 'tbana' ? 'metal' : 'soffit'; for (const up of [1, -1]) flat(m, [[a[0], a[1]], [q[0], q[1]], [q[0] + n[0] * d, q[1] + n[1] * d], [a[0] + n[0] * d, a[1] + n[1] * d]], 3.75 + up * .06, .25, [1, 1, 1], up);
           B('concrete').box((a[0] + q[0]) / 2 + n[0] * d, 3.75, (a[1] + q[1]) / 2 + n[1] * d, len, .22, .12, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.35, .3, .28]); }
@@ -121,6 +124,8 @@ export function buildWorld(scene) {
       else if (b.s === 'pink') B('pinkwall').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h + (i % 2 ? 0 : 3), a[1]], [q[0], b.h + (i % 2 ? 3 : 0), q[1]], 0, 0, len / 3, 4, [n[0], 0, n[1]]);
       else if (b.s === 'log') B('planks').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2.4, b.h / 2.4, [n[0], 0, n[1]]);
       else if (b.s === 'kfem') B('f_kfem').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, Math.max(1, Math.round(len / 14)), 1, [n[0], 0, n[1]]);
+      else if (b.id === TRAPPAN) { r(); r(); face('f_trappan', a, q, 0, b.h, 0, 0, Math.max(1, Math.round(len / 1.75)) / 8, 1, [n[0], 0, n[1]]); }
+      else if (b.id === FONTANEN) { r(); r(); if (!blind) { B('mosaic').quad([q[0], y0, q[1]], [a[0], y0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2, 2.6, [n[0], 0, n[1]]); B('dark').box((a[0] + q[0]) / 2 + n[0] * .3, b.h - .35, (a[1] + q[1]) / 2 + n[1] * .3, len + .5, 1.3, .8, -Math.atan2(q[1] - a[1], q[0] - a[0]), [1.2, 1.1, 1.1], 1); } }
       else wall('f_' + (b.s === 'shopflats' ? 'white' : b.s), a, q, y0, b.h, 3.4, ['shop', 'cream', 'bronze', 'tbana', 'cinema'].includes(b.s) ? 5.2 : 3.1);
     });
     if (b.tile) hip(P, b.h, Math.min(5, 2 * area / per * .46), b.s === 'log' ? 1.9 : 2.8, b.s === 'log' ? 'planks' : 'rooftile');
@@ -191,7 +196,7 @@ export function buildWorld(scene) {
     f(6.7, 11, 'I KVÄLL: DE LEVANDE DÖDA', { bg: '#d8481e', fg: '#fff1d0', em: .6 }, .35); f(4.15, 14, 'FILMSTADEN VÄLLINGBY · SALONGER 1–5', { bg: '#e8e6de', fg: '#14161c', em: .6 }, 2.5);
     { const P = (d, k) => [-63.6 + .74 * d + .67 * k, 5 - .67 * d + .74 * k], ry = Math.atan2(.74, -.67), s = sign(P(.5, -5.2)[0], 3, P(.5, -5.2)[1], ry, 3.6, '', { logo: 'filmstaden', bg: 1, em: .8 }); s.renderOrder = 1;
       for (const k of [-6, 0, 6]) { const [x, z] = place(...P(6.5, k), .5); B('metal').cyl(x, 5, z, .05, .08, 10, 6, [1.2, 1.2, 1.2]); B('cloth').box(x + .62, 8.5, z, 1.2, 2.3, .04, .3, [.95, .08, .12]); B('cloth').box(x + .62, 8.6, z, .5, .5, .06, .3, [1.2, 1.2, 1.2]); addCircle(x, z, .12, 3); } } }
-  signOn(77714, -84, -10, 5, 6, 'TRAPPAN', wood); signOn(77716, -128, 22, 4.2, 6, 'BIBLIOTEK', wood); signOn(77715, -98, 45, 4.2, 6, 'TEGELHÖGEN', wood);
+  signOn(77716, -128, 22, 4.2, 6, 'BIBLIOTEK', wood); signOn(77715, -98, 45, 4.2, 6, 'TEGELHÖGEN', wood);
   for (const [x, z] of [[-79, -56], [-56, -80], [-46, -22]]) { const q = place(x, z, 1.5); B('dark').cyl(q[0], 2.6, q[1], .07, .07, 5.2); addCircle(q[0], q[1], .15); for (const f of [0, Math.PI]) sign(q[0] + Math.sin(-2.35 + f) * .1, 5.2, q[1] + Math.cos(-2.35 + f) * .1, -2.35 + f, 1.5, '', { logo: 't', em: .4 }); }
   // the real shops, each on the wall nearest its mapped position; neighbours are nudged apart
   { const used = { '77704:5:false': [[11.2, 18.8]] }, ids = SHOPWALLS; for (const [i, n] of [[0, 21.1], [1, 32], [4, 32.4], [5, 26.4]]) used[`${METRO}:${i}:false`] = metroGaps(i, n).map(([a, b]) => [a - 2, b + 2]); for (const R of ROOMS) if (R.logo) (used[R.b + ':' + R.i + ':false'] ||= []).push([R.t - R.sw / 2, R.t + R.sw / 2]);
@@ -283,9 +288,10 @@ export function buildWorld(scene) {
     const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: 2 }), tU = { value: 0 }; mt.onBeforeCompile = s => { s.uniforms.uT = tU; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x += sin(uT*2.+instanceMatrix[3].x*.4+instanceMatrix[3].z*.3)*.16*position.y;'); }; W.update.push((dt) => tU.value += dt);
     const m = new THREE.InstancedMesh(geo, mt, list.length); list.forEach((p, i) => { m.setMatrixAt(i, mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1)); m.setColorAt(i, new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)); }); m.receiveShadow = true; scene.add(m); }
 
+  buildTorget(W, scene, B, addSeg, addCircle, sign, place);
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
   // ---- materials for all batches
-  const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), soffit: L(TX.concrete, { color: 0xb4d8ca, emissive: 0x14201c, side: 2 }), leaves: L(TX.noise, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.noise, { color: 0x4a3a30 }), needles: L(TX.noise, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
+  const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), soffit: L(TX.concrete, { color: 0xb4d8ca, emissive: 0x14201c, side: 2 }), leaves: L(TX.noise, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.noise, { color: 0x4a3a30 }), needles: L(TX.noise, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
   for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)]; const m = b.mesh(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning'); if (k === 'awning') m.renderOrder = 3; scene.add(m); }
 
   storeCollision(W); W.out = scene;
