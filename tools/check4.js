@@ -1,0 +1,14 @@
+// In-page check of the metro station: walk centre → buses, the barriers, both stairs, and enemies that follow or stay on their own level.
+(async () => {
+  const G = __blod, P = G.P, o = {}, TW = G.trenchWorld, god = () => { P.inv = 9; P.hp = 20; };
+  const go = pts => { for (const [t, s] of pts) { const [x, z] = TW(t, s); let n = 0; while (Math.hypot(P.p.x - x, P.p.z - z) > .5 && n++ < 2400) { god(); P.yaw = Math.atan2(P.p.x - x, P.p.z - z); G.keys.KeyW = true; G.step(1 / 60); } G.keys.KeyW = false; if (n >= 2400) return 'stuck at ' + t + ',' + s; } return G.zoneOf(P.p) + ' ' + P.p.y.toFixed(1); };
+  const at = (t, s, y = 0) => { const [x, z] = TW(t, s); P.p.set(x, y, z); P.v.set(0, 0, 0); };
+  G.manual = true; G.begin(false); G.S.q.gate = 0; at(-34, 0); o.through = go([[-20, 0], [0, 0], [14, 0]]); o.back = go([[0, 0], [-36, 0]]);
+  at(-4.6, 0); o.shut = go([[-4.6, 6], [3, 6.2]]);
+  G.begin(false); G.openGate(); for (const s of [1, -1]) { at(-20, 0); o['down' + s] = go([[-4.6, 0], [-4.6, 6 * s], [-1, 6.2 * s], [12, 6.2 * s], [30, 6 * s], [125, 6 * s]]); o['up' + s] = go([[30, 6 * s], [12, 6.2 * s], [-1, 6.2 * s], [-4.6, 6 * s], [-4.6, 0], [12, 0]]); }
+  // someone who hunts you comes down the stairs too
+  at(-20, 0); G.stream(true); go([[-4.6, 0]]); const e = G.enemies.find(e => e.kind === 'gast' && e.p.y > -1); for (const q of G.enemies) if (q !== e) { q.p.x += 5000; q.st = 'idle'; } { const [x, z] = TW(-14, 0); e.p.set(x, 0, z); } at(30, 6, -4.6); let t = 0; while (t++ < 40 * 60 && e.p.y > -4) { god(); e.st = 'chase'; e.see = true; e.last && e.last.copy?.(P.p); G.step(1 / 60); } o.chase = [(t / 60).toFixed(1), G.zoneOf(e.p), e.p.y.toFixed(1)].join(' ');
+  // over and under each other: no contact
+  at(40, 6, -4.6); { const [x, z] = TW(40, 6); e.p.set(x, 0, z); } P.inv = 0; const hp = P.hp; for (let i = 0; i < 180; i++) { for (const q of G.enemies) if (q !== e) q.p.x = 5000; G.step(1 / 60); } o.apart = [P.hp === hp, e.p.y.toFixed(1), P.p.y.toFixed(1)].join(' ');
+  localStorage.clear(); G.manual = false; return JSON.stringify(o);
+})()
