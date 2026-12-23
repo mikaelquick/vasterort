@@ -13,6 +13,6 @@
   tp(112, -186); G.stream(true); kill(e => e.kind === 'ra'); grab(); out.B = G.S.relics.B;
   useAt(G.inter.find(i => i.label.includes('spärr'))); out.vakt = G.S.q.vakt; useAt(C('punch')); useAt(G.inter.find(i => i.label.includes('spärr'))); out.gate = G.S.q.gate; flood(); out.Creach = near(C('C').x, C('C').z, 2, 'u'); out.lowBad = G.spots.filter(e => e.y < -2 && !near(e.x, e.z, 2, 'u')).map(e => e.id); useAt(C('C')); grab(); out.C = G.S.relics.C;
   for (const h of ['h1', 'h2', 'h3', 'h4', 'gun']) useAt(C(h)); out.hp = G.S.hpMax; out.gun = G.S.q.shotgun; out.obj = G.S.relics;
-  useAt(I('Tala med fåren')); out.boss = !!G.getBoss(); const acts = {}; for (let i = 0; i < 40 * 30; i++) { god(); G.step(1 / 30); const b = G.getBoss(); if (b) { acts[b.act + (b.act === 'cast' ? b.kind : '')] = 1; if (i % 300 === 299) G.hurtE(b.e, 28, P.p); } } out.acts = Object.keys(acts); kill(e => e.boss); out.win = G.S.q.win; run(2);
+  useAt(I('Tala med fåren')); out.boss = !!G.getBoss(); const acts = {}; for (let i = 0; i < 60 * 30; i++) { god(); G.step(1 / 30); const b = G.getBoss(); if (b) { acts[b.act + (b.act === 'cast' ? b.kind : '')] = 1; if (b.wait) { const [x, z] = G.trenchWorld(20, 6); P.p.set(x, -4.6, z); out.below = 1; } else if (i % 300 === 299) G.hurtE(b.e, 40, P.p, false, 'train'); } } out.acts = Object.keys(acts); kill(e => e.boss); out.win = G.S.q.win; run(2);
   P.inv = 0; G.manual = false; return JSON.stringify(out);
 })()
