@@ -9,7 +9,6 @@ export const ui = {
   resize(w, h) { const c = $('#hud'), d = Math.min(2, devicePixelRatio || 1); W = w; H = h; c.width = w * d; c.height = h * d; cx?.setTransform(d, 0, 0, d, 0, 0); },
   toast(t, s = 3.2) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), s * 1000); },
   title(a, b, s = 4, small) { const e = $('#card'); e.innerHTML = ''; e.append(el(`<h2></h2>`), el(`<p></p>`)); e.children[0].textContent = a; e.children[1].textContent = b; e.classList.toggle('small', !!small); e.classList.add('on'); clearTimeout(titleT); titleT = setTimeout(() => e.classList.remove('on'), s * 1000); },
-  area(a) { if (seen.has(a)) return; seen.add(a); ui.title(a, '', 2, true); },
   pop(p, t, crit) { if (t) pops.push({ p: p.clone(), t, l: 1 }); },
   death(l) { $('#death p').textContent = l ? `Marken tog ${l} kronor. Fåren kallar.` : 'Fåren kallar dig tillbaka.'; $('#death').classList.add('on'); }, deathOff() { $('#death').classList.remove('on'); },
   talk(who, lines, done) { G.mode = 'talk'; let i = 0; const e = $('#talk'); const show = () => { e.querySelector('b').textContent = who; e.querySelector('p').textContent = lines[i]; e.querySelector('.opts').innerHTML = ''; e.querySelector('small').textContent = i < lines.length - 1 ? 'E  fortsätt' : 'E  avsluta'; }; dlg = { next() { sfx('click'); if (++i < lines.length) show(); else { ui.closeTalk(); done?.(); } } }; show(); e.classList.add('on'); G.keys = {}; },
