@@ -1,0 +1,9 @@
+// In-page frame profile: walks along Pajalagatan and past Coop, and names what the slow frames did.
+(async () => {
+  const G = __blod, P = G.P, gl = G.ren.getContext(), px = new Uint8Array(4); G.manual = true; G.begin(false);
+  const pass = async (a, b, sp) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = L / sp * 60 | 0, R = []; let live = new Set(G.enemies), shop = !!G.shop3d, prog = G.ren.info.programs.length;
+    for (let i = 0; i < n; i++) { P.inv = 9; P.hp = 12; P.dead = 0; P.p.x = a[0] + (b[0] - a[0]) * i / n; P.p.z = a[1] + (b[1] - a[1]) * i / n; P.yaw = Math.atan2(a[0] - b[0], a[1] - b[1]) + Math.sin(i * .02) * .8; const t0 = performance.now(); G.step(1 / 60); const t1 = performance.now(); G.render(1 / 60); G.ui.draw(1 / 60); const t2 = performance.now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); const t3 = performance.now();
+      const add = G.enemies.filter(e => !live.has(e)).length; live = new Set(G.enemies); const pr = G.ren.info.programs.length; R.push({ i, step: t1 - t0, render: t2 - t1, gpu: t3 - t2, all: t3 - t0, add, shop: !!G.shop3d !== shop, prog: pr - prog }); shop = !!G.shop3d; prog = pr; if (i % 10 === 0) await new Promise(r => setTimeout(r, 0)); }
+    const s = R.map(r => r.all).sort((x, y) => x - y), f = q => +q.toFixed(1); return { n, med: f(s[n >> 1]), p95: f(s[n * .95 | 0]), p99: f(s[n * .99 | 0]), over12: s.filter(x => x > 12).length, worst: R.sort((x, y) => y.all - x.all).slice(0, 7).map(r => `#${r.i} ${f(r.all)}ms step ${f(r.step)} render ${f(r.render)} gpu ${f(r.gpu)} +${r.add}${r.shop ? ' SHOP' : ''}${r.prog ? ' SHADER' + r.prog : ''}`) }; };
+  const o = {}; o.first = await pass([-60, -20], [-8, -78], 5); o.street = await pass([-8, -78], [80, 10], 5); o.back = await pass([80, 10], [-8, -78], 8); G.manual = false; return JSON.stringify(o, null, 1);
+})()

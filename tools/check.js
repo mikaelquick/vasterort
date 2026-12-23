@@ -1,0 +1,18 @@
+// Paste-able in-page check: flood-fills the walkable map and plays through every quest step.
+(() => {
+  const G = __blod, P = G.P, out = {}; G.manual = true; G.begin(false);
+  const run = (s) => { for (let i = 0; i < s * 30; i++) G.step(1 / 30); };
+  const N = 1, seen = new Set(), k = (x, z) => x + ',' + z, W = G.walk;
+  const flood = () => { seen.clear(); const s = [[Math.round(G.W.totems[0].sx), Math.round(G.W.totems[0].sz)]]; seen.add(k(...s[0])); while (s.length) { const [x, z] = s.pop(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + a, Z = z + b; if (seen.has(k(X, Z)) || !W(X, Z) || G.rayWalls(x, G.groundY(x, z) + .9, z, X, G.groundY(X, Z) + .9, Z) < 1) continue; seen.add(k(X, Z)); s.push([X, Z]); } } };
+  const near = (x, z, r = 2) => { for (let a = -r; a <= r; a++) for (let b = -r; b <= r; b++) if (Math.hypot(a, b) <= r + .3 && seen.has(k(Math.round(x) + a, Math.round(z) + b))) return true; return false; };
+  flood(); out.cells = seen.size; out.unreach = G.inter.filter(i => !near(i.x, i.z)).map(i => i.label + ' ' + i.x.toFixed(0) + ',' + i.z.toFixed(0)); out.badE = G.spots.filter(e => !near(e.x, e.z)).map(e => e.id + e.kind + e.x.toFixed() + ',' + e.z.toFixed()); out.spots = G.spots.length;
+  const god = () => { P.inv = 1e9; P.hp = G.S.hpMax; }, tp = (x, z) => { P.p.set(x, G.groundY(x, z), z); P.v.set(0, 0, 0); god(); }, talk = () => { let n = 0; while (G.mode === 'talk' && n++ < 20) G.ui.key('KeyE'); }, useAt = (i) => { tp(i.x + 1.2, i.z + 1.2); run(.1); G.near = i; G.press('use'); talk(); run(.4); };
+  const I = s => G.inter.find(i => i.label.includes(s)), C = id => { const c = G.chests.find(c => c.id === id); return G.inter.find(i => i.x === c.x && i.z === c.z); }, kill = f => { for (const e of [...G.enemies]) if (f(e)) G.hurtE(e, 999, P.p); }, grab = () => { run(.8); for (const q of [...G.picks]) { tp(q.m.position.x, q.m.position.z); run(.2); } };
+  useAt(I('Tala med fåren')); out.met = G.S.q.met; useAt(C('rev')); out.rev = G.S.q.revolver;
+  useAt(C('A')); out.lockedA = !G.S.q.c_A; for (const t of G.targets) t.hit(); useAt(C('A')); grab(); out.A = G.S.relics.A;
+  tp(112, -186); G.stream(true); kill(e => e.kind === 'ra'); grab(); out.B = G.S.relics.B;
+  useAt(G.inter.find(i => i.label.includes('spärr'))); out.vakt = G.S.q.vakt; useAt(C('punch')); useAt(G.inter.find(i => i.label.includes('spärr'))); out.gate = G.S.q.gate; flood(); out.Creach = near(C('C').x, C('C').z); useAt(C('C')); grab(); out.C = G.S.relics.C;
+  for (const h of ['h1', 'h2', 'h3', 'h4', 'gun']) useAt(C(h)); out.hp = G.S.hpMax; out.gun = G.S.q.shotgun; out.obj = G.S.relics;
+  useAt(I('Tala med fåren')); out.boss = !!G.getBoss(); const acts = {}; for (let i = 0; i < 40 * 30; i++) { god(); G.step(1 / 30); const b = G.getBoss(); if (b) { acts[b.act + (b.act === 'cast' ? b.kind : '')] = 1; if (i % 300 === 299) G.hurtE(b.e, 28, P.p); } } out.acts = Object.keys(acts); kill(e => e.boss); out.win = G.S.q.win; run(2);
+  P.inv = 0; G.manual = false; return JSON.stringify(out);
+})()

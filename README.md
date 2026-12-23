@@ -1,0 +1,19 @@
+# Västerort
+
+Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets träningsoveraller, bergsprängare och betongförort.
+
+- **Spela:** https://mikaelquick.github.io/vasterort/ eller bygg själv och öppna `dist/index.html` (en enda fil, kräver inget nät). Kräver tangentbord och helst mus.
+- **Utveckla:** `npm install`, sedan `npm run dev` → http://localhost:5174. `npm run build` skriver `dist/index.html`.
+- **Publicera:** `npm run deploy` bygger och lägger upp spelet på GitHub Pages.
+- **Testa:** kör `fetch('/check.js').then(r => r.text()).then(eval)` i konsolen på dev-servern. Det spelar igenom alla uppdrag och kontrollerar att allt går att nå. `/check2.js` testar smygande, butikerna, laddning och att döda förblir döda (rensar sparfilen på dev-servern) och `/perf.js` mäter bildrutor längs Pajalagatan.
+
+| Fil | Innehåll |
+| --- | --- |
+| `src/world.js` | Byggnader, mark, skyltar, rekvisita och kollision |
+| `src/game.js` | Spelare, fiender, boss, uppdrag, kamera |
+| `src/characters.js`, `textures.js`, `sky.js`, `audio.js`, `ui.js` | Figurer, texturer, himmel, ljud, gränssnitt |
+| `src/store.js` | Entréhallen med Hemköp och Coop en trappa ner: ritas bara när man är nära |
+| `src/logos.js` | Butiksskyltar ritade efter de riktiga, med positioner från OpenStreetMap (fanprojekt utan koppling till butikerna; varumärkena tillhör sina ägare) |
+| `tools/extract-map.mjs` | Gör `data/map.json` av OpenStreetMap-data (`data/osm-raw.json`, ingår inte i repot) |
+
+Kartdata © OpenStreetMaps bidragsgivare, ODbL. Typsnitt: League Spartan, Yellowtail, Barlow (fria licenser via Fontsource). 3D: three.js (MIT).
