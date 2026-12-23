@@ -5,7 +5,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 - **Spela:** https://mikaelquick.github.io/vasterort/ eller bygg själv och öppna `dist/index.html` (en enda fil, kräver inget nät). Kräver tangentbord och helst mus.
 - **Utveckla:** `npm install`, sedan `npm run dev` → http://localhost:5174. `npm run build` skriver `dist/index.html`.
 - **Publicera:** `npm run deploy` bygger och lägger upp spelet på GitHub Pages.
-- **Testa:** kör `fetch('/check.js').then(r => r.text()).then(eval)` i konsolen på dev-servern. Det spelar igenom alla uppdrag och kontrollerar att allt går att nå. `/check2.js` testar smygande, butikerna, laddning och att döda förblir döda (rensar sparfilen på dev-servern), `/check3.js` testar portarna och de små butikerna, `/check4.js` testar tunnelbanestationen och `/perf.js` mäter bildrutor längs Pajalagatan.
+- **Testa:** kör `fetch('/check.js').then(r => r.text()).then(eval)` i konsolen på dev-servern. Det spelar igenom alla uppdrag och kontrollerar att allt går att nå. `/check2.js` testar smygande, butikerna, laddning och att döda förblir döda (rensar sparfilen på dev-servern), `/check3.js` testar portarna och de små butikerna, `/check4.js` testar tunnelbanestationen och `/perf.js` och `/perf2.js` mäter bildrutor längs Pajalagatan och nere i tunnelbanan.
 
 | Fil | Innehåll |
 | --- | --- |
