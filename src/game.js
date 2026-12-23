@@ -43,7 +43,7 @@ export function init(canvas) {
 }
 // build, upload and compile everything during loading, so that nothing is created for the first time in play
 function warm() {
-  shop3d = G.shop3d = buildStore(W); scene.add(shop3d); const T = new THREE.Group(), figs = []; for (const [n, k, o] of [[11, 'gast', 0], [11, 'gast', 1], [11, 'gast', 2], ...DEAD.map((_, i) => [5, 'gast', i + 3]), [9, 'hund'], [8, 'skytt'], [1, 'ra'], [2, 'skrik'], [3, 'blind'], [6, 'lopare'], [2, 'jatte'], [5, 'mas'], [1, 'chef']]) for (let i = 0; i < n; i++) figs.push(spawn(k, P.p.x, P.p.z, { raw: 1, skin: o }));
+  shop3d = G.shop3d = buildStore(W); scene.add(shop3d); const T = new THREE.Group(), figs = []; for (const [n, k, o] of [[11, 'gast', 0], [11, 'gast', 1], [11, 'gast', 2], ...DEAD.map((_, i) => [5, 'gast', i + 3]), [9, 'hund'], [8, 'skytt'], [1, 'ra'], [2, 'skrik'], [3, 'blind'], [6, 'lopare'], [2, 'jatte'], [2, 'mas'], [1, 'chef']]) for (let i = 0; i < n; i++) figs.push(spawn(k, P.p.x, P.p.z, { raw: 1, skin: o }));
   warmPeople(); for (const k of ['kr', 'ammo', 'shells', 'korv', 'bang']) T.add(pickMesh(k)); T.add(new THREE.Mesh(canG, canM), new THREE.Mesh(box, tracer), new THREE.Mesh(box, shotMat)); T.position.copy(P.p); scene.add(T); decal(P.p.x, -9, P.p.z, .1); const off = [], hid = []; scene.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } if (o.frustumCulled) { off.push(o); o.frustumCulled = false; } for (const m of o.material ? [o.material].flat() : []) for (const q of [m.map, m.emissiveMap]) if (q) ren.initTexture(q); });
   cam.position.copy(P.p).y += 2; comp.render(.016); for (const o of off) o.frustumCulled = true; for (const o of hid) o.visible = false; for (const e of figs) drop_(e); dropPeople(); scene.remove(T);
 }
@@ -161,7 +161,8 @@ function mkSpots() {
   [[6, 4.4], [24.5, 2.4], [27.5, 5]].forEach(([u, n], i) => put('v' + i, 'gast', ...stairWorld(u, n), 1)); [[29, 47], [36, 56], [27, -92]].forEach(([x, z], i) => put('a' + i, 'gast', x, z));
   [[-62, -44], [48, -28], [30, -14], [70, 16], [16, 84], [100, 84], [116, 230], [66, -122], [90, -180], [-108, -58], [-44, 108], [160, 60]].forEach(([x, z], i) => put('l' + i, 'lopare', x, z)); [[52, 6], [88, -6]].forEach(([t, s], i) => put('lt' + i, 'lopare', ...trenchWorld(t, s), 'low'));
   [[58, -88], [112, 212], [22, 66], [-118, -92], [102, -152]].forEach(([x, z], i) => put('j' + i, 'jatte', x, z));
-  [[-58, -18], [-48, -26], [-38, -10], [40, 98], [34, 106], [110, 216], [120, 206], [104, -186], [-110, -70], [190, 20]].forEach(([x, z], i) => put('m' + i, 'mas', x, z, 1));
+  // gulls are rare: one at a time, far apart and never near the square where you start
+  [[114, 212], [104, -186], [190, 20], [-114, -90], [-90, 150]].forEach(([x, z], i) => put('g' + i, 'mas', x, z, 1));
   [[33, 6], [100, -6]].forEach(([t, s], i) => put('nt' + i, 'blind', ...trenchWorld(t, s), 'low')); [[65, 27.2], [77, 40.5], [13, 25]].forEach(([u, v], i) => put('nb' + i, 'blind', ...storeWorld(u, v), 1));
 }
 // staff in the clothes of their shop, everybody else in what they wore that day
