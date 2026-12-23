@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Västerort</title>
-<meta name="claude:search" content="Ett 3D-äventyrsspel i tredjeperson i Zelda-anda med förortsskräck och 90-talets träningsoveraller, som utspelar sig i en förbannad version av Vällingby centrum. Spelaren smyger, slår och skjuter odöda, löser uppdrag och samlar relikerna A, B och C. Lågupplöst retrografik i blått, vitt och rött.">
+<meta name="claude:search" content="Ett 3D-äventyrsspel i tredjeperson i Zelda-anda med förortsskräck och 90-talets träningsoveraller, som utspelar sig i en förbannad version av Vällingby centrum. Spelaren smyger, slår och skjuter odöda, löser uppdrag och samlar bokstäverna A, B och C. Lågupplöst retrografik i blått, vitt och rött.">
 <style>
 /*FONTS*/
 :root{--ink:#f4f4f0;--red:#e3222b;--blue:#2450d8;--night:#0a0d14}
@@ -29,7 +29,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:2px 20px;font-size:17px}dt{co
 label{display:flex;justify-content:space-between;gap:24px;align-items:center}input[type=range]{accent-color:var(--red);width:210px}select{font:inherit;background:#141a2a;color:var(--ink);border:1px solid #6e7ea8;padding:4px 8px}
 #card{position:fixed;left:0;right:0;top:17vh;text-align:center;opacity:0;transform:translateY(8px);transition:.5s;pointer-events:none;text-shadow:0 2px 6px #000,0 0 22px #000;padding:0 20px}#card.on{opacity:1;transform:none}#card h2{font-size:clamp(34px,5.2vw,68px);line-height:1.1}#card p{font-size:23px}#card.small h2{font-size:26px}
 #toast{position:fixed;left:50%;top:76vh;transform:translateX(-50%);max-width:88vw;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none;text-shadow:0 0 6px #000,0 2px 3px #000}#toast.on{opacity:1}
-#talk{position:fixed;left:50%;bottom:7vh;width:min(780px,92vw);transform:translateX(-50%);background:linear-gradient(#fff 0 4px,transparent 4px 8px,#fff 8px 12px,transparent 12px 16px,#fff 16px 20px,transparent 20px) no-repeat,rgba(10,14,26,.95);padding:40px 28px 20px;visibility:hidden;opacity:0;transition:opacity .2s}#talk.on{visibility:visible;opacity:1}#talk b{color:#9db6ff;font-size:19px}#talk p{font-size:24px;min-height:2.9em;margin:6px 0}#talk small{display:block;text-align:right;font-size:16px;opacity:.75}#talk .opts{display:grid;justify-items:start}#talk .opts button{font-size:18px;padding:4px 0}
+#talk{position:fixed;left:50%;bottom:7vh;width:min(780px,92vw);transform:translateX(-50%);background:linear-gradient(#fff 0 4px,transparent 4px 8px,#fff 8px 12px,transparent 12px 16px,#fff 16px 20px,transparent 20px) no-repeat,rgba(10,14,26,.95);padding:40px 28px 20px;visibility:hidden;opacity:0;transition:opacity .2s}#talk.on{visibility:visible;opacity:1}#talk b{color:#9db6ff;font-size:19px}#talk p{font-size:24px;min-height:2.9em;margin:6px 0}#talk small{display:block;text-align:right;font-size:16px;opacity:0}#talk small.on{opacity:.8;animation:nudge 1s steps(2) infinite}@keyframes nudge{50%{transform:translateY(3px)}}#talk p i{visibility:hidden}#talk .opts{display:grid;justify-items:start}#talk .opts button{font-size:18px;padding:4px 0}
 #death{display:grid;place-content:center;text-align:center;background:rgba(40,2,8,.72);transition-duration:1.2s;pointer-events:none}#death h2{font-size:clamp(50px,9vw,120px);color:#fff}
 #end{display:grid;place-content:center;justify-items:center;text-align:center;gap:22px;background:rgba(10,14,32,.62);padding:20px}#end h2{font-size:clamp(40px,7vw,92px);color:#fff}#end p{max-width:32em}
 #map{display:grid;place-items:center;background:rgba(8,10,18,.8)}#map p{position:absolute;left:50%;bottom:6vh;transform:translateX(-50%);background:#fff;color:#0a0d14;padding:6px 16px;white-space:nowrap}#map canvas{height:min(92vh,92vw);width:auto;aspect-ratio:1;border:8px solid #fff}
@@ -47,7 +47,7 @@ label{display:flex;justify-content:space-between;gap:24px;align-items:center}inp
 <dl><dt>WASD · Shift</dt><dd>gå · spring</dd><dt>Mellanslag · Tab · E</dt><dd>rulla · lås mål · använd</dd><dt>Håll in Tab</dt><dd>vapenhjulet: peka med musen och släpp</dd><dt>M · Esc</dt><dd>karta · paus</dd><dt>Vänster · höger mus</dt><dd>slå · sikta, klicka för att skjuta</dd><dt>Q · J · piltangenter</dt><dd>sikta · slå · vrid kameran (utan mus)</dd><dt>X · R · F</dt><dd>byt vapen · ladda · ät korv</dd><dt>C · Shift + C</dt><dd>smyg · glid på marken</dd><dt>E bakom en zombie</dt><dd>fäll den tyst</dd><dt>G · H · B</dt><dd>ta fram burk · smällare · bergsprängare, klicka för att kasta</dd></dl><div class="row"><button id="resume">Fortsätt</button><button id="tototem">Till senaste sparplatsen</button></div></div></section>
 <section id="map" class="scr"><canvas></canvas><p></p></section>
 <section id="death" class="scr"><h2>Du dog igen</h2><p></p></section>
-<section id="end" class="scr"><h2>Nästa: Vällingby</h2><p></p><button id="roam">Fortsätt strosa</button></section>
+<section id="end" class="scr"><h2>Du klarade det!</h2><p></p><button id="roam">Fortsätt strosa</button></section>
 <div id="load">Väcker de döda i Vällingby …</div>
 <script>/*GAME*/</script>
 </body>

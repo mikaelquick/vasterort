@@ -9,8 +9,8 @@ export const WOMEN = {
 };
 // by save point; the two on the square share the first
 export const HOSTS = [
-  { who: 'GUNILLA', skin: 'gunilla' },
-  { who: 'MARISOL', skin: 'marisol', label: 'Prata med Marisol', say: ['”Vila här. Jag håller vakt. Ingen springer ifrån mig.”', '”Löparna orkar inte långt. Vänta ut dem.”', '”Bra tempo! Dricker du vatten?”'] },
-  { who: 'BRITT-MARIE', skin: 'brittmarie', label: 'Prata med Britt-Marie', say: ['”Sätt dig. Skogsrået gillar inte sällskap, men det gör jag.”', '”Stora vakten? Ställ dig framför en vägg och kliv åt sidan. Funkar varje gång.”', '”Jag har kaffe i termosen. Det är från 1996, men ändå.”'] },
-  { who: 'EBELE', skin: 'ebele', label: 'Prata med Ebele', say: ['”Du är trygg här. Ingen går förbi mig.”', '”Kör du slut på skotten, använd träet. Vapnet laddar du medan de ramlar.”', '”Måsen tog min lunch. Hälsa den det.”'] }
+  { who: 'GUNILLA', name: 'Gunilla', skin: 'gunilla' },
+  { who: 'MARISOL', name: 'Marisol', skin: 'marisol', label: 'Prata med Marisol', tips: ['”Tips: löpare blir snabbt trötta. Spring ifrån dem!”', '”Tips: håll in Tab för att byta vapen.”', '”Tips: spring och tryck C, så glider du.”'] },
+  { who: 'BRITT-MARIE', name: 'Britt-Marie', skin: 'brittmarie', label: 'Prata med Britt-Marie', tips: ['”Tips: den stora vakten rusar rakt fram. Kliv åt sidan!”', '”Tips: göm dig i en butik om många jagar dig.”', '”Tips: korv ger dig liv. Tryck F.”'] },
+  { who: 'EBELE', name: 'Ebele', skin: 'ebele', label: 'Prata med Ebele', tips: ['”Tips: vapen laddas själva när du slåss med träet.”', '”Tips: måsar snor din korv. Skjut dem!”', '”Tips: smyg bakom en zombie och tryck E.”'] }
 ];
