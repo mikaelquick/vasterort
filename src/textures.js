@@ -26,7 +26,7 @@ function bricks(g, w, h, r, base, mortar) {
 
 // A facade texture covers 4 bays x 4 floors, with a matching glow map.
 function facade(seed, { base, brick, win = [16, 16], frame = '#c9c0a8', lit = .2, ribbon, balcony, corrugated, pillar, spandrel, bands }) {
-  const r = rng(seed), S = 128, [c, g] = cv(S), [e, q] = cv(S), b = 32;
+  const r = rng(seed), S = 128, [c, g] = cv(S), [e, q] = cv(S), b = 32, lamps = [[], [], [], []];
   q.fillStyle = '#000'; q.fillRect(0, 0, S, S);
   if (brick) bricks(g, S, S, r, base, shade(base, .5)); else { g.fillStyle = base; g.fillRect(0, 0, S, S); }
   if (corrugated) for (let x = 0; x < S; x += 4) { g.fillStyle = shade(base, .78); g.fillRect(x, 0, 2, S); }
@@ -34,7 +34,7 @@ function facade(seed, { base, brick, win = [16, 16], frame = '#c9c0a8', lit = .2
   if (pillar) for (let i = 0; i < 4; i++) { g.fillStyle = pillar; g.fillRect(i * b, 0, 4, S); }
   grit(g, S, S, r, brick ? 18 : 22);
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
-    const w = ribbon ? 28 : win[0], h = win[1], x = i * b + (b - w >> 1), y = j * b + 7, on = r() < lit;
+    const w = ribbon ? 28 : win[0], h = win[1], x = i * b + (b - w >> 1), y = j * b + 7, on = lamps[j][i] = r() < lit;
     g.fillStyle = frame; g.fillRect(x - 1, y - 1, w + 2, h + 2);
     g.fillStyle = on ? '#e08a30' : ['#141a1c', '#1b2526', '#0e1213'][r() * 3 | 0]; g.fillRect(x, y, w, h);
     if (on) { const lc = r() < .2 ? '#a02412' : r() < .5 ? '#b8651c' : '#94602a'; for (let k = 0; k < h; k += 3) { q.fillStyle = shade(lc, 1.1 - k / h * .6); q.fillRect(x, y + k, w, Math.min(3, h - k)); } if (r() < .3) { g.fillStyle = q.fillStyle = '#1a0a04'; const p = x + 3 + r() * (w - 9) | 0; for (const k of [g, q]) { k.fillRect(p, y + h - 9, 5, 9); k.fillRect(p + 1, y + h - 12, 3, 3); } } }
@@ -45,7 +45,7 @@ function facade(seed, { base, brick, win = [16, 16], frame = '#c9c0a8', lit = .2
     g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - 1, y + h + 1, w + 2, 2);
   }
   stains(g, S, S, r, 22, '#180c06');
-  return { map: tex(c), glow: tex(e) };
+  return { map: tex(c), glow: tex(e), on: lamps, win: ribbon ? [28, win[1]] : win };
 }
 // Åhlénshuset's teak storey: upright boards with one tall window band
 function teak() {

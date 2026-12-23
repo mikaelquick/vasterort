@@ -142,7 +142,7 @@ export const SKINS = {
   blind: { col: { coat: '#4a4238', pants: '#2c2822', shirt: '#6a6050', belt: '#1c1812', metal: '#666', skin: '#8f9078', hair: '#222', hat: '#c8bca0', stripe: '#6a6050', boots: '#1c1812' }, skull: 1, ribs: 1, blind: 1, thin: 1.1, long: 1.15, scale: 1.1 },
   chef: { col: { coat: '#e4e4de', pants: '#17191f', shirt: '#e4e4de', belt: '#0a7a34', metal: '#e8e0b0', skin: '#b8b094', hair: '#1a1612', hat: '#0a7a34', boots: '#0c0c0e', tie: '#0a7a34' }, skull: 1, tie: 1, buttons: 0, eyes: '#ff2a18', scale: 1.24 },
   korv: { col: { coat: '#cfc6b0', pants: '#39332c', shirt: '#7a1610', belt: '#e8e0cc', metal: '#999', skin: '#b39a84', hair: '#8a8a88', hat: '#e8e0cc', boots: '#1d1410' }, hat: 'beanie', hands: 1 },
-  vakt: { col: { coat: '#2f6b68', pants: '#2a5553', shirt: '#7ac0b0', belt: '#1c3a38', metal: '#a0d8c8', skin: '#8fd0c0', hair: '#3f7f78', hat: '#25524f', boots: '#1c3a38' }, hat: 'cap', buttons: 1, hands: 1 }
+  vakt: { col: { coat: '#2350a8', pants: '#1c2440', shirt: '#e8ecf2', belt: '#14161f', metal: '#e0b040', skin: '#d3a183', hair: '#5a4632', hat: '#1b3c86', boots: '#14161c' }, hat: 'cap', buttons: 1, hands: 1 }
 };
 // a big dirty gull; w.f is the outer half of a wing
 export function gull() {

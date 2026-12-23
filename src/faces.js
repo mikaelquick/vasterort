@@ -24,6 +24,6 @@ export function moveFace(r, s) {
     default: open = .7; w = 1.5; len = abs(sin(t * 7)) * 1.4; tx = .1; big = 1.3; cross = -.4; neck = .1 * abs(sin(t * 7)); // lizard
   } else if (sin(t * 1.3 + 2) > .8) { len = .8 * abs(sin(t * 15)); open = Math.max(open, .55); }
   for (const [k, v] of Object.entries({ open, w, len, ty, tx, cross, big, up, tilt, turn, neck })) o[k] = L(o[k], v, k === 'open' || k === 'len' ? Math.min(1, q * 1.6) : q);
-  const a = Math.min(1, on * 1.3), show = Math.max(.01, Math.min(1, o.open * 3) * a); r.mouth.scale.set(Math.max(.01, o.w * show), Math.max(.01, o.open * a), show); const l = o.len * a * 1.25; r.tongue.scale.set(Math.max(.01, Math.min(1, l * 3)), Math.max(.01, Math.min(1, l * 3)), Math.max(.01, l)); r.tongue.rotation.set(o.tx * .45, o.ty * .5, 0); r.tongue.f.rotation.set(o.tx * .8, o.ty * .8, 0);
+  const a = Math.min(1, on * 1.3), show = Math.max(.01, Math.min(1, o.open * 3) * a); r.mouth.scale.set(Math.max(.01, o.w * show), Math.max(.01, o.open * a), show); const l = Math.min(.7, o.len * .5) * a; r.tongue.scale.set(Math.max(.01, Math.min(1, l * 3)), Math.max(.01, Math.min(1, l * 3)), Math.max(.01, l)); r.tongue.rotation.set(o.tx * .45, o.ty * .5, 0); r.tongue.f.rotation.set(o.tx * .8, o.ty * .8, 0);
   const e = 1 + (o.big - 1) * a; r.eR.scale.setScalar(e); r.eL.scale.setScalar(e); r.eR.rotation.set(-o.up * a, o.cross * a, 0); r.eL.rotation.set(o.up * a * (s.mug % 2 ? 1 : -1), -o.cross * a, 0); r.head.position.y = .72 + o.neck * a; r.head.rotation.z += o.tilt * a * .5; r.head.rotation.y += o.turn * a;
 }
