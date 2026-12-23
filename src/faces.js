@@ -1,0 +1,29 @@
+// Faces that move far too much: a mouth with teeth, a tongue that is longer than it should be, and eyes with a will of their own.
+import * as THREE from 'three';
+const TEETH = [.95, .93, .84], TONGUE = [.95, .22, .32], DARK = [.09, .01, .02], sin = Math.sin, cos = Math.cos, abs = Math.abs, L = (a, b, k) => a + (b - a) * k;
+const ball = (b, x, y, z, rx, ry, rz, c, n = 1) => b.geom(new THREE.IcosahedronGeometry(1, n).scale(rx, ry, rz).translate(x, y, z), null, c);
+export function addFace(r, part, { y, z, ex, ey, ez, lips, neck }) {
+  part(r.head, 0, 0, 0, b => b.cyl(0, -.1, 0, .06, .068, .24, 9, neck));
+  r.mouth = part(r.head, 0, y, z, b => { ball(b, 0, 0, 0, .052, .042, .012, DARK, 2); b.geom(new THREE.TorusGeometry(.05, .011, 6, 16).scale(1, .82, 1), null, lips); for (let i = 0; i < 6; i++) b.box((i - 2.5) * .0145, .024 - abs(i - 2.5) * .003, .012, .0125, .019, .008, 0, TEETH); for (let i = 0; i < 5; i++) b.box((i - 2) * .0145, -.026 + abs(i - 2) * .003, .011, .0115, .014, .008, 0, TEETH); });
+  r.tongue = part(r.head, 0, y - .006, z + .004, b => { b.box(0, 0, .045, .05, .015, .1, 0, TONGUE); b.box(0, .007, .045, .005, .002, .09, 0, [.6, .1, .18]); }); r.tongue.f = part(r.tongue, 0, 0, .09, b => { b.box(0, 0, .035, .048, .014, .08, 0, TONGUE); ball(b, 0, 0, .075, .024, .0075, .028, TONGUE); b.box(0, .007, .03, .005, .002, .06, 0, [.6, .1, .18]); });
+  const eye = s => part(r.head, s * ex, ey, ez, b => { ball(b, 0, 0, 0, .024, .02, .016, [.96, .96, .92], 2); ball(b, 0, 0, .0135, .0105, .012, .006, [.04, .025, .025]); }); r.eR = eye(-1); r.eL = eye(1);
+  r.mouth.scale.setScalar(.01); r.tongue.scale.setScalar(.01);
+}
+// s.say: moving the mouth in earnest. s.gurn: pulling faces, number s.mug
+export function moveFace(r, s) {
+  const say = s.say || 0, gurn = s.gurn || 0, on = Math.min(1, say + gurn); if (on < .01) { if (r.fon) { r.fon = 0; r.mouth.scale.setScalar(.01); r.tongue.scale.setScalar(.01); r.head.position.y = .72; for (const e of [r.eR, r.eL]) { e.scale.setScalar(1); e.rotation.set(0, 0, 0); } } return; }
+  const t = r.ft = (r.ft || 0) + s.dt, q = Math.min(1, s.dt * 13), o = r.fs ||= { open: 0, w: 1, len: 0, ty: 0, tx: 0, cross: 0, big: 1, up: 0, tilt: 0, turn: 0, neck: 0 }; r.fon = 1;
+  let open = .2 + .85 * abs(sin(t * 11) * sin(t * 3.7 + 1)), w = .95 + sin(t * 5.3) * .25, len = 0, ty = 0, tx = .2, cross = 0, big = 1, up = 0, tilt = 0, turn = 0, neck = 0;
+  if (gurn > say) switch (s.mug % 7) {
+    case 0: open = .75; w = 1.65; big = 1.5; tilt = .3 * sin(t * 2.2); neck = .05; break; // all the teeth at once
+    case 1: open = .8; len = 1.5; ty = sin(t * 19) * .6; tx = .15; cross = .55; big = 1.25; break; // tongue out, cross-eyed
+    case 2: open = .85; w = 1.2; len = 1.25; ty = sin(t * 5) * 1.15; tx = cos(t * 5) * .8; up = sin(t * 5) * .5; turn = sin(t * 5) * .15; break; // licking the air in circles
+    case 3: open = .35 + .3 * sin(t * 9); w = 1 + .45 * sin(t * 4.5); tilt = sin(t * 4.5) * .2; big = .75; break; // chewing something that is not there
+    case 4: open = 1.7; w = .95; big = 1.7; neck = .13; turn = sin(t * 26) * .09; break; // a scream without sound
+    case 5: open = .7; w = 1.25; len = 1.9; tx = .95 + sin(t * 3) * .15; ty = sin(t * 3) * .35; up = .5; tilt = -.35; break; // the tongue simply hangs there
+    default: open = .7; w = 1.5; len = abs(sin(t * 7)) * 1.4; tx = .1; big = 1.3; cross = -.4; neck = .1 * abs(sin(t * 7)); // lizard
+  } else if (sin(t * 1.3 + 2) > .8) { len = .8 * abs(sin(t * 15)); open = Math.max(open, .55); }
+  for (const [k, v] of Object.entries({ open, w, len, ty, tx, cross, big, up, tilt, turn, neck })) o[k] = L(o[k], v, k === 'open' || k === 'len' ? Math.min(1, q * 1.6) : q);
+  const a = Math.min(1, on * 1.3), show = Math.max(.01, Math.min(1, o.open * 3) * a); r.mouth.scale.set(Math.max(.01, o.w * show), Math.max(.01, o.open * a), show); const l = o.len * a * 1.25; r.tongue.scale.set(Math.max(.01, Math.min(1, l * 3)), Math.max(.01, Math.min(1, l * 3)), Math.max(.01, l)); r.tongue.rotation.set(o.tx * .45, o.ty * .5, 0); r.tongue.f.rotation.set(o.tx * .8, o.ty * .8, 0);
+  const e = 1 + (o.big - 1) * a; r.eR.scale.setScalar(e); r.eL.scale.setScalar(e); r.eR.rotation.set(-o.up * a, o.cross * a, 0); r.eL.rotation.set(o.up * a * (s.mug % 2 ? 1 : -1), -o.cross * a, 0); r.head.position.y = .72 + o.neck * a; r.head.rotation.z += o.tilt * a * .5; r.head.rotation.y += o.turn * a;
+}
