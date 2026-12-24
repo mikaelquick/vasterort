@@ -5,7 +5,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 - **Spela:** https://mikaelquick.github.io/vasterort/ eller bygg själv och öppna `dist/index.html` (en enda fil, kräver inget nät). Kräver tangentbord och helst mus.
 - **Utveckla:** `npm install`, sedan `npm run dev` → http://localhost:5174. `npm run build` skriver `dist/index.html`.
 - **Publicera:** `npm run deploy` bygger och lägger upp spelet på GitHub Pages.
-- **Testa:** kör `fetch('/check.js').then(r => r.text()).then(eval)` i konsolen på dev-servern. Det spelar igenom alla uppdrag och kontrollerar att allt går att nå. `/check2.js` testar smygande, butikerna, laddning och att döda förblir döda (rensar sparfilen på dev-servern), `/check3.js` testar portarna och de små butikerna, `/check4.js` testar tunnelbanestationen, `/check5.js` testar bossarna, smygattacken, lockbetena och zombietyperna, `/check6.js` testar trappan vid Fontänen, folket i butikerna, uniformerna och apoteket, `/check7.js` testar löparen, vakten, måsarna och skott som träffar egna, `/check8.js` testar slide, vapenhjulet, omladdning, kvinnorna, gester och målmarkörer, `/check9.js` testar slowmotion, butiksmenyn med bilder, skuggorna i fönstren, ruinerna och auran, och `/perf.js` och `/perf2.js` mäter bildrutor längs Pajalagatan och nere i tunnelbanan.
+- **Testa:** kör `fetch('/check.js').then(r => r.text()).then(eval)` i konsolen på dev-servern. Det spelar igenom alla uppdrag och kontrollerar att allt går att nå. `/check2.js` testar smygande, butikerna, laddning och att döda förblir döda (rensar sparfilen på dev-servern), `/check3.js` testar portarna och de små butikerna, `/check4.js` testar tunnelbanestationen, `/check5.js` testar bossarna, smygattacken, lockbetena och zombietyperna, `/check6.js` testar trappan vid Fontänen, folket i butikerna, uniformerna och apoteket, `/check7.js` testar löparen, vakten, måsarna och skott som träffar egna, `/check8.js` testar slide, vapenhjulet, omladdning, kvinnorna, gester och målmarkörer, `/check9.js` testar slowmotion, butiksmenyn med bilder, skuggorna i fönstren, ruinerna och auran, `/check10.js` testar polisbossen, k-pisten, kottarna, surströmmingen och vapnen på kartan, `/check11.js` testar språnget bakåt, och `/perf.js` och `/perf2.js` mäter bildrutor längs Pajalagatan och nere i tunnelbanan.
 
 | Fil | Innehåll |
 | --- | --- |
@@ -22,6 +22,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/faces.js` | Munnar, tänder, tungor och ögon, och grimaserna i samtalen |
 | `src/ruins.js` | Efter bomben: raserade höghus, bråte, eldar, rök och avspärrningen runt kartan |
 | `src/shades.js` | Skuggfigurerna i upplysta fönster |
+| `src/specials.js` | Vapnen som bossarna lämnar efter sig, polisbilen |
 | `src/aura.js` | Skenet kring kvinnorna tills man har pratat med dem |
 | `src/women.js` | Kvinnorna vid sparplatserna: Gunilla, Amina, Marisol, Britt-Marie och Ebele |
 | `src/wheel.js` | Vapenhjulet (håll in Tab), med bilder tagna av spelets egna modeller |

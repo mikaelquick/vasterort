@@ -1,0 +1,13 @@
+// In-page check of the leap: space when somebody strikes and the gun is loaded.
+(() => {
+  const G = __blod, P = G.P, o = {}; G.manual = true; while (G.mode === 'talk') G.ui.key('Escape'); const run = (s, f) => { for (let i = 0; i < s * 60; i++) { if (f && f(i / 60) === false) return i / 60; G.step(1 / 60); } return s; }, X = -190, Z = 150;
+  const go = (kind, d, q = {}) => { G.begin(false); P.p.set(X, 0, Z); P.v.set(0, 0, 0); P.inv = 0; P.yaw = 0; P.pitch = 0; P.a = Math.PI; G.keys = {}; G.rmb = G.lmb = G.aimT = false; G.S.q.shotgun = G.S.q.smg = 1; G.S.clip = 6; G.S.ammo = 0; G.equip('revolver'); G.stream(true); for (const e of G.enemies) if (e.st !== 'dead') e.p.set(9000, 0, 9000); const e = G.spawn(kind, X, Z - d, { raw: 1 }); e.a = 0; e.st = 'chase'; e.see = true; e.cd = 0; Object.assign(G.S, q); return e; };
+  const until = (e, st) => run(4, () => { e.see = true; return e.st !== st; }), space = () => { G.press('roll'); return P.leap > 0 ? 'leap' : P.roll > 0 ? 'roll' : 'none'; };
+  // the real thing: jump, shoot in the air, land unhurt
+  { const e = go('gast', 1.5); until(e, 'wind'); run(.2); const hp = P.hp, z0 = P.p.z, t0 = G.stats.time, how = space(); let hop = 0, shots = 0; const t = run(4, () => { hop = Math.max(hop, P.hop || 0); if (P.leap > .15) { const c = G.S.clip; G.press('attack'); shots += c - G.S.clip; } return P.leap > 0; }); o.leap = [how, 'real ' + t.toFixed(2), 'world ' + (G.stats.time - t0).toFixed(2), 'back ' + (P.p.z - z0).toFixed(1), 'high ' + hop.toFixed(2), 'shots ' + shots, 'enemy ' + e.st + ' ' + e.hp.toFixed(1), 'hp ' + hp + '>' + P.hp]; run(1); o.after = [P.leap, P.hop, G.aiming, (G.sm || 0).toFixed(2), P.r.root.position.y.toFixed(2)]; }
+  // otherwise a plain roll
+  { let e = go('gast', 1.5); until(e, 'wind'); G.S.clip = 0; o.empty = space(); e = go('gast', 1.5); G.equip('bat'); until(e, 'wind'); o.bat = space(); e = go('gast', 12); e.st = 'idle'; run(.1); o.nobody = space(); e = go('gast', 1.5); until(e, 'wind'); P.rel = 1; P.relT = 1.3; o.reloading = space(); e = go('skytt', 8); until(e, 'wind'); o.rifle = space(); }
+  o.kinds = ['hund', 'lopare', 'jatte', 'polis', 'ra', 'chef', 'blind'].map(k => { const e = go(k, k === 'hund' || k === 'lopare' ? 2.2 : k === 'polis' || k === 'jatte' ? 8 : 1.8); const t = until(e, 'wind'); if (e.rush) until(e, 'rush'); const how = space(), hp = P.hp; run(4, () => P.leap > 0); return k + ' ' + how + ' hp ' + hp + '>' + P.hp; });
+  { const e = go('gast', 1.5, { mclip: 24 }); G.equip('smg'); until(e, 'wind'); space(); G.lmb = true; run(4, () => P.leap > 0); G.lmb = false; o.smg = ['left ' + G.S.mclip, e.st]; }
+  localStorage.clear(); return JSON.stringify(o);
+})()
