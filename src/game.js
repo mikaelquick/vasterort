@@ -24,7 +24,7 @@ import { themes } from './areas.js';
 
 const $V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, R = Math.random, TAU = Math.PI * 2;
 const angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
-export const G = { mode: 'title', t: 0, keys: {}, set: { sens: 1, px: 900, vol: .8 }, stats: { kills: 0, deaths: 0, time: 0 } };
+export const G = { mode: 'title', t: 0, keys: {}, set: { sens: 1, px: 900, vol: .8, lum: 1.2 }, stats: { kills: 0, deaths: 0, time: 0 } };
 const FRESH = () => ({ q: {}, hpMax: 12, kr: 0, ammo: 0, clip: 6, shells: 0, sclip: 2, korv: 1, totem: 0, relics: {}, dead: {}, cans: 2, bangs: 3, boom: 1, mclip: 24, kotteN: 3, surN: 3 });
 const HEMI = 2.7; let moon, S = G.S = FRESH(), scene, cam, ren, comp, fin, W, sky, sun, hemi, lights = [], P, enemies = [], shots = [], picks = [], chests = [], targets = [], inter = [], boss = null, parts, fx = [], gateSeg, gateMesh, hitstop = 0, shake = 0, danger = 0;
 
@@ -32,13 +32,13 @@ export function init(canvas) {
   ren = G.ren = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }); ren.toneMapping = THREE.NoToneMapping; ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFShadowMap;
   scene = G.scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(FOG.getHex(), .0075); cam = G.cam = new THREE.PerspectiveCamera(62, 1, .1, 900);
   hemi = new THREE.HemisphereLight(0x7f9ed8, 0x4a4460, HEMI); scene.add(hemi); moon = new THREE.DirectionalLight(0x7fc4cf, 1.25); moon.position.set(42, 42, -80); scene.add(moon); sun = new THREE.DirectionalLight(0xffa486, 2.7); sun.castShadow = true; sun.shadow.mapSize.set(1536, 1536); Object.assign(sun.shadow.camera, { left: -46, right: 46, top: 46, bottom: -46, near: 1, far: 240 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .06; scene.add(sun, sun.target);
-  for (let i = 0; i < 8; i++) { const l = new THREE.PointLight(0xffffff, 0, 17, 1.7); scene.add(l); lights.push(l); } G.muzzle = new THREE.PointLight(0xffc060, 0, 18, 1.6); scene.add(G.muzzle);
+  for (let i = 0; i < 5; i++) { const l = new THREE.PointLight(0xffffff, 0, 17, 1.7); scene.add(l); lights.push(l); } G.muzzle = new THREE.PointLight(0xffc060, 0, 18, 1.6); scene.add(G.muzzle);
   sky = G.sky = buildSky(scene); const out = new THREE.Group(); scene.add(out); W = G.W = buildWorld(out);
   // One picture, one pass: the scene with smooth edges, and then only the ink around things. No glow, blur or film over it: what is drawn is what you see
   const rt = new THREE.WebGLRenderTarget(4, 4, { samples: 4, format: THREE.RGBFormat, type: THREE.UnsignedInt101111Type, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) }), scr = new THREE.Scene(), eye = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  fin = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { tDiffuse: { value: rt.texture }, tDepth: { value: rt.depthTexture }, uT: { value: 0 }, res: { value: $V() }, hurt: { value: 0 }, low: { value: 0 }, sneak: { value: 0 }, slow: { value: 0 }, gold: { value: 0 }, expo: { value: 1 } }, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u; uniform sampler2D tDiffuse; uniform highp sampler2D tDepth; uniform float uT,hurt,low,sneak,slow,gold,expo; uniform vec3 res;
+  fin = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false, uniforms: { tDiffuse: { value: rt.texture }, tDepth: { value: rt.depthTexture }, uT: { value: 0 }, res: { value: $V() }, hurt: { value: 0 }, low: { value: 0 }, sneak: { value: 0 }, slow: { value: 0 }, gold: { value: 0 }, expo: { value: 1 }, lum: { value: 1.2 } }, vertexShader: 'varying vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u; uniform sampler2D tDiffuse; uniform highp sampler2D tDepth; uniform float uT,hurt,low,sneak,slow,gold,expo,lum; uniform vec3 res;
     void main(){ vec3 c=texture2D(tDiffuse,u).rgb*expo; vec2 q=u-.5; float v=dot(q,q);
-      c=mix(c,.72+.28*(1.-exp((.72-c)/.5)),step(.72,c)); c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(.41667))-.055,step(.0031308,c)); // bright things level out softly
+      c=mix(c,.72+.28*(1.-exp((.72-c)/.5)),step(.72,c)); c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(.41667))-.055,step(.0031308,c)); c=pow(c,vec3(1./lum)); // bright things level out softly
       float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.12-.3*slow*(1.-gold)); c=mix(c,vec3(l)*vec3(1.22,1.02,.62)+vec3(.05,.03,0.),gold*.38);
       // ink: where the nearer thing ends. Depth is flat over any plane, so floors and walls stay clean
       vec2 o=max(1.,res.y/800.)/res.xy; float d=texture2D(tDepth,u).r, d1=texture2D(tDepth,u+vec2(o.x,0.)).r, d2=texture2D(tDepth,u-vec2(o.x,0.)).r, d3=texture2D(tDepth,u+vec2(0.,o.y)).r, d4=texture2D(tDepth,u-vec2(0.,o.y)).r, near=max(1.-d,1e-6), e=max((d1+d2-2.*d)*step(min(d1,d2)-d,.1*near),(d3+d4-2.*d)*step(min(d3,d4)-d,.1*near))/near;
@@ -55,7 +55,7 @@ function warm() {
   cam.position.copy(P.p).y += 2; comp.render(.016); for (const o of off) o.frustumCulled = true; for (const o of hid) o.visible = false; for (const e of figs) drop_(e); dropPeople(); scene.remove(T);
 }
 // if the computer cannot keep up, the picture gets a little coarser instead of jerky. dt is the real time between two pictures
-let slowN = 0, paceN = 0; export function pace(dt) { if (dt > .2) { slowN = paceN = 0; return; } if (dt > .021) slowN++; if (++paceN < 90) return; const px = Math.min(G.set.px, G.cap || 9999); if (slowN > 40 && px > 540) { G.cap = px > 900 ? 900 : px > 720 ? 720 : 540; resize(); } slowN = paceN = 0; }
+let slowN = 0, paceN = 0; export function pace(dt) { if (dt > .2) { slowN = paceN = 0; return; } if (dt > .021) slowN++; if (++paceN < 90) return; const px = Math.min(G.set.px, G.cap || 9999); if (slowN > 14 && px > 540) { G.cap = px > 900 ? 900 : px > 720 ? 720 : 540; resize(); } slowN = paceN = 0; }
 export function resize() { const w = innerWidth, h = innerHeight, s = Math.max(1, h / Math.min(G.set.px, G.cap || 9999)), a = Math.round(w / s), b = Math.round(h / s); ren.setPixelRatio(1); ren.setSize(a, b, false); comp.setSize(a, b); cam.aspect = w / h; cam.updateProjectionMatrix(); fin.uniforms.res.value.set(a, b, 0); ui.resize(w, h); }
 
 // ------------------------------------------------------------------ effects
@@ -485,7 +485,7 @@ export function step(dt) {
   G.sm = clamp((G.sm || 0) + dt * (G.mode === 'play' && (P.slide > 0 || (P.leap > 0 && P.how !== 'step')) ? P.leap > 0 ? 14 : 8 : -4), 0, 1); const sm = G.sm * G.sm * (3 - 2 * G.sm), pd = dt * lerp(1, .6, sm); dt *= lerp(1, .28, sm); audio.rate = lerp(1, .5, sm);
   if (G.mode === 'play' || G.mode === 'end') { G.stats.time += dt; updPlayer(pd); updEnemies(dt); updShots(dt); updCans(dt); updLures(dt); updPicks(dt); if (boss?.wait && !P.dead && arrival()) arrive(); } talkCam(dt); ambience(dt);
 }
-export function render(dt) { const u = fin.uniforms; u.uT.value = G.t % 100; u.hurt.value = P.hurt; u.slow.value = G.sm || 0; u.expo.value = 1.06 + 1.15 * Math.min(1, (G.ind || 0) * 1.4) * (1 - .55 * (G.bo || 0)) + .8 * (G.rm || 0); u.gold.value = P.gold ? P.gold * P.gold : 0; u.low.value = G.mode === 'play' && P.hp <= 4 ? 1 : 0; u.sneak.value = lerp(u.sneak.value, P.hid ? 1.6 : P.crouch ? 1 : 0, Math.min(1, dt * 8)); comp.render(dt); }
+export function render(dt) { const u = fin.uniforms; u.uT.value = G.t % 100; u.hurt.value = P.hurt; u.slow.value = G.sm || 0; u.expo.value = 1.06 + 1.15 * Math.min(1, (G.ind || 0) * 1.4) * (1 - .55 * (G.bo || 0)) + .8 * (G.rm || 0); u.lum.value = G.set.lum; u.gold.value = P.gold ? P.gold * P.gold : 0; u.low.value = G.mode === 'play' && P.hp <= 4 ? 1 : 0; u.sneak.value = lerp(u.sneak.value, P.hid ? 1.6 : P.crouch ? 1 : 0, Math.min(1, dt * 8)); comp.render(dt); }
 G.boxes = () => S.boom - placed();
 export { picks, pickMesh, scene, P, W, inter, enemies, burst, muffle, outer, hurtE, noise, spawn, drop, drop_, ui };
 Object.assign(G, { film, skipFilm, announce, pic, arms, GUN, SLOTS, burstSpecial, arc, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, openGate, walk: isFree2, step, render, enemies, inter, targets, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });

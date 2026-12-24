@@ -4,7 +4,7 @@ export const FOG = new THREE.Color('#2c2a4e');
 export function buildSky(scene) {
   const u = { uT: { value: 0 }, dawn: { value: 0 }, rage: { value: 0 }, fog: { value: FOG } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 20), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: u,
-    vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    vertexShader: 'varying vec3 d; void main(){ d=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z=gl_Position.w*.999999; }',
     fragmentShader: `varying vec3 d; uniform float uT,dawn,rage; uniform vec3 fog;
     float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
     float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*n(p);p=p*2.03+1.7;a*=.5;}return s;}
@@ -23,12 +23,12 @@ export function buildSky(scene) {
       vec4 bm=bomb(v); c=mix(c,mix(bm.rgb,fog,smoothstep(.12,-.02,y)),bm.a*(1.-dawn*.6));
       float st=step(.9988,h(floor(v.xz/(y+.45)*330.))); c+=st*smoothstep(.2,.6,y)*.5*(1.-cl)*(1.-dawn)*(1.-bm.a);
       gl_FragColor=vec4(c,1.); }` }));
-  sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+  sky.renderOrder = 5; /* last, so that it is only worked out where it is seen */ sky.frustumCulled = false; scene.add(sky);
   // far silhouettes: pines, slab blocks and tower blocks
   const W = 2048, H = 128, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
   g.fillStyle = '#fff'; let hh = 40; for (let x = 0; x < W; x += 5) { hh = Math.max(26, Math.min(50, hh + (r() - .5) * 5)); g.fillRect(x, H - hh, 5, hh); if (r() < .8) { const k = 8 + r() * 14; g.beginPath(); g.moveTo(x - 4, H - hh + 3); g.lineTo(x + 2, H - hh - k); g.lineTo(x + 8, H - hh + 3); g.fill(); } }
   for (let i = 0; i < 9; i++) { const x = r() * W, w = 60 + r() * 90, k = 62 + r() * 30; g.fillRect(x, H - k, w, k); for (let j = 0, q = r() < .5; j < w * .55; j += 5) g.clearRect(q ? x + j : x + w - j - 5, 0, 6, H - k + (w * .55 - j) * .75 + r() * 7); } for (let i = 0; i < 26; i++) g.fillRect(r() * W, H - 62 - r() * 24, 12 + r() * 6, 90);
   const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.repeat.x = 2;
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(400, 400, 62, 48, 1, true), new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, color: 0x16152c, fog: false, side: THREE.BackSide })); m.position.y = 16; m.renderOrder = -9; m.material.depthWrite = false; scene.add(m);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(400, 400, 62, 48, 1, true), new THREE.MeshBasicMaterial({ map: t, alphaTest: .5, color: 0x16152c, fog: false, side: THREE.BackSide })); m.position.y = 16; m.renderOrder = 6; m.material.depthWrite = false; scene.add(m);
   return { u, sky, far: m };
 }

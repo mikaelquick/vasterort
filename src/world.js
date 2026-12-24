@@ -79,6 +79,12 @@ class Batch {
   }
   box(x, y, z, w, h, d, ry = 0, col, uv = 1, rx = 0, rz = 0) { this.geom(new THREE.BoxGeometry(w, h, d), mat4(x, y, z, rx, ry, rz), col, uv); }
   cyl(x, y, z, r0, r1, h, n = 7, col, rx = 0, ry = 0, rz = 0) { this.geom(new THREE.CylinderGeometry(r0, r1, h, n), mat4(x, y, z, rx, ry, rz), col, 1); }
+  // the same thing cut into squares, so that what is behind you, and what throws no shadow here, is never sent to the graphics card
+  tiles(mat, shadow = true, size = 160) {
+    if (this.p.length < 60000) return [this.mesh(mat, shadow)]; // small things are cheaper in one go
+    const T = new Map(); for (let i = 0; i < this.p.length; i += 9) { const k = Math.floor((this.p[i] + this.p[i + 3] + this.p[i + 6]) / 3 / size) * 1000 + Math.floor((this.p[i + 2] + this.p[i + 5] + this.p[i + 8]) / 3 / size); (T.get(k) || T.set(k, []).get(k)).push(i / 9); }
+    return [...T.values()].map(l => { const b = new Batch(); for (const t of l) { for (const [a, n] of [[this.p, b.p], [this.n, b.n], [this.c, b.c]]) for (let q = t * 9; q < t * 9 + 9; q++) n.push(a[q]); for (let q = t * 6; q < t * 6 + 6; q++) b.u.push(this.u[q]); } return b.mesh(mat, shadow); });
+  }
   mesh(mat, shadow = true) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
     const m = new THREE.Mesh(g, mat); m.castShadow = shadow; m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
@@ -299,7 +305,7 @@ export function buildWorld(scene) {
   { const list = []; for (let i = 0; i < 60000 && list.length < 11000; i++) { const x = BOUNDS.x0 - 20 + r() * 520, z = BOUNDS.z0 - 20 + r() * 534, q = g.getImageData(px(x), px(z), 1, 1).data; if (q[0] > 200 && q[2] < 40 && !inBuilding(x, z)) list.push([x, z]); }
     const geo = new THREE.BufferGeometry(), v = [], c = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, w = .05, h = .45 + (i % 3) * .16, dx = Math.cos(a) * .14, dz = Math.sin(a) * .14; v.push(dx - w, 0, dz, dx + w, 0, dz, dx * 2.4, h, dz * 2.4); c.push(.13, .22, .12, .13, .22, .12, .5, .75, .38); } geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
     const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: 2 }), tU = { value: 0 }; mt.onBeforeCompile = s => { s.uniforms.uT = tU; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x += sin(uT*2.+instanceMatrix[3].x*.4+instanceMatrix[3].z*.3)*.16*position.y;'); }; W.update.push((dt) => tU.value += dt);
-    const m = new THREE.InstancedMesh(geo, mt, list.length); list.forEach((p, i) => { m.setMatrixAt(i, mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1)); m.setColorAt(i, new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)); }); m.receiveShadow = true; scene.add(m); }
+    const T = {}; for (const p of list) { const q = [mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1), new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)]; (T[Math.floor(p[0] / 130) + ',' + Math.floor(p[1] / 130)] ||= []).push(q); } for (const l of Object.values(T)) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach(([a, c], i) => { m.setMatrixAt(i, a); m.setColorAt(i, c); }); m.receiveShadow = true; scene.add(m); } }
 
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
@@ -308,7 +314,7 @@ export function buildWorld(scene) {
   buildPaving(W, scene, (x, z) => g.getImageData(px(x), px(z), 1, 1).data, { isFree, BOUNDS });
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), soffit: L(TX.concrete, { color: 0xb4d8ca, emissive: 0x14201c, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
-  for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)]; const m = b.mesh(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning'); if (k === 'awning') m.renderOrder = 3; scene.add(m); }
+  for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)]; for (const m of b.tiles(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }
 
   storeCollision(W); W.out = scene;
   // seen through the doors until the interior has been loaded

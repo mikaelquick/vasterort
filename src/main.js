@@ -16,7 +16,11 @@ addEventListener('mouseup', e => { if (e.button === 0) G.lmb = false; if (e.butt
 addEventListener('mousemove', e => { if (Math.abs(e.movementX) < 400) { if (document.pointerLockElement) ui.aim(e.movementX); } if (Math.abs(e.movementX) < 400) look(e.movementX, e.movementY); });
 let had = false; document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === cv; if (had && !l && G.mode === 'play') pause(true); had = l; });
 $('#new').onclick = () => begin(false); $('#cont').onclick = () => begin(true); $('#resume').onclick = () => pause(false); $('#roam').onclick = () => { $('#end').classList.remove('on'); G.mode = 'play'; lock(); }; $('#tototem').onclick = () => { G.toTotem(); pause(false); };
-$('#vol').oninput = e => { G.set.vol = +e.target.value; setVolume(G.set.vol); }; $('#sens').oninput = e => G.set.sens = +e.target.value; $('#pix').onchange = e => { G.set.px = +e.target.value; G.cap = 0; resize(); };
+// what you choose here stays on this computer, apart from the saved game: one screen is darker than another
+const SET = 'vasterort-val', keep = () => { try { localStorage.setItem(SET, JSON.stringify(G.set)); } catch { } }, show = () => { $('#vol').value = G.set.vol; $('#sens').value = G.set.sens; $('#pix').value = G.set.px; for (const q of document.querySelectorAll('.lum')) q.value = G.set.lum; };
+try { const d = JSON.parse(localStorage.getItem(SET)); for (const k in d) if (k in G.set && Number.isFinite(d[k])) G.set[k] = d[k]; } catch { } show();
+for (const q of document.querySelectorAll('.lum')) q.oninput = e => { G.set.lum = +e.target.value; show(); keep(); };
+$('#vol').oninput = e => { G.set.vol = +e.target.value; setVolume(G.set.vol); keep(); }; $('#sens').oninput = e => { G.set.sens = +e.target.value; keep(); }; $('#pix').onchange = e => { G.set.px = +e.target.value; G.cap = 0; resize(); keep(); };
 async function boot() {
   await Promise.all(['60px Spartan', '60px Yellowtail', '20px Barlow'].map(f => document.fonts.load(f, 'ABCÅÄÖåäö'))).catch(() => { }); await new Promise(r => setTimeout(r, 30));
   ui.init(); try { init(cv); } catch (err) { console.error(err); $('#load').textContent = 'Spelet kunde inte starta. Det behöver WebGL 2: prova en aktuell version av Chrome, Safari eller Firefox.'; return; } ui.pictures(); $('#load').remove(); performance.mark('ready'); if (G.hasSave()) { $('#cont').hidden = false; } $('#title').classList.add('on');

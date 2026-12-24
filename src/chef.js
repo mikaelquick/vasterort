@@ -37,5 +37,5 @@ export function nav(e, g) {
 }
 export function updChef(lights) {
   if (!e) return; if (e.st === 'dead') return; const on = cone.visible = !e.frozen && e.r.root.visible; if (!on) return; const s = Math.sin(e.a), c = Math.cos(e.a); cone.position.set(e.p.x + s * .5, e.p.y + 1.45, e.p.z + c * .5); cone.rotation.set(0, e.a, 0); cone.visible = true; const dx = G.cam.position.x - e.p.x, dz = G.cam.position.z - e.p.z, dc = Math.hypot(dx, dz) || 1, into = Math.max(0, (dx * s + dz * c) / dc - .75) * 4; cone.material.opacity = (.08 + Math.random() * .015) * (dc < 13 ? 1 - .93 * Math.min(1, into) : 1); // seen from inside it would only be a white fog
-  const f = rayWalls(e.p.x, Y + .6, e.p.z, e.p.x + s * 9, Y + .6, e.p.z + c * 9) * 9, l = lights[7]; l.position.set(e.p.x + s * Math.min(4, f * .7), e.p.y + 1.6, e.p.z + c * Math.min(4, f * .7)); l.color.setHex(0xfff0cc); l.intensity = G.mode === 'film' ? 2.2 : 13; cone.scale.set(Math.min(1, f / 9), Math.min(1, f / 9), Math.min(1, f / 9 + .05));
+  const f = rayWalls(e.p.x, Y + .6, e.p.z, e.p.x + s * 9, Y + .6, e.p.z + c * 9) * 9, l = lights[4]; l.position.set(e.p.x + s * Math.min(4, f * .7), e.p.y + 1.6, e.p.z + c * Math.min(4, f * .7)); l.color.setHex(0xfff0cc); l.intensity = G.mode === 'film' ? 2.2 : 13; cone.scale.set(Math.min(1, f / 9), Math.min(1, f / 9), Math.min(1, f / 9 + .05));
 }
