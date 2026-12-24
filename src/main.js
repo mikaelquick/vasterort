@@ -1,24 +1,25 @@
-import { G, init, press, look, resize } from './game.js';
+import { G, init, press, look, resize, pace } from './game.js';
 import { ui } from './ui.js';
+import { wordy } from './icons.js';
 import { endWheel, pickWheel } from './wheel.js';
 import { start as startAudio, setVolume, sfx } from './audio.js';
 const $ = s => document.querySelector(s), cv = $('#view');
 const lock = () => { try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { }); } catch { } };
 function pause(on) { if (on && G.mode === 'play') { G.mode = 'pause'; G.keys = {}; G.rmb = false; $('#pause').classList.add('on'); document.exitPointerLock?.(); } else if (!on && G.mode === 'pause') { G.mode = 'play'; $('#pause').classList.remove('on'); lock(); } }
-function begin(c) { $('#title').classList.remove('on'); $('#end').classList.remove('on'); G.begin(c); setVolume(G.set.vol); lock(); if (!c) setTimeout(() => ui.toast('WASD gå · klicka för att slå · Esc visar allt', 5), 3600); }
+function begin(c) { $('#title').classList.remove('on'); $('#end').classList.remove('on'); G.begin(c); setVolume(G.set.vol); lock(); if (!c) setTimeout(() => ui.toast('k:W k:A k:S k:D = run', 5), 3600); }
 const MAPK = { Space: 'roll', KeyE: 'use', KeyC: 'crouch', KeyR: 'reload', KeyQ: 'aimtoggle', KeyX: 'swap', KeyF: 'heal', KeyG: 'pick can', KeyH: 'pick bang', KeyB: 'pick box', KeyJ: 'attack' };
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey && e.code !== 'ControlLeft') return; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && G.mode !== 'title' && G.mode !== 'pause') e.preventDefault(); if (e.repeat) return; if (ui.key(e.code)) return; if (/^Digit[1-9]$/.test(e.code) && pickWheel(+e.code.slice(5) - 1)) return; if (e.code === 'KeyM' || (e.code === 'Escape' && G.mode === 'map')) return ui.map(); if (e.code === 'Escape' || e.code === 'KeyP') return pause(G.mode === 'play'); G.keys[e.code] = true; if (MAPK[e.code]) press(MAPK[e.code]); });
 addEventListener('keyup', e => { if (e.code === 'Tab' && G.keys.Tab && !endWheel()) press('lock'); G.keys[e.code] = false; }); addEventListener('blur', () => { G.keys = {}; G.rmb = G.lmb = false; });
-let drag = null; cv.addEventListener('mousedown', e => { if (G.mode === 'talk') return ui.click(); if (G.mode !== 'play') return; const L = document.pointerLockElement === cv; if (!L) { lock(); drag = [e.clientX, e.clientY]; } if (e.button === 0) { G.lmb = true; press('attack'); } if (e.button === 2) G.rmb = true; if (e.button === 1) { e.preventDefault(); press('lock'); } });
+let drag = null; cv.addEventListener('mousedown', e => { if (G.mode === 'talk') return ui.click(); if (G.mode === 'film') return G.skipFilm(); if (G.mode !== 'play') return; const L = document.pointerLockElement === cv; if (!L) { lock(); drag = [e.clientX, e.clientY]; } if (e.button === 0) { G.lmb = true; press('attack'); } if (e.button === 2) G.rmb = true; if (e.button === 1) { e.preventDefault(); press('lock'); } });
 addEventListener('mouseup', e => { if (e.button === 0) G.lmb = false; if (e.button === 2) G.rmb = false; drag = null; }); cv.addEventListener('contextmenu', e => e.preventDefault()); $('#talk').addEventListener('mousedown', e => { if (!e.target.closest('button')) ui.click(); });
 // Without pointer lock (e.g. inside a sandboxed frame) the view follows the plain mouse movement.
 addEventListener('mousemove', e => { if (Math.abs(e.movementX) < 400) { if (document.pointerLockElement) ui.aim(e.movementX); } if (Math.abs(e.movementX) < 400) look(e.movementX, e.movementY); });
 let had = false; document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === cv; if (had && !l && G.mode === 'play') pause(true); had = l; });
 $('#new').onclick = () => begin(false); $('#cont').onclick = () => begin(true); $('#resume').onclick = () => pause(false); $('#roam').onclick = () => { $('#end').classList.remove('on'); G.mode = 'play'; lock(); }; $('#tototem').onclick = () => { G.toTotem(); pause(false); };
-$('#vol').oninput = e => { G.set.vol = +e.target.value; setVolume(G.set.vol); }; $('#sens').oninput = e => G.set.sens = +e.target.value; $('#pix').onchange = e => { G.set.px = +e.target.value; resize(); };
+$('#vol').oninput = e => { G.set.vol = +e.target.value; setVolume(G.set.vol); }; $('#sens').oninput = e => G.set.sens = +e.target.value; $('#pix').onchange = e => { G.set.px = +e.target.value; G.cap = 0; resize(); };
 async function boot() {
   await Promise.all(['60px Spartan', '60px Yellowtail', '20px Barlow'].map(f => document.fonts.load(f, 'ABCÅÄÖåäö'))).catch(() => { }); await new Promise(r => setTimeout(r, 30));
-  ui.init(); try { init(cv); } catch (err) { console.error(err); $('#load').textContent = 'Spelet kunde inte starta. Det behöver WebGL 2: prova en aktuell version av Chrome, Safari eller Firefox.'; return; } $('#load').remove(); if (G.hasSave()) { $('#cont').hidden = false; } $('#title').classList.add('on');
-  let last = performance.now(); const loop = t => { requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; if (G.manual) return; if (G.mode !== 'pause') G.step(dt); G.render(dt); ui.draw(dt); G.fps = G.fps ? G.fps * .95 + .05 / Math.max(.001, dt) : 60; }; requestAnimationFrame(loop); window.__blod = G; G.ui = ui;
+  ui.init(); try { init(cv); } catch (err) { console.error(err); $('#load').textContent = 'Spelet kunde inte starta. Det behöver WebGL 2: prova en aktuell version av Chrome, Safari eller Firefox.'; return; } ui.pictures(); $('#load').remove(); performance.mark('ready'); if (G.hasSave()) { $('#cont').hidden = false; } $('#title').classList.add('on');
+  let last = performance.now(); const loop = t => { requestAnimationFrame(loop); const real = (t - last) / 1000, dt = Math.min(.05, real); last = t; if (G.manual) return; if (G.mode === 'play') pace(real); if (G.mode !== 'pause') G.step(dt); G.render(dt); ui.draw(dt); G.fps = G.fps ? G.fps * .95 + .05 / Math.max(.001, dt) : 60; }; requestAnimationFrame(loop); window.__blod = G; G.ui = ui; G.wordy = wordy;
 }
 boot();

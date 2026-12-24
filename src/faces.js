@@ -15,15 +15,16 @@ export function moveFace(r, s) {
   const t = r.ft = (r.ft || 0) + s.dt, q = Math.min(1, s.dt * 13), o = r.fs ||= { open: 0, w: 1, len: 0, ty: 0, tx: 0, cross: 0, big: 1, up: 0, tilt: 0, turn: 0, neck: 0 }; r.fon = 1;
   let open = .2 + .85 * abs(sin(t * 11) * sin(t * 3.7 + 1)), w = .95 + sin(t * 5.3) * .25, len = 0, ty = 0, tx = .2, cross = 0, big = 1, up = 0, tilt = 0, turn = 0, neck = 0;
   if (s.eat) { if (s.eat < .52) { open = 1.7; w = 1.2; len = s.eat > .2 ? .7 : 0; ty = 0; tx = .25; big = 1.5; } else { open = .3 + .45 * abs(sin(t * 16)); w = 1.1 + .35 * sin(t * 16); tx = 0; big = s.eat > .74 ? 1.45 : .8; } } // wide open, then chewing
-  else if (gurn > say) switch (s.mug % 7) {
+  else if (gurn > say) { // mostly a short, busy tongue; only now and then does it come all the way out
+    const far = s.long || sin(t * .43 + (s.mug || 0) * 1.7) > .9 ? 1 : 0; switch (s.mug % 7) {
     case 0: open = .75; w = 1.65; big = 1.5; tilt = .3 * sin(t * 2.2); neck = .05; break; // all the teeth at once
-    case 1: open = .8; len = 1.5; ty = sin(t * 19) * .6; tx = .15; cross = .55; big = 1.25; break; // tongue out, cross-eyed
-    case 2: open = .85; w = 1.2; len = 1.25; ty = sin(t * 5) * 1.15; tx = cos(t * 5) * .8; up = sin(t * 5) * .5; turn = sin(t * 5) * .15; break; // licking the air in circles
+    case 1: open = .8; len = far ? 1.3 : .5 + .15 * sin(t * 9); ty = sin(t * 14) * .6; tx = .15 + .3 * sin(t * 7); cross = .55; big = 1.25; break; // tongue out, cross-eyed
+    case 2: open = .85; w = 1.2; len = far ? 1.1 : .5; ty = sin(t * 5) * 1.25; tx = cos(t * 5) * 1.1; up = sin(t * 5) * .5; turn = sin(t * 5) * .15; break; // licking round the lips
     case 3: open = .35 + .3 * sin(t * 9); w = 1 + .45 * sin(t * 4.5); tilt = sin(t * 4.5) * .2; big = .75; break; // chewing something that is not there
     case 4: open = 1.7; w = .95; big = 1.7; neck = .13; turn = sin(t * 26) * .09; break; // a scream without sound
-    case 5: open = .7; w = 1.25; len = 1.9; tx = .95 + sin(t * 3) * .15; ty = sin(t * 3) * .35; up = .5; tilt = -.35; break; // the tongue simply hangs there
-    default: open = .7; w = 1.5; len = abs(sin(t * 7)) * 1.4; tx = .1; big = 1.3; cross = -.4; neck = .1 * abs(sin(t * 7)); // lizard
-  } else if (sin(t * 1.3 + 2) > .8) { len = .8 * abs(sin(t * 15)); open = Math.max(open, .55); }
+    case 5: open = .7; w = 1.25; len = s.long ? 1.9 : far ? 1.4 : .45 + .2 * abs(sin(t * 8)); tx = s.long || far ? .95 + sin(t * 3) * .15 : .5 * sin(t * 8); ty = sin(t * (s.long || far ? 3 : 6)) * .45; up = .5; tilt = -.35; break; // babbling with the tongue; sometimes it simply hangs there
+    default: open = .7; w = 1.5; len = abs(sin(t * 7)) * (far ? 1.2 : .55); tx = .1; big = 1.3; cross = -.4; neck = .1 * abs(sin(t * 7)); // lizard
+  } } else { const lift = sin(t * 11) * sin(t * 3.7 + 1); len = .18 + .3 * abs(lift); tx = -.5 * lift + .1; ty = sin(t * 6.1) * .45; } // talking: the tongue works along with the words, up against the teeth and down again
   for (const [k, v] of Object.entries({ open, w, len, ty, tx, cross, big, up, tilt, turn, neck })) o[k] = L(o[k], v, k === 'open' || k === 'len' ? Math.min(1, q * 1.6) : q);
   const a = Math.min(1, on * 1.3), show = Math.max(.01, Math.min(1, o.open * 3) * a); r.mouth.scale.set(Math.max(.01, o.w * show), Math.max(.01, o.open * a), show); const l = Math.min(.7, o.len * .5) * a; r.tongue.scale.set(Math.max(.01, Math.min(1, l * 3)), Math.max(.01, Math.min(1, l * 3)), Math.max(.01, l)); r.tongue.rotation.set(o.tx * .45, o.ty * .5, 0); r.tongue.f.rotation.set(o.tx * .8, o.ty * .8, 0);
   const e = 1 + (o.big - 1) * a; r.eR.scale.setScalar(e); r.eL.scale.setScalar(e); r.eR.rotation.set(-o.up * a, o.cross * a, 0); r.eL.rotation.set(o.up * a * (s.mug % 2 ? 1 : -1), -o.cross * a, 0); r.head.position.y = .72 + o.neck * a; r.head.rotation.z += o.tilt * a * .5; r.head.rotation.y += o.turn * a;

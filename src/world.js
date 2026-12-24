@@ -177,8 +177,8 @@ export function buildWorld(scene) {
       .replace('#include <map_fragment>', `
       vec3 s = texture2D(tS, vW/${G.toFixed(1)}+.5).rgb; float n = nn(vW*.9)*.5+nn(vW*2.7)*.3+nn(vW*.13)*.5;
       vec3 a = texture2D(map, vW/5.).rgb, gr = texture2D(tG, vW/4.).rgb, co = texture2D(tC, vW/3.2).rgb, du = texture2D(tD, vW/4.5).rgb;
-      vec3 c = mix(du*.8, a, smoothstep(.45,.55,s.g)); c = mix(c, co, smoothstep(.4,.6,s.b)); c = mix(c, gr, smoothstep(.35,.65,s.r + (n-.65)*.5));
-      c = mix(c, du, smoothstep(.78,1.05,n)*.65*(1.-.5*s.b)); c *= .72+.45*nn(vW*.05+7.);
+      vec3 c = mix(du*.8, a, smoothstep(.45,.55,s.g)); c = mix(c, co, smoothstep(.4,.6,s.b)); c = mix(c, gr, smoothstep(.47,.53,s.r + (n-.65)*.5));
+      c = mix(c, du, smoothstep(.8,.86,n)*(1.-.5*s.b)); c *= .86+.3*nn(vW*.05+7.);
       diffuseColor.rgb *= c;`);
   };
   { const sh = new THREE.Shape([[-340, -340], [340, -340], [340, 340], [-340, 340]].map(p => new THREE.Vector2(...p)));
@@ -298,7 +298,7 @@ export function buildWorld(scene) {
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
   buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
   // ---- materials for all batches
-  const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), soffit: L(TX.concrete, { color: 0xb4d8ca, emissive: 0x14201c, side: 2 }), leaves: L(TX.noise, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.noise, { color: 0x4a3a30 }), needles: L(TX.noise, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
+  const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), soffit: L(TX.concrete, { color: 0xb4d8ca, emissive: 0x14201c, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
   for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)]; const m = b.mesh(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning'); if (k === 'awning') m.renderOrder = 3; scene.add(m); }
 
   storeCollision(W); W.out = scene;

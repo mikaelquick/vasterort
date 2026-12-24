@@ -5,13 +5,14 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 - **Spela:** https://mikaelquick.github.io/vasterort/ eller bygg själv och öppna `dist/index.html` (en enda fil, kräver inget nät). Kräver tangentbord och helst mus.
 - **Utveckla:** `npm install`, sedan `npm run dev` → http://localhost:5174. `npm run build` skriver `dist/index.html`.
 - **Publicera:** `npm run deploy` bygger och lägger upp spelet på GitHub Pages.
-- **Testa:** kör `fetch('/check.js').then(r => r.text()).then(eval)` i konsolen på dev-servern. Det spelar igenom alla uppdrag och kontrollerar att allt går att nå. `/check2.js` testar smygande, butikerna, laddning och att döda förblir döda (rensar sparfilen på dev-servern), `/check3.js` testar portarna och de små butikerna, `/check4.js` testar tunnelbanestationen, `/check5.js` testar bossarna, smygattacken, lockbetena och zombietyperna, `/check6.js` testar trappan vid Fontänen, folket i butikerna, uniformerna och apoteket, `/check7.js` testar löparen, vakten, måsarna och skott som träffar egna, `/check8.js` testar slide, vapenhjulet, omladdning, kvinnorna, gester och målmarkörer, `/check9.js` testar slowmotion, butiksmenyn med bilder, skuggorna i fönstren, ruinerna och auran, `/check10.js` testar polisbossen, k-pisten, kottarna, surströmmingen och vapnen på kartan, `/check11.js` testar språnget bakåt, hoppet undan kulor, volten och snurren förbi bossar, och `/perf.js` och `/perf2.js` mäter bildrutor längs Pajalagatan och nere i tunnelbanan.
+- **Testa:** kör `fetch('/check.js').then(r => r.text()).then(eval)` i konsolen på dev-servern. Det spelar igenom alla uppdrag och kontrollerar att allt går att nå. `/check2.js` testar smygande, butikerna, laddning och att döda förblir döda (rensar sparfilen på dev-servern), `/check3.js` testar portarna och de små butikerna, `/check4.js` testar tunnelbanestationen, `/check5.js` testar bossarna, smygattacken, lockbetena och zombietyperna, `/check6.js` testar trappan vid Fontänen, folket i butikerna, uniformerna och apoteket, `/check7.js` testar löparen, vakten, måsarna och skott som träffar egna, `/check8.js` testar slide, vapenhjulet, omladdning, kvinnorna, gester och målmarkörer, `/check9.js` testar slowmotion, butiksmenyn med bilder, skuggorna i fönstren, ruinerna och auran, `/check10.js` testar polisbossen, k-pisten, kottarna, surströmmingen och vapnen på kartan, `/check11.js` testar språnget bakåt, hoppet undan kulor, volten och snurren förbi bossar, `/check12.js` testar pillren, `/check13.js` testar duckningen och de trötta bossarna, `/check14.js` testar varelserna i skyltfönstren, `/check15.js` testar bildspråket, bossfilmerna och områdena, `/run.js` kör flera av dem i rad, och `/perf.js` och `/perf2.js` mäter bildrutor längs Pajalagatan och nere i tunnelbanan.
 
 | Fil | Innehåll |
 | --- | --- |
 | `src/world.js` | Byggnader, mark, skyltar, rekvisita och kollision |
 | `src/game.js` | Spelare, fiender, boss, uppdrag, kamera |
-| `src/characters.js`, `textures.js`, `sky.js`, `audio.js`, `ui.js` | Figurer, texturer, himmel, ljud, gränssnitt |
+| `src/textures.js` | Allt tecknat: väggar, fönster, stenar och löv ritas med penna när spelet startar |
+| `src/characters.js`, `sky.js`, `audio.js`, `ui.js` | Figurer, texturer, himmel, ljud, gränssnitt |
 | `src/store.js` | Entréhallen med Hemköp och Coop en trappa ner: ritas bara när man är nära |
 | `src/rooms.js` | Portar och små butiker att gömma sig i |
 | `src/metro.js` | Tunnelbanestationen: genomgången till bussarna, spärrarna, trapporna och perrongerna |
@@ -19,6 +20,10 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/chef.js`, `src/platform.js` | Bossarna: butikschefen i mörkret på Coop, och Stinsen och tåget på perrongen |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
+| `src/icons.js` | Bildspråket: allt som sägs och visas är bilder i stället för ord |
+| `src/film.js` | Bossarnas entréer: tre korta serierutor, går att hoppa över |
+| `src/areas.js` | Områdena: torget, affären, stationen, polisen och skogen, med egna fiender |
+| `src/drawn.js` | Tecknade detaljer i ansiktena: ärr, rynkor, tänder och hårstrån |
 | `src/faces.js` | Munnar, tänder, tungor och ögon, och grimaserna i samtalen |
 | `src/ruins.js` | Efter bomben: raserade höghus, bråte, eldar, rök och avspärrningen runt kartan |
 | `src/shades.js` | Skuggfigurerna i upplysta fönster |

@@ -10,7 +10,7 @@ export const WOMEN = {
 // by save point; the two on the square share the first
 export const HOSTS = [
   { who: 'GUNILLA', name: 'Gunilla', skin: 'gunilla' },
-  { who: 'MARISOL', name: 'Marisol', skin: 'marisol', label: 'Prata med Marisol', tips: ['”Tips: löpare blir snabbt trötta. Spring ifrån dem!”', '”Tips: håll in Tab för att byta vapen.”', '”Tips: spring och tryck C, så glider du.”', '”Tips: tryck mellanslag precis när någon slår.”'] },
-  { who: 'BRITT-MARIE', name: 'Britt-Marie', skin: 'brittmarie', label: 'Prata med Britt-Marie', tips: ['”Tips: den stora vakten rusar rakt fram. Kliv åt sidan!”', '”Tips: göm dig i en butik om många jagar dig.”', '”Tips: piller ger dig liv. Tryck F.”'] },
-  { who: 'EBELE', name: 'Ebele', skin: 'ebele', label: 'Prata med Ebele', tips: ['”Tips: vapen laddas själva när du slåss med träet.”', '”Tips: måsar snor dina piller. Skjut dem!”', '”Tips: smyg bakom en zombie och tryck E.”'] }
+  { who: 'MARISOL', name: 'Marisol', skin: 'marisol', label: 'Prata med Marisol', tips: ['f.lopare run = drop', 'k:Tab = revolver bat bang', 'run + k:C = slide', 'f.gast hit ! k:Space = ok'] },
+  { who: 'BRITT-MARIE', name: 'Britt-Marie', skin: 'brittmarie', label: 'Prata med Britt-Marie', tips: ['f.jatte arrow ! roll', 'f.gast f.gast f.gast arrow door', 'k:F = korv heart'] },
+  { who: 'EBELE', name: 'Ebele', skin: 'ebele', label: 'Prata med Ebele', tips: ['bat = revolver load', 'f.mas korv ! revolver', 'sneak f.gast k:E = skull'] }
 ];

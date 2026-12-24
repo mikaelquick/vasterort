@@ -1,6 +1,7 @@
 // Vällingby station: T-banehuset between the centre and the buses, barriers in the middle, a stair down to each side platform.
 // Local axes after OpenStreetMap: t runs from the centre towards Johannelund (0 = top of the stairs), s across the tracks.
 import * as THREE from 'three';
+import { sketch } from './textures.js';
 import { signTexture } from './textures.js';
 import { tiles } from './store.js';
 const k = Math.hypot(.7056, .7085);
@@ -70,6 +71,6 @@ export function buildMetro(W, scene, Batch, addSeg, addCircle, bark, sign) {
   // a green car that never left
   for (const t of [64, 81.4]) { bx(t, -3.55, 1.8, 17, 2.4, 2.6, [.1, .34, .2]); bx(t, -2.25, 1.8, 16.6, .3, 2.2, [.4, .42, .42]); bx(t, -4.95, 1.8, 15, .5, 2.2, dark); for (const s of [.47, 3.13]) { bx(t, -4.45, s, 17, .12, .04, [.8, .7, .3]); for (let i = -3; i <= 3; i++) { const d = i % 2 !== 0; bx(t + i * 2.3, d ? -3.55 : -3.1, s, d ? 1.3 : 1.6, d ? 2 : .9, .05, d ? [.16, .42, .26] : (i + t | 0) % 3 ? [.05, .07, .08] : [.9, .8, .45], !d && !((i + t | 0) % 3) ? G : S); } } solid(t - 8.5, .5, t + 8.5, 3.1, -7, -1.6); }
   for (let t = 16; t < L; t += 11) { const [x, z] = P(t, t % 2 ? 6 : -6); W.lamps.push({ x, y: -1.75, z, c: t < O ? 0xe4f0ff : 0xffc080, i: 11, lum: .8, f: t, flick: t % 3 === 0 }); }
-  const M = (o = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o }); scene.add(S.mesh(M({ side: 2 })), F.mesh(M({ map: tiles([176, 176, 172], 'rgba(70,70,70,.5)', 4, 12) })), G.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }), false)); const c = C.mesh(M({ transparent: true, opacity: .3, depthWrite: false }), false); c.renderOrder = 4; scene.add(c);
+  const M = (o = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o }); scene.add(S.mesh(M({ side: 2, map: sketch() })), F.mesh(M({ map: tiles([176, 176, 172], 'rgba(70,70,70,.5)', 4, 12) })), G.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }), false)); const c = C.mesh(M({ transparent: true, opacity: .3, depthWrite: false }), false); c.renderOrder = 4; scene.add(c);
 }
 export const metroSpots = [[18, 6], [27, 5], [36, -6], [45, 6.5], [54, -6], [62, 6], [71, -6.5], [84, 6], [95, -5.5], [104, 6], [124, 6], [132, -6]];

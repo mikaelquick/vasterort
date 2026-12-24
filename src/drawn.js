@@ -1,0 +1,33 @@
+// Faces as if drawn with a pen: brows, wrinkles, teeth, scars with stitches and a few wisps of hair. All of it is geometry in the head itself and costs nothing extra to draw.
+import * as THREE from 'three';
+const INK = [.045, .028, .04], DARK = [.02, .01, .015], TOOTH = [.78, .74, .58], mul = (c, k) => c.map(v => v * k), hash = o => { let h = 7; for (const k of Object.values(o.col)) for (const q of k) h = (h * 31 + q.charCodeAt(0)) >>> 0; return h; };
+// a line of the pen from a to b on the face; z(x, y) is how far out the skin is there
+const line = (b, z, ax, ay, bx, by, w = .006, c = INK) => { const x = (ax + bx) / 2, y = (ay + by) / 2, l = Math.hypot(bx - ax, by - ay); b.box(x, y, z(x, y), w, l, .008, Math.atan2(x, .16) * .7, c, 1, 0, -Math.atan2(bx - ax, by - ay)); };
+const scar = (b, z, ax, ay, bx, by, n, c) => { line(b, z, ax, ay, bx, by, .009, c); const l = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / l * .015, ny = (bx - ax) / l * .015; for (let i = 1; i <= n; i++) { const k = i / (n + 1), x = ax + (bx - ax) * k, y = ay + (by - ay) * k; line(b, z, x - nx, y - ny, x + nx, y + ny, .005); } };
+export function deadHead(b, o, C) {
+  const h = hash(o), s0 = h & 1 ? 1 : -1, shade = mul(C.skin, .62), ball = (x, y, z, rx, ry, rz, c, n = 1) => b.geom(new THREE.IcosahedronGeometry(1, n).scale(rx, ry, rz).translate(x, y, z), null, c);
+  const wedge = (y0, y1, w0, w1, z0, z1, c, back = .1) => { const g = new THREE.BoxGeometry(1, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const up = p.getY(i) > 0, f = p.getZ(i) > 0, w = up ? w1 : w0; p.setXYZ(i, Math.sign(p.getX(i)) * w * (f ? .43 : .5), up ? y1 : y0, f ? up ? z1 : z0 : -back); } g.computeVertexNormals(); b.geom(g, null, c); };
+  ball(0, .19, -.005, .131, .125, .142, C.skin, 2); wedge(.055, .23, .215, .268, .128, .137, C.skin); wedge(-.045, .06, .135, .2, .112, .126, C.skin, .05); // the skull, the face, the jaw
+  for (const s of [-1, 1]) { ball(s * .06, .158, .121, .04, .036, .022, DARK); ball(s * .094, .098, .103, .034, .022, .036, C.skin); b.box(s * .061, .204, .138, .085, .024, .03, 0, shade, 1, .1, s * (.16 + (h >> 3 & 3) * .07)); ball(s * .134, .135, -.01, .016, .034, .024, shade); } // sockets, cheekbones, angry brows, ears
+  b.geom(new THREE.ConeGeometry(.02, .045, 3).rotateY(.5).scale(1, 1, .4).translate(0, .098, .137), null, DARK); b.box(0, .016, .124, .118, .05, .02, 0, DARK); // no nose, and a grin
+  for (let i = 0; i < 6; i++) if ((h >> i & 7) !== 3) { b.box((i - 2.5) * .0185, .031, .134, .0155, .02, .01, 0, TOOTH); if ((h >> i & 3) !== 1) b.box((i - 2.5) * .0175, .004, .133, .0145, .017, .01, 0, mul(TOOTH, .85)); }
+  const z = (x, y) => (y > .06 ? .1375 : .118) - Math.max(0, Math.abs(x) - .085) * .5;
+  for (const s of [-1, 1]) { line(b, z, s * .035, .118, s * .085, .112, .005); line(b, z, s * .04, .106, s * .074, .099, .005); line(b, z, s * .036, .078, s * .066, .035, .006); for (let i = 0; i < 3; i++) b.box(s * .117, .085 - i * .017, .03, .012, .005, .07 - i * .012, 0, INK, 1, .35); } // bags under the eyes, a line down the cheek, hatching in its shadow
+  for (let i = 0; i < 2 + (h >> 5 & 1); i++) line(b, z, -.045 + i * .012, .226 + i * .012, .045 - i * .008, .229 + i * .012, .005);
+  if (h % 3) scar(b, z, s0 * .098, .222, s0 * .03, .085, 4, [.3, .05, .06]); else scar(b, z, s0 * .02, .066, s0 * .094, .1, 3, [.3, .05, .06]);
+  if (!o.mane && !o.lang && !o.sjal && !o.antlers) for (let i = 0; i < 9; i++) { const a = i * 2.4 + h % 7, d = o.hat ? .125 : .06 + (i % 3) * .035, y = o.hat ? .2 : .3 - (i % 3) * .03; b.box(Math.cos(a) * d, y, -Math.abs(Math.sin(a)) * d, .008, .09 + (i % 4) * .025, .008, 0, C.hair, .4, Math.sin(a) * -.5, -Math.cos(a) * (o.hat ? 2.6 : .7)); } // what is left of the hair
+}
+// the living: a pen goes over them too, more gently
+export function liveHead(b, o, C) {
+  const h = hash(o), s0 = h & 2 ? 1 : -1, round = o.rund || o.fyll, soft = mul(C.skin, .5), z = round ? (x, y) => .013 + .135 * Math.sqrt(Math.max(.05, 1 - (x / .13) ** 2 - ((y - .12) / .16) ** 2)) : () => .1265;
+  for (const s of [-1, 1]) { line(b, z, s * .034, .116, s * .068, .114, .004, soft); line(b, z, s * .034, .082, s * .05, .055, .005, soft); }
+  if (o.rund) { scar(b, z, .062, .2, .082, .092, 3, [.5, .16, .15]); for (let i = 0; i < 26; i++) { const a = -1.15 + (i % 13) / 12 * 2.3, y = .012 - Math.cos(a) * .028 + (i > 12 ? .014 : 0), x = Math.sin(a) * .086; b.box(x, y + .02, z(x, y + .02) - .001, .0045, .0065, .006, 0, mul(C.hair, 1.6)); } line(b, z, -.03, .222, .026, .224, .004, soft); return; } // our man: a scar over the eye and three days without a razor
+  if (h % 3 === 0) b.geom(new THREE.IcosahedronGeometry(.006, 0).translate(s0 * .045, .066, z(.045, .066) + .002), null, INK); else if (h % 3 === 1) for (let i = 0; i < 8; i++) { const x = (i % 2 ? 1 : -1) * (.035 + (i % 4) * .013), y = .1 + (i % 3) * .009; b.box(x, y, z(x, y), .005, .005, .005, 0, mul(C.skin, .55)); } else scar(b, z, s0 * .072, .1, s0 * .05, .066, 2, [.5, .18, .16]);
+  if (o.fyll) line(b, z, -.026, .215, .03, .217, .004, soft); if (!o.sjal && !o.hat) for (let i = 0; i < 5; i++) { const s = i % 2 ? 1 : -1; b.box(s * (.05 + i * .017), .27 - i * .014, .1 - i * .012, .007, .075, .007, 0, mul(C.hair, .75), .4, -.5, s * (.5 + i * .16)); }
+}
+// a stag's skull: a long muzzle that narrows, nostrils, a crack and bare teeth
+export function deerSnout(b, C) {
+  const g = new THREE.CylinderGeometry(.036, .088, .3, 8, 2).rotateX(Math.PI / 2).scale(1, .8, 1).translate(0, .065, .245); g.computeVertexNormals(); b.geom(g, null, C.skin); b.geom(new THREE.IcosahedronGeometry(1, 1).scale(.04, .032, .03).translate(0, .063, .39), null, mul(C.skin, .8));
+  for (const s of [-1, 1]) { b.geom(new THREE.IcosahedronGeometry(1, 1).scale(.011, .017, .02).translate(s * .024, .08, .398), null, DARK); b.box(s * .05, .038, .27, .008, .008, .22, -s * .16, INK); for (let i = 0; i < 5; i++) b.box(s * (.062 - i * .0065), .022, .19 + i * .038, .012, .026, .016, 0, TOOTH); b.box(s * .034, .112, .22, .006, .008, .13, s * .12, INK); }
+  b.box(.006, .118, .19, .006, .01, .1, .3, INK, 1, .2); b.box(-.004, .108, .26, .006, .01, .06, -.4, INK, 1, .2);
+}

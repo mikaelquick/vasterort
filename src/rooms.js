@@ -1,6 +1,7 @@
 // Small places to slip into when hunted: stairwells ("portar") in the blocks of flats and the front room of real shops.
 // Local axes: u along the wall from the middle of the door, v into the building.
 import * as THREE from 'three';
+import { sketch } from './textures.js';
 import { SHOPS } from './logos.js';
 import { rng } from './textures.js';
 import { METRO } from './metro.js';
@@ -58,7 +59,7 @@ export function buildRooms(W, scene, Batch, addSeg, sign) {
     // the door: always blocks the dead until it has been smashed
     R.seg = addSeg(...P(-R.dw / 2, .02), ...P(R.dw / 2, .02), -.3, DOOR_H); R.seg.door = R.seg.port = true; R.leaf = [-1, 1].map(k => { const g = new THREE.Group(), m = new THREE.Mesh(geo[R.kind], doorM), [x, z] = P(k * R.dw / 2, .02); g.position.set(x, 0, z); g.rotation.y = ang; m.scale.x = -k; m.renderOrder = 4; g.add(m); scene.add(g); return { g, m, k }; });
   }
-  const M = new THREE.MeshLambertMaterial({ vertexColors: true }); W.lit = { value: .32 }; const lit = new THREE.MeshLambertMaterial({ vertexColors: true }); lit.onBeforeCompile = s => { s.uniforms.uLit = W.lit; s.fragmentShader = 'uniform float uLit;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * vec3(1., .92, .78) * uLit;'); }; const pane = GL.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .15, depthWrite: false }), false); pane.renderOrder = 4; scene.add(S.mesh(M), SH.mesh(lit), pane, G.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }), false));
+  const M = new THREE.MeshLambertMaterial({ vertexColors: true, map: sketch() }); W.lit = { value: .32 }; const lit = new THREE.MeshLambertMaterial({ vertexColors: true, map: sketch() }); lit.onBeforeCompile = s => { s.uniforms.uLit = W.lit; s.fragmentShader = 'uniform float uLit;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vColor.rgb * vec3(1., .92, .78) * uLit;'); }; const pane = GL.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .15, depthWrite: false }), false); pane.renderOrder = 4; scene.add(S.mesh(M), SH.mesh(lit), pane, G.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }), false));
 }
 export function moveRooms(dt, p, lock) { for (const R of ROOMS) { const d = Math.hypot(R.x - p.x, R.z - p.z), on = d < 62; for (const l of R.leaf) l.g.visible = on; if (d > 75 && R.broken) mend(R); if (!on) continue; const o = R.broken || (d < 1.35 && !lock) ? 1 : 0, was = R.open; R.open += Math.max(-dt * 3.4, Math.min(dt * 5, o - R.open)); R.shake = Math.max(0, R.shake - dt * 2.5); for (const l of R.leaf) l.m.rotation.y = l.k * R.open * 1.45 + Math.sin(R.shake * 60) * R.shake * .06; if ((was === 0 && R.open > 0) || (was > 0 && R.open === 0)) R.click = true; } }
 export function mend(R) { R.broken = false; R.hp = 7; R.seg.on = true; }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { addSeg, rayWalls, Batch } from './world.js';
 import { storeWorld, storeLocal, DEEP } from './store.js';
 import { sfx } from './audio.js';
+import { announce } from './film.js';
 import { G, scene, P, W, enemies, spawn, burst, drop, drop_, ui } from './game.js';
 const US = [61, 65, 69, 73, 77], VS = [14.5, 27.2, 40.5], N = US.flatMap(u => VS.map(v => [u, v])), Y = DEEP + .6; let e = null, seg, grille, cone, light, stage = 0;
 export const chef = () => e;
@@ -19,11 +20,11 @@ export function buildChef() {
 export function blackout(on) {
   if (!!G.blackout === on) return; G.blackout = on; G.relight = 1; const done = new Set(); G.shop3d.traverse(o => { const m = o.material; if (!m || done.has(m)) return; done.add(m); if (m.isMeshBasicMaterial) { m.userData.c ||= m.color.clone(); m.color.copy(m.userData.c).multiplyScalar(on ? .07 : 1); } else if (m.emissiveMap) { m.userData.e ??= m.emissiveIntensity; m.emissiveIntensity = m.userData.e * (on ? .06 : 1); } });
 }
-function start() { sfx('pa'); blackout(true); seg.on = grille.visible = true; stage = 0; const [x, z] = storeWorld(77, 14.5); e = spawn('chef', x, z, { raw: 1, zone: 'coop' }); e.t = .5; ui.toast('”Butiken stänger nu.”', 4); setTimeout(() => sfx('door'), 700); }
+function start() { sfx('pa'); blackout(true); seg.on = grille.visible = true; stage = 0; const [x, z] = storeWorld(77, 14.5); e = spawn('chef', x, z, { raw: 1, zone: 'coop' }); e.t = .5; e.a = Math.atan2(P.p.x - x, P.p.z - z); announce(e); cone.visible = false; setTimeout(() => sfx('door'), 700); }
 export function endChef() { if (e && enemies.includes(e) && e.st !== 'dead') drop_(e); e = null; if (seg) seg.on = grille.visible = cone.visible = false; blackout(false); }
 // each time he has lost a third of his health he disappears into the dark
 export function chefHurt() { const n = e.hp < e.max / 3 ? 2 : e.hp < e.max * 2 / 3 ? 1 : 0; if (n <= stage) return; stage = n; burst(e.p.clone().setY(e.p.y + 1), 40, '#50545c', 5, .22, 3, 1.4, 1); sfx('roar'); const l = storeLocal(P.p.x, P.p.z), far = [...N].sort((a, b) => man(b, l) - man(a, l))[Math.random() * 3 | 0], [x, z] = storeWorld(...far); e.p.x = x; e.p.z = z; e.st = 'idle'; e.det = e.srch = 0; e.go = null; e.last = null; e.t = .4; e.sp += .5; e.see = false; }
-export function chefDead() { G.S.q.chef = 1; const p = e.p.clone(); e = null; seg.on = grille.visible = cone.visible = false; blackout(false); sfx('secret'); for (let i = 0; i < 40; i++) drop('kr', p); G.S.hpMax += 2; P.hp = G.S.hpMax; ui.title('DAGSKASSAN', '+1 hjärta', 3); G.save(); }
+export function chefDead() { G.S.q.chef = 1; const p = e.p.clone(); e = null; seg.on = grille.visible = cone.visible = false; blackout(false); sfx('secret'); for (let i = 0; i < 40; i++) drop('kr', p); G.S.hpMax += 2; P.hp = G.S.hpMax; ui.title('kr kr kr heart +1', '', 3); G.save(); }
 // patrol: from crossing to crossing, leaning towards where you are
 export function patrol(e) { const a = storeLocal(e.p.x, e.p.z), l = storeLocal(P.p.x, P.p.z), i = N.reduce((b, n, j) => man(n, a) < man(N[b], a) ? j : b, 0), [u, v] = [i / 3 | 0, i % 3], c = [[u + 1, v], [u - 1, v], [u, v + 1], [u, v - 1]].filter(q => q[0] >= 0 && q[0] < 5 && q[1] >= 0 && q[1] < 3).map(q => q[0] * 3 + q[1]).filter(j => j !== e.prev); c.sort((a, b) => man(N[a], l) - man(N[b], l)); e.prev = i; const [x, z] = storeWorld(...N[Math.random() < .55 ? c[0] : c[Math.random() * c.length | 0]]); return new THREE.Vector3(x, 0, z); }
 // a way around the shelves and the tills: shortest path over crossings that see each other with room to spare
@@ -35,6 +36,6 @@ export function nav(e, g) {
   const to = M.map(n => wide(n, b) ? Math.hypot(n[0] - b[0], n[1] - b[1]) : see(n, b) ? 20 : 1e6); let best = null, m = 1e9; M.forEach((n, i) => { const d = Math.hypot(n[0] - a[0], n[1] - a[1]); if (d < .7 || !see(a, n)) return; const k = d * (wide(a, n) ? 1 : 1.5) + Math.min(...to.map((q, j) => D[i][j] + q)); if (k < m) { m = k; best = n; } }); if (!best) return g; const [x, z] = storeWorld(...best); return e.nv = { x, z, n: best };
 }
 export function updChef(lights) {
-  if (!e) return; if (e.st === 'dead') return; const on = cone.visible = !e.frozen && e.r.root.visible; if (!on) return; const s = Math.sin(e.a), c = Math.cos(e.a); cone.position.set(e.p.x + s * .5, e.p.y + 1.45, e.p.z + c * .5); cone.rotation.set(0, e.a, 0); cone.material.opacity = .08 + Math.random() * .015;
-  const f = rayWalls(e.p.x, Y + .6, e.p.z, e.p.x + s * 9, Y + .6, e.p.z + c * 9) * 9, l = lights[7]; l.position.set(e.p.x + s * Math.min(4, f * .7), e.p.y + 1.6, e.p.z + c * Math.min(4, f * .7)); l.color.setHex(0xfff0cc); l.intensity = 13; cone.scale.set(Math.min(1, f / 9), Math.min(1, f / 9), Math.min(1, f / 9 + .05));
+  if (!e) return; if (e.st === 'dead') return; const on = cone.visible = !e.frozen && e.r.root.visible; if (!on) return; const s = Math.sin(e.a), c = Math.cos(e.a); cone.position.set(e.p.x + s * .5, e.p.y + 1.45, e.p.z + c * .5); cone.rotation.set(0, e.a, 0); cone.visible = true; const dx = G.cam.position.x - e.p.x, dz = G.cam.position.z - e.p.z, dc = Math.hypot(dx, dz) || 1, into = Math.max(0, (dx * s + dz * c) / dc - .75) * 4; cone.material.opacity = (.08 + Math.random() * .015) * (dc < 13 ? 1 - .93 * Math.min(1, into) : 1); // seen from inside it would only be a white fog
+  const f = rayWalls(e.p.x, Y + .6, e.p.z, e.p.x + s * 9, Y + .6, e.p.z + c * 9) * 9, l = lights[7]; l.position.set(e.p.x + s * Math.min(4, f * .7), e.p.y + 1.6, e.p.z + c * Math.min(4, f * .7)); l.color.setHex(0xfff0cc); l.intensity = G.mode === 'film' ? 2.2 : 13; cone.scale.set(Math.min(1, f / 9), Math.min(1, f / 9), Math.min(1, f / 9 + .05));
 }

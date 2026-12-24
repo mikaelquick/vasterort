@@ -1,11 +1,12 @@
 // What the big ones leave behind: the submachine gun, the cones of the Skogsrå and surströmming. And the policeman's car.
 import * as THREE from 'three';
+import { sketch } from './textures.js';
 import { Batch, addCircle, groundY, place } from './world.js';
 import { storeWorld, DEEP } from './store.js';
 import { sfx } from './audio.js';
 import { G, P, W, scene, enemies, picks, burst, hurtE, ui } from './game.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), R = Math.random, FULL = 3, REFILL = 25;
-const mats = {}, geo = {}, mesh = (k, f) => { if (!geo[k]) { const b = new Batch(); f(b); geo[k] = b; mats[k] = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x181410, flatShading: true }); } return geo[k].mesh(mats[k]); };
+const mats = {}, geo = {}, mesh = (k, f) => { if (!geo[k]) { const b = new Batch(); f(b); geo[k] = b; mats[k] = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x181410, flatShading: true, map: sketch() }); } return geo[k].mesh(mats[k]); };
 export const kotteMesh = () => mesh('kotte', b => { for (let i = 0; i < 6; i++) { const r = [.05, .085, .1, .09, .065, .03][i]; b.cyl(0, i * .045 - .12, 0, r * .55, r, .06, 7, i % 2 ? [.62, .36, .16] : [.48, .26, .11], 0, i * .5); } b.cyl(0, -.17, 0, .015, .015, .06, 5, [.3, .5, .2]); });
 export const surMesh = () => mesh('sur', b => { b.cyl(0, 0, 0, .15, .15, .1, 14, [.85, .12, .1]); b.cyl(0, .045, 0, .152, .165, .035, 14, [1.1, .85, .2]); b.cyl(0, .068, 0, .145, .152, .02, 14, [1, .95, .8]); b.cyl(0, 0, 0, .153, .153, .035, 14, [1.15, 1, .35]); });
 // ---- found on the ground, where the boss fell

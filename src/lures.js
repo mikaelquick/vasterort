@@ -1,5 +1,6 @@
 // Things that draw a crowd: firecrackers, the boombox and the alarms of parked cars.
 import * as THREE from 'three';
+import { sketch } from './textures.js';
 import { addSeg, groundY, place, Batch } from './world.js';
 import { sfx } from './audio.js';
 import { G, scene, P, enemies, burst, muffle, outer, hurtE, hurtPlayer, noise } from './game.js';
@@ -48,5 +49,5 @@ export function buildCars() {
     const C = [[-.9, -2.3], [.9, -2.3], [.9, 2.3], [-.9, 2.3]].map(p => q(...p)); C.forEach((p, j) => addSeg(...p, ...C[(j + 1) % 4], -.3, 1.35, false));
     const g = new THREE.Group(); for (const s of [-1, 1]) for (const t of [-2.29, 2.29]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.3, .16, .06), glow), [X, Z] = q(s * .62, t); m.position.set(X, .72, Z); m.rotation.y = a; g.add(m); } g.visible = false; scene.add(g); cars.push({ x, z, glow: g });
   });
-  scene.add(B.mesh(new THREE.MeshLambertMaterial({ vertexColors: true })));
+  scene.add(B.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, map: sketch() })));
 }

@@ -1,0 +1,3 @@
+// Runs checks one after another in this tab: RUN(11, 13). Answers end up in RES. Open the page as localhost, 127.0.0.1 and a.localhost to run several tabs at once: each has its own save.
+window.RES = {}; window.ERR = []; addEventListener('error', e => ERR.push(e.message)); addEventListener('unhandledrejection', e => ERR.push('' + e.reason));
+window.RUN = (...l) => { setTimeout(async () => { for (const n of l) { const t = performance.now(); try { RES['c' + n] = await (0, eval)(await (await fetch(`/check${n}.js`)).text()); } catch (e) { RES['c' + n] = 'ERR ' + e.stack.slice(0, 600); } RES['t' + n] = Math.round((performance.now() - t) / 1000); } RES.done = 1; }, 50); return l.length; };
