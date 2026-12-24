@@ -11,7 +11,7 @@ export function buildSky(scene) {
     // the cloud of the bomb, still hanging where the sun goes down
     float el(vec2 p,vec2 c,vec2 r){return 1.-length((p-c)/r);}
     vec4 bomb(vec3 v){ vec2 F=vec2(-.72,.69); float k=dot(v.xz,F); if(k<.3||v.y<-.03) return vec4(0.); vec2 p=vec2(dot(v.xz,vec2(F.y,-F.x)),v.y)/k; if(abs(p.x)>.55||p.y>.85) return vec4(0.);
-      float w=.05+.09*pow(clamp(1.-p.y/.5,0.,1.),4.), e=max(el(p,vec2(0.,.56),vec2(.33,.15)),el(p,vec2(0.,.64),vec2(.2,.13))); e=max(e,(1.-abs(p.x)/w)*step(p.y,.56)); e=max(e,el(p,vec2(0.,.33),vec2(.15,.035))); e=max(e,el(p,vec2(0.,.0),vec2(.42,.09)));
+      float w=.05+.09*pow(clamp(1.-p.y/.5,0.,1.),4.), e=max(el(p,vec2(0.,.56),vec2(.33,.15)),el(p,vec2(0.,.64),vec2(.2,.13))); e=max(e,p.y<.56?1.-abs(p.x)/w:-9.); e=max(e,el(p,vec2(0.,.33),vec2(.15,.035))); e=max(e,el(p,vec2(0.,.0),vec2(.42,.09)));
       vec2 q=p*vec2(13.,15.)+vec2(0.,-uT*.012); float a=fb(q), b=fb(q+vec2(.35,-.4)); float m=smoothstep(-.02,.16,e+(a-.42)*.6); float l=clamp(.42+(a-b)*2.6-(p.y-.5)*.9*step(.42,p.y),0.,1.);
       vec3 c=mix(vec3(.10,.045,.12),vec3(1.05,.36,.22),l*l); c+=vec3(1.1,.4,.1)*smoothstep(.12,.0,abs(p.y-.44))*smoothstep(.3,.0,abs(p.x))*a*.55; return vec4(c,m*.94); }
     void main(){ vec3 v=normalize(d); float y=v.y; vec3 sun=normalize(vec3(-.78,.09,.62)), moon=normalize(vec3(.42,.42,-.8));

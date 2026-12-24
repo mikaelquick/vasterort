@@ -23,7 +23,7 @@ export function putBox() {
 export function crackle(m) { lures.push({ kind: 'bang', m, p: m.position.clone(), t: 2.6, n: .55, hurt: new Set() }); }
 function drop(l) { scene.remove(l.m); const i = lures.indexOf(l); if (i >= 0) lures.splice(i, 1); if (l.use) G.inter.splice(G.inter.indexOf(l.use), 1); }
 function boom(l) {
-  drop(l); G.S.boom = Math.max(0, G.S.boom - 1); sfx('burst', l.p.distanceTo(P.p) * .3); burst(l.p, 40, '#ff9030', 9, .16, 7, .9, 9); burst(l.p, 24, '#30323a', 7, .12, 6, 1.2, 12); G.muzzle.position.copy(l.p); G.muzzle.intensity = 160;
+  drop(l); G.S.boom = Math.max(0, G.S.boom - 1); sfx('burst', l.p.distanceTo(P.p) * .3); burst(l.p, 40, '#ff9030', 9, .16, 7, .9, 9); burst(l.p, 24, '#30323a', 7, .12, 6, 1.2, 12); G.muzzle.position.copy(l.p); G.muzzle.intensity = 75;
   for (const e of [...enemies]) { const d = e.p.distanceTo(l.p); if (e.st !== 'dead' && d < 6) hurtE(e, 11 * (1 - d / 8), l.p, false, 'boom'); } if (P.p.distanceTo(l.p) < 3.6) hurtPlayer(3, l.p); noise(26);
 }
 export const clearLures = () => { for (const l of [...lures]) if (l.kind !== 'car') drop(l); else l.t = 0; };
@@ -32,7 +32,7 @@ export function updLures(dt) {
     l.t -= dt; l.n -= dt; const d = l.p.distanceTo(P.p);
     if (l.t < 0) { if (l.kind === 'bang') drop(l); else if (l.kind === 'car') { lures.splice(lures.indexOf(l), 1); l.car.glow.visible = false; } else l.m.scale.setScalar(1); continue; }
     if (l.kind === 'box') l.m.scale.y = 1 + Math.max(0, l.n) * .5; if (l.n > 0) continue;
-    if (l.kind === 'bang') { l.n = .1 + R() * .22; sfx('crack', d * .5); burst(l.p, 9, '#ffd060', 5, .06, 3, .3, 6); G.muzzle.position.copy(l.p).setY(l.p.y + .4); G.muzzle.intensity = 45; attract(l.p, 32); for (const e of enemies) if (e.st !== 'dead' && !e.boss && !l.hurt.has(e) && e.p.distanceTo(l.p) < 3.2) { l.hurt.add(e); e.st = 'stun'; e.t = 1.5; e.det = Math.min(e.det, .5); } }
+    if (l.kind === 'bang') { l.n = .1 + R() * .22; sfx('crack', d * .5); burst(l.p, 9, '#ffd060', 5, .06, 3, .3, 6); G.muzzle.position.copy(l.p).setY(l.p.y + .4); G.muzzle.intensity = 24; attract(l.p, 32); for (const e of enemies) if (e.st !== 'dead' && !e.boss && !l.hurt.has(e) && e.p.distanceTo(l.p) < 3.2) { l.hurt.add(e); e.st = 'stun'; e.t = 1.5; e.det = Math.min(e.det, .5); } }
     if (l.kind === 'box') { l.n = .23; sfx('beat' + l.i++ % 8, d * .8); if (l.i % 3 === 0) attract(l.p, 45); }
     if (l.kind === 'car') { l.n = .42; l.car.glow.visible = !l.car.glow.visible; if (l.car.glow.visible) sfx('horn', d * .5); attract(l.p, 42); }
   }
