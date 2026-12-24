@@ -18,12 +18,13 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/lures.js` | Smällare, bergsprängaren och billarmen som lockar till sig zombies |
 | `src/chef.js`, `src/platform.js` | Bossarna: butikschefen i mörkret på Coop, och Stinsen och tåget på perrongen |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
-| `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar korven |
+| `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
 | `src/faces.js` | Munnar, tänder, tungor och ögon, och grimaserna i samtalen |
 | `src/ruins.js` | Efter bomben: raserade höghus, bråte, eldar, rök och avspärrningen runt kartan |
 | `src/shades.js` | Skuggfigurerna i upplysta fönster |
 | `src/specials.js` | Vapnen som bossarna lämnar efter sig, polisbilen |
 | `src/aura.js` | Skenet kring kvinnorna tills man har pratat med dem |
+| `src/vitrines.js` | Varelserna som går omkring i några av skyltfönstren |
 | `src/women.js` | Kvinnorna vid sparplatserna: Gunilla, Amina, Marisol, Britt-Marie och Ebele |
 | `src/wheel.js` | Vapenhjulet (håll in Tab), med bilder tagna av spelets egna modeller |
 | `src/people.js` | De levande i butikerna: personal och kunder |

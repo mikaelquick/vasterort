@@ -6,6 +6,7 @@ import { planRooms, gapsOf, buildRooms, nearFront, ROOMS, DOOR_H } from './rooms
 import { T, trenchLocal, trenchWorld, metroY, metroGaps, metroHoles, buildMetro, METRO } from './metro.js';
 import { buildTorget, onStair, stairY, stairTaken, TRAPPAN, FONTANEN } from './torget.js';
 import { buildShades } from './shades.js';
+import { buildVitrines } from './vitrines.js';
 import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
@@ -120,7 +121,7 @@ export function buildWorld(scene) {
       gaps = gaps.length && ROOMS.some(R => R.b === b.id && R.i === i && R.logo) && b.id !== METRO ? gapsOf(b.id, i, true) : gaps;
       if (blind) { r(); face('churchbrick', a, q, 0, b.h, 0, 0, len / 3, b.h / 3, [n[0], 0, n[1]]); }
       if (shop && !blind) {
-        const c = Math.max(1, Math.round(len / 4)), o = (r() * 8 | 0) / 8; if (!gap) face('shopfront', a, q, 0, 3.8, o, 0, o + c / 8, 1, [n[0], 0, n[1]]);
+        const c = Math.max(1, Math.round(len / 4)), o = (r() * 8 | 0) / 8; if (!gap) { face('shopfront', a, q, 0, 3.8, o, 0, o + c / 8, 1, [n[0], 0, n[1]]); (W.fronts ||= []).push({ a, q, n, c, o, gaps }); }
         if (len > 7) { const d = b.s === 'tbana' ? 4 : 2.3, m = b.s === 'tbana' ? 'metal' : 'soffit'; for (const up of [1, -1]) flat(m, [[a[0], a[1]], [q[0], q[1]], [q[0] + n[0] * d, q[1] + n[1] * d], [a[0] + n[0] * d, a[1] + n[1] * d]], 3.75 + up * .06, .25, [1, 1, 1], up);
           B('concrete').box((a[0] + q[0]) / 2 + n[0] * d, 3.75, (a[1] + q[1]) / 2 + n[1] * d, len, .22, .12, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.35, .3, .28]); }
       }
@@ -295,7 +296,7 @@ export function buildWorld(scene) {
 
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
-  buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls });
+  buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), soffit: L(TX.concrete, { color: 0xb4d8ca, emissive: 0x14201c, side: 2 }), leaves: L(TX.noise, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.noise, { color: 0x4a3a30 }), needles: L(TX.noise, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
   for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)]; const m = b.mesh(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning'); if (k === 'awning') m.renderOrder = 3; scene.add(m); }

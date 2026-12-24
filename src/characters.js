@@ -201,6 +201,16 @@ function gesture(r, s) {
     default: return [-2.6 + S(t * 5) * .3, -.35 + C(t * 5) * .4, -.5, 0, -1.45, .25, -.1 + S(t * 11) * .5, 0]; // hailing a taxi while stirring soup
   }
 }
+// two bones: put the hand at T, a place in the space of the chest. w: how much of it, elbow out to the side and down
+const RD = new THREE.Vector3(), RE = new THREE.Vector3(), RQ = new THREE.Quaternion(), DOWN = new THREE.Vector3(0, -1, 0);
+function reach(u, T, side, w) {
+  const d = RD.copy(T).sub(u.position), l = Math.min(.7, Math.max(.12, d.length())), c = l / .72; d.normalize(); const e = RE.set(side * .8, -1, -.1); e.addScaledVector(d, -e.dot(d)).normalize().multiplyScalar(Math.sqrt(1 - c * c)).addScaledVector(d, c); // the elbow, one bone long
+  const low = d.multiplyScalar(l / .36).sub(e).normalize(), q = RQ.setFromUnitVectors(DOWN, e).clone(); low.applyQuaternion(q.clone().invert()); u.quaternion.slerp(q, w); u.f.quaternion.slerp(RQ.setFromUnitVectors(DOWN, low), w);
+}
+// whatever he does down there, no part of him goes through the ground
+const TIPS = [[r => r.aR.f, -.4, .05], [r => r.aL.f, -.4, .05], [r => r.lR.f, -.42, .12], [r => r.lL.f, -.42, .12], [r => r.lR, -.42, .1], [r => r.lL, -.42, .1], [r => r.head, .36, .12], [r => r.head, .05, .16], [r => r.aR, 0, .12], [r => r.aL, 0, .12], [r => r.torso, .3, .24], [r => r.torso, 0, .22]];
+function above(r, hop) { r.root.updateMatrixWorld(true); let m = 0; for (const [f, y, rad] of TIPS) m = Math.max(m, r.root.position.y - hop - RD.set(0, y, 0).applyMatrix4(f(r).matrixWorld).y + rad); r.body.position.y += m && m + .1; }
+const MOUTH = new THREE.Vector3(), POCKET = new THREE.Vector3(.3, .12, .3);
 export function animate(r, s) {
   r.dirty = true;
   const k = Math.min(1, s.dt * 14), ph = r.ph += s.dt * (3.2 + s.speed * 1.45) * (s.speed > .1 ? 1 : .35), mv = Math.min(1, s.speed / 3), sw = Math.sin(ph);
@@ -222,11 +232,22 @@ export function animate(r, s) {
   if (s.wind) { ax = L(ax, -2.9, s.wind); fx = -.5; r.torso.rotation.y = L(0, -.5, s.wind); if (s.two) { lx = L(lx, -2.7, s.wind); lz = -.3; } }
   if (s.swing) { const q = s.swing, e = 1 - (1 - q) ** 3; if (s.combo === 1) { ax = -1.5; az = L(-1.7, 1.1, e); fx = -.1; r.torso.rotation.y = L(-.8, .7, e); } else if (s.combo === 2) { ax = -1.4; az = L(1.2, -1.5, e); fx = -.1; r.torso.rotation.y = L(.8, -.7, e); } else { ax = L(-3, -.5, e); fx = L(-.6, 0, e); r.torso.rotation.x = L(-.15, .5, e); if (s.two) lx = ax; } r.aR.rotation.set(ax, 0, az); r.aR.f.rotation.x = fx; if (s.two) r.aL.rotation.set(lx, 0, -.3); }
   else { st(r.aR, ax, 0, az, s.aim && !s.rel ? 1 : k); st(r.aR.f, fx, 0, fz); } if (!(s.swing && s.two)) { st(r.aL, lx, 0, lz); st(r.aL.f, lf, 0, lfz); }
-  r.body.rotation.x = s.roll ? s.roll * 6.283 : lean; if (s.roll) r.body.position.y = .55;
+  r.body.rotation.x = s.roll ? s.roll * 6.283 : lean; if (s.roll) { // tucked up like a ball
+    const t = Math.min(1, s.roll * 7, (1 - s.roll) * 6); r.body.position.y = L(.95, .55, t); r.torso.rotation.set(L(r.torso.rotation.x, .75, t), 0, 0); r.head.rotation.set(L(r.head.rotation.x, .6, t), 0, 0); for (const l of [r.lR, r.lL]) { l.rotation.set(L(l.rotation.x, -1.9, t), 0, 0); l.f.rotation.x = L(l.f.rotation.x, 2.1, t); } if (!s.swing) for (const [a, k] of [[r.aR, 1], [r.aL, -1]]) { a.rotation.set(L(a.rotation.x, -1.1, t), 0, L(a.rotation.z, k * .15, t)); a.f.rotation.x = L(a.f.rotation.x, -1.3, t); } }
   if (r.lp > .01 && !s.roll) { const q = r.lp; r.lR.rotation.x = L(r.lR.rotation.x, -.75, q); r.lR.f.rotation.x = L(r.lR.f.rotation.x, .35, q); r.lL.rotation.x = L(r.lL.rotation.x, -.2, q); r.lL.f.rotation.x = L(r.lL.f.rotation.x, 1.3, q); r.head.rotation.x = L(r.head.rotation.x, .35, q); }
   if (s.flip && s.flip < .7) { const q = s.flip / .7, e = q * q * (3 - 2 * q), t = Math.sin(q * Math.PI); r.body.rotation.x = lean - 6.283 * e; r.lR.rotation.x = L(r.lR.rotation.x, -1.7, t); r.lL.rotation.x = L(r.lL.rotation.x, -1.5, t); r.lR.f.rotation.x = L(r.lR.f.rotation.x, 1.9, t); r.lL.f.rotation.x = L(r.lL.f.rotation.x, 1.7, t); } // heels over head
   if (dv) { const x = Math.sin(s.to), g = Math.min(1, s.dive / .75); r.body.rotation.z = -dv * x; r.body.position.y = L(.95, .3, Math.min(1, dv) * g); st(r.lR, .1, 0, -.12, .5); st(r.lL, -.35, 0, .16, .5); r.lR.f.rotation.x = .35; r.lL.f.rotation.x = .95; r.head.rotation.z = dv * x * .4; r.head.rotation.x = -dv * Math.cos(s.to) * .45; r.dove = 1; } else if (r.dove) { r.dove = 0; r.body.rotation.z = r.head.rotation.z = 0; } // flat through the air, head first
-  if (s.spin) { const q = Math.min(1, s.spin / .8), e = 1 - (1 - q) ** 2, t = Math.sin(q * Math.PI); r.body.rotation.y = s.side * 12.566 * e; r.body.rotation.z = s.side * .32 * t; r.body.position.y -= .16 * t; r.spun = 1; if (q < .75) { r.aL.rotation.set(-.2, 0, 1.45 * t); r.aR.rotation.set(-.2, 0, -1.45 * t); } } else if (r.spun) { r.spun = 0; r.body.rotation.y = r.body.rotation.z = 0; } // twice around like a bullfighter
+  if (r.spun) { r.spun = 0; r.body.rotation.y = 0; }
+  if (s.tired) { // out of breath: bent double, hands on the knees, the whole back heaving
+    const q = s.tired, b = Math.sin(r.tt = (r.tt || 0) + s.dt * 11); r.body.position.y = L(r.body.position.y, .84, q); r.body.rotation.x = 0; r.torso.rotation.set(L(r.torso.rotation.x, .98 + b * .09, q), 0, Math.sin(r.tt * .23) * .07 * q); r.head.rotation.set(L(r.head.rotation.x, .1 - b * .16, q), Math.sin(r.tt * .19) * .25 * q, Math.sin(r.tt * .27) * .15 * q);
+    for (const [a, k] of [[r.aR, 1], [r.aL, -1]]) { a.rotation.set(L(a.rotation.x, -1.12 - b * .06, q), 0, L(a.rotation.z, k * .16, q)); a.f.rotation.set(L(a.f.rotation.x, -.3, q), 0, 0); } for (const [l, k] of [[r.lR, -1], [r.lL, 1]]) { l.rotation.set(L(l.rotation.x, -.55, q), 0, k * .14 * q); l.f.rotation.x = L(l.f.rotation.x, .85, q); } r.puffed = 1;
+  } else if (r.puffed) { r.puffed = 0; r.torso.rotation.z = r.head.rotation.z = r.lR.rotation.z = r.lL.rotation.z = 0; }
   if (r.sl > .01 && !s.roll) { const q = r.sl; r.body.position.y = L(r.body.position.y, .36, q); r.lR.rotation.x = L(r.lR.rotation.x, -.5, q); r.lR.f.rotation.x = L(r.lR.f.rotation.x, .1, q); r.lL.rotation.x = L(r.lL.rotation.x, -1.05, q); r.lL.f.rotation.x = L(r.lL.f.rotation.x, 1.75, q); r.torso.rotation.x = L(r.torso.rotation.x, .42, q); r.head.rotation.x = L(r.head.rotation.x, .3, q); if (!s.two && !s.rel) { r.aL.rotation.set(L(lx, .95, q), 0, L(lz, .75, q)); r.aL.f.rotation.x = L(lf, -.1, q); } }
+  if (s.eat) { // over the shoulder so that you see it: up from the pocket, in with it, chew, swallow
+    const q = s.eat, S = (a, b) => { const t = Math.min(1, Math.max(0, (q - a) / (b - a))); return t * t * (3 - 2 * t); }, on = S(0, .16) * (1 - S(.84, 1)), t = on * (s.speed > 1 ? .7 : 1), up = S(.16, .42), gulp = Math.sin(S(.74, .9) * Math.PI);
+    if (s.speed < 1) { r.body.rotation.y = -1.05 * on; r.spun = 1; } r.torso.rotation.y = L(r.torso.rotation.y, -.75, t); r.head.rotation.set(L(r.head.rotation.x, -.3 * S(.3, .48) * (1 - S(.56, .66)) - gulp * .25, on), L(r.head.rotation.y, -.85, t), Math.sin(q * 60) * .05 * S(.58, .62) * on);
+    MOUTH.set(0, .043, .2 - .035 * S(.42, .5)).applyEuler(r.head.rotation).add(r.head.position); MOUTH.lerpVectors(POCKET, MOUTH, up); reach(r.aL, MOUTH, 1, on * (1 - S(.6, .78)));
+  }
+  if (s.roll || dv) above(r, s.hop || 0);
   if (s.dead) { r.root.rotation.x = -s.dead * 1.5; r.body.position.y = L(.95, .8, s.dead); r.aR.rotation.z = -s.dead * 1.3; r.aL.rotation.z = s.dead * 1.3; } else r.root.rotation.x = 0;
 }

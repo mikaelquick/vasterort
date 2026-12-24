@@ -14,7 +14,8 @@ export function moveFace(r, s) {
   const say = s.say || 0, gurn = s.gurn || 0, on = Math.min(1, say + gurn); if (on < .01) { if (r.fon) { r.fon = 0; r.mouth.scale.setScalar(.01); r.tongue.scale.setScalar(.01); r.head.position.y = .72; for (const e of [r.eR, r.eL]) { e.scale.setScalar(1); e.rotation.set(0, 0, 0); } } return; }
   const t = r.ft = (r.ft || 0) + s.dt, q = Math.min(1, s.dt * 13), o = r.fs ||= { open: 0, w: 1, len: 0, ty: 0, tx: 0, cross: 0, big: 1, up: 0, tilt: 0, turn: 0, neck: 0 }; r.fon = 1;
   let open = .2 + .85 * abs(sin(t * 11) * sin(t * 3.7 + 1)), w = .95 + sin(t * 5.3) * .25, len = 0, ty = 0, tx = .2, cross = 0, big = 1, up = 0, tilt = 0, turn = 0, neck = 0;
-  if (gurn > say) switch (s.mug % 7) {
+  if (s.eat) { if (s.eat < .52) { open = 1.7; w = 1.2; len = s.eat > .2 ? .7 : 0; ty = 0; tx = .25; big = 1.5; } else { open = .3 + .45 * abs(sin(t * 16)); w = 1.1 + .35 * sin(t * 16); tx = 0; big = s.eat > .74 ? 1.45 : .8; } } // wide open, then chewing
+  else if (gurn > say) switch (s.mug % 7) {
     case 0: open = .75; w = 1.65; big = 1.5; tilt = .3 * sin(t * 2.2); neck = .05; break; // all the teeth at once
     case 1: open = .8; len = 1.5; ty = sin(t * 19) * .6; tx = .15; cross = .55; big = 1.25; break; // tongue out, cross-eyed
     case 2: open = .85; w = 1.2; len = 1.25; ty = sin(t * 5) * 1.15; tx = cos(t * 5) * .8; up = sin(t * 5) * .5; turn = sin(t * 5) * .15; break; // licking the air in circles

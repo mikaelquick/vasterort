@@ -61,17 +61,17 @@ function trappan() {
   g.fillStyle = '#8a8478'; g.fillRect(0, 90, W, 6); grit(g, W, H, r, 12); return { map: tex(c), glow: tex(e) };
 }
 function shopfront() {
-  const r = rng(77), W = 256, H = 40, [c, g] = cv(W, H), [e, q] = cv(W, H);
+  const r = rng(77), W = 256, H = 40, [c, g] = cv(W, H), [e, q] = cv(W, H), lit = [];
   g.fillStyle = '#17120f'; g.fillRect(0, 0, W, H); q.fillStyle = '#000'; q.fillRect(0, 0, W, H);
   for (let i = 0; i < 8; i++) {
     const x = i * 32 + 2, m = r();
-    const on = m > .3; g.fillStyle = on ? '#c99a62' : '#1c2830'; g.fillRect(x, 7, 28, 28); if (on) { for (let k = 0; k < 7; k++) { q.fillStyle = shade(m > .7 ? '#a87a48' : '#a88f70', 1.1 - k * .12); q.fillRect(x, 7 + k * 4, 28, 4); } }
+    const on = m > .3; lit.push(on); g.fillStyle = on ? '#c99a62' : '#1c2830'; g.fillRect(x, 7, 28, 28); if (on) { for (let k = 0; k < 7; k++) { q.fillStyle = shade(m > .7 ? '#a87a48' : '#a88f70', 1.1 - k * .12); q.fillRect(x, 7 + k * 4, 28, 4); } }
     // goods and mannequins in the window
     const cl = ['#7a2430', '#2a4a7a', '#d8d0c0', '#2c2c30', '#4a7a5a']; for (let n = 0; n < 4; n++) { const X = x + 2 + n * 7, hh = 8 + r() * 6 | 0, c1 = cl[r() * 5 | 0]; for (const k of [g, q]) { k.fillStyle = shade(c1, k === q ? (on ? .45 : .05) : .9); k.fillRect(X, 33 - hh, 4, hh); if (r() < .5) k.fillRect(X + 1, 31 - hh, 2, 2); } }
     g.fillStyle = '#b8a070'; g.fillRect(x - 1, 6, 1, 29); g.fillRect(x + 28, 6, 1, 29); if (!on) { g.fillStyle = 'rgba(170,200,220,.22)'; g.fillRect(x, 7, 28, 5); }
   }
   g.fillStyle = '#0c0908'; g.fillRect(0, 35, W, 5); grit(g, W, H, r, 14);
-  return { map: tex(c), glow: tex(e) };
+  return { map: tex(c), glow: tex(e), lit };
 }
 function plain(seed, base, { brick, planks, tiles, corr, amt = 30, S = 64 } = {}) {
   const r = rng(seed), [c, g] = cv(S);

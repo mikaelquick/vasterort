@@ -24,7 +24,7 @@ export function updGull(e, dt, d) {
     if (e.t > .75) { e.st = 'swing'; e.t = 0; e.v.set(P.p.x + P.v.x * .32 - e.p.x, P.p.y + 1 - e.p.y, P.p.z + P.v.z * .32 - e.p.z).normalize().multiplyScalar(17); sfx('swing', d * .4); }
   } else if (e.st === 'swing') {
     hot = 1; e.t += dt; dive = 1; flap = 0; const hit = Math.hypot(e.p.x - P.p.x, e.p.y - P.p.y - 1, e.p.z - P.p.z) < 1.2, up = () => { e.st = 'chase'; e.cd = 2.6 + R() * 2.4; e.v.set(e.v.x * .4, 7, e.v.z * .4); };
-    if (hit && P.inv <= 0 && !P.dead) { hurtPlayer(e.dmg, e.p); if (G.S.korv > 0 && !P.dead) { G.S.korv--; e.loot = pickMesh('korv'); e.loot.position.set(0, -.04, .36); e.loot.rotation.y = 1.57; e.r.head.add(e.loot); e.fled = 0; ui.toast('Måsen tog korven!'); G.save(); } up(); }
+    if (hit && P.inv <= 0 && !P.dead) { hurtPlayer(e.dmg, e.p); if (G.S.korv > 0 && !P.dead) { G.S.korv--; e.loot = pickMesh('korv'); e.loot.position.set(0, -.04, .36); e.loot.rotation.y = 1.57; e.r.head.add(e.loot); e.fled = 0; ui.toast('Måsen tog ett piller!'); G.save(); } up(); }
     else if (e.p.y < gy + .35) { e.st = 'stun'; e.t = 1.1; e.v.set(e.v.x * .15, 0, e.v.z * .15); burst(e.p, 8, '#d8d8d0', 3, .08, 2, .6, 5); sfx('thud', d); } else if (e.t > 1.4) up();
   } else { hot = .6; e.t -= dt; e.v.x *= Math.exp(-dt * 4); e.v.z *= Math.exp(-dt * 4); e.v.y -= 14 * dt; flap = 1.3; if (e.t <= 0) { e.st = 'chase'; e.cd = Math.max(e.cd, 1.4); e.v.y = 6; } }
   e.kb.multiplyScalar(Math.exp(-dt * 7)); e.p.addScaledVector(e.v, dt).addScaledVector(e.kb, dt); collide(e.p, .45, true); e.p.y = Math.max(e.p.y, groundY(e.p.x, e.p.z) + .1);
