@@ -10,8 +10,8 @@ export function tex(c, { smooth = true, repeat = true } = {}) {
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
-const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const shade = (h, k) => { const c = hex(h); return `rgb(${c.map(v => Math.max(0, Math.min(255, v * k | 0))).join()})`; };
+const hex = h => h[0] === 'r' ? h.slice(4, -1).split(',').map(Number) : [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+export const shade = (h, k) => { const c = hex(h); return `rgb(${c.map(v => Math.max(0, Math.min(255, v * k | 0))).join()})`; };
 // ---- everything in town is drawn with a pen: a flat wash of colour, then ink. Nothing is filtered afterwards, so what is drawn here is what you see.
 const INK = '#17131f', TAU = Math.PI * 2;
 export function penOf(g, r, k = 1) {
@@ -106,21 +106,35 @@ const strokes = (seed, kind) => { const r = rng(seed), S = 256, [c, g] = cv(S), 
   else if (kind === 'bark') for (let i = 0; i < 26; i++) { const x = i * 10; p.curve([x, 0, x + (r() - .5) * 16, S * .25, x, S * .5, x + (r() - .5) * 16, S * .75, x, S], 1.2 + r(), '#5a5048'); if (r() < .5) p.hatch(x, r() * 200, 9, 30, 4, 1, INK, .6); }
   else { p.box(3, 3, S - 6, S - 6, 1.6, 'rgba(23,19,31,.55)', 0); p.hatch(S * .72, 8, S * .24, S - 16, 11, 1.2, INK, .3); p.hatch(8, S * .8, S * .5, S * .17, 10, 1.1, INK, .28); for (let i = 0; i < 3; i++) { const x = 40 + i * 48, y = 40 + r() * 100; p.curve([x, y, x + 14, y + 26, x + 4, y + 50 + r() * 20], 1.3, 'rgba(23,19,31,.45)'); } }
   return tex(c); };
-function cobble() {
-  const r = rng(5), S = 1024, [c, g] = cv(S), p = penOf(g, r, 1.3), n = 16, k = S / n; p.fill('#2c2834', 0, 0, S, S);
-  for (let j = 0; j < n; j++) for (let i = 0; i <= n; i++) { const v = .86 + ((i % n) * 7 + j * 13) % 11 / 11 * .34, x = (i - (j % 2) * .5) * k, y = j * k, m = ((i % n) * 5 + j * 3) % 9; g.fillStyle = shade('#837c8a', v); g.beginPath(); g.roundRect(x + 3, y + 3, k - 6, k - 6, 9); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.8; g.stroke(); g.strokeStyle = shade('#c4bcc4', v); g.lineWidth = 2; g.beginPath(); g.moveTo(x + 11, y + 8); g.lineTo(x + k * .62, y + 8); g.stroke(); if (i < n || j % 2 === 0) { if (m < 2) p.hatch(x + k * .45, y + k * .4, k * .42, k * .46, 6, .9, INK, .7); else if (m === 4 && i && i < n) p.crack(x + k * .3, y + k * .4, 26); } }
+// one paving stone drawn by hand: uneven corners, light from the upper left, shade along the lower right. The ink is soft so that people stand out against it
+export function stone(g, r, x, y, w, h, base, a = 0, ink = 2) {
+  g.save(); g.translate(x, y); g.rotate(a); const j = () => (r() - .5) * w * .11, X = w / 2, Y = h / 2, P = [[-X + j(), -Y + j()], [X + j(), -Y + j()], [X + j(), Y + j()], [-X + j(), Y + j()]], c = Math.min(w, h) * (.14 + r() * .12), path = () => { g.beginPath(); P.forEach((p, i) => { const n = P[(i + 1) % 4], b = P[(i + 3) % 4], q = (t, k) => { const l = Math.hypot(t[0] - p[0], t[1] - p[1]); return [p[0] + (t[0] - p[0]) / l * k, p[1] + (t[1] - p[1]) / l * k]; }, u = q(b, c), v = q(n, c); g[i ? 'lineTo' : 'moveTo'](u[0], u[1]); g.quadraticCurveTo(p[0], p[1], v[0], v[1]); }); g.closePath(); };
+  path(); g.fillStyle = base; g.fill(); g.save(); g.clip(); g.lineCap = 'round'; g.strokeStyle = shade(base, .72); g.lineWidth = w * .15; g.beginPath(); g.moveTo(X, -Y * .7); g.lineTo(X, Y); g.lineTo(-X * .8, Y); g.stroke(); g.strokeStyle = shade(base, 1.24); g.lineWidth = w * .075; g.beginPath(); g.moveTo(-X * .84, Y * .5); g.lineTo(-X * .84, -Y * .82); g.lineTo(X * .5, -Y * .82); g.stroke(); g.restore(); path(); g.strokeStyle = '#322b3c'; g.lineWidth = ink; g.stroke(); g.restore();
+}
+// weeds and moss that have found the joints
+const moss = (p, r, x, y, s) => { for (let i = 0; i < 7; i++) { const a = r() * TAU, l = s * (.4 + r() * .8); p.curve([x, y, x + Math.cos(a) * l * .5, y + Math.sin(a) * l * .5 - 2, x + Math.cos(a) * l, y + Math.sin(a) * l], 1.5 + r(), shade('#6c9348', .65 + r() * .65)); } };
+function wear(g, p, r, x, y, k, base) { // what has happened to this one
+  const m = r(); if (m < .07) { p.hatch(x - k * .1, y - k * .1, k * .42, k * .42, 6, 1, '#322b3c', .7); } else if (m < .11) { p.line(x - k * .38, y - k * .1 + r() * k * .2, x + k * .38, y - k * .1 + r() * k * .2, 1.7, '#322b3c', 5); } else if (m < .16) for (let i = 0; i < 5; i++) p.dot(x + (r() - .5) * k * .6, y + (r() - .5) * k * .6, 1 + r() * 1.3, shade(base, .62)); else if (m < .185) { g.fillStyle = 'rgba(108,147,72,.5)'; g.beginPath(); g.ellipse(x + k * .15, y + k * .2, k * .24, k * .16, .4, 0, TAU); g.fill(); } }
+const TONES = ['#8b8391', '#938b96', '#817a8b', '#9a919a', '#877f8c', '#8f8590'];
+function cobble() { // 6.4 metres before it repeats
+  const r = rng(5), S = 2048, [c, g] = cv(S), p = penOf(g, r, 1.3), n = 32, k = S / n; wash(g, S, S, r, '#433b4d', 20, .2);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = rng(j * 97 + i * 13 + 7), o = q(), base = shade(o < .035 ? '#c2b8aa' : TONES[q() * 6 | 0], .9 + q() * .2), X = (i + .5 - (j % 2) * .5) * k, y = (j + .5) * k, w = k - 6 - q() * 3, tilt = (q() - .5) * .07, seed = q() * 1e6; for (const x of X < k ? [X, X + S] : [X]) { const z = rng(seed);
+    if (o > .988) { g.fillStyle = '#3a2f36'; g.beginPath(); g.roundRect(x - w / 2, y - w / 2, w, w, 9); g.fill(); g.fillStyle = '#625047'; g.beginPath(); g.roundRect(x - w / 2 + 5, y - w / 2 + 9, w - 7, w - 11, 8); g.fill(); moss(p, z, x, y, 20); moss(p, z, x + 9, y + 6, 15); } else { stone(g, z, x, y, w, w, o > .965 ? shade('#8b8391', .74) : base, o > .94 ? tilt * 3 : tilt, 1.9); wear(g, p, z, x, y, k, base); } if (z() < .05) moss(p, z, x - k / 2, y - k / 2, 12); } }
   return tex(c);
 }
 function ground(seed, base, kind) {
   const r = rng(seed), S = 1024, [c, g] = cv(S), p = penOf(g, r, 1.3), all = f => { const x = r() * S, y = r() * S; for (const a of x < 60 ? [0, S] : x > S - 60 ? [0, -S] : [0]) for (const b of y < 60 ? [0, S] : y > S - 60 ? [0, -S] : [0]) f(x + a, y + b); }; wash(g, S, S, r, base, 26, .1);
   if (kind === 'grass') { for (let i = 0; i < 1500; i++) { const h = 10 + r() * 16, t = (r() - .5) * 12, col = r() < .3 ? INK : shade(base, .6 + r() * 1.1), w = 1 + r() * 1.2; all((x, y) => p.curve([x, y, x + t * .2, y - h * .6, x + t, y - h], w, col)); } for (let i = 0; i < 26; i++) { const col = ['#f4efe0', '#f0c43c', '#d86a8a'][r() * 3 | 0]; all((x, y) => { for (let n = 0; n < 5; n++) p.dot(x + Math.cos(n * 1.257) * 4, y + Math.sin(n * 1.257) * 4, 2, col); p.dot(x, y, 1.6, '#7a5a1a'); }); } }
-  else { const stone = kind === 'dust' ? 420 : 170; for (let i = 0; i < stone; i++) { const s = 4 + r() ** 2 * (kind === 'dust' ? 22 : 13), a = r() * 3, v = .8 + r() * .6; all((x, y) => { g.fillStyle = shade(base, v); g.strokeStyle = INK; g.lineWidth = 1.3; g.beginPath(); g.ellipse(x, y, s, s * .65, a, 0, TAU); g.fill(); g.stroke(); p.line(x - s * .2, y + s * .75, x + s * .9, y + s * .75, 1); }); } for (let i = 0; i < 420; i++) { const s = .8 + r() * 1.4, v = r() < .6 ? .55 : 1.4; all((x, y) => p.dot(x, y, s, shade(base, v))); } for (let i = 0; i < 60; i++) p.hatch(60 + r() * (S - 200), 60 + r() * (S - 140), 40 + r() * 70, 16 + r() * 34, 9, 1.4, INK, .55); for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) p.crack(200 + r() * (S - 400), 200 + r() * (S - 400), 200 + r() * 180); }
+  else { const stone = kind === 'dust' ? 420 : 170; for (let i = 0; i < stone; i++) { const s = 4 + r() ** 2 * (kind === 'dust' ? 22 : 13), a = r() * 3, v = .8 + r() * .6; all((x, y) => { g.fillStyle = shade(base, v); g.strokeStyle = shade(base, .42); g.lineWidth = 1.3; g.beginPath(); g.ellipse(x, y, s, s * .65, a, 0, TAU); g.fill(); g.stroke(); p.line(x - s * .2, y + s * .75, x + s * .9, y + s * .75, 1); }); } for (let i = 0; i < 420; i++) { const s = .8 + r() * 1.4, v = r() < .6 ? .55 : 1.4; all((x, y) => p.dot(x, y, s, shade(base, v))); } for (let i = 0; i < 26; i++) p.hatch(60 + r() * (S - 200), 60 + r() * (S - 140), 40 + r() * 70, 16 + r() * 34, 9, 1.3, shade(base, .5), .5); for (let i = 0; i < 16; i++) { const x = 40 + r() * (S - 80), y = 40 + r() * (S - 80); moss(p, r, x, y, 15); } for (let i = 0; i < 9; i++) for (let k = 0; k < 2; k++) p.crack(200 + r() * (S - 400), 200 + r() * (S - 400), 200 + r() * 180, shade(base, .36)); }
   return tex(c);
 }
 // The famous paving circles of Vällingby: a pale ring, then cobbles in concentric rows, every stone drawn for itself.
-function ring() {
-  const S = 1024, r = rng(9), [c, g] = cv(S), p = penOf(g, r, 1.3), o = S / 2; g.fillStyle = '#38323e'; g.beginPath(); g.arc(o, o, 504, 0, TAU); g.fill();
-  for (let R = 488, k = 0; R > 8; R -= 32, k++) { const pale = R > 408, n = Math.max(3, Math.round(TAU * R / 36)); for (let i = 0; i < n; i++) { const a = (i + (k % 2) * .5) / n * TAU, a2 = a + TAU / n - 5 / R, v = .88 + r() * .26; g.fillStyle = shade(pale ? '#ece4d2' : '#a79aa0', v); g.beginPath(); g.arc(o, o, R + 14, a, a2); g.arc(o, o, R - 14, a2, a, true); g.closePath(); g.fill(); g.strokeStyle = INK; g.lineWidth = 1.7; g.stroke(); const m = r(), t = (a + a2) / 2, x = o + Math.cos(t) * R, y = o + Math.sin(t) * R; if (m < .16) p.hatch(x - 9, y - 8, 18, 16, 5, .9, INK, .7); else if (m < .24) p.crack(x - 6, y, 20); else if (m < .34) { p.dot(x, y, 1.2); p.dot(x + 5, y + 4, .9); } } }
+function ring(seed) {
+  const S = 2048, r = rng(seed), [c, g] = cv(S); g.scale(2, 2); const p = penOf(g, r, .8), o = 512; g.fillStyle = '#433b4d'; g.beginPath(); g.arc(o, o, 504, 0, TAU); g.fill();
+  for (let R = 488, k = 0; R > 30; R -= 30, k++) { const pale = R > 410, n = Math.max(6, Math.round(TAU * R / 33)); for (let i = 0; i < n; i++) { const a = (i + (k % 2) * .5) / n * TAU, x = o + Math.cos(a) * R, y = o + Math.sin(a) * R, w = TAU * R / n - 3, m = r(), base = shade(pale ? ['#d9cfbd', '#e0d7c6', '#cfc4b2'][r() * 3 | 0] : k % 4 === 0 ? '#b3a8aa' : TONES[r() * 6 | 0], .94 + r() * .16);
+    if (m < .011) { g.fillStyle = '#584740'; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); g.strokeStyle = '#322b3c'; g.lineWidth = 1.2; g.stroke(); moss(p, r, x, y, 13); } else { stone(g, r, x, y, w, 26, m > .975 ? shade(base, .78) : base, a + Math.PI / 2 + (m > .95 ? (r() - .5) * .25 : 0), 1.1); wear(g, p, r, x, y, 26, base); } if (r() < .045) moss(p, r, x + 14 * Math.cos(a), y + 14 * Math.sin(a), 8); } }
+  g.fillStyle = '#d9cfbd'; g.beginPath(); g.arc(o, o, 21, 0, TAU); g.fill(); g.strokeStyle = '#322b3c'; g.lineWidth = 1.4; g.stroke(); g.beginPath(); g.arc(o, o, 13, 0, TAU); g.stroke(); p.dot(o, o, 3, '#322b3c');
+  const q = seed & 1 ? 1 : -1; p.crack(o + q * 210, o - 120, 150, '#322b3c'); p.crack(o - q * 190, o + 170, 120, '#322b3c');
   g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.arc(o, o, 504, 0, TAU); g.fill(); return tex(c, { repeat: false });
 }
 function kfem() { // glass tiles fading from red at the top to white
@@ -144,7 +158,7 @@ export function makeTextures() {
     mosaic: scales(54, '#e0a634', 16), churchbrick: brickwall(31, '#8a4334'), pinkwall: wall(32, '#d88a76', { n: 9 }), planks: planks(33, '#9a6c42'),
     rooftile: scales(34, '#cc5e3c', 10, 1), rooftar: wall(35, '#5c5562', { slabs: 2, n: 8 }), concrete: wall(36, '#a8a298', { cracks: 2, n: 6, dots: 40, S: 256 }), metal: sheet(37, '#a4a2a8'),
     redglass: scales(38, '#d83a32', 8), stone: wall(39, '#b4ab9c', { n: 9, cracks: 3 }), noise: strokes(40, 'cloth'), leaf: strokes(41, 'leaf'), needle: strokes(42, 'needle'), bark: strokes(43, 'bark'),
-    cobble: cobble(), asphalt: ground(6, '#6d6a74'), grass: ground(7, '#57834a', 'grass'), dust: ground(8, '#8a8486', 'dust'), ring: ring(),
+    cobble: cobble(), asphalt: ground(6, '#6d6a74'), grass: ground(7, '#57834a', 'grass'), dust: ground(8, '#8a8486', 'dust'), ring: ring(9), ring2: ring(22),
     glow: radial('rgba(255,255,255,1)', 'rgba(255,255,255,0)')
   };
 }

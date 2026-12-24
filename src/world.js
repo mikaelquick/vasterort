@@ -7,6 +7,8 @@ import { T, trenchLocal, trenchWorld, metroY, metroGaps, metroHoles, buildMetro,
 import { buildTorget, onStair, stairY, stairTaken, TRAPPAN, FONTANEN } from './torget.js';
 import { buildShades } from './shades.js';
 import { buildVitrines } from './vitrines.js';
+import { buildWindows } from './windows.js';
+import { buildPaving } from './paving.js';
 import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
@@ -94,8 +96,8 @@ export function buildWorld(scene) {
   const SHOPWALLS = [63795, 63800, 77704, 77712, 77713, 77711, 21556, 63794, 68190, 63968, 14349, 77715];
   planRooms(MAP, SHOPWALLS, inPoly, inBuilding, (x, z) => { const [t, s] = trenchLocal(x, z); return !stairTaken(x, z) && x > BOUNDS.x0 + 6 && x < BOUNDS.x1 - 6 && z > BOUNDS.z0 + 6 && z < BOUNDS.z1 - 6 && !(t > T.open - 5 && t < T.len + 5 && Math.abs(s) < T.w + 3) && !(t > T.a - 6 && t < T.b + 6 && Math.abs(s) < 13.5); });
   // one face of a wall from a to b, leaving out the doorways
-  let gaps = [];
-  const face = (k, a, b, y0, y1, u0, v0, u1, v1, n) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y) => { if (t1 - t0 < .01 || y >= y1) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], y1, p[1]], [q[0], y1, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v1, n); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1] of gaps) { put(t, g0, y0); put(g0, g1, DOOR_H); t = g1; } put(t, l, y0); };
+  let gaps = [], cuts = [];
+  const face = (k, a, b, y0, y1, u0, v0, u1, v1, n) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y, Y = y1) => { if (t1 - t0 < .01 || y >= Y) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], Y, p[1]], [q[0], Y, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v0 + (v1 - v0) * (Y - y0) / (y1 - y0), n); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1, lo, hi] of cuts.length ? [...gaps, ...cuts].sort((a, b) => a[0] - b[0]) : gaps) { put(t, g0, y0); if (lo) put(g0, g1, y0, lo); put(g0, g1, hi || DOOR_H); t = g1; } put(t, l, y0); };
   const wall = (k, a, b, y0, y1, bay, fh, style) => {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, 0, -(b[0] - a[0]) / len], f = Math.max(1, Math.round((y1 - y0) / fh)), c = Math.max(1, Math.round(len / bay));
     const o = style === 'kfem' ? 0 : (r() * 4 | 0) / 4, ov = style === 'kfem' ? 0 : (r() * 4 | 0) / 4;
@@ -115,13 +117,13 @@ export function buildWorld(scene) {
     const per = P.reduce((s, p, i) => s + Math.hypot(p[0] - P[(i + 1) % P.length][0], p[1] - P[(i + 1) % P.length][1]), 0), area = Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
     P.forEach((a, i) => {
       const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]), n = nrm(a, q), blind = b.id === FONTANEN && i !== 1 && i !== 2; // only the front of Fontänen has windows
-      const gap = b.id === 77704 && DOORS[i], at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len];
+      let segs; const gap = b.id === 77704 && DOORS[i], at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len];
       if (gap) { addSeg(...a, ...at(gap[0]), -.5, b.h); addSeg(...at(gap[1]), ...q, -.5, b.h); addSeg(...at(gap[0]), ...at(gap[1]), 3.1, b.h); for (const [t0, t1] of [[0, gap[0]], [gap[1], len]]) { const u = at(t0), v = at(t1), c = Math.max(1, Math.round((t1 - t0) / 4)); B('shopfront').quad([v[0], 0, v[1]], [u[0], 0, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], .25, 0, .25 + c / 8, 1, [n[0], 0, n[1]]); } const u = at(gap[0]), v = at(gap[1]); B('concrete').quad([v[0], 3.1, v[1]], [u[0], 3.1, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], 0, 0, 1, .2, [n[0], 0, n[1]], [.2, .2, .22]); }
-      else { gaps = b.id === METRO ? [...gapsOf(b.id, i), ...metroGaps(i, len)].sort((a, b) => a[0] - b[0]) : gapsOf(b.id, i); let t = 0; for (const [g0, g1] of gaps) { if (g0 > t) addSeg(...at(t), ...at(g0), -.5, b.h); addSeg(...at(g0), ...at(g1), DOOR_H, b.h); t = g1; } if (t < len - .01) addSeg(...at(t), ...q, -.5, b.h); }
+      else { gaps = b.id === METRO ? [...gapsOf(b.id, i), ...metroGaps(i, len)].sort((a, b) => a[0] - b[0]) : gapsOf(b.id, i); segs = []; let t = 0; for (const [g0, g1] of gaps) { if (g0 > t) segs.push([t, g0, addSeg(...at(t), ...at(g0), -.5, b.h)]); addSeg(...at(g0), ...at(g1), DOOR_H, b.h); t = g1; } if (t < len - .01) segs.push([t, len, addSeg(...at(t), ...q, -.5, b.h)]); }
       gaps = gaps.length && ROOMS.some(R => R.b === b.id && R.i === i && R.logo) && b.id !== METRO ? gapsOf(b.id, i, true) : gaps;
       if (blind) { r(); face('churchbrick', a, q, 0, b.h, 0, 0, len / 3, b.h / 3, [n[0], 0, n[1]]); }
       if (shop && !blind) {
-        const c = Math.max(1, Math.round(len / 4)), o = (r() * 8 | 0) / 8; if (!gap) { face('shopfront', a, q, 0, 3.8, o, 0, o + c / 8, 1, [n[0], 0, n[1]]); (W.fronts ||= []).push({ a, q, n, c, o, gaps }); }
+        const c = Math.max(1, Math.round(len / 4)), o = (r() * 8 | 0) / 8; if (!gap) (W.fronts ||= []).push({ id: b.id, a, q, n, c, o, gaps, segs });
         if (len > 7) { const d = b.s === 'tbana' ? 4 : 2.3, m = b.s === 'tbana' ? 'metal' : 'soffit'; for (const up of [1, -1]) flat(m, [[a[0], a[1]], [q[0], q[1]], [q[0] + n[0] * d, q[1] + n[1] * d], [a[0] + n[0] * d, a[1] + n[1] * d]], 3.75 + up * .06, .25, [1, 1, 1], up);
           B('concrete').box((a[0] + q[0]) / 2 + n[0] * d, 3.75, (a[1] + q[1]) / 2 + n[1] * d, len, .22, .12, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.35, .3, .28]); }
       }
@@ -176,9 +178,14 @@ export function buildWorld(scene) {
       float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+1.),f.x),f.y);}`)
       .replace('#include <map_fragment>', `
       vec3 s = texture2D(tS, vW/${G.toFixed(1)}+.5).rgb; float n = nn(vW*.9)*.5+nn(vW*2.7)*.3+nn(vW*.13)*.5;
-      vec3 a = texture2D(map, vW/5.).rgb, gr = texture2D(tG, vW/4.).rgb, co = texture2D(tC, vW/3.2).rgb, du = texture2D(tD, vW/4.5).rgb;
-      vec3 c = mix(du*.8, a, smoothstep(.45,.55,s.g)); c = mix(c, co, smoothstep(.4,.6,s.b)); c = mix(c, gr, smoothstep(.47,.53,s.r + (n-.65)*.5));
-      c = mix(c, du, smoothstep(.8,.86,n)*(1.-.5*s.b)); c *= .86+.3*nn(vW*.05+7.);
+      /* only what shows here is read. In patches the picture is turned round, so that nobody sees it repeat */
+      vec2 X = dFdx(vW), Y = dFdy(vW), w2 = vec2(vW.y, -vW.x)*.73 + 3.7, X2 = vec2(X.y, -X.x)*.73, Y2 = vec2(Y.y, -Y.x)*.73; float alt = smoothstep(.47,.53, nn(vW*.16+31.));
+      float kb = smoothstep(.4,.6,s.b), kg = smoothstep(.47,.53,s.r + (n-.65)*.5), ka = smoothstep(.45,.55,s.g), kd = smoothstep(.8,.86,n)*(1.-.5*s.b); vec3 a = vec3(0.), gr = a, co = a, du = a;
+      if (kd > 0. || (ka < 1. && kb < 1. && kg < 1.)) du = textureGrad(tD, vW/4.5, X/4.5, Y/4.5).rgb;
+      if (ka > 0. && kb < 1. && kg < 1.) { if (alt < 1.) a = textureGrad(map, vW/5., X/5., Y/5.).rgb*(1.-alt); if (alt > 0.) a += textureGrad(map, w2/5., X2/5., Y2/5.).rgb*alt; }
+      if (kb > 0. && kg < 1.) co = textureGrad(tC, vW/6.4, X/6.4, Y/6.4).rgb;
+      if (kg > 0.) { if (alt < 1.) gr = textureGrad(tG, vW/4., X/4., Y/4.).rgb*(1.-alt); if (alt > 0.) gr += textureGrad(tG, w2/4., X2/4., Y2/4.).rgb*alt; }
+      vec3 c = mix(mix(mix(mix(du*.8, a, ka), co, kb), gr, kg), du, kd); c *= .86+.3*nn(vW*.05+7.);
       diffuseColor.rgb *= c;`);
   };
   { const sh = new THREE.Shape([[-340, -340], [340, -340], [340, 340], [-340, 340]].map(p => new THREE.Vector2(...p)));
@@ -190,7 +197,7 @@ export function buildWorld(scene) {
   { const R = 5.1, geo = new THREE.PlaneGeometry(R * 2, R * 2).rotateX(-Math.PI / 2), list = [], c = Math.SQRT1_2;
     const area = [[-97, -47], [-58, -92], [-14, -48], [-31, 2], [8, 40], [44, 76], [62, 104], [34, 100], [-4, 76], [-14, 46], [-29, 61], [-44, 46], [-60, 26], [-54, 12], [-80, -12]];
     for (let i = -20; i < 20; i++) for (let j = -20; j < 20; j++) { const u = i * 10.9 + (j % 2) * 5.4, v = j * 9.7, x = (u - v) * c - 44, z = (u + v) * c - 2; if (inPoly(x, z, area) && !inBuilding(x, z)) list.push([x, z]); }
-    const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ map: TX.ring, alphaTest: .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), list.length); list.forEach((p, i) => m.setMatrixAt(i, mat4(p[0], .015, p[1], 0, r() * 6))); m.receiveShadow = true; scene.add(m); W.rings = list; }
+    const turn = list.map(() => r() * 6); [TX.ring, TX.ring2].forEach((map, k) => { const L = list.map((p, i) => [p, turn[i]]).filter((_, i) => i % 2 === k), m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ map, alphaTest: .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), L.length); L.forEach(([p, a], i) => m.setMatrixAt(i, mat4(p[0], .015, p[1], 0, a))); m.receiveShadow = true; scene.add(m); }); W.rings = list; }
 
   // ---- signs
   const mats = {}, sign = (x, y, z, ry, w, text, o = {}) => { const { t, a } = o.logo ? logoTexture(o.logo) : signTexture(text, o); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / a), o.neon ? new THREE.MeshBasicMaterial({ map: t, transparent: true, color: new THREE.Color(o.neon), side: 2, depthWrite: false }) : new THREE.MeshLambertMaterial({ map: t, color: o.logo ? 0x8c8c8c : 0xffffff, transparent: !o.bg, alphaTest: o.logo ? .3 : 0, side: o.bg ? 0 : 2, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.em ?? .22 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
@@ -297,6 +304,8 @@ export function buildWorld(scene) {
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
   buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
+  buildWindows(W, scene, Batch, TX.shopfront.lit, (F, holes) => { gaps = F.gaps; cuts = holes; face('shopfront', F.a, F.q, 0, 3.8, F.o, 0, F.o + F.c / 8, 1, [F.n[0], 0, F.n[1]]); cuts = []; }, { addSeg, isFree, inBuilding, inPoly, BOUNDS, ROOMS, byId, METRO });
+  buildPaving(W, scene, (x, z) => g.getImageData(px(x), px(z), 1, 1).data, { isFree, BOUNDS });
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), soffit: L(TX.concrete, { color: 0xb4d8ca, emissive: 0x14201c, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
   for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)]; const m = b.mesh(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning'); if (k === 'awning') m.renderOrder = 3; scene.add(m); }

@@ -9,6 +9,7 @@ import { buildChef, endChef, chefHurt, chefDead, patrol, nav, updChef, chef } fr
 import { buildRail, railOn, updRail, arrival, bossSpot } from './platform.js';
 import { metroZone, metroCeil, metroSpots, GATES } from './metro.js';
 import { ROOMS, roomAt, roomWorld, roomLocal, moveRooms, mend } from './rooms.js';
+import { buildDwellers, updDwellers, dwellers } from './dwellers.js';
 import { buildPeople, updPeople, warmPeople, dropPeople, folk } from './people.js';
 import { stairWay, stairWorld } from './torget.js';
 import { buildSky, FOG } from './sky.js';
@@ -45,7 +46,7 @@ export function init(canvas) {
       c*=1.-v*(.12+sneak*1.3); c+=vec3(1.,.72,.22)*gold*smoothstep(.12,.5,v)*.55; c=mix(c,vec3(.6,.03,.02),clamp(v*2.6*hurt+low*v*(.7+.3*sin(uT*5.)),0.,.85)); gl_FragColor=vec4(c,1.); }` });
   scr.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fin)); scr.children[0].frustumCulled = false; let odd = 0;
   comp = { setSize: (w, h) => rt.setSize(w, h), render() { sun.shadow.needsUpdate = !(odd++ & 1); ren.setRenderTarget(rt); ren.render(scene, cam); ren.setRenderTarget(null); ren.render(scr, eye); } }; sun.shadow.autoUpdate = false; // shadows are redrawn every other picture
-  buildFx(); buildGlint(); buildPlayer(); buildQuests(); buildPeople(pharmacy); buildCars(); buildChef(); buildRail(); buildAuras(); G.polisAt = buildPolice(-16, 100); for (const i of inter) i.y = groundY(i.x, i.z); mkSpots(); dress(); toTotem(); spawnAll(); resize(); addEventListener('resize', resize); warm(); G.tcam = 0;
+  buildFx(); buildGlint(); buildPlayer(); buildQuests(); buildPeople(pharmacy); buildDwellers(W); buildCars(); buildChef(); buildRail(); buildAuras(); G.polisAt = buildPolice(-16, 100); for (const i of inter) i.y = groundY(i.x, i.z); mkSpots(); dress(); toTotem(); spawnAll(); resize(); addEventListener('resize', resize); warm(); G.tcam = 0;
 }
 // build, upload and compile everything during loading, so that nothing is created for the first time in play
 function warm() {
@@ -100,7 +101,7 @@ function hitscan(o, d, dmg, mz) {
   const far = 75, e = o.clone().addScaledVector(d, far), w = rayWalls(o.x, o.y, o.z, e.x, e.y, e.z) * far; let best = w, hit = null, head = false; if (d.y < 0) best = Math.min(best, (groundY(o.x, o.z, P.p.y) - o.y) / d.y + .01);
   const test = (c, r, f) => { const t = c.clone().sub(o).dot(d); if (t < P.dist * .6 || t > best) return; if (o.clone().addScaledVector(d, t).distanceTo(c) < r) { best = t; hit = f; } };
   for (const n of enemies) { if (n.st === 'dead' || !n.r.root.visible) continue; const h = n.h, was = hit; for (const k of [.3, .55, .78]) test(n.p.clone().setY(n.p.y + h * k), n.rad + .16, n); if (hit === n && was !== n) head = false; const pre = best; best += .5; const hh = hit; hit = null; test(n.p.clone().setY(n.p.y + h * .93), .24 * (n.sc || 1) + .06, n); if (hit) head = true; else { best = pre; hit = hh; } }
-  for (const t of targets) if (!t.done) test(t.p, .65, t); for (const t of lures) if (t.hit) test(t.p, .45, t); const pt = o.clone().addScaledVector(d, best);
+  for (const t of targets) if (!t.done) test(t.p, .65, t); for (const t of lures) if (t.hit) test(t.p, .45, t); for (const t of dwellers) if (t.r && t.st !== 'dead') test(t.p, .62, t); const pt = o.clone().addScaledVector(d, best);
   const g = new THREE.Mesh(box, tracer); const L = mz.distanceTo(pt); g.position.copy(mz).lerp(pt, .5); g.scale.set(.02, .02, L); g.lookAt(pt); scene.add(g); fx.push({ m: g, t: .05 });
   if (!hit) { burst(pt, 6, DUST, 2, .06); if (best < 74) alarm(pt.x, pt.z); return; } if (hit.hit) hit.hit(); else { hurtE(hit, dmg * (head ? 2.4 : 1), P.p, head, 'gun'); }
 }
@@ -471,7 +472,7 @@ function ambience(dt) {
   lights.forEach((L, i) => { const n = near[i]; if (!n) { L.intensity = 0; return; } const l = n[1], fd = clamp((3000 - n[0]) / 1400, 0, 1); L.position.set(l.x, l.y, l.z); L.color.setHex(l.c); L.intensity = l.i * (wasMe ? clamp((Math.hypot(l.x - P.p.x, l.z - P.p.z) - .4) / 3.5, .12, 1) : 1) * fd * (.86 + .14 * Math.sin(G.t * 9 + l.f) * Math.sin(G.t * 5.3 + l.f * 2)) * (l.flick && Math.sin(G.t * 23 + l.f) * Math.sin(G.t * 3.1 + l.f) > .72 ? .15 : 1); });
   updChef(lights); G.muzzle.intensity *= Math.exp(-dt * 26); const q = G.dust.geometry.attributes.position, a = q.array; for (let i = 0; i < a.length; i += 3) { a[i] += dt * (1.1 + Math.sin(i + G.t) * .5); if ((a[i + 1] -= dt * (.45 + (i % 7) * .06)) < 0) a[i + 1] += 9; a[i + 2] += dt * .4; if (a[i] - f.x > 25) a[i] -= 50; if (a[i] - f.x < -25) a[i] += 50; if (a[i + 2] - f.z > 25) a[i + 2] -= 50; if (a[i + 2] - f.z < -25) a[i + 2] += 50; } q.needsUpdate = true;
   let ch = false; parts.a.forEach((p, i) => { if (p.l <= 0) return; ch = true; p.l -= dt; p.v.y -= p.g * dt; p.p.addScaledVector(p.v, dt); const g = groundY(p.p.x, p.p.z, p.p.y) + .03; if (p.p.y < g && p.g > 0) { p.p.y = g; p.v.multiplyScalar(.4); p.v.y = 0; } const s = p.l <= 0 ? 0 : p.s * Math.min(1, p.l / p.L * 2); M4.compose(p.p, QQ, TMPV.set(s, s, s)); parts.m.setMatrixAt(i, M4); }); if (ch) parts.m.instanceMatrix.needsUpdate = true;
-  for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t -= dt) < 0) { scene.remove(fx[i].m); fx.splice(i, 1); } W.you = P.p; for (const u of W.update) u(dt); updPeople(dt, f); W.lit.value = lerp(.32, .05, clamp(G.rm * 2, 0, 1));
+  for (let i = fx.length - 1; i >= 0; i--) if ((fx[i].t -= dt) < 0) { scene.remove(fx[i].m); fx.splice(i, 1); } W.you = P.p; for (const u of W.update) u(dt); updPeople(dt, f); updDwellers(dt); W.lit.value = lerp(.32, .05, clamp(G.rm * 2, 0, 1));
   for (const o of chests) { const t = o.open() ? -1.9 : 0; o.lid.rotation.x = lerp(o.lid.rotation.x, t, Math.min(1, dt * 5)); } const sp = speaker(), at = G.mode === 'talk' ? cam.position : c; for (const n of G.npcs || []) { const d = Math.hypot(n.x - c.x, n.z - c.z); n.r.root.visible = d < 90; const role = !sp ? null : n === sp ? 'say' : Math.hypot(n.x - sp.x, n.z - sp.z) < 4 ? 'gurn' : null; if (sp) n.mate = role === 'say' ? G.npcs.find(q => q !== n && Math.hypot(q.x - n.x, q.z - n.z) < 4) : role && sp; const mn = manner(n, dt, role), g = role && n.chat ? n.mate : at, t = d < 7 ? Math.atan2(g.x - n.x, g.z - n.z) : n.a; n.r.root.rotation.y += angd(n.r.root.rotation.y, t) * Math.min(1, dt * (role ? 6 : 3)); if (d < 90) animate(n.r, { speed: 0, dt, ...mn }); } if (G.mode === 'talk') updMe(dt); updAuras(dt);
 }
 const isFree2 = (x, z, y) => { if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1) return false; const p = $V(x, groundY(x, z, y), z); collide(p, .42); return Math.hypot(p.x - x, p.z - z) < .45; };
@@ -487,4 +488,4 @@ export function step(dt) {
 export function render(dt) { const u = fin.uniforms; u.uT.value = G.t % 100; u.hurt.value = P.hurt; u.slow.value = G.sm || 0; u.expo.value = 1.06 + 1.15 * Math.min(1, (G.ind || 0) * 1.4) * (1 - .55 * (G.bo || 0)) + .8 * (G.rm || 0); u.gold.value = P.gold ? P.gold * P.gold : 0; u.low.value = G.mode === 'play' && P.hp <= 4 ? 1 : 0; u.sneak.value = lerp(u.sneak.value, P.hid ? 1.6 : P.crouch ? 1 : 0, Math.min(1, dt * 8)); comp.render(dt); }
 G.boxes = () => S.boom - placed();
 export { picks, pickMesh, scene, P, W, inter, enemies, burst, muffle, outer, hurtE, noise, spawn, drop, drop_, ui };
-Object.assign(G, { film, skipFilm, announce, pic, arms, GUN, SLOTS, burstSpecial, arc, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, openGate, walk: isFree2, step, render, enemies, inter, targets, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
+Object.assign(G, { film, skipFilm, announce, pic, arms, GUN, SLOTS, burstSpecial, arc, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, openGate, walk: isFree2, step, render, enemies, inter, targets, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
