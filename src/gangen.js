@@ -18,10 +18,12 @@ export const gangTaken = (x, z, m = .5) => { if (!box(x, z)) return false; const
 export const gangWays = [['out', 'gang', A, -1, 1, 0], ['gang', 'out', E, .9, 1, 0], ['out', 'gst', S0, 6.6, 1, 0], ['gst', 'gang', 75.1, R0, 0, -1]];
 // up on the street the two holes are in the way: go round the nearer side of them
 const RINGS = [[[2.8, -4.7], [45.2, -4.7], [45.2, 6.5], [21, 6.5], [14.2, 2.7], [2.8, 2.7]], [[61.8, -4.7], [109.2, -4.7], [109.2, 6.5], [77.3, 6.5], [77.3, 8.9], [64.8, 8.9], [64.8, 6.5], [61.8, 6.5]]].map(r => { const hole = r.map(([t, s], i) => { const c = r[0][0] < 50 ? [24, 0] : [85, 0]; return [t + (t < c[0] ? .7 : -.7), s + (s < c[1] ? .7 : -.7)]; }); return { r, hole }; });
+// a house to go round as well: the corners to walk by and the outline that is in the way, in world coordinates
+export const addRing = (r, hole) => RINGS.push({ r: r.map(p => gangLocal(...p)), hole: hole.map(p => gangLocal(...p)), far: true });
 const cross = (a, b, c, d) => { const o = (p, q, u) => (q[0] - p[0]) * (u[1] - p[1]) - (q[1] - p[1]) * (u[0] - p[0]); return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0; }, blocked = (a, b, h) => h.some((p, i) => cross(a, b, p, h[(i + 1) % h.length]));
 export function gangAround(p, g) {
-  if (!box(p.x, p.z) && !box(g.x, g.z)) return g; const a = gangLocal(p.x, p.z), b = gangLocal(g.x, g.z); if (Math.max(a[0], b[0]) < 2 || Math.min(a[0], b[0]) > 110) return g;
-  for (const { r, hole } of RINGS) { if (!blocked(a, b, hole)) continue; const n = r.length, d = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]); let best = 1e9, to = null;
+  const a = gangLocal(p.x, p.z), b = gangLocal(g.x, g.z), off = (!box(p.x, p.z) && !box(g.x, g.z)) || Math.max(a[0], b[0]) < 2 || Math.min(a[0], b[0]) > 110;
+  for (const { r, hole, far } of RINGS) { if ((off && !far) || !blocked(a, b, hole)) continue; const n = r.length, d = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]); let best = 1e9, to = null;
     for (let i = 0; i < n; i++) { if (d(a, r[i]) < .7 || blocked(a, r[i], hole)) continue; for (const k of [1, n - 1]) { let l = d(a, r[i]), j = i; for (let c = 0; c < n; c++) { if (!blocked(r[j], b, hole)) { if (l + d(r[j], b) < best) { best = l + d(r[j], b); to = r[i]; } break; } const q = (j + k) % n; l += d(r[j], r[q]); j = q; } } }
     if (to) { const [x, z] = gangWorld(...to); return { x, z }; } }
   return g;
@@ -33,11 +35,12 @@ function granite() { const r = rng(311), S = 512, c = document.createElement('ca
 function niche() { const r = rng(312), c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d'), p = penOf(g, r, 1.2), arch = (m, y) => { g.beginPath(); g.moveTo(m, y); g.lineTo(m, 128); g.arc(128, 128, 128 - m, Math.PI, 0); g.lineTo(256 - m, y); g.closePath(); }; arch(3, 320); g.fillStyle = '#7c7e88'; g.fill(); g.lineWidth = 4; g.strokeStyle = '#17131f'; g.stroke(); for (let i = 0; i <= 9; i++) { const a = Math.PI + i / 9 * Math.PI; p.line(128 + Math.cos(a) * 88, 128 + Math.sin(a) * 88, 128 + Math.cos(a) * 124, 128 + Math.sin(a) * 124, 2.6); } for (let y = 170; y < 320; y += 48) for (const x of [4, 216]) p.line(x, y, x + 36, y, 2.6);
   arch(40, 320); g.fillStyle = '#4a4650'; g.fill(); g.save(); g.clip(); for (let i = 0; i < 420; i++) { const k = 120 + r() * 80 | 0; g.beginPath(); g.ellipse(40 + r() * 176, 34 + r() * 290, 6 + r() * 4, 5 + r() * 3, r() * 3, 0, 7); g.fillStyle = `rgb(${k},${k - 6},${k - 14})`; g.fill(); g.lineWidth = 1.4; g.stroke(); } g.restore(); arch(40, 320); g.lineWidth = 5; g.stroke(); return tex(c, { repeat: false }); }
 
+// a quad that always faces the way of `f`, given along the two local axes X and Z (first, height, second)
+export const quadOn = (V, X, Z) => (b, q, f, uv, c) => { const p = q.map(v => V(...v)), h = [X[0] * f[0] + Z[0] * f[2], f[1], X[1] * f[0] + Z[1] * f[2]], e = p[1].map((v, i) => v - p[0][i]), k = p[2].map((v, i) => v - p[0][i]), m = [e[1] * k[2] - e[2] * k[1], e[2] * k[0] - e[0] * k[2], e[0] * k[1] - e[1] * k[0]], l = Math.hypot(...m) || 1, s = m[0] * h[0] + m[1] * h[1] + m[2] * h[2] > 0 ? 1 : -1, n = m.map(v => v / l * s), i = s > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]; b.tri(p[i[0]], p[i[1]], p[i[2]], uv[i[0]], uv[i[1]], uv[i[2]], n, c); b.tri(p[i[3]], p[i[4]], p[i[5]], uv[i[3]], uv[i[4]], uv[i[5]], n, c); };
 export function buildGang(W, scene, B, Batch, addSeg, addCircle) {
   const ang = -Math.atan2(D[1], D[0]), r = rng(1956), P = gangWorld, V = (t, y, s) => { const [x, z] = P(t, s); return [x, y, z]; }, wallB = new Batch(), nicheB = new Batch(), floorB = new Batch(), ringB = new Batch(), glassB = new Batch(), glowB = new Batch();
   const bx = (k, t, y, s, w, h, d, c, rz = 0, ry = 0) => { const [x, z] = P(t, s); (k.box ? k : B(k)).box(x, y, z, w, h, d, ang + ry, c, 1, 0, rz); }; // w along t, d along s
-  // a quad that always faces the way of `f` (t, y, s)
-  const quad = (b, q, f, uv, c) => { const p = q.map(v => V(...v)), h = [D[0] * f[0] + N[0] * f[2], f[1], D[1] * f[0] + N[1] * f[2]], e = p[1].map((v, i) => v - p[0][i]), k = p[2].map((v, i) => v - p[0][i]), m = [e[1] * k[2] - e[2] * k[1], e[2] * k[0] - e[0] * k[2], e[0] * k[1] - e[1] * k[0]], l = Math.hypot(...m) || 1, s = m[0] * h[0] + m[1] * h[1] + m[2] * h[2] > 0 ? 1 : -1, n = m.map(v => v / l * s), i = s > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]; b.tri(p[i[0]], p[i[1]], p[i[2]], uv[i[0]], uv[i[1]], uv[i[2]], n, c); b.tri(p[i[3]], p[i[4]], p[i[5]], uv[i[3]], uv[i[4]], uv[i[5]], n, c); };
+  const quad = quadOn(V, D, N);
   const W1 = [1.15, 1.13, 1.1], iron = [.5, .5, .55], beige = [1.02, .84, .54], TOP = .45;
   // a retaining wall from a to b: the high side down in the walk, a low one along the street, a capping stone and an iron rail
   const wall = (a, b, face, out = true, y = q => floor(q)) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / 6)), at = i => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n];

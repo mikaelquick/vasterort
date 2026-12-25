@@ -5,6 +5,7 @@ import { logoTexture, SHOPS } from './logos.js';
 import { planRooms, gapsOf, buildRooms, nearFront, ROOMS, DOOR_H } from './rooms.js';
 import { T, trenchLocal, trenchWorld, metroY, metroGaps, metroHoles, buildMetro, METRO } from './metro.js';
 import { gangY, gangHoles, gangTaken, buildGang } from './gangen.js';
+import { GARAGE, FRONT, BASE, buildGarage, garSigns, garGround } from './garage.js';
 import { buildTorget, onStair, stairY, stairTaken, TRAPPAN, FONTANEN } from './torget.js';
 import { buildShades } from './shades.js';
 import { buildVitrines } from './vitrines.js';
@@ -101,7 +102,7 @@ export function buildWorld(scene) {
   const byId = Object.fromEntries(MAP.buildings.map(b => [b.id, b]));
 
   // ---- buildings
-  const SHOPWALLS = [63795, 63800, 77704, 77712, 77713, 77711, 21556, 63794, 68190, 63968, 14349, 77715];
+  const SHOPWALLS = [63795, 63800, 77704, 77712, 77713, 77711, 21556, 63794, 68190, 63968, 14349, 77715, GARAGE];
   planRooms(MAP, SHOPWALLS, inPoly, inBuilding, (x, z) => { const [t, s] = trenchLocal(x, z); return !stairTaken(x, z) && x > BOUNDS.x0 + 6 && x < BOUNDS.x1 - 6 && z > BOUNDS.z0 + 6 && z < BOUNDS.z1 - 6 && !(t > T.open - 5 && t < T.len + 5 && Math.abs(s) < T.w + 3) && !(t > T.a - 6 && t < T.b + 6 && Math.abs(s) < 13.5); });
   // one face of a wall from a to b, leaving out the doorways
   let gaps = [], cuts = [];
@@ -121,12 +122,13 @@ export function buildWorld(scene) {
   const plans = [];
   for (const b of MAP.buildings) {
     const ruin = RUINS[b.id] && planRuin(b.p, 0, b.h, RUINS[b.id]); if (ruin) plans.push({ ...ruin, style: 'f_' + b.s });
-    const P = b.p, k = 'f_' + b.s, shop = ['shop', 'shopflats', 'cinema', 'tbana', 'cream', 'bronze'].includes(b.s), y0 = shop ? 3.8 : 0;
+    const P = b.p, k = 'f_' + b.s, shop = ['shop', 'shopflats', 'cinema', 'tbana', 'cream', 'bronze'].includes(b.s), y00 = shop ? 3.8 : 0;
     const per = P.reduce((s, p, i) => s + Math.hypot(p[0] - P[(i + 1) % P.length][0], p[1] - P[(i + 1) % P.length][1]), 0), area = Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
     P.forEach((a, i) => {
-      const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]), n = nrm(a, q), blind = b.id === FONTANEN && i !== 1 && i !== 2; // only the front of Fontänen has windows
+      const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]), n = nrm(a, q), y0 = b.id === GARAGE && i >= FRONT - 1 ? BASE : y00, blind = b.id === FONTANEN && i !== 1 && i !== 2; // only the front of Fontänen has windows
       let segs; const gap = b.id === 77704 && DOORS[i], at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len];
       if (gap) { addSeg(...a, ...at(gap[0]), -.5, b.h); addSeg(...at(gap[1]), ...q, -.5, b.h); addSeg(...at(gap[0]), ...at(gap[1]), 3.1, b.h); for (const [t0, t1] of [[0, gap[0]], [gap[1], len]]) { const u = at(t0), v = at(t1), c = Math.max(1, Math.round((t1 - t0) / 4)); B('shopfront').quad([v[0], 0, v[1]], [u[0], 0, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], .25, 0, .25 + c / 8, 1, [n[0], 0, n[1]]); } const u = at(gap[0]), v = at(gap[1]); B('concrete').quad([v[0], 3.1, v[1]], [u[0], 3.1, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], 0, 0, 1, .2, [n[0], 0, n[1]], [.2, .2, .22]); }
+      else if (b.id === GARAGE && i >= FRONT - 1) { gaps = []; addSeg(...a, ...q, BASE - .6, b.h); } // the ground floor is built in garage.js
       else { gaps = b.id === METRO ? [...gapsOf(b.id, i), ...metroGaps(i, len)].sort((a, b) => a[0] - b[0]) : gapsOf(b.id, i); segs = []; let t = 0; for (const [g0, g1] of gaps) { if (g0 > t) segs.push([t, g0, addSeg(...at(t), ...at(g0), -.5, b.h)]); addSeg(...at(g0), ...at(g1), DOOR_H, b.h); t = g1; } if (t < len - .01) segs.push([t, len, addSeg(...at(t), ...q, -.5, b.h)]); }
       gaps = gaps.length && ROOMS.some(R => R.b === b.id && R.i === i && R.logo) && b.id !== METRO ? gapsOf(b.id, i, true) : gaps;
       if (blind) { r(); face('churchbrick', a, q, 0, b.h, 0, 0, len / 3, b.h / 3, [n[0], 0, n[1]]); }
@@ -179,6 +181,7 @@ export function buildWorld(scene) {
   for (const k of ['path', 'park', 'ped', 'road']) for (const q of MAP.roads) if (q.k === k) { path(q.p); g.strokeStyle = g.fillStyle = k === 'ped' ? '#0000ff' : k === 'path' ? '#000000' : '#00ff00'; if (q.c) { g.closePath(); g.fill(); } else { g.lineWidth = q.w / G * S; g.stroke(); } }
   // torget and Kirunaplan are always cobbled
   g.fillStyle = '#0000ff'; path([[-95, -45], [-60, -85], [-20, -40], [45, 60], [60, 108], [30, 102], [-45, 34], [-52, 14], [-78, -12]]); g.fill();
+  garGround((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); });
   const splat = new THREE.CanvasTexture(cvs); splat.flipY = false; splat.minFilter = splat.magFilter = THREE.LinearFilter; splat.generateMipmaps = false;
   const gm = new THREE.MeshLambertMaterial({ map: TX.asphalt });
   gm.onBeforeCompile = s => {
@@ -223,7 +226,7 @@ export function buildWorld(scene) {
   signOn(77716, -128, 22, 4.2, 6, 'BIBLIOTEK', wood); signOn(77715, -98, 45, 4.2, 6, 'TEGELHÖGEN', wood);
   for (const [x, z] of [[-79, -56], [-56, -80], [-46, -22]]) { const q = place(x, z, 1.5); B('dark').cyl(q[0], 2.6, q[1], .07, .07, 5.2); addCircle(q[0], q[1], .15); for (const f of [0, Math.PI]) sign(q[0] + Math.sin(-2.35 + f) * .1, 5.2, q[1] + Math.cos(-2.35 + f) * .1, -2.35 + f, 1.5, '', { logo: 't', em: .4 }); }
   // the real shops, each on the wall nearest its mapped position; neighbours are nudged apart
-  { const used = { '77704:5:false': [[11.2, 18.8]] }, ids = SHOPWALLS; for (const [i, n] of [[0, 21.1], [1, 32], [4, 32.4], [5, 26.4]]) used[`${METRO}:${i}:false`] = metroGaps(i, n).map(([a, b]) => [a - 2, b + 2]); for (const R of ROOMS) if (R.logo) (used[R.b + ':' + R.i + ':false'] ||= []).push([R.t - R.sw / 2, R.t + R.sw / 2]);
+  { const used = { '77704:5:false': [[11.2, 18.8]] }, ids = SHOPWALLS; garSigns(used); for (const [i, n] of [[0, 21.1], [1, 32], [4, 32.4], [5, 26.4]]) used[`${METRO}:${i}:false`] = metroGaps(i, n).map(([a, b]) => [a - 2, b + 2]); for (const R of ROOMS) if (R.logo) (used[R.b + ':' + R.i + ':false'] ||= []).push([R.t - R.sw / 2, R.t + R.sw / 2]);
     const shop = (logo, x, z, w, y = 3.13, max = .95) => { const { a } = logoTexture(logo); if (w / a > max) w = max * a; let best, bd = 1e9; for (const id of ids) { const P = byId[id].p; P.forEach((p, i) => { const q = P[(i + 1) % P.length], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz); if (l < w + .6) return; const lo = w / 2 + .3, hi = l - lo, t0 = Math.min(hi, Math.max(lo, ((x - p[0]) * dx + (z - p[1]) * dz) / l)), k = id + ':' + i + ':' + (y > 4), U = used[k] ||= [];
         for (let o = 0; o < 14; o += .5) for (const s of o ? [1, -1] : [1]) { const t = t0 + o * s; if (t < lo || t > hi || U.some(([a0, b0]) => t + w / 2 + .3 > a0 && t - w / 2 - .3 < b0)) continue; const X = p[0] + dx / l * t, Z = p[1] + dz / l * t, nx = dz / l, nz = -dx / l, d = Math.hypot(X - x, Z - z); if (d < bd && !inBuilding(X + nx * 1.5, Z + nz * 1.5)) { bd = d; best = { X, Z, nx, nz, t, U }; } o = 99; break; } }); }
       if (!best) return; const { X, Z, nx, nz, t, U } = best; U.push([t - w / 2, t + w / 2]); sign(X + nx * .14, y, Z + nz * .14, Math.atan2(nx, nz), w, '', { logo, bg: 1, em: .5 }); };
@@ -312,7 +315,7 @@ export function buildWorld(scene) {
     const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: 2 }), tU = { value: 0 }; mt.onBeforeCompile = s => { s.uniforms.uT = tU; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x += sin(uT*2.+instanceMatrix[3].x*.4+instanceMatrix[3].z*.3)*.16*position.y;'); }; W.update.push((dt) => tU.value += dt);
     const T = {}; for (const p of list) { const q = [mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1), new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)]; if (!gangTaken(p[0], p[1], .3)) (T[Math.floor(p[0] / 130) + ',' + Math.floor(p[1] / 130)] ||= []).push(q); } for (const l of Object.values(T)) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach(([a, c], i) => { m.setMatrixAt(i, a); m.setColorAt(i, c); }); m.receiveShadow = true; scene.add(m); } }
 
-  dug = true; buildGang(W, scene, B, Batch, addSeg, addCircle); for (const [x, z, y, w, logo] of [[50, -101.4, 8.4, 6, 'sats'], [51.6, -99.8, 5.4, 4.6, 'hemkop'], [46.4, -104.8, 5.4, 4.4, 'coop'], [49.6, -93.4, 8.4, 5, 'sats'], [50.6, -94.4, 5.4, 4.4, 'hemkop'], [45.8, -89.9, 5.4, 4, 'coop']]) signOn(77704, x, z, y, w, '', { logo, off: .25 });
+  dug = true; buildGang(W, scene, B, Batch, addSeg, addCircle); buildGarage(W, scene, B, Batch, addSeg, addCircle); for (const [x, z, y, w, logo] of [[50, -101.4, 8.4, 6, 'sats'], [51.6, -99.8, 5.4, 4.6, 'hemkop'], [46.4, -104.8, 5.4, 4.4, 'coop'], [49.6, -93.4, 8.4, 5, 'sats'], [50.6, -94.4, 5.4, 4.4, 'hemkop'], [45.8, -89.9, 5.4, 4, 'coop']]) signOn(77704, x, z, y, w, '', { logo, off: .25 });
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
   buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });

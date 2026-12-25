@@ -5,6 +5,7 @@ import { sketch } from './textures.js';
 import { SHOPS } from './logos.js';
 import { rng } from './textures.js';
 import { METRO } from './metro.js';
+import { GARAGE, doorOk } from './garage.js';
 export const ROOMS = [], DOOR_H = 2.5; const H = 2.9;
 export const roomAt = (x, z) => { for (const R of ROOMS) { const dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > 60) continue; const v = -(dx * R.nx + dz * R.nz), u = dx * R.ux + dz * R.uz; if (v > 0 && v < R.d && Math.abs(u) < R.w / 2) return R; } return null; };
 export const roomWorld = (R, u, v) => [R.x + R.ux * u - R.nx * v, R.z + R.uz * u - R.nz * v];
@@ -16,7 +17,7 @@ const OPEN = ['pressbyran', 'espresso', 'kjell', 'gina', 'hemtex', 'interflora',
 const LOOK = { hjartat: [[.74, .8, .75], [.84, .87, .84], ['#ffffff', '#1f9a4c', '#8fd0a8', '#e8eef0', '#4aa8d0', '#f0b0c0']], interflora: [[.72, .82, .66], [.42, .3, .2], ['#d02040', '#f0c020', '#e070b0', '#f0f0ea', '#3a8a3c', '#7a3ab0']], pressbyran: [[.9, .86, .7], [.2, .3, .62], ['#f0c020', '#1c3f8c', '#d02030', '#f0f0ea']], espresso: [[.62, .46, .34], [.3, .19, .12], ['#5a3a20', '#e8dcc8', '#a03020', '#c88a3c']], olearys: [[.2, .34, .26], [.26, .16, .1], ['#c88a3c', '#1f6a3c', '#e8dcc8', '#a03020']] };
 const HOUSES = ['yellow', 'redbrick', 'lakar', 'tower', 'towerwhite', 'towerpink', 'white', 'brown', 'darkbrick'];
 export function planRooms(MAP, ids, inPoly, inBuilding, ok) {
-  const fits = (b, i, t, w, d) => { const a = b.p[i], q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (t - w / 2 < .3 || t + w / 2 > l - .3) return null; const ux = (q[0] - a[0]) / l, uz = (q[1] - a[1]) / l, R = { b: b.id, i, t, w, d, ux, uz, nx: uz, nz: -ux, x: a[0] + ux * t, z: a[1] + uz * t };
+  const fits = (b, i, t, w, d) => { const a = b.p[i], q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (t - w / 2 < .3 || t + w / 2 > l - .3 || (b.id === GARAGE && !doorOk(i, t, w > 6))) return null; const ux = (q[0] - a[0]) / l, uz = (q[1] - a[1]) / l, R = { b: b.id, i, t, w, d, ux, uz, nx: uz, nz: -ux, x: a[0] + ux * t, z: a[1] + uz * t };
     for (let u = -1; u <= 1; u += .5) for (let v = .06; v <= 1.05; v += .19) if (!inPoly(...roomWorld(R, u * (w / 2 + .15), v * d), b.p)) return null; for (const v of [-.8, -2, -3.5]) for (const u of [-.9, .9]) { const p = roomWorld(R, u, v); if (inBuilding(...p) || !ok(...p)) return null; } return ROOMS.some(o => Math.hypot(o.x - R.x, o.z - R.z) < 10) ? null : R; };
   const byId = Object.fromEntries(MAP.buildings.map(b => [b.id, b])), add = (R, o) => { ROOMS.push(Object.assign(R, o, { n: ROOMS.length, open: 0, shake: 0, hp: 7, broken: false })); };
   for (const k of OPEN) { const s = SHOPS.findIndex(s => s[0] === k), [, x, z, sw] = SHOPS[s]; let best = null, bd = 16; for (const id of ids) { const b = byId[id]; if (!b || id === 77704) continue; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.4; t < l - 3.3; t += 1) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l, d = Math.hypot(X - x, Z - z); if (d >= bd) continue; const R = fits(b, i, t, 6.2, 5.8); if (R) { bd = d; best = R; } } }); } if (best) add(best, { kind: 'shop', logo: k, s, sw, dw: 2.4 }); }
