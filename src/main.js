@@ -5,8 +5,8 @@ import { endWheel, pickWheel } from './wheel.js';
 import { start as startAudio, setVolume, sfx } from './audio.js';
 const $ = s => document.querySelector(s), cv = $('#view');
 const lock = () => { try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { }); } catch { } };
-function pause(on) { if (on && G.mode === 'play') { G.mode = 'pause'; G.keys = {}; G.rmb = false; $('#pause').classList.add('on'); document.exitPointerLock?.(); } else if (!on && G.mode === 'pause') { G.mode = 'play'; $('#pause').classList.remove('on'); lock(); } }
-function begin(c) { $('#title').classList.remove('on'); $('#end').classList.remove('on'); G.begin(c); setVolume(G.set.vol); lock(); if (!c) setTimeout(() => ui.toast('k:W k:A k:S k:D = run', 5), 3600); }
+function pause(on) { if (on && G.mode === 'play') { G.mode = 'pause'; G.keys = {}; G.rmb = false; $('#hswap').hidden = $('#home').hidden = !G.hunt; $('#tototem').hidden = !!G.hunt; $('#pause').classList.add('on'); document.exitPointerLock?.(); } else if (!on && G.mode === 'pause') { G.mode = 'play'; $('#pause').classList.remove('on'); $('#hunt').classList.remove('on'); lock(); } }
+function begin(c) { G.hunt = null; $('#title').classList.remove('on'); $('#end').classList.remove('on'); G.begin(c); setVolume(G.set.vol); lock(); if (!c) setTimeout(() => ui.toast('k:W k:A k:S k:D = run', 5), 3600); }
 const MAPK = { Space: 'roll', KeyE: 'use', KeyC: 'crouch', KeyR: 'reload', KeyQ: 'aimtoggle', KeyX: 'swap', Digit1: 'heal', KeyF: 'jump', KeyG: 'pick can', KeyH: 'pick bang', KeyJ: 'attack', KeyV: 'heavy' };
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey && e.code !== 'ControlLeft') return; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && G.mode !== 'title' && G.mode !== 'pause') e.preventDefault(); if (e.repeat) return; if (ui.key(e.code)) return; if (/^Digit[1-9]$/.test(e.code) && pickWheel(+e.code.slice(5) - 1)) return; if (e.code === 'KeyM' || (e.code === 'Escape' && G.mode === 'map')) return ui.map(); if (e.code === 'Escape' || e.code === 'KeyP') return pause(G.mode === 'play'); G.keys[e.code] = true; if (MAPK[e.code]) press(MAPK[e.code]); });
 addEventListener('keyup', e => { if (e.code === 'Tab' && G.keys.Tab && !endWheel()) press('lock'); G.keys[e.code] = false; }); addEventListener('blur', () => { G.keys = {}; G.rmb = G.lmb = false; });
@@ -20,6 +20,12 @@ addEventListener('mouseup', e => { if (e.button === 0) G.lmb = false; if (e.butt
 addEventListener('mousemove', e => { if (Math.abs(e.movementX) < 400) { if (document.pointerLockElement) ui.aim(e.movementX); } if (Math.abs(e.movementX) < 400) look(e.movementX, e.movementY); });
 let had = false; document.addEventListener('pointerlockchange', () => { const l = document.pointerLockElement === cv; if (had && !l) { if (G.mode === 'play') pause(true); else ui.unlocked(); } had = l; });
 $('#new').onclick = () => begin(false); $('#cont').onclick = () => begin(true); $('#resume').onclick = () => pause(false); $('#roam').onclick = () => { $('#end').classList.remove('on'); G.mode = 'play'; lock(); }; $('#tototem').onclick = () => { G.toTotem(); pause(false); };
+// the boss hunt: chosen from the title, changed from the pause, and asked again when five of them are down
+const hunt = on => $('#hunt').classList.toggle('on', on); let safe = false; const home = () => location.reload();
+$('#hb').onclick = $('#hswap').onclick = () => hunt(true); $('#home').onclick = home; $('#hback').onclick = () => { hunt(false); if (G.hunt?.over) home(); };
+$('#hsafe').onclick = e => { safe = !safe; $('#hsafe').setAttribute('aria-pressed', safe); if (G.hunt) G.hunt.safe = safe; };
+for (const b of document.querySelectorAll('#hunt [data-k]')) b.onclick = () => { hunt(false); for (const s of ['#title', '#pause', '#end']) $(s).classList.remove('on'); G.startHunt(b.dataset.k, safe); setVolume(G.set.vol); lock(); };
+G.huntDone = () => { G.mode = 'pause'; G.keys = {}; G.rmb = G.lmb = false; document.exitPointerLock?.(); hunt(true); };
 // what you choose here stays on this computer, apart from the saved game: one screen is darker than another
 const SET = 'vasterort-val', keep = () => { try { localStorage.setItem(SET, JSON.stringify(G.set)); } catch { } }, show = () => { $('#vol').value = G.set.vol; $('#sens').value = G.set.sens; $('#pix').value = G.set.px; $('#gfx').value = G.set.gfx; $('#fps').hidden = !G.set.fps; $('#fpsb').textContent = G.set.fps ? 'På' : 'Av'; $('#fpsb').classList.toggle('on', !!G.set.fps); for (const q of document.querySelectorAll('.lum')) q.value = G.set.lum; };
 try { const d = JSON.parse(localStorage.getItem(SET)); for (const k in d) if (k in G.set && Number.isFinite(d[k])) G.set[k] = d[k]; } catch { } show();

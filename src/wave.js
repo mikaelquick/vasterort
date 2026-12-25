@@ -30,7 +30,7 @@ function place() {
   const p = P.p, E = [[p.x - BOUNDS.x0, -1, 0], [BOUNDS.x1 - p.x, 1, 0], [p.z - BOUNDS.north, 0, -1], [BOUNDS.z1 - p.z, 0, 1]].sort((a, b) => a[0] - b[0]), [, ex, ez] = E[R() < .75 ? 0 : 1], a0 = Math.atan2(ex, ez);
   for (let i = 0; i < 90; i++) { const a = a0 + (R() - .5) * (1 + i * .06), d = 40 + R() * 16, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; const l = far(x, z); if (l > 0 && l < 120 && isFree(x, z, .8) && hidden(x, z)) return [x, z]; } return null;
 }
-const calm = () => G.mode === 'play' && !P.dead && !P.room && !P.hid && P.p.y > -.5 && !G.boss && !(G.hot > .35) && P.hp > 3 && G.zoneOf(P.p) === 'out' && !G.W.totems.some(t => Math.hypot(t.sx - P.p.x, t.sz - P.p.z) < 16) && !enemies.some(e => e.mini && e.st !== 'dead' && e.p.distanceTo(P.p) < 45) && enemies.filter(e => e.st !== 'dead' && e.st !== 'idle').length < 3;
+const calm = () => !G.hunt && G.mode === 'play' && !P.dead && !P.room && !P.hid && P.p.y > -.5 && !G.boss && !(G.hot > .35) && P.hp > 3 && G.zoneOf(P.p) === 'out' && !G.W.totems.some(t => Math.hypot(t.sx - P.p.x, t.sz - P.p.z) < 16) && !enemies.some(e => e.mini && e.st !== 'dead' && e.p.distanceTo(P.p) < 45) && enemies.filter(e => e.st !== 'dead' && e.st !== 'idle').length < 3;
 export function startWave() { if (!map?.done) { draw(); solve(1e9); } const at = place(); if (!at) return false; wave.from = at; wave.left = 4 + (R() * 3 | 0) + (G.day > .5 ? 0 : 2); wave.gap = 0; wave.lead = false; sfx('groan', 14); return true; }
 export function updWave(dt) {
   if (G.manual && !G.waves) return; const w = wave; if (G.mode !== 'play') return;

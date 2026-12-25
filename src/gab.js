@@ -4,9 +4,10 @@ import { G, P } from './game.js';
 import { folk } from './people.js';
 import { rayWalls } from './world.js';
 const NEAR = 10, FAR = 14; let wait = 4, cur = null, last = null;
-const off = q => Math.hypot(q.x - P.p.x, q.z - P.p.z), ok = q => q.r && !q.path && !q.fear && q.r.root.visible, same = (a, b) => a !== b && (a.R ? a.R === b.R && a.at === b.at : !b.R) && Math.hypot(a.x - b.x, a.z - b.z) < 5;
+const off = q => Math.hypot(q.x - P.p.x, q.z - P.p.z), ok = q => q.r && !q.flag && !q.path && !q.fear && q.r.root.visible, same = (a, b) => a !== b && (a.R ? a.R === b.R && a.at === b.at : !b.R) && Math.hypot(a.x - b.x, a.z - b.z) < 5;
 const speak = (who, to) => { const g = { who, to, i: Math.random() * 90 | 0, t: G.t, len: 1.4 + Math.random() * 1.8 }; cur.end = G.t + g.len + .5; for (const q of cur.all) q.gab = g; };
 const stop = () => { if (cur) for (const q of cur.all) q.gab = null; cur = null; wait = 9 + Math.random() * 14; };
+export const hush = q => { if (cur?.all.includes(q)) stop(); };
 export const gabbing = () => cur;
 export function updGab(dt) {
   if (cur) { if (G.mode !== 'play' || !cur.all.every(ok) || off(cur.all[0]) > FAR || P.hid) return stop(); if (G.t < cur.end) return; if (--cur.turns <= 0) return stop(); const g = cur.all[0].gab; return speak(g.to, g.who); }
