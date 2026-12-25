@@ -1,0 +1,47 @@
+// Now and then a handful of the dead wander in from the radiation behind the fence. They are never seen to appear: always far off and behind a house or behind your back, on the side where the fence is nearest.
+// They shine faintly green, and before you see them you can hear the ticking. They only know roughly where you are, so you can hide, slip away or wait for them.
+import * as THREE from 'three';
+import { G, P, enemies, spawn, drop_ } from './game.js';
+import { BOUNDS, isFree, rayWalls, groundY } from './world.js';
+import { DEAD } from './characters.js';
+import { sfx } from './audio.js';
+const R = Math.random, PLAIN = ['tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung'].map(k => DEAD.indexOf(k) + 3), F = new THREE.Vector3();
+export const wave = { list: [], left: 0, wait: 0, from: null, tick: 0 }; const pause = () => 240 + R() * 210; // four to seven and a half minutes
+export function clearWave() { wave.list.length = 0; wave.left = 0; wave.from = null; wave.wait = pause(); map = null; }
+// could you see somebody standing there? The camera counts, not only his eyes
+export function hidden(x, z) {
+  const c = G.cam.position, d = Math.hypot(x - P.p.x, z - P.p.z); if (d < 34) return false; G.cam.getWorldDirection(F); const l = Math.hypot(x - c.x, z - c.z), ahead = ((x - c.x) * F.x + (z - c.z) * F.z) / (l * (Math.hypot(F.x, F.z) || 1)); if (ahead < .25) return true; // well outside the picture, or behind you
+  for (const y of [.5, 1.9]) for (const s of [-.5, .5]) if (rayWalls(c.x, c.y, c.z, x - F.z * s, y, z + F.x * s) >= 1) return false; return true;
+}
+// a little map of how you walk to him round the houses: squares of a metre and a half, worked out from him and outwards, a few at a time
+const N = 81, C = 1.5, H = N >> 1, dist = new Int16Array(N * N), open = new Int8Array(N * N), queue = new Int32Array(N * N); let map = null;
+const sq = (x, z) => { const i = Math.round((x - map.x) / C) + H, j = Math.round((z - map.z) / C) + H; return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; }, at = c => [map.x + (c % N - H) * C, map.z + ((c / N | 0) - H) * C];
+const walk = c => { if (!open[c]) { const [x, z] = at(c); open[c] = isFree(x, z, .42) && groundY(x, z, 0) > -.6 ? 1 : 2; } return open[c] === 1; };
+function draw() { map = { x: P.p.x, z: P.p.z, head: 0, tail: 0, done: false, t: G.t }; dist.fill(-1); open.fill(0); for (let r = 1; r < 4 && !map.tail; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const c = (H + j) * N + H + i; if (walk(c)) { dist[c] = 0; queue[map.tail++] = c; } } }
+function solve(n) {
+  while (n-- > 0 && map.head < map.tail) { const c = queue[map.head++], i = c % N, [x, z] = at(c); for (const s of [1, -1, N, -N]) { const o = c + s; if (o < 0 || o >= N * N || (s === 1 && i === N - 1) || (s === -1 && !i) || dist[o] >= 0 || !walk(o)) continue; const [a, b] = at(o); if (!isFree((x + a) / 2, (z + b) / 2, .4)) continue; dist[o] = dist[c] + 1; queue[map.tail++] = o; } }
+  if (map.head >= map.tail) map.done = true;
+}
+// how far it is to walk in metres, or -1; and where to go next from here
+const far = (x, z) => { const c = sq(x, z); return c < 0 || dist[c] < 0 ? -1 : dist[c] * C; };
+function next(x, z) { let c = sq(x, z); if (c < 0) return null; if (dist[c] < 0) { let b = -1; for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) { const o = c + j * N + i; if (dist[o] >= 0 && (b < 0 || dist[o] < dist[b])) b = o; } return b < 0 ? null : at(b); } for (let k = 0; k < 2; k++) for (const s of [1, -1, N, -N]) if (dist[c + s] >= 0 && dist[c + s] < dist[c]) { c += s; break; } return at(c); }
+// towards the fence: the side it is nearest on, then a little to each side of it
+function place() {
+  const p = P.p, E = [[p.x - BOUNDS.x0, -1, 0], [BOUNDS.x1 - p.x, 1, 0], [p.z - BOUNDS.north, 0, -1], [BOUNDS.z1 - p.z, 0, 1]].sort((a, b) => a[0] - b[0]), [, ex, ez] = E[R() < .75 ? 0 : 1], a0 = Math.atan2(ex, ez);
+  for (let i = 0; i < 90; i++) { const a = a0 + (R() - .5) * (1 + i * .06), d = 40 + R() * 16, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; const l = far(x, z); if (l > 0 && l < 120 && isFree(x, z, .8) && hidden(x, z)) return [x, z]; } return null;
+}
+const calm = () => G.mode === 'play' && !P.dead && !P.room && !P.hid && P.p.y > -.5 && !G.boss && !(G.hot > .35) && P.hp > 3 && G.zoneOf(P.p) === 'out' && !G.W.totems.some(t => Math.hypot(t.sx - P.p.x, t.sz - P.p.z) < 16) && !enemies.some(e => e.mini && e.st !== 'dead' && e.p.distanceTo(P.p) < 45) && enemies.filter(e => e.st !== 'dead' && e.st !== 'idle').length < 3;
+export function startWave() { if (!map?.done) { draw(); solve(1e9); } const at = place(); if (!at) return false; wave.from = at; wave.left = 4 + (R() * 3 | 0) + (G.day > .5 ? 0 : 2); wave.gap = 0; wave.lead = false; sfx('groan', 14); return true; }
+export function updWave(dt) {
+  if (G.manual && !G.waves) return; const w = wave; if (G.mode !== 'play') return;
+  if (!w.left && !w.list.length) { if ((w.wait -= dt) > 0) return; if (!calm()) { w.wait = 8; map = null; return; } if (!map) draw(); if (!map.done) { solve(90); return; } if (!startWave()) w.wait = 8; if (!w.left) map = null; return; }
+  if (map.done && G.t - map.t > 9 && Math.hypot(P.p.x - map.x, P.p.z - map.z) > 8 && !P.room && P.p.y > -.5) draw(); if (!map.done) solve(90); // you have moved on: a new map now and then, so they are always a little behind
+  // one at a time, so that nothing stutters
+  if (w.left && (w.gap -= dt) <= 0) { w.gap = .35; let ok = null; for (let i = 0; i < 14 && !ok; i++) { const x = w.from[0] + (R() - .5) * 9, z = w.from[1] + (R() - .5) * 9; if (far(x, z) > 0 && isFree(x, z, .6) && hidden(x, z) && !enemies.some(e => Math.hypot(e.p.x - x, e.p.z - z) < 1.1)) ok = [x, z]; }
+    if (ok) { w.left--; const fast = !w.lead && R() < .35; w.lead = true; const e = spawn(fast ? 'lopare' : 'gast', ...ok, { raw: 1, skin: PLAIN[R() * 7 | 0], rays: .6 + R() * .4 }); e.a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); e.age = 0; e.ask = 0; w.list.push(e); w.miss = 0; }
+    else if ((w.miss = (w.miss || 0) + 1) > 3) { w.miss = 0; const at = w.list.length ? null : place(); if (at) w.from = at; else w.left = 0; } } // you have moved and would see it: no more of them come
+  let near = 99; for (let i = w.list.length - 1; i >= 0; i--) { const e = w.list[i]; if (e.st === 'dead' || !enemies.includes(e)) { w.list.splice(i, 1); continue; } const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z); near = Math.min(near, d); e.age += dt; if ((d > 80 || (e.age > 150 && e.st === 'idle')) && hidden(e.p.x, e.p.z)) { drop_(e); w.list.splice(i, 1); continue; }
+    if (e.st === 'idle' && e.age < 110 && map.done && (e.ask -= dt) <= 0) { e.ask = .4; const l = far(e.p.x, e.p.z), to = l < 0 || l > 9 ? next(e.p.x, e.p.z) : null; if (to) { e.sus = new THREE.Vector3(map.x, 0, map.z); e.go = new THREE.Vector3(to[0], 0, to[1]); e.srch = 10; } } }
+  if (near < 34 && (w.tick -= dt) <= 0) { w.tick = (.05 + near * .012) * (.4 + R() * 1.6); sfx('geiger', near * .5); }
+  if (!w.left && !w.list.length) { w.wait = pause(); map = null; }
+}

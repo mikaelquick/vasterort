@@ -9,7 +9,7 @@ const c = h => new THREE.Color(h).toArray();
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, map: sketch() });
 // a figure next to a lamp gets light, but never burns out: above a certain brightness every further step counts for less
 // gold runs along the edges only, as if the light came from behind
-const GILD = '#include <emissivemap_fragment>\n if (emissive.g > emissive.r * .4) { float rim = 1. - abs(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance = vec3(3.4, 2.1, .5) * emissive.g * (smoothstep(.55, 1., rim) * 1.15 + .035); }';
+const GILD = '#include <emissivemap_fragment>\n if (emissive.g > emissive.r * .4) { float rim = 1. - abs(dot(normal, normalize(vViewPosition))); totalEmissiveRadiance = (emissive.g > emissive.r * 3. ? vec3(.5, 2.6, .7) : vec3(3.4, 2.1, .5)) * emissive.g * (smoothstep(.55, 1., rim) * 1.15 + .035); }';
 export const gentle = p => { p.fragmentShader = p.fragmentShader.replace('#include <emissivemap_fragment>', GILD); p.fragmentShader = p.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   { vec3 a = max(diffuseColor.rgb, vec3(.02)), g = (reflectedLight.directDiffuse + reflectedLight.indirectDiffuse) / a; float b = max(g.r, max(g.g, g.b)), k = b > .7 ? (.7 + .35 * (1. - exp((.7 - b) / .9))) / b : 1.; reflectedLight.directDiffuse *= k; reflectedLight.indirectDiffuse *= k; }`); };
 const glowMat = {}; const glow = (h, k = 3) => glowMat[h + k] ||= new THREE.MeshBasicMaterial({ color: new THREE.Color(h).multiplyScalar(k) });
@@ -205,7 +205,7 @@ export function figure(key, make) {
   const m = new THREE.SkinnedMesh(t.g, HM()); m.bind(new THREE.Skeleton(t.bones.map(b => map.get(b)), t.inv), new THREE.Matrix4()); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.8); m.skeleton.update = function () { if (r.dirty) { r.dirty = false; THREE.Skeleton.prototype.update.call(this); } }; r.root.updateMatrixWorld = function (f) { if (r.dirty || f) THREE.Object3D.prototype.updateMatrixWorld.call(this, f); }; r.dirty = true; r.root.add(m); r.mesh = m; r.meshes = [m]; r.ph = 0; return r;
 }
 export function retire(r) { if (r.key) { r.root.rotation.set(0, 0, 0); (pool[r.key] ||= []).push(r); } }
-export const flash = (r, v, gold = 0) => { for (const m of r.meshes) m.material.emissive.setRGB(v + gold, v * .15 + gold * .66, v * .1 + gold * .12); };
+export const flash = (r, v, gold = 0, ray = 0) => { for (const m of r.meshes) m.material.emissive.setRGB(v + gold + ray * .03, v * .15 + gold * .66 + ray * .4, v * .1 + gold * .12 + ray * .12); }; // ray: what the radiation does
 const L = (a, b, k) => a + (b - a) * k;
 // s: {speed, dt, crouch, aim, swing 0..1, combo, wind 0..1, dead 0..1, zombie, roll 0..1, kneel, hurt}
 // right arm x, z, forearm x, z, then the left arm the same way
