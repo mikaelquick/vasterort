@@ -525,8 +525,8 @@ function ambience(dt) {
 const isFree2 = (x, z, y) => { if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1) return false; const p = $V(x, groundY(x, z, y), z); collide(p, .42); return Math.hypot(p.x - x, p.z - z) < .45; };
 const TMP = new THREE.Color(), TMPV = $V();
 export function step(dt) {
-  G.t += dt; if (G.mode === 'title') { G.tcam += dt; const a = Math.sin(G.tcam * .07); cam.position.set(-37 + a * 2.5, 2.6 + a * .4, -21 - a * 2.5); cam.lookAt(-55 + a * 2, 6.4, 14 + a * 2); P.r.root.visible = true; P.r.root.position.set(P.p.x, 0, P.p.z); for (const e of enemies) { e.r.root.visible = e.p.distanceTo(cam.position) < 80; if (e.kind === 'mas' && !e.frozen) updGull(e, dt, 99); } ambience(dt); return; }
-  updGold(dt); dt *= updWheel(dt); if (hitstop > 0) { hitstop -= dt; dt *= .08; }
+  if (updWheel(dt)) return; G.t += dt; if (G.mode === 'title') { G.tcam += dt; const a = Math.sin(G.tcam * .07); cam.position.set(-37 + a * 2.5, 2.6 + a * .4, -21 - a * 2.5); cam.lookAt(-55 + a * 2, 6.4, 14 + a * 2); P.r.root.visible = true; P.r.root.position.set(P.p.x, 0, P.p.z); for (const e of enemies) { e.r.root.visible = e.p.distanceTo(cam.position) < 80; if (e.kind === 'mas' && !e.frozen) updGull(e, dt, 99); } ambience(dt); return; }
+  updGold(dt); if (hitstop > 0) { hitstop -= dt; dt *= .08; }
   filmDue(); if (G.mode === 'film') { updFilm(dt); audio.rate = 1; ambience(dt); return; }
   // sliding slows the world down, and you a little less
   G.sm = clamp((G.sm || 0) + dt * (G.mode === 'play' && (P.slide > 0 || (P.leap > 0 && P.how !== 'step' && !(P.how === 'duck' && P.leap > .65))) ? P.leap > 0 ? 14 : 8 : -4), 0, 1); const sm = G.sm * G.sm * (3 - 2 * G.sm), pd = dt * lerp(1, .6, sm); dt *= lerp(1, .28, sm); audio.rate = lerp(1, .5, sm);

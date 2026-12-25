@@ -46,13 +46,13 @@ export const pic = s => pics[look(s)] ||= s === 'boss' ? rim(shoot(s)) : shoot(s
 export const warmWheel = () => [...SLOTS, ...GOODS, 'boss', ...FACES.map(f => 'f.' + f)].forEach(pic);
 // ---- input
 export const wheel = () => w;
-export function updWheel(dt) { // real time in, returns how fast the world runs
-  const ok = G.mode === 'play' && !P.dead && !P.hid && !P.grab; if (!ok || !G.keys.Tab) { hold = 0; w = null; } else if (!w && (hold += dt) > .16) { w = { x: 0, y: 0, i: SLOTS.indexOf(P.eq) }; sfx('swing'); }
-  k = Math.max(0, Math.min(1, k + (w ? dt : -dt) * 9)); return w ? .1 : 1;
+export function updWheel(dt) { // real time in. True while it is up: then everything else stands still
+  const ok = G.mode === 'play' && !P.dead && !P.hid && !P.grab; if (!ok || !G.keys.Tab) { hold = 0; w = null; } else if ((hold += dt) > .045 && !w) { w = { x: 0, y: 0, i: SLOTS.indexOf(P.eq) }; sfx('swing'); }
+  k = Math.max(0, Math.min(1, k + (w ? dt : -dt) * 20)); return !!w;
 }
 export function aimWheel(dx, dy) { if (!w) return false; w.x += dx; w.y += dy; const l = Math.hypot(w.x, w.y); if (l > 90) { w.x *= 90 / l; w.y *= 90 / l; } if (l > 28) { const i = Math.round((Math.atan2(w.y, w.x) + Math.PI / 2 + TAU) / TAU * N) % N; if (i !== w.i) { w.i = i; sfx('tick'); } } return true; }
-export function pickWheel(i) { if (!w || !SLOTS[i]) return false; w.i = i; sfx('tick'); return true; }
-export function endWheel() { if (!w) return false; const i = w.i; w = null; hold = 0; equip(SLOTS[i]); return true; } // false: it was only a tap
+export function pickWheel(i) { if (!w || !SLOTS[i]) return false; w.i = i; w.sure = 1; sfx('tick'); return true; }
+export function endWheel() { if (!w) return false; const i = w.i, tap = hold < .16 && !w.sure && Math.hypot(w.x, w.y) < 60; w = null; if (tap) { hold = 0; return false; } hold = 0; equip(SLOTS[i]); return true; } // false: it was only a tap
 // ---- drawing
 let last = 0;
 export function drawWheel(cx, W, H) {
