@@ -1,0 +1,11 @@
+// In-page check of the way beside the slope: as wide as in life, open from the glass-roofed street to Ångermannagatan, solid shop windows and pillars, and those who hunt you come after.
+(() => {
+  const G = __blod, P = G.P, o = {}, bad = o.bad = [], W2 = (t, s) => [25.5 + .7334 * t + .6798 * s, -62.6 - .6798 * t + .7334 * s], loc = () => { const a = P.p.x - 25.5, b = P.p.z + 62.6; return [a * .7334 - b * .6798, a * .6798 + b * .7334]; }; G.manual = true; G.begin(false); G.S.q.met = 1;
+  const clear = () => { for (const e of G.enemies) e.p.set(9000, 0, 9000); }, put = (t, s) => { const [x, z] = W2(t, s); P.p.set(x, 0, z); P.v.set(0, 0, 0); };
+  const go = (t, s, max = 900) => { const [x, z] = W2(t, s); let n = 0; while (Math.hypot(P.p.x - x, P.p.z - z) > .5 && n++ < max) { P.inv = 9; P.hp = 20; P.st = 100; clear(); P.yaw = Math.atan2(P.p.x - x, P.p.z - z); G.keys.KeyW = true; G.step(1 / 60); } G.keys.KeyW = false; return n < max; };
+  for (const [name, ...pts] of [['along the windows', [-8, 10.8], [41, 10.8]], ['along the wall', [-8, 6.4], [13, 6.4], [24, 7], [41, 7]]]) { put(...pts[0]); G.stream(true); for (const p of pts.slice(1)) if (!go(...p)) { bad.push('BAD stuck ' + name + ' ' + loc().map(v => v.toFixed(1))); break; } if (Math.abs(P.p.y) > .3) bad.push('BAD fell down ' + name); }
+  o.wide = [10, 24, 38].map(t => { put(t, 9); go(t, 16, 150); const a = loc()[1]; put(t, 9); go(t, 0, 150); return +(a - loc()[1]).toFixed(1); }); if (Math.min(...o.wide) < 5) bad.push('BAD narrow');
+  put(4.2, 8); go(4.2, 2, 120); if (loc()[1] < 5.1) bad.push('BAD through a pillar'); // it stops you, or you slide round it
+  o.hunt = [[-14, 0, 24, 10], [40, 8, 0, 10], [12, 11, -14, -2]].map(([a, b, c, d]) => ['gast', 'polis'].map(k => { put(c, d); G.stream(true); clear(); const e = G.spawn(k, ...W2(a, b), { raw: 1 }); let n = 0; for (; n < 1800 && Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z) > 4.5; n++) { P.inv = 9; P.hp = 20; put(c, d); if (G.mode === 'film') G.skipFilm?.(); e.st = 'chase'; e.lost = 0; e.last = P.p.clone(); G.step(1 / 60); } if (n >= 1800) bad.push('BAD he does not find the way ' + [k, a, e.p.x.toFixed(1), e.p.z.toFixed(1)]); return (n / 60).toFixed(0); }).join('/')).join();
+  G.begin(false); G.manual = false; localStorage.clear(); return JSON.stringify(o);
+})()

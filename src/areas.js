@@ -4,7 +4,7 @@ import { DEAD } from './characters.js';
 import { ROOMS } from './rooms.js';
 const no = k => DEAD.indexOf(k) + 3, PLAIN = ['tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung'].map(no);
 let police = [0, 0];
-export function quarter(s) { const near = (x, z, r) => Math.hypot(s.x - x, s.z - z) < r; return s.zone === 'coop' || s.zone === 'hemkop' ? 'shop' : s.y < 0 || near(-112, -75, 34) ? 'metro' : near(...police, 62) ? 'police' : near(112, -190, 82) ? 'forest' : 'town'; }
+export function quarter(s) { const near = (x, z, r) => Math.hypot(s.x - x, s.z - z) < r; return s.zone === 'coop' || s.zone === 'hemkop' ? 'shop' : s.y < 0 || near(-112, -75, 34) ? 'metro' : near(...police, 62) ? 'police' : near(138, -198, 82) ? 'forest' : 'town'; }
 export function themes(spots, polis) {
   police = polis; const shops = ROOMS.filter(q => q.logo === 'hjartat');
   spots.forEach((s, i) => {

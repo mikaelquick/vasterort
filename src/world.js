@@ -8,6 +8,8 @@ import { gangY, gangHoles, gangTaken, buildGang } from './gangen.js';
 import { garY, garHoles, GARAGE, FRONT, BASE, buildGarage, garSigns, garGround, garGroundAt, garIsles } from './garage.js';
 import { walkY, onRoad, buildGator } from './gator.js';
 import { kolY, kolTaken, kolHole, buildKol } from './kolgrillen.js';
+import { KAPPA, setBack, arkFront, arkSigns, arkGround, buildArkaden } from './arkaden.js';
+import { parkTaken, parkPaved, parkGround, buildPark, planParkWays } from './park.js';
 import { korY, korTaken, korHole, buildKor } from './kortunnel.js';
 import { buildTorget, onStair, stairY, stairTaken, TRAPPAN, FONTANEN } from './torget.js';
 import { kirWorld, kirGround, BUSES, buildKirunaplan, buildLakarhus } from './kirunaplan.js';
@@ -19,7 +21,7 @@ import { buildPaving } from './paving.js';
 import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
-export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262 };
+export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262, north: -256 }; // north: as far as you can walk; z0 is what the older parts of the town were sown by
 export { trenchLocal, trenchWorld };
 export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || walkY(x, z); }
 let dug = false; // the walk under the street is dug when all else has its place, so that nothing in the town moves
@@ -64,10 +66,10 @@ export function rayWalls(ax, ay, az, bx, by, bz, camOnly = false) {
   return best;
 }
 export function inPoly(x, z, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
-for (const b of MAP.buildings) { if (b.id === 77711) b.s = 'grek'; b.bb = [Math.min(...b.p.map(p => p[0])), Math.min(...b.p.map(p => p[1])), Math.max(...b.p.map(p => p[0])), Math.max(...b.p.map(p => p[1]))]; }
+for (const b of MAP.buildings) { if (b.id === 77711) b.s = 'grek'; if (b.id === KAPPA) setBack(b); b.bb = [Math.min(...b.p.map(p => p[0])), Math.min(...b.p.map(p => p[1])), Math.max(...b.p.map(p => p[0])), Math.max(...b.p.map(p => p[1]))]; }
 export const inBuilding = (x, z, m = 0) => MAP.buildings.some(b => x > b.bb[0] - m && x < b.bb[2] + m && z > b.bb[1] - m && z < b.bb[3] + m && inPoly(x, z, b.p));
 export function isFree(x, z, r) {
-  if (x < BOUNDS.x0 + 3 || x > BOUNDS.x1 - 3 || z < BOUNDS.z0 + 3 || z > BOUNDS.z1 - 3 || inBuilding(x, z) || nearFront(x, z) || stairTaken(x, z) || (dug && (gangTaken(x, z) || korTaken(x, z) || kolTaken(x, z)))) return false; const [mt, ms] = trenchLocal(x, z); if (Math.abs(ms) < 10.5 && mt > T.open - 2 && mt < T.len + 2) return false; if (Math.abs(ms) < 4 && mt > T.a - 5 && mt < T.b + 5) return false;
+  if (x < BOUNDS.x0 + 3 || x > BOUNDS.x1 - 3 || z < (dug ? BOUNDS.north : BOUNDS.z0) + 3 || z > BOUNDS.z1 - 3 || inBuilding(x, z) || nearFront(x, z) || stairTaken(x, z) || (dug && (gangTaken(x, z) || korTaken(x, z) || kolTaken(x, z)))) return false; const [mt, ms] = trenchLocal(x, z); if (Math.abs(ms) < 10.5 && mt > T.open - 2 && mt < T.len + 2) return false; if (Math.abs(ms) < 4 && mt > T.a - 5 && mt < T.b + 5) return false;
   const p = { x, y: groundY(x, z), z }; collide(p, r); return Math.hypot(p.x - x, p.z - z) < .02;
 }
 export function place(x, z, r = 1) { // nearest free spot
@@ -240,11 +242,11 @@ export function buildWorld(scene) {
   signOn(77716, -128, 22, 4.2, 6, 'BIBLIOTEK', wood); signOn(77715, -98, 45, 4.2, 6, 'TEGELHÖGEN', wood);
   for (const [x, z] of [[-79, -56], [-46, -22]]) { const q = place(x, z, 1.5); B('dark').cyl(q[0], 2.6, q[1], .07, .07, 5.2); addCircle(q[0], q[1], .15); for (const f of [0, Math.PI]) sign(q[0] + Math.sin(-2.35 + f) * .1, 5.2, q[1] + Math.cos(-2.35 + f) * .1, -2.35 + f, 1.5, '', { logo: 't', em: .4 }); }
   // the real shops, each on the wall nearest its mapped position; neighbours are nudged apart
-  { const used = { '77704:5:false': [[11.2, 18.8]] }, ids = SHOPWALLS; garSigns(used); mcdSigns(used); for (const [i, n] of [[0, 21.1], [1, 32], [2, 20.4], [3, 19.4], [4, 32.4], [5, 26.4], [6, 21.9]]) used[`${METRO}:${i}:false`] = metroGaps(i, n).map(([a, b]) => [a - 2, b + 2]); for (const R of ROOMS) if (R.logo) (used[R.b + ':' + R.i + ':false'] ||= []).push([R.t - R.sw / 2, R.t + R.sw / 2]);
+  { const used = { '77704:5:false': [[11.2, 18.8]] }, ids = SHOPWALLS; garSigns(used); mcdSigns(used); arkSigns(used); for (const [i, n] of [[0, 21.1], [1, 32], [2, 20.4], [3, 19.4], [4, 32.4], [5, 26.4], [6, 21.9]]) used[`${METRO}:${i}:false`] = metroGaps(i, n).map(([a, b]) => [a - 2, b + 2]); for (const R of ROOMS) if (R.logo) (used[R.b + ':' + R.i + ':false'] ||= []).push([R.t - R.sw / 2, R.t + R.sw / 2]);
     const shop = (logo, x, z, w, y = 3.13, max = .95) => { const { a } = logoTexture(logo); if (w / a > max) w = max * a; let best, bd = 1e9; for (const id of ids) { const P = byId[id].p; P.forEach((p, i) => { const q = P[(i + 1) % P.length], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz); if (l < w + .6) return; const lo = w / 2 + .3, hi = l - lo, t0 = Math.min(hi, Math.max(lo, ((x - p[0]) * dx + (z - p[1]) * dz) / l)), k = id + ':' + i + ':' + (y > 4), U = used[k] ||= [];
         for (let o = 0; o < 14; o += .5) for (const s of o ? [1, -1] : [1]) { const t = t0 + o * s; if (t < lo || t > hi || U.some(([a0, b0]) => t + w / 2 + .3 > a0 && t - w / 2 - .3 < b0)) continue; const X = p[0] + dx / l * t, Z = p[1] + dz / l * t, nx = dz / l, nz = -dx / l, d = Math.hypot(X - x, Z - z); if (d < bd && !inBuilding(X + nx * 1.5, Z + nz * 1.5)) { bd = d; best = { X, Z, nx, nz, t, U }; } o = 99; break; } }); }
       if (!best) return; const { X, Z, nx, nz, t, U } = best; U.push([t - w / 2, t + w / 2]); sign(X + nx * .14, y, Z + nz * .14, Math.atan2(nx, nz), w, '', { logo, bg: 1, em: .5 }); };
-    SHOPS.forEach(([k, x, z, w], i) => { if (k !== 'mcdText' && !ROOMS.some(R => R.s === i)) shop(k, x, z, w); });
+    SHOPS.forEach(([k, x, z, w], i) => { if (k !== 'mcdText' && k !== 'forex' && !ROOMS.some(R => R.s === i)) shop(k, x, z, w); });
     shop('pallas', 3, 60, 6); 
     // the big ones on the upper storey
     const big = (id, x, z, y, w, logo, o = {}) => signOn(id, x, z, y, w, '', { logo, em: .6, off: .3, ...o });
@@ -257,7 +259,7 @@ export function buildWorld(scene) {
 
   // ---- props
   const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.15, .5) }), globes = [];
-  const lamp = (x, z, two = true) => { [x, z] = place(x, z, .4); const y = groundY(x, z); B('dark').cyl(x, y + 2.6, z, .07, .11, 5.2, 6); addCircle(x, z, .2); const a = r() * 6; for (let i = 0, n = two ? 6 : 1; i < n; i++) { const b = a + i * 2.4, R = two ? .55 + (i % 3) * .28 : .6, gx = x + Math.cos(b) * R, gz = z + Math.sin(b) * R, gy = y + 5.1 + (two ? (i % 3) * .3 + (i > 2 ? .25 : 0) : 0), l = Math.hypot(R, .8); B('dark').box((x + gx) / 2, gy - .5, (z + gz) / 2, l, .05, .05, -b, [1, 1, 1], 1, 0, Math.atan2(.8, R)); globes.push([gx, gy, gz]); } W.lamps.push({ x, y: y + 4.9, z, c: 0xff9a45, i: 34, f: r() * 9 }); };
+  const lamp = (x, z, two = true) => { [x, z] = place(x, z, .4); if (parkTaken(x, z)) return void (r(), r()); /* the park has its own */ const y = groundY(x, z); B('dark').cyl(x, y + 2.6, z, .07, .11, 5.2, 6); addCircle(x, z, .2); const a = r() * 6; for (let i = 0, n = two ? 6 : 1; i < n; i++) { const b = a + i * 2.4, R = two ? .55 + (i % 3) * .28 : .6, gx = x + Math.cos(b) * R, gz = z + Math.sin(b) * R, gy = y + 5.1 + (two ? (i % 3) * .3 + (i > 2 ? .25 : 0) : 0), l = Math.hypot(R, .8); B('dark').box((x + gx) / 2, gy - .5, (z + gz) / 2, l, .05, .05, -b, [1, 1, 1], 1, 0, Math.atan2(.8, R)); globes.push([gx, gy, gz]); } W.lamps.push({ x, y: y + 4.9, z, c: 0xff9a45, i: 34, f: r() * 9 }); };
   for (const p of [[-52, -30], [-30, -28], [-66, -22], [-48, 12], [-24, 22], [-6, 36], [14, 60], [30, 80], [-20, 52], [-85, -48], [-72, -72], [-100, -60], [-8, -58], [18, -48], [46, -22], [72, 2], [96, 22], [50, 104], [-116, 14], [-140, 22], [-160, 14], [-162, -40], [-105, -40], [-75, 88], [-30, 108], [38, 146], [70, 175], [95, 186], [120, 184], [130, 240], [100, 215], [185, 30], [172, -20], [140, -60], [100, -95], [72, -122], [35, -150], [5, -178], [100, -180], [128, -215], [80, -215], [-60, -128], [-112, -82], [-150, -90], [-185, 20], [-190, -60], [-100, 100], [-60, 170], [20, 215], [58, 240], [160, 110], [190, 90], [205, -60], [-20, -200], [-205, -90], [-30, 235]]) lamp(...p, r() < .8);
   { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.24, 1), lampM, globes.length); globes.forEach((p, i) => m.setMatrixAt(i, mat4(...p))); scene.add(m); }
 
@@ -284,7 +286,7 @@ export function buildWorld(scene) {
   for (const p of [[-70, -34], [-77, -28], [-84, -24], [-92, -30], [-98, -38]]) { const q = place(...p, .5); pollard(...q); }
   for (let i = 0; i < 6; i++) { const q = place(-168 + i * 7, 12 + i * 2.2, .5); pollard(...q); }
   for (const p of [[-34, 14], [-24, 34], [-14, 30], [4, 50], [12, 88], [22, 92], [-46, 26], [-50, -22]]) leafTree(...place(...p, 1), .85 + r() * .3);
-  let n = 0; for (const f of MAP.green) { const xs = f.p.map(p => p[0]), zs = f.p.map(p => p[1]), x0 = Math.max(-300, Math.min(...xs)), x1 = Math.min(300, Math.max(...xs)), z0 = Math.max(-300, Math.min(...zs)), z1 = Math.min(300, Math.max(...zs)), A = (x1 - x0) * (z1 - z0); for (let i = 0; i < A / (f.k === 'forest' ? 110 : 330) && n < 420; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (!inPoly(x, z, f.p) || Math.hypot(x - 112, z + 195) < 24 || (isInB(x, z) && !isFree(x, z, 1.6)) || inBuilding(x, z, 2)) continue; const pt = g.getImageData(px(x), px(z), 1, 1).data; if (pt[0] < 200) continue; n++; mute = gangTaken(x, z, 1.6); r() < (f.k === 'forest' ? .6 : .3) ? pine(x, z, .8 + r() * .7) : leafTree(x, z, .9 + r() * .5); mute = false; } }
+  let n = 0; for (const f of MAP.green) { const xs = f.p.map(p => p[0]), zs = f.p.map(p => p[1]), x0 = Math.max(-300, Math.min(...xs)), x1 = Math.min(300, Math.max(...xs)), z0 = Math.max(-300, Math.min(...zs)), z1 = Math.min(300, Math.max(...zs)), A = (x1 - x0) * (z1 - z0); for (let i = 0; i < A / (f.k === 'forest' ? 110 : 330) && n < 420; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (!inPoly(x, z, f.p) || Math.hypot(x - 112, z + 195) < 24 || (isInB(x, z) && !isFree(x, z, 1.6)) || inBuilding(x, z, 2)) continue; const pt = g.getImageData(px(x), px(z), 1, 1).data; if (pt[0] < 200) continue; n++; mute = gangTaken(x, z, 1.6) || parkTaken(x, z); r() < (f.k === 'forest' ? .6 : .3) ? pine(x, z, .8 + r() * .7) : leafTree(x, z, .9 + r() * .5); mute = false; } }
   function isInB(x, z) { return x > BOUNDS.x0 && x < BOUNDS.x1 && z > BOUNDS.z0 && z < BOUNDS.z1; }
 
   // rusty Volvos (240-ish boxes)
@@ -318,8 +320,6 @@ export function buildWorld(scene) {
   // red SL buses on Kirunaplan
   const bus = (x, z, a, no) => { [x, z] = place(x, z, 3.4); const q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)], bx = (dx, y, dz, w, h, d, c, k = 'cloth') => { const [X, Z] = q(dx, dz); B(k).box(X, y, Z, w, h, d, a, c); }; bx(0, 1.65, 0, 2.5, 2.6, 11.8, [.78, .07, .1]); bx(0, 2.98, 0, 2.3, .12, 11.4, [.85, .85, .85]); for (const s of [-1, 1]) { bx(s * 1.24, 2.05, .3, .06, 1, 10.4, [.5, .55, .6], 'dark'); bx(s * 1.24, 1.05, 0, .05, .1, 11.8, [1.1, 1.1, 1.1]); for (const d of [-3.6, 3.7]) { const [X, Z] = q(s * 1.1, d); B('dark').geom(new THREE.CylinderGeometry(.5, .5, .35, 12).rotateZ(Math.PI / 2), mat4(X, .5, Z, 0, a)); } } bx(0, 1.95, 5.9, 2.3, 1.4, .06, [.5, .55, .6], 'dark'); for (let i = -5; i <= 5; i += 1.25) addCircle(...q(0, i), 1.3, 3); for (const e of [1, -1]) { const [X, Z] = q(0, 5.96 * e); sign(X, 2.78, Z, a + (e < 0 ? Math.PI : 0), 1.7, no, { bg: '#0c0c0c', fg: '#ffb020', font: 'bold 44px Arial', em: 1 }); } };
   BUSES.forEach(([t, s, no]) => bus(...kirWorld(t, s), Math.PI * .75, no));
-  // the sundial in Solursparken
-  { const x = 112, z = -195; B('stone').cyl(x, .1, z, 6.2, 6.6, .3, 24); for (let i = 0; i < 12; i++) { const a = i * .5236; B('stone').box(x + Math.cos(a) * 9, .9, z + Math.sin(a) * 9, .7, 1.8 + (i % 3 ? 0 : .9), .45, -a, [.8, .78, .74]); addCircle(x + Math.cos(a) * 9, z + Math.sin(a) * 9, .45, 2); } B('dark').box(x, 1.7, z, .15, 4.2, .5, .7, [.5, .35, .25], 1, .85); addCircle(x, z, .5, 2); W.sundial = [x, z]; W.lamps.push({ x: x + 5, y: 3, z: z - 5, c: 0xff5a20, i: 26, f: 1 }); }
   // korv wagon
   { const [x, z] = place(.5, -63.5, 3); B('planks').box(x, 1.5, z, 3.4, 2.4, 2, .78, [1.7, 1.05, .6]); B('canvas').box(x, 2.8, z, 4.4, .16, 3.4, .78, [.3, .32, .32]); B('dark').box(x + .72, 1.7, z + .72, 2.4, .8, .1, .78, [.9, .5, .2]); sign(x + .83 * 1.5, 3.2, z + .83 * 1.5, .78, 3.4, '', { logo: 'vgrillen', bg: 1, em: .8 }); for (const s of [-1, 0, 1]) addCircle(x + s * .8, z - s * .8, 1.15, 2.5); sign(x - .83 * 1.25, 3.2, z - .83 * 1.25, .78 + Math.PI, 3.4, '', { logo: 'vgrillen', bg: 1, em: .7 }); W.korv = [x, z]; W.lamps.push({ x: x + 2, y: 2.4, z: z + 2, c: 0xffa040, i: 20, f: 0 }); }
 
@@ -327,15 +327,15 @@ export function buildWorld(scene) {
   { const list = []; for (let i = 0; i < 60000 && list.length < 11000; i++) { const x = BOUNDS.x0 - 20 + r() * 520, z = BOUNDS.z0 - 20 + r() * 534, q = g.getImageData(px(x), px(z), 1, 1).data; if (q[0] > 200 && q[2] < 40 && !inBuilding(x, z)) list.push([x, z]); }
     const geo = new THREE.BufferGeometry(), v = [], c = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, w = .05, h = .45 + (i % 3) * .16, dx = Math.cos(a) * .14, dz = Math.sin(a) * .14; v.push(dx - w, 0, dz, dx + w, 0, dz, dx * 2.4, h, dz * 2.4); c.push(.13, .22, .12, .13, .22, .12, .5, .75, .38); } geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
     const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: 2 }), tU = { value: 0 }; mt.onBeforeCompile = s => { s.uniforms.uT = tU; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x += sin(uT*2.+instanceMatrix[3].x*.4+instanceMatrix[3].z*.3)*.16*position.y;'); }; W.update.push((dt) => tU.value += dt);
-    const T = {}; for (const p of list) { const q = [mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1), new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)]; if (!gangTaken(p[0], p[1], .3)) (T[Math.floor(p[0] / 130) + ',' + Math.floor(p[1] / 130)] ||= []).push(q); } for (const l of Object.values(T)) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach(([a, c], i) => { m.setMatrixAt(i, a); m.setColorAt(i, c); }); m.receiveShadow = true; scene.add(m); } }
+    const T = {}; for (const p of list) { const q = [mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1), new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)]; if (!gangTaken(p[0], p[1], .3) && !parkPaved(p[0], p[1]) && !(parkTaken(p[0], p[1]) && Math.abs(p[0] * 7.31 % 1) > .14)) (T[Math.floor(p[0] / 130) + ',' + Math.floor(p[1] / 130)] ||= []).push(q); } for (const l of Object.values(T)) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach(([a, c], i) => { m.setMatrixAt(i, a); m.setColorAt(i, c); }); m.receiveShadow = true; scene.add(m); } }
 
-  dug = true; buildKor(W, scene, B, Batch, addSeg); buildKol(W, scene, B, Batch, addSeg, addCircle);
+  dug = true; arkGround((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); }); parkGround((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); }, (c, P, w) => { g.strokeStyle = c; g.lineWidth = w / G * S; path(P); g.stroke(); }); buildPark(W, scene, B, addSeg, addCircle, (x, z) => inBuilding(x, z, .6) || gangTaken(x, z, .8)); buildKor(W, scene, B, Batch, addSeg); buildKol(W, scene, B, Batch, addSeg, addCircle);
   { // streets: not where Kirunaplan has its own, and no pavement in walls, holes and stairs or on the squares
     const kir = []; kirGround((c, P) => c === '#00ff00' && kir.push(P)); const inKir = (x, z, m) => { const t = (x - z) * Math.SQRT1_2, s = (x + z) * Math.SQRT1_2; return t > -53 - m && t < 58 + m && s > -140 && s < -90; }, plaza = (x, z) => MAP.plaza.some(p => inPoly(x, z, p));
     buildGator(W, scene, B, Batch, { isles: garIsles(), skip: q => q.w < 5 && q.p.every(p => plaza(...p)), keep: (x, z, m) => kir.some(P => inPoly(x, z, P)) || kolTaken(x, z, m - .5) || gangTaken(x, z, .2),
       clear: (x, z) => { const [t, s] = trenchLocal(x, z); return inKir(x, z, 0) || inBuilding(x, z, .15) || (Math.abs(s) < 11 && t > T.open - 4 && t < T.len + 4) || garGroundAt(x, z) || stairTaken(x, z) || korTaken(x, z, .2) || kolTaken(x, z, -.05); } }); }
   buildGang(W, scene, B, Batch, addSeg, addCircle); buildGarage(W, scene, B, Batch, addSeg, addCircle); for (const [x, z, y, w, logo] of [[50, -101.4, 8.4, 6, 'sats'], [51.6, -99.8, 5.4, 4.6, 'hemkop'], [46.4, -104.8, 5.4, 4.4, 'coop'], [49.6, -93.4, 8.4, 5, 'sats'], [50.6, -94.4, 5.4, 4.4, 'hemkop'], [45.8, -89.9, 5.4, 4, 'coop']]) signOn(77704, x, z, y, w, '', { logo, off: .25 });
-  for (const F of W.fronts) F.shut = shutFront(F); buildMcd(W, scene, B, Batch, addCircle, byId, sign); buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign); buildLakarhus(W, scene, B, Batch, byId);
+  for (const F of W.fronts) F.shut = shutFront(F) || arkFront(F); buildArkaden(W, scene, B, Batch, addSeg, addCircle, sign); buildMcd(W, scene, B, Batch, addCircle, byId, sign); buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign); buildLakarhus(W, scene, B, Batch, byId);
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
   buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
@@ -352,6 +352,6 @@ export function buildWorld(scene) {
   { const L = scene.children.filter(m => m.isMesh && !m.isInstancedMesh && m.geometry.type === 'PlaneGeometry' && m.geometry.parameters.width < 20 && m !== W.plug).map(m => [m, 40 + m.geometry.parameters.width * 11]); W.cullSigns = p => { for (const [m, d] of L) m.visible = Math.hypot(m.position.x - p.x, m.position.z - p.z) < d; }; }
   W.cullSmall = (p, D) => { for (const s of W.small) s.m.visible = Math.hypot(s.x - p.x, s.z - p.z) - s.r < D; };
   W.batchFor = () => new Batch();
-  return W;
+  planParkWays((x, z) => isFree(x, z, .6)); return W;
 }
 export { Batch, MAP };
