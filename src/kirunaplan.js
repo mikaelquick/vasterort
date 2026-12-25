@@ -40,7 +40,7 @@ export function buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign) {
     for (const q of [-.09, .09]) bx('planks', t - .4, .52, back + f * (.36 + q), 2.6, .05, .15, [1.6, 1.2, .5]); bx('planks', t - .4, .84, back + f * .12, 2.6, .16, .04, [1.6, 1.2, .5]); for (const u of [-1.5, .7]) bx('dark', t + u, .26, back + f * .34, .06, .5, .34, post);
     const [ax, az] = P(t - L / 2, back), [cx, cz] = P(t + L / 2, back); addSeg(ax, az, cx, cz, -.5, 2.6, false); for (const u of [-L / 2, L / 2]) addSeg(...P(t + u, back), ...P(t + u, front), -.5, 2.6, false); { const b = P(t - 1.7, back + f * .4), c = P(t + .9, back + f * .4); addSeg(...b, ...c, -.5, .9, false); }
     pole(k, t - L / 2 - 1.6, s); const [X, Z] = P(t + L / 2 + .8, s); B('cloth').cyl(X, .55, Z, .24, .22, .9, 10, [.85, .1, .12]); addCircle(X, Z, .26, 1); if (n !== 1) { const [x, z] = P(t + L / 2 + .9, s + f * .6); W.lamps.push({ x, y: 1.7, z, c: 0xbfd8ff, i: 9, f: 50 + n * 3, flick: n === 3 }); } return { k, t, s, f }; });
-  pole('A', 19, -98.2); pole('B', -19, -98.2);
+  pole('A', 26, -98.2); pole('B', -19, -98.2);
   for (let i = 0; i < 9; i++) { const [q, a, b] = ISLES[i % 3], [x, z] = P(a + 1 + r() * (b - a - 2), q + (r() - .5) * 1.8); B('canvas').box(x, .075, z, .3, .02, .22, r() * 6, [.95, .93, .85]); }
   scene.add(glass.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false, side: 2, emissive: 0x101820 }), false));
 }

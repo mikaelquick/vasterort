@@ -4,6 +4,10 @@
   const go = pts => { for (const [t, s] of pts) { const [x, z] = TW(t, s); let n = 0; while (Math.hypot(P.p.x - x, P.p.z - z) > .5 && n++ < 2400) { god(); P.yaw = Math.atan2(P.p.x - x, P.p.z - z); G.keys.KeyW = true; G.step(1 / 60); } G.keys.KeyW = false; if (n >= 2400) return 'stuck at ' + t + ',' + s; } return G.zoneOf(P.p) + ' ' + P.p.y.toFixed(1); };
   const at = (t, s, y = 0) => { const [x, z] = TW(t, s); P.p.set(x, y, z); P.v.set(0, 0, 0); };
   G.manual = true; G.begin(false); G.S.q.gate = 0; at(-34, 0); o.through = go([[-20, 0], [0, 0], [14, 0]]); o.back = go([[0, 0], [-36, 0]]);
+  // in through the short sides, and out on the other; the guard and nothing else is in the way
+  at(-10.4, -37); o.west = go([[-10.4, -20], [-10.4, -2]]); o.east = go([[-10.4, 20], [-10.4, 31]]); o.home = go([[-10.4, 20], [-10.4, 0], [14, 0]]); if (/stuck/.test(o.west + o.east + o.home) || !/^mhall/.test(o.west) || !/^out/.test(o.east) || !/^out/.test(o.home)) o.bad = ['BAD the short sides ' + [o.west, o.east, o.home]];
+  o.hunt = [[-10.4, -40, -10.4, 0], [-10.4, 33, -10.4, 0], [-10.4, 0, -10.4, 34]].map(([t0, s0, t1, s1]) => { G.begin(false); G.S.q.met = 1; at(t1, s1); G.stream(true); for (const q of G.enemies) q.p.set(9000, 0, 9000); const [x, z] = TW(t0, s0), e = G.spawn('jatte', x, z, { raw: 1 }); let n = 0; for (; n < 1500 && e.p.distanceTo(P.p) > 3; n++) { god(); at(t1, s1); e.st = 'chase'; e.lost = 0; e.last = P.p.clone(); G.step(1 / 60); } if (n >= 1500) (o.bad ||= []).push('BAD he does not find the way ' + [t0, s0]); return (n / 60).toFixed(1); }).join();
+  G.begin(false); G.S.q.gate = 0;
   at(-4.6, 0); o.shut = go([[-4.6, 6], [3, 6.2]]);
   G.begin(false); G.openGate(); for (const s of [1, -1]) { at(-20, 0); o['down' + s] = go([[-4.6, 0], [-4.6, 6 * s], [-1, 6.2 * s], [12, 6.2 * s], [30, 6 * s], [125, 6 * s]]); o['up' + s] = go([[30, 6 * s], [12, 6.2 * s], [-1, 6.2 * s], [-4.6, 6 * s], [-4.6, 0], [12, 0]]); }
   // someone who hunts you comes down the stairs too

@@ -25,7 +25,7 @@ function updGulls(dt, out) {
     const g = wild.gulls[i], d = Math.hypot(g.p.x - P.p.x, g.p.z - P.p.z); if (d > 80 || (g.up > 14 && d > 30) || g.up > 25) { drop(g); wild.gulls.splice(i, 1); continue; }
     let flap = 0, sit = 0, pitch = 0, bank = 0;
     if (g.st === 'stand') {
-      sit = 1; g.t -= dt; if (d < (P.crouch ? 2.6 : P.sprint ? 8.5 : 5.5) && G.mode === 'play') { flush(g, R() * .15); for (const o of wild.gulls) if (o !== g && o.p.distanceTo(g.p) < 9) flush(o, .1 + R() * .6); } else if (enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && Math.abs(e.p.x - g.p.x) + Math.abs(e.p.z - g.p.z) < 5)) flush(g, R() * .3);
+      sit = 1; g.t -= dt; if (d < (P.crouch ? 2.6 : P.sprint ? 8.5 : 5.5) && G.mode === 'play') { flush(g, R() * .15); for (const o of wild.gulls) if (o !== g && o.h === g.h) flush(o, .1 + R() * .7); } else if (enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && Math.abs(e.p.x - g.p.x) + Math.abs(e.p.z - g.p.z) < 5)) flush(g, R() * .3);
       if (g.fear >= 0 && (g.fear -= dt) < 0) { g.st = 'fly'; g.up = 0; const a = Math.atan2(g.p.x - P.p.x, g.p.z - P.p.z) + (R() - .5) * 1.3; g.dir = a; g.spin = R() < .5 ? -1 : 1; g.v.set(Math.sin(a) * 3, 4.5, Math.cos(a) * 3); if (R() < .6) sfx('gull', d + 5); }
       if (g.t < 0) { g.t = 1 + R() * 4; const q = R(); g.sp = 0; if (q < .35 && !g.rim) { g.sp = .55; g.want = g.a + (R() - .5) * 2.4; g.t = .6 + R() * 1.4; } else if (q < .6) g.peck = g.rim ? 0 : 1.1; else g.want = g.a + (R() - .5) * 2; }
       if (g.sp) { V.copy(g.p); V.x += Math.sin(g.a) * g.sp * dt; V.z += Math.cos(g.a) * g.sp * dt; if (collide(V, .3)) g.sp = 0; else { g.p.x = V.x; g.p.z = V.z; g.p.y = groundY(V.x, V.z); } } g.peck = Math.max(0, g.peck - dt); pitch = g.peck > 0 ? .34 * Math.abs(Math.sin(g.peck * 5.7)) : 0;

@@ -16,7 +16,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/characters.js`, `sky.js`, `audio.js`, `ui.js` | Figurer, texturer, himmel, ljud, gränssnitt |
 | `src/store.js` | Entréhallen med Hemköp och Coop en trappa ner: ritas bara när man är nära |
 | `src/rooms.js` | Portar och små butiker att gömma sig i |
-| `src/metro.js` | Tunnelbanestationen: genomgången till bussarna, spärrarna, trapporna och perrongerna |
+| `src/metro.js` | Tunnelbanestationen: ingångarna från torget, bussarna och husets kortsidor, spärrarna, trapporna och perrongerna |
 | `src/lures.js` | Smällare och billarmen som lockar till sig zombies |
 | `src/chef.js`, `src/platform.js` | Bossarna: butikschefen i mörkret på Coop, och Stinsen och tåget på perrongen |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
