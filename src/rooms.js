@@ -8,6 +8,8 @@ import { METRO } from './metro.js';
 import { GARAGE, doorOk } from './garage.js';
 import { planBaron, buildBaron } from './baronen.js';
 import { buildOlearys } from './olearys.js';
+// O'Learys has the whole ground floor under the box of teak: the door is by one end, and the windows go on along the next wall
+const HALL = { lo: -20.3, hi: 3.1, w: 23.4, d: 11, far: 600, also: [1, 2.6, 18.9] };
 export const ROOMS = [], DOOR_H = 2.5; const H = 2.9;
 export const roomAt = (x, z) => { for (const R of ROOMS) { const dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > (R.far || 60)) continue; const v = -(dx * R.nx + dz * R.nz), u = dx * R.ux + dz * R.uz; if (v > 0 && v < R.d && u > (R.lo ?? -R.w / 2) && u < (R.hi ?? R.w / 2)) return R; } return null; };
 export const roomWorld = (R, u, v) => [R.x + R.ux * u - R.nx * v, R.z + R.uz * u - R.nz * v];
@@ -22,13 +24,13 @@ export function planRooms(MAP, ids, inPoly, inBuilding, ok) {
   const fits = (b, i, t, w, d) => { const a = b.p[i], q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (t - w / 2 < .3 || t + w / 2 > l - .3 || (b.id === GARAGE && !doorOk(i, t, w > 6))) return null; const ux = (q[0] - a[0]) / l, uz = (q[1] - a[1]) / l, R = { b: b.id, i, t, w, d, ux, uz, nx: uz, nz: -ux, x: a[0] + ux * t, z: a[1] + uz * t };
     for (let u = -1; u <= 1; u += .5) for (let v = .06; v <= 1.05; v += .19) if (!inPoly(...roomWorld(R, u * (w / 2 + .15), v * d), b.p)) return null; for (const v of [-.8, -2, -3.5]) for (const u of [-.9, .9]) { const p = roomWorld(R, u, v); if (inBuilding(...p) || !ok(...p)) return null; } return ROOMS.some(o => Math.hypot(o.x - R.x, o.z - R.z) < 10) ? null : R; };
   const byId = Object.fromEntries(MAP.buildings.map(b => [b.id, b])), add = (R, o) => { ROOMS.push(Object.assign(R, o, { n: ROOMS.length, open: 0, shake: 0, hp: 7, broken: false })); };
-  for (const k of OPEN) { const s = SHOPS.findIndex(s => s[0] === k), [, x, z, sw] = SHOPS[s]; let best = null, bd = 16; for (const id of ids) { const b = byId[id]; if (!b || id === 77704) continue; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.4; t < l - 3.3; t += 1) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l, d = Math.hypot(X - x, Z - z); if (d >= bd) continue; const R = fits(b, i, t, 6.2, 5.8); if (R) { bd = d; best = R; } } }); } if (best) add(best, { kind: 'shop', logo: k, s, sw, dw: 2.4 }); }
+  for (const k of OPEN) { const s = SHOPS.findIndex(s => s[0] === k), [, x, z, sw] = SHOPS[s]; let best = null, bd = 16; for (const id of ids) { const b = byId[id]; if (!b || id === 77704) continue; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.4; t < l - 3.3; t += 1) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l, d = Math.hypot(X - x, Z - z); if (d >= bd) continue; const R = fits(b, i, t, 6.2, 5.8); if (R) { bd = d; best = R; } } }); } if (best && k === 'olearys') Object.assign(best, HALL); if (best) add(best, { kind: 'shop', logo: k, s, sw, dw: 2.4 }); }
   for (const b of MAP.buildings) { if (!HOUSES.includes(b.s) || b.h < 5) continue; const c = []; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.1; t < l - 3; t += 2) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l; if (ok(X, Z)) c.push([Math.hypot(X, Z + 20), i, t]); } }); c.sort((x, y) => x[0] - y[0]);
     let n = 0; for (const [, i, t] of c) { if (n >= 2) break; const R = fits(b, i, t, 5.4, 5.8); if (R && !ROOMS.some(o => o.kind === 'port' && Math.hypot(o.x - R.x, o.z - R.z) < 26)) { add(R, { kind: 'port', dw: 1.9 }); n++; } } }
   planBaron(byId[METRO], SHOPS.findIndex(s => s[0] === 'baron')); return ROOMS; // last, so that the others keep their numbers
 }
 // door openings along one wall, as [from, to]
-export const gapsOf = (id, i, glass) => ROOMS.filter(R => R.b === id && R.i === i).map(R => { if (glass && R.lo) return [R.t + R.lo, R.t + R.hi]; const w = (glass && R.logo && R.b !== METRO ? R.w - .3 : R.dw) / 2; return [R.t - w, R.t + w]; }).sort((a, b) => a[0] - b[0]);
+export const gapsOf = (id, i, glass) => ROOMS.filter(R => R.b === id && (R.i === i || (glass && R.also?.[0] === i))).map(R => { if (glass && R.also) return R.i === i ? [R.t - 2.95, R.t + 2.95] : R.also.slice(1); if (glass && R.lo) return [R.t + R.lo, R.t + R.hi]; const w = (glass && R.logo && R.b !== METRO ? R.w - .3 : R.dw) / 2; return [R.t - w, R.t + w]; }).sort((a, b) => a[0] - b[0]);
 
 export function buildRooms(W, scene, Batch, addSeg, sign) {
   const S = new Batch(), SH = new Batch(), GL = new Batch(), G = new Batch(), r = rng(77), all = ['#c4122f', '#1d5fae', '#f0c51e', '#2e8b45', '#e8e4d8', '#e8791c', '#6a2a7a', '#18a0a8'].map(c => new THREE.Color(c).toArray());
@@ -41,7 +43,7 @@ export function buildRooms(W, scene, Batch, addSeg, sign) {
   const door = (R, ang, P) => { R.seg = addSeg(...P(-R.dw / 2, .02), ...P(R.dw / 2, .02), -.3, DOOR_H); R.seg.door = R.seg.port = true; R.leaf = [-1, 1].map(k => { const g = new THREE.Group(), m = new THREE.Mesh(geo[R.kind], doorM), [x, z] = P(k * R.dw / 2, .02); g.position.set(x, 0, z); g.rotation.y = ang; m.scale.x = -k * (R.lo ? R.dw / 2.4 : 1); m.renderOrder = 4; g.add(m); scene.add(g); return { g, m, k }; }); };
   for (const R of ROOMS) {
     const ang = -Math.atan2(R.uz, R.ux), P = (u, v) => roomWorld(R, u, v), port = R.kind === 'port', look = LOOK[R.logo] || [], glass = !port && R.b !== METRO, bx = (u, y, v, w, h, d, col, B = port ? S : SH) => { const [x, z] = P(u, v); B.box(x, y, z, w, h, d, ang, col); }, w = R.w / 2, seg = (a, b, c, d, y1 = 4, cam = true) => addSeg(...P(a, b), ...P(c, d), -.3, y1, cam), solid = (a, b, c, d, h) => { seg(a, b, c, b, h, h > 1.3); seg(c, b, c, d, h, h > 1.3); seg(c, d, a, d, h, h > 1.3); seg(a, d, a, b, h, h > 1.3); };
-    if (R.lo) { buildBaron(W, scene, Batch, addSeg); door(R, ang, P); continue; }
+    if (R.logo === 'baron') { buildBaron(W, scene, Batch, addSeg); door(R, ang, P); continue; }
     if (R.logo === 'olearys') { buildOlearys(W, scene, Batch, addSeg, R); door(R, ang, P); continue; }
     const tone = port ? [[.36, .52, .44], [.6, .46, .26], [.36, .46, .6], [.62, .36, .3]][R.n % 4] : look[0] || [.86, .85, .82], upper = port ? [.84, .82, .74] : tone, f1 = port ? [.52, .5, .46] : [.62, .52, .4], f2 = port ? [.2, .2, .22] : [.56, .46, .35];
     const goods = (look[2] || []).map(c => new THREE.Color(c).toArray()); if (!goods.length) goods.push(...all);
@@ -60,7 +62,7 @@ export function buildRooms(W, scene, Batch, addSeg, sign) {
       for (const [u, v, l] of [[1.75, 2.9, 2], [-1.75, 2.5, 1.7]]) { bx(u, .75, v, l, 1.5, .12, look[1] || [.5, .48, .46]); for (let y = 0; y < 3; y++) { bx(u, .2 + y * .48, v, l, .04, .6, [.8, .78, .74]); for (const f of [-.17, .17]) for (let q = -l / 2 + .12; q < l / 2 - .05;) { const a = .1 + r() * .14, h = .16 + r() * .2; bx(u + q + a / 2, .22 + y * .48 + h / 2, v + f, a - .015, h, .2, goods[r() * goods.length | 0]); q += a + (r() < .15 ? .15 : 0); } } solid(u - l / 2, v - .32, u + l / 2, v + .32, 1.5); }
       for (let i = 0; i < 3; i++) { bx(w - .03, 1.75, 1 + i * 1.7, .06, .9, .7, goods[(R.n + i * 3) % goods.length]); }
       if (R.logo === 'hjartat') { const [x, z] = P(-w + 1.6, R.d - .1); sign(x, 2.45, z, Math.atan2(R.nx, R.nz), 2, 'RECEPT', { bg: '#1f9a4c', fg: '#ffffff', font: 'bold 60px Arial', em: .7 }); for (const [a, b] of [[.5, .16], [.16, .5]]) bx(w - .8, 2.2, R.d - .06, a, b, .06, [.1, 1.5, .5], G); for (let y = 0; y < 4; y++) { bx(-w + 1.6, .5 + y * .5, R.d - .16, 3, .04, .28, [.95, .97, .95]); for (let q = -1.4; q < 1.4; q += .2) bx(-w + 1.6 + q, .62 + y * .5, R.d - .16, .16, .2, .16, goods[r() * goods.length | 0]); } } bx(-w + .1, 1.7, 2.6, .1, 1.6, 2.6, [.4, .36, .33]);
-      const [x, z] = P(0, -.14); sign(x, 3.13, z, Math.atan2(R.nx, R.nz), R.sw, '', { logo: R.logo, bg: 1, em: .5 }, R);
+      const [x, z] = P(0, -.14); (W.signs ||= []).push({ k: R.logo, x: x - R.nx * .14, z: z - R.nz * .14, nx: R.nx, nz: R.nz, w: R.sw, room: 5.9, out: R.b === METRO ? 4 : [63968, 14349].includes(R.b) ? 0 : 2.3, side: R.n % 2 ? 1 : -1 });
     }
     { const [x, z] = P(0, R.d * .55); bx(0, H - .05, R.d * .55, port ? .35 : 1.4, .08, .35, port ? [1.1, .95, .6] : [.9, .95, 1], G); W.lamps.push({ x, y: 2.3, z, c: port ? 0xffc890 : 0xcfe0ff, i: port ? 4.5 : 6, f: R.n * 3, flick: port, on: () => W.room === R }); }
     door(R, ang, P);

@@ -10,7 +10,7 @@ import { G, scene, inter, enemies, P, ui, manner } from './game.js';
 const BEHIND = [-1.5, 5.35, 0], DESK = [-1.2, 3.75, 3.1], LEFT = [-2.35, 1.15, .3], RIGHT = [2.35, 1.2, -.3], SHELF = [1.3, 3.75, 3.1], WALK = [2.75, 1.5, 0, 2.75, 4.6];
 const CAST = {
   hjartat: [[BEHIND, 'apotek'], [RIGHT, 'apotek2'], [DESK, 'tant'], [LEFT, 'bygg']], pressbyran: [[BEHIND, 'pressbyran'], [WALK, 'ung']], espresso: [[BEHIND, 'barista'], [LEFT, 'sjal'], [RIGHT, 'kontor']], kjell: [[BEHIND, 'kjell'], [WALK, 'gubbe']], gina: [[BEHIND, 'butik'], [RIGHT, 'mamma']], hemtex: [[DESK, 'tant'], [BEHIND, 'butik']],
-  interflora: [[BEHIND, 'florist'], [RIGHT, 'gubbe']], synsam: [[BEHIND, 'apotek2'], [LEFT, 'kontor']], lindex: [[WALK, 'sjal'], [BEHIND, 'butik']], stadium: [[BEHIND, 'kjell'], [RIGHT, 'ung']], normal: [[BEHIND, 'butik'], [LEFT, 'mamma']], kicks: [[BEHIND, 'butik'], [RIGHT, 'sjal']], olearys: [[BEHIND, 'barista'], [LEFT, 'bygg'], [RIGHT, 'ung']], nostalgi: [[BEHIND, 'gubbe'], [DESK, 'tant']], clas: [[BEHIND, 'kjell'], [WALK, 'bygg']], tiger: [[RIGHT, 'mamma']],
+  interflora: [[BEHIND, 'florist'], [RIGHT, 'gubbe']], synsam: [[BEHIND, 'apotek2'], [LEFT, 'kontor']], lindex: [[WALK, 'sjal'], [BEHIND, 'butik']], stadium: [[BEHIND, 'kjell'], [RIGHT, 'ung']], normal: [[BEHIND, 'butik'], [LEFT, 'mamma']], kicks: [[BEHIND, 'butik'], [RIGHT, 'sjal']], olearys: [[BEHIND, 'barista'], [LEFT, 'bygg'], [RIGHT, 'ung'], [[-13.1, 7.9, 1.2], 'gubbe', { pin: 1 }], [[-6.4, 8.9, 2.6], 'mamma', { pin: 1 }]], nostalgi: [[BEHIND, 'gubbe'], [DESK, 'tant']], clas: [[BEHIND, 'kjell'], [WALK, 'bygg']], tiger: [[RIGHT, 'mamma']],
   baron: [[[3.1, 6.4, 0], 'barista', { staff: 1, pin: 1, desk: [3.1, 4.6] }], [[4.3, 2.4, 1.4], 'arg', { sit: 1, pin: 1, rant: 1 }], [[-2.62, 3.55, -1.45], 'bygg', { sit: 1, pin: 1 }]]
 };
 const SAY = {
@@ -72,7 +72,7 @@ export const warmPeople = () => { for (const f of folk) if (!f.r) make(f); };
 export function dropPeople() { G.with = null; for (const f of folk) if (f.r) { scene.remove(f.r.root); retire(f.r); f.r = null; } }
 export function updPeople(dt, at) {
   n++; for (let i = 0; i < folk.length; i++) {
-    const f = folk[i], R = f.R, dx = at.x - R.x, dz = at.z - R.z, d = Math.hypot(dx, dz), seen = d < 38 && dx * R.nx + dz * R.nz > -6.5; // from behind there is only a wall
+    const f = folk[i], R = f.R, dx = at.x - R.x, dz = at.z - R.z, d = Math.hypot(dx, dz), seen = d < 38 && dx * R.nx + dz * R.nz > -.7 - R.d; // from behind there is only a wall
     if (!f.r) { if (seen) make(f); else continue; } else if (d > 44) { scene.remove(f.r.root); retire(f.r); f.r = null; continue; }
     if (f.at === 'out' || f.path || !f.c) { const x = P.p.x - f.x, z = P.p.z - f.z, l = Math.hypot(x, z); if (l < .7 && l > .01 && !P.hid && Math.abs(P.p.y) < 1.5) { P.p.x += x / l * (.7 - l); P.p.z += z / l * (.7 - l); } } // you cannot walk through them
    f.r.root.visible = seen; f.acc = (f.acc || 0) + dt; const talk = G.say && G.with?.R === R && (f === G.with || (f.at === G.with.at && !f.path)); if (!seen || (!talk && !f.gab && (n + i) % (d < 12 ? 2 : 4))) continue; const t = Math.min(.12, f.acc); f.acc = 0;

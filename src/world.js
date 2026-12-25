@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import MAP from '../data/map.json';
 import { makeTextures, signTexture, rng, tex } from './textures.js';
-import { logoTexture, SHOPS } from './logos.js';
+import { logoTexture, SHOPS, LOGO } from './logos.js';
 import { planRooms, gapsOf, buildRooms, nearFront, ROOMS, DOOR_H } from './rooms.js';
 import { T, trenchLocal, trenchWorld, metroY, metroGaps, metroHoles, buildMetro, METRO } from './metro.js';
 import { gangY, gangHoles, gangTaken, buildGang } from './gangen.js';
@@ -13,6 +13,7 @@ import { parkTaken, parkPaved, parkGround, buildPark, planParkWays } from './par
 import { korY, korTaken, korHole, buildKor } from './kortunnel.js';
 import { buildTorget, onStair, stairY, stairTaken, TRAPPAN, FONTANEN } from './torget.js';
 import { kirWorld, kirGround, BUSES, buildKirunaplan, buildLakarhus } from './kirunaplan.js';
+import { kindAt, rowV, FOOD, buildSigns } from './fronts.js';
 import { MCD, shutFront, mcdSigns, buildMcd } from './mcdonalds.js';
 import { buildShades } from './shades.js';
 import { buildVitrines } from './vitrines.js';
@@ -23,6 +24,8 @@ import { KONTOR, HILL, backY, backHole, backGround, onHill, northAt, kontorFacad
 import { HALLEN, TEGEL, GLAS, areY, areHole, areGround, onAre, southAt, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
+// the map has drawn the edge of Kfem's roof. The wall along Vittangigatan stands nine metres further in, with a broad pavement under the roof
+{ const b = MAP.buildings.find(b => b.id === 63968); b.p.splice(7, 3, [120.8, 154.7], [72, 105.9]); }
 export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262, north: -256 }; // north: as far as you can walk; z0 is what the older parts of the town were sown by
 export { trenchLocal, trenchWorld };
 export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + walkY(x, z); }
@@ -120,7 +123,7 @@ export function buildWorld(scene) {
 
   // ---- buildings
   const SHOPWALLS = [63795, 63800, 77704, 77712, 77713, 77711, 21556, 63794, 68190, 63968, 14349, 77715, GARAGE];
-  planRooms(MAP, SHOPWALLS, inPoly, inBuilding, (x, z) => { const [t, s] = trenchLocal(x, z); return !stairTaken(x, z) && x > BOUNDS.x0 + 6 && x < BOUNDS.x1 - 6 && z > BOUNDS.z0 + 6 && z < BOUNDS.z1 - 6 && !(t > T.open - 5 && t < T.len + 5 && Math.abs(s) < T.w + 3) && !(t > T.a - 6 && t < T.b + 6 && Math.abs(s) < 13.5); });
+  planRooms(MAP, SHOPWALLS, inPoly, inBuilding, (x, z) => { const [t, s] = trenchLocal(x, z); return !stairTaken(x, z) && x > BOUNDS.x0 + 6 && x < BOUNDS.x1 - 6 && z > BOUNDS.z0 + 6 && z < BOUNDS.z1 - 6 && !(t > T.open - 5 && t < T.len + 5 && Math.abs(s) < 11.7) && !(t > T.a - 6 && t < T.b + 6 && Math.abs(s) < 13.5); });
   // one face of a wall from a to b, leaving out the doorways
   let gaps = [], cuts = [];
   const face = (k, a, b, y0, y1, u0, v0, u1, v1, n) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y, Y = y1) => { if (t1 - t0 < .01 || y >= Y) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], Y, p[1]], [q[0], Y, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v0 + (v1 - v0) * (Y - y0) / (y1 - y0), n); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1, lo, hi] of cuts.length ? [...gaps, ...cuts].sort((a, b) => a[0] - b[0]) : gaps) { put(t, g0, y0); if (lo) put(g0, g1, y0, lo); put(g0, g1, hi || DOOR_H); t = g1; } put(t, l, y0); };
@@ -136,8 +139,8 @@ export function buildWorld(scene) {
   const nrm = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; };
   const hip = (P, y, d, h, k = 'rooftile') => { const O = inset(P, -.5), Q = inset(P, d); P.forEach((_, i) => { const j = (i + 1) % P.length, a = O[i], b = O[j], c = Q[j], e = Q[i], n = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = Math.hypot(d, h); B(k).quad([b[0], y - .15, b[1]], [a[0], y - .15, a[1]], [e[0], y + h, e[1]], [c[0], y + h, c[1]], 0, 0, l / 3, s / 3, [n[0] * h / s, d / s, n[1] * h / s]); }); flat(k, Q, y + h, .3); };
 
-  byId[KONTOR].h = 11.4; byId[KONTOR].tile = false; byId[42179].h = 36; TX.facades.kontor = kontorFacade(); TX.facades.hallen = hallFacade(); TX.facades.glas = glasFacade(); byId[HALLEN].h = 7.2; byId[GLAS].tile = false;
-  const plans = [];
+  byId[70670].h = 16; for (const id of [73759, 77710, 68146]) byId[id].h = 28; for (const id of [14043, 14052]) byId[id].h = 36.4; byId[KONTOR].h = 11.4; byId[KONTOR].tile = false; byId[42179].h = 36; TX.facades.kontor = kontorFacade(); TX.facades.hallen = hallFacade(); TX.facades.glas = glasFacade(); byId[HALLEN].h = 7.2; byId[GLAS].tile = false;
+  const plans = [], SB = 63794;
   for (const b of MAP.buildings) {
     const ruin = RUINS[b.id] && planRuin(b.p, 0, b.h, RUINS[b.id]); if (ruin) plans.push({ ...ruin, style: 'f_' + b.s });
     const P = b.p, k = 'f_' + b.s, shop = ['shop', 'shopflats', 'cinema', 'tbana', 'cream', 'grek', 'bronze'].includes(b.s), y00 = shop ? 3.8 : 0;
@@ -145,10 +148,10 @@ export function buildWorld(scene) {
     P.forEach((a, i) => {
       const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]), n = nrm(a, q), y0 = b.id === GARAGE && i >= FRONT - 1 ? BASE : y00, blind = b.id === FONTANEN && i !== 1 && i !== 2; // only the front of Fontänen has windows
       let segs; const gap = b.id === 77704 && DOORS[i], at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len];
-      if (gap) { addSeg(...a, ...at(gap[0]), -.5, b.h); addSeg(...at(gap[1]), ...q, -.5, b.h); addSeg(...at(gap[0]), ...at(gap[1]), 3.1, b.h); for (const [t0, t1] of [[0, gap[0]], [gap[1], len]]) { const u = at(t0), v = at(t1), c = Math.max(1, Math.round((t1 - t0) / 4)); B('shopfront').quad([v[0], 0, v[1]], [u[0], 0, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], .25, 0, .25 + c / 8, 1, [n[0], 0, n[1]]); } const u = at(gap[0]), v = at(gap[1]); B('concrete').quad([v[0], 3.1, v[1]], [u[0], 3.1, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], 0, 0, 1, .2, [n[0], 0, n[1]], [.2, .2, .22]); }
+      if (gap) { addSeg(...a, ...at(gap[0]), -.5, b.h); addSeg(...at(gap[1]), ...q, -.5, b.h); addSeg(...at(gap[0]), ...at(gap[1]), 3.1, b.h); for (const [t0, t1] of [[0, gap[0]], [gap[1], len]]) { const u = at(t0), v = at(t1), c = Math.max(1, Math.round((t1 - t0) / 4)); B('shopfront').quad([v[0], 0, v[1]], [u[0], 0, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], .25, rowV(FOOD)[0], .25 + c / 8, rowV(FOOD)[1], [n[0], 0, n[1]]); } const u = at(gap[0]), v = at(gap[1]); B('concrete').quad([v[0], 3.1, v[1]], [u[0], 3.1, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], 0, 0, 1, .2, [n[0], 0, n[1]], [.2, .2, .22]); }
       else if (b.id === GARAGE && i >= FRONT - 1) { gaps = []; addSeg(...a, ...q, BASE - .6, b.h); } // the ground floor is built in garage.js
       else { gaps = b.id === METRO ? [...gapsOf(b.id, i), ...metroGaps(i, len)].sort((a, b) => a[0] - b[0]) : gapsOf(b.id, i); segs = []; let t = 0; for (const [g0, g1] of gaps) { if (g0 > t) segs.push([t, g0, addSeg(...at(t), ...at(g0), -.5, b.h)]); addSeg(...at(g0), ...at(g1), DOOR_H, b.h); t = g1; } if (t < len - .01) segs.push([t, len, addSeg(...at(t), ...q, -.5, b.h)]); }
-      gaps = gaps.length && ROOMS.some(R => R.b === b.id && R.i === i && R.logo) ? [...gapsOf(b.id, i, true), ...(b.id === METRO ? metroGaps(i, len) : [])].sort((a, b) => a[0] - b[0]) : gaps;
+      gaps = (gaps.length || b.id === 63795) && ROOMS.some(R => R.b === b.id && (R.i === i || R.also?.[0] === i) && R.logo) ? [...gapsOf(b.id, i, true), ...(b.id === METRO ? metroGaps(i, len) : [])].sort((a, b) => a[0] - b[0]) : gaps;
       if (blind) { r(); face('churchbrick', a, q, 0, b.h, 0, 0, len / 3, b.h / 3, [n[0], 0, n[1]]); }
       if (shop && !blind) {
         const c = Math.max(1, Math.round(len / 4)), o = (r() * 8 | 0) / 8; if (!gap) (W.fronts ||= []).push({ id: b.id, i, a, q, n, c, o, gaps, segs });
@@ -158,7 +161,8 @@ export function buildWorld(scene) {
       if (b.s === 'church') { const c = len / 3; B('churchbrick').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, c, b.h / 3, [n[0], 0, n[1]]); }
       else if (b.s === 'pink') B('pinkwall').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h + (i % 2 ? 0 : 3), a[1]], [q[0], b.h + (i % 2 ? 3 : 0), q[1]], 0, 0, len / 3, 4, [n[0], 0, n[1]]);
       else if (b.s === 'log') B('planks').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2.4, b.h / 2.4, [n[0], 0, n[1]]);
-      else if (b.s === 'kfem') B('f_kfem').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, Math.max(1, Math.round(len / 14)), 1, [n[0], 0, n[1]]);
+      else if (b.s === 'kfem') face(i > 0 && i < 6 ? 'f_kfemdark' : 'f_kfem', a, q, 0, b.h, 0, 0, len > 7 ? Math.max(1, Math.round(len / 2.8)) / 5 : len / 14, 1, [n[0], 0, n[1]]);
+      else if (b.id === SB && i < 3) { r(); r(); } // the tall house stands here
       else if (b.id === KONTOR) { r(); r(); face('f_kontor', a, q, 0, b.h, 0, 0, len / 27, 1, [n[0], 0, n[1]]); }
       else if (b.id === HALLEN) { r(); r(); face('f_hallen', a, q, 0, b.h, 0, 0, len / 32, 1, [n[0], 0, n[1]]); }
       else if (b.id === GLAS) { r(); r(); face('f_glas', a, q, 0, b.h, 0, 0, len / 12, 1, [n[0], 0, n[1]]); }
@@ -171,6 +175,8 @@ export function buildWorld(scene) {
     else { flat('rooftar', P, b.h - .3, .2, b.id === 63795 ? [2, 1.95, 1.8] : [1, 1, 1]); P.forEach((a, i) => { const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]); if (len > .8) B('concrete').box((a[0] + q[0]) / 2, b.h, (a[1] + q[1]) / 2, len + .3, .35, .4, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.42, .38, .35]); }); }
     if (b.s.startsWith('tower') && b.h > 25) { const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length; B('concrete').box(cx, b.h + 1.4, cz, 6, 3, 5, .78, [.6, .55, .5]); B('concrete').box(cx + 1, b.h + 5, cz, .12, 6, .12, 0, [.2, .2, .2]); }
   }
+  // the grey house of five floors that rises out of the back of the shops along Vännäsgången, with its name on the gable
+  { const p = byId[SB].p, d = [(p[3][0] - p[1][0]), (p[3][1] - p[1][1])], Q = [p[0], p[1], p[3], [p[0][0] + d[0], p[0][1] + d[1]]], y1 = 17.5, ang = -Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]), cx = (Q[0][0] + Q[2][0]) / 2, cz = (Q[0][1] + Q[2][1]) / 2; gaps = []; Q.forEach((a, i) => { const b = Q[(i + 1) % 4], n = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]); face('f_sb', a, b, i === 2 ? 9.5 : 3.8, y1, 0, 0, Math.round(l / 2.9) / 4, (i === 2 ? 2 : 4) / 4, [n[0], 0, n[1]]); B('concrete').box((a[0] + b[0]) / 2, y1, (a[1] + b[1]) / 2, l + .3, .35, .4, -Math.atan2(b[1] - a[1], b[0] - a[0]), [.5, .48, .46]); }); flat('rooftar', Q, y1 - .1, .2); B('concrete').box(cx, y1 + 1.4, cz, 44, 2.8, 5, ang, [.95, .94, .92]); for (const k of [-9, 4, 15]) B('metal').box(cx + Math.cos(ang) * k, y1 + 3.2, cz - Math.sin(ang) * k, 2.4, 1, 2, ang, [.8, .8, .84]); B('dark').box(cx, y1 + 5.6, cz, .1, 6, .1, 0); for (const y of [6.6, 7.6, 8.4]) B('dark').box(cx, y1 + y - .2, cz, 1.8, .05, .05, ang + y); }
   // tower block on top of the bank building beside Fontänen
   { const c = [-60, 47], q = [[-10, 0], [0, -10], [9, 0], [0, 10]].map(p => [c[0] + p[0], c[1] + p[1]]); let a = q; const s = a.reduce((v, p, i) => { const n = a[(i + 1) % 4]; return v + p[0] * n[1] - n[0] * p[1]; }, 0); if (s < 0) a = a.reverse(); const u = planRuin(a, 7.6, 37, RUINS.square); plans.push({ ...u, style: 'f_tower' }); a.forEach((p, i) => wall('f_tower', p, a[(i + 1) % 4], 7.6, u.low, 3.4, 3.1)); }
   // Åhlénshuset towards the square: two teak boxes with a balcony between them
@@ -183,7 +189,7 @@ export function buildWorld(scene) {
     // lattice mast with the red neon sign
     const [mx, mz] = at(27, 13); for (const [a, b] of [[-.9, -.6], [.9, -.6], [-.9, .6], [.9, .6]]) B('metal').box(mx + a, 13.5, mz + b, .14, 10, .14, 0, [.8, .84, .9]); for (let y = 9; y < 18; y += 1.8) for (const b of [-.6, .6]) for (const s of [-1, 1]) B('metal').box(mx, y + .9, mz + b, .08, 2.5, .08, 0, [.8, .84, .9], 1, 0, s * .78); W.mast = [mx, mz]; }
   // Kfem's red floating roof
-  { const o = [[62, 108], [66, 104], [130, 158], [116.5, 172]]; for (const [y, u] of [[14.6, 1], [13.9, -1]]) flat('redglass', o, y, .25, [1, 1, 1], u); o.forEach((a, i) => { const q = o[(i + 1) % 4], l = Math.hypot(q[0] - a[0], q[1] - a[1]); B('redglass').box((a[0] + q[0]) / 2, 14.25, (a[1] + q[1]) / 2, l, .7, .2, -Math.atan2(q[1] - a[1], q[0] - a[0])); }); }
+  { const o = [[64.5, 111.6], [74.6, 101.6], [126.2, 153.2], [116.4, 165.6]]; for (const [y, u] of [[14.6, 1], [13.9, -1]]) flat('redglass', o, y, .25, [1, 1, 1], u); { const e = [[80.8, 97.8], [77.9, 94.9], [123.3, 48.6], [126.6, 50.2]]; for (const u of [1, -1]) flat('redglass', e, 10.4 + u * .12, .25, [1, 1, 1], u); B('redglass').box((e[1][0] + e[2][0]) / 2, 10.4, (e[1][1] + e[2][1]) / 2, 64.8, .5, .16, -Math.atan2(e[2][1] - e[1][1], e[2][0] - e[1][0])); } o.forEach((a, i) => { const q = o[(i + 1) % 4], l = Math.hypot(q[0] - a[0], q[1] - a[1]); B('redglass').box((a[0] + q[0]) / 2, 14.25, (a[1] + q[1]) / 2, l, .7, .2, -Math.atan2(q[1] - a[1], q[0] - a[0])); }); }
   // glass roof over Pajalagatan: its true outline (OpenStreetMap 25336), 14 m up as in the city's plan. Where the map lets it in over the corner of Hemköp it stops at the wall instead
   { const P = [[-10.2, -88.6], [-12.7, -86], [-22.7, -75.9], [-11.8, -65.3], [11.6, -42.1], [76.3, 21.5], [90.2, 35.2], [107.3, 17.8], [93.1, 3.9], [25.5, -62.6], [21.5, -66.5], [17, -62.3]], Y = 14, a = [11.6, -42.1], b = [76.3, 21.5], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, rot = -Math.atan2(uz, ux), col = [.75, .72, .62], at = (t, s) => [a[0] + ux * t + uz * s, a[1] + uz * t - ux * s], Q = P.map(p => [(p[0] - a[0]) * ux + (p[1] - a[1]) * uz, (p[0] - a[0]) * uz - (p[1] - a[1]) * ux]);
     const bars = (i, step, off, f) => { const j = 1 - i, v = Q.map(q => q[i]); for (let c = Math.min(...v) + off; c < Math.max(...v); c += step) { const h = []; Q.forEach((p, k) => { const q = Q[(k + 1) % Q.length]; if (p[i] > c !== q[i] > c) h.push(p[j] + (q[j] - p[j]) * (c - p[i]) / (q[i] - p[i])); }); h.sort((a, b) => a - b); for (let k = 0; k + 1 < h.length; k += 2) f(c, (h[k] + h[k + 1]) / 2, h[k + 1] - h[k]); } };
@@ -238,7 +244,7 @@ export function buildWorld(scene) {
   // ---- signs
   const mats = {}, sign = (x, y, z, ry, w, text, o = {}) => { const { t, a } = o.logo ? logoTexture(o.logo) : signTexture(text, o); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / a), o.neon ? new THREE.MeshBasicMaterial({ map: t, transparent: true, color: new THREE.Color(o.neon), side: 2, depthWrite: false }) : new THREE.MeshLambertMaterial({ map: t, color: o.logo ? 0x8c8c8c : 0xffffff, transparent: !o.bg, alphaTest: o.logo ? .3 : 0, side: o.bg ? 0 : 2, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.em ?? .22 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
   const signOn = (id, x, z, y, w, text, o = {}) => { let best, bd = 1e9; const P = byId[id].p; P.forEach((a, i) => { const b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (l < w * .8) return; const m = w / 2 / l, t = Math.max(Math.min(m, .5), Math.min(Math.max(1 - m, .5), ((x - a[0]) * dx + (z - a[1]) * dz) / l / l)), X = a[0] + dx * t, Z = a[1] + dz * t, d = Math.hypot(X - x, Z - z); if (d < bd) { bd = d; best = [X, Z, dz / l, -dx / l]; } }); if (!best) return; const [X, Z, nx, nz] = best, off = o.off ?? .2; const s = sign(X + nx * off, y, Z + nz * off, Math.atan2(nx, nz), w, text, o); return { s, x: X, z: Z, nx, nz }; };
-  W.sign = sign; W.signOn = signOn;
+  W.sign = sign; W.signOn = signOn; W.signs ||= [];
   const wood = { bg: '#1d3fa5', fg: '#f4f4f0' }, bone = { bg: '#e6e8ea', fg: '#0c0f18' };
   { const f = (y, w, t, o, d) => sign(-63.6 + .74 * d, y, 5 - .67 * d, Math.atan2(.74, -.67), w, t, o); // the cinema front faces the square
     f(10.9, 13, 'Fontänen', { font: '150px Yellowtail', fg: '#ffeec0', edge: '#3a0a04', neon: '#ffffff' }, -.5).material.color.set(1.5, 1.35, 1.05);
@@ -248,16 +254,16 @@ export function buildWorld(scene) {
   signOn(77716, -128, 22, 4.2, 6, 'BIBLIOTEK', wood); signOn(77715, -98, 45, 4.2, 6, 'TEGELHÖGEN', wood);
   for (const [x, z] of [[-79, -56], [-46, -22]]) { const q = place(x, z, 1.5); B('dark').cyl(q[0], 2.6, q[1], .07, .07, 5.2); addCircle(q[0], q[1], .15); for (const f of [0, Math.PI]) sign(q[0] + Math.sin(-2.35 + f) * .1, 5.2, q[1] + Math.cos(-2.35 + f) * .1, -2.35 + f, 1.5, '', { logo: 't', em: .4 }); }
   // the real shops, each on the wall nearest its mapped position; neighbours are nudged apart
-  { const used = { '77704:5:false': [[11.2, 18.8]] }, ids = SHOPWALLS; garSigns(used); mcdSigns(used); arkSigns(used); for (const [i, n] of [[0, 21.1], [1, 32], [2, 20.4], [3, 19.4], [4, 32.4], [5, 26.4], [6, 21.9]]) used[`${METRO}:${i}:false`] = metroGaps(i, n).map(([a, b]) => [a - 2, b + 2]); for (const R of ROOMS) if (R.logo) (used[R.b + ':' + R.i + ':false'] ||= []).push(R.lo ? [R.t + R.lo, R.t + R.hi] : [R.t - R.sw / 2, R.t + R.sw / 2]);
-    const shop = (logo, x, z, w, y = 3.13, max = .95) => { const { a } = logoTexture(logo); if (w / a > max) w = max * a; let best, bd = 1e9; for (const id of ids) { const P = byId[id].p; P.forEach((p, i) => { const q = P[(i + 1) % P.length], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz); if (l < w + .6) return; const lo = w / 2 + .3, hi = l - lo, t0 = Math.min(hi, Math.max(lo, ((x - p[0]) * dx + (z - p[1]) * dz) / l)), k = id + ':' + i + ':' + (y > 4), U = used[k] ||= [];
-        for (let o = 0; o < 14; o += .5) for (const s of o ? [1, -1] : [1]) { const t = t0 + o * s; if (t < lo || t > hi || U.some(([a0, b0]) => t + w / 2 + .3 > a0 && t - w / 2 - .3 < b0)) continue; const X = p[0] + dx / l * t, Z = p[1] + dz / l * t, nx = dz / l, nz = -dx / l, d = Math.hypot(X - x, Z - z); if (d < bd && !inBuilding(X + nx * 1.5, Z + nz * 1.5)) { bd = d; best = { X, Z, nx, nz, t, U }; } o = 99; break; } }); }
-      if (!best) return; const { X, Z, nx, nz, t, U } = best; U.push([t - w / 2, t + w / 2]); sign(X + nx * .14, y, Z + nz * .14, Math.atan2(nx, nz), w, '', { logo, bg: 1, em: .5 }); };
+  { const used = { '77704:5:false': [[11.2, 18.8]], '63795:1:false': [[0, 99]] }, ids = SHOPWALLS; garSigns(used); mcdSigns(used); arkSigns(used); for (const [i, n] of [[0, 21.1], [1, 32], [2, 20.4], [3, 19.4], [4, 32.4], [5, 26.4], [6, 21.9]]) used[`${METRO}:${i}:false`] = metroGaps(i, n).map(([a, b]) => [a - 2, b + 2]); for (const R of ROOMS) if (R.logo) (used[R.b + ':' + R.i + ':false'] ||= []).push(R.also ? [R.t - 3, R.t + 4.5] : R.lo ? [R.t + R.lo, R.t + R.hi] : [R.t - R.sw / 2, R.t + R.sw / 2]);
+    const shop = (logo, x, z, w, y = 3.13, max = .95) => { const a = LOGO[logo][0]; if (w / a > max) w = max * a; let best, bd = 1e9; for (const id of ids) { const P = byId[id].p; P.forEach((p, i) => { const q = P[(i + 1) % P.length], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz); if (l < w + .6) return; const lo = w / 2 + .3, hi = l - lo, t0 = Math.min(hi, Math.max(lo, ((x - p[0]) * dx + (z - p[1]) * dz) / l)), k = id + ':' + i + ':' + (y > 4), U = used[k] ||= [];
+        for (let o = 0; o < 14; o += .5) for (const s of o ? [1, -1] : [1]) { const t = t0 + o * s; if (t < lo || t > hi || U.some(([a0, b0]) => t + w / 2 + .3 > a0 && t - w / 2 - .3 < b0)) continue; const X = p[0] + dx / l * t, Z = p[1] + dz / l * t, nx = dz / l, nz = -dx / l, d = Math.hypot(X - x, Z - z); if (d < bd && !inBuilding(X + nx * 1.5, Z + nz * 1.5)) { bd = d; best = { X, Z, nx, nz, t, U, id }; } o = 99; break; } }); }
+      if (!best) return; const { X, Z, nx, nz, t, U } = best; U.push([t - w / 2, t + w / 2]); W.signs.push({ k: logo, x: X, z: Z, nx, nz, w, out: best.id === METRO ? 4 : [63968, 14349].includes(best.id) ? 0 : 2.3 }); };
     SHOPS.forEach(([k, x, z, w], i) => { if (k !== 'mcdText' && k !== 'forex' && !ROOMS.some(R => R.s === i)) shop(k, x, z, w); });
     shop('pallas', 3, 60, 6); 
     // the big ones on the upper storey
     const big = (id, x, z, y, w, logo, o = {}) => signOn(id, x, z, y, w, '', { logo, em: .6, off: .3, ...o });
     big(77704, -4, -82, 6.4, 6, 'sats'); big(77704, 5, -74, 6.3, 6.5, 'coop'); big(77704, 13, -66, 6.2, 5, 'hemkop'); big(63795, 9, -39, 6.5, 6.5, 'ahlens'); big(63795, -2.5, -27.5, 6.5, 6.5, 'ahlens'); big(77712, 45, -36, 6.6, 6, 'kappahl'); big(77712, 60, -78, 6.5, 8, 'systembolaget'); big(77712, 82, -8, 6.5, 6, 'systembolaget');
-    big(63794, 62, 40, 6.6, 4.4, 'hm'); big(63794, 90, 74, 6.6, 4.4, 'hm'); big(63968, 140, 42, 9, 7, 'jysk'); big(63968, 96, 82, 9, 7, 'stadium'); big(63968, 132, 143, 7, 4, 'hm'); }
+    signOn(68190, 142.7, 21, 6.9, 10, '', { logo: 'mcdBig', em: .7, off: .25 }); signOn(63794, 63, 95, 15.6, 3.6, '', { logo: 'sb', em: .5, off: .25 }); big(63968, 140, 42, 9, 7, 'jysk'); big(63968, 96, 82, 9, 7, 'stadium'); big(63968, 132, 143, 7, 4, 'hm'); big(63968, 114, 148, 5.5, 5, 'stadium'); big(63968, 106.6, 140.6, 5.5, 2.4, 'hm'); big(63968, 80, 114, 5.4, 4, 'kicks'); }
   for (const f of [0, Math.PI]) { const m = sign(W.mast[0] + Math.sin(-.79 + f) * 1.1, 17.2, W.mast[1] + Math.cos(-.79 + f) * 1.1, -.79 + f, 9, '', { logo: 'neon', neon: '#ffffff' }).material; m.color.set(1.9, 1.5, 1.5); m.side = 0; }
   signOn(63968, 145, 128, 11, 13, '', { logo: 'neon', neon: '#ffffff' }).s.material.color.set(1.8, 1.4, 1.4);
   signOn(73882, 35, 233, 2.3, 2.6, 'JAN-PERS STUGA', { ...wood, font: '40px Spartan' }); signOn(33753, 183, 8, 6, 3.5, 'VÄSTERORTS\nKYRKAN', bone);
@@ -348,7 +354,10 @@ export function buildWorld(scene) {
   buildAre(W, scene, B, Batch, { ground: gm, addSeg, addCircle, sign, signOn, isFree, inPoly, inBuilding });
   buildBacken(W, scene, B, Batch, { ground: gm, addSeg, addCircle, tree: leafTree, bare: (x, z, s) => branch(x, -.1, z, r() * 6, .06, 2.6 * s, .2 * s, 4) });
   buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans, onHill: (x, z, m) => onHill(x, z, m) || onAre(x, z, m) }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
-  buildWindows(W, scene, Batch, TX.shopfront.lit, (F, holes) => { gaps = F.gaps; cuts = holes; face('shopfront', F.a, F.q, 0, 3.8, F.o, 0, F.o + F.c / 8, 1, [F.n[0], 0, F.n[1]]); cuts = []; }, { addSeg, isFree, inBuilding, inPoly, BOUNDS, ROOMS, byId, METRO });
+  buildSigns(W, scene, Batch);
+  buildWindows(W, scene, Batch, TX.shopfront.lit, (F, holes) => { // window by window, each of the kind that the nearest shop has
+    const { a, q, n, c, o } = F, len = Math.hypot(q[0] - a[0], q[1] - a[1]), bay = len / c, at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len], clip = (l, t) => l.map(([g, h, ...e]) => [Math.max(0, g - t), Math.min(bay, h - t), ...e]).filter(([g, h]) => h - g > .01);
+    for (let i = 0; i < c; i++) { const t = i * bay, [x, z] = at(t + bay / 2), [v0, v1] = rowV(kindAt(x, z, x, i)); gaps = clip(F.gaps, t); cuts = clip(holes, t); face('shopfront', at(t), at(t + bay), 0, 3.8, o + (c - 1 - i) / 8, v0, o + (c - i) / 8, v1, [n[0], 0, n[1]]); } gaps = cuts = []; }, { addSeg, isFree, inBuilding, inPoly, BOUNDS, ROOMS, byId, METRO });
   buildPaving(W, scene, (x, z) => g.getImageData(px(x), px(z), 1, 1).data, { isFree: (x, z, q) => !onAre(x, z, 1) && isFree(x, z, q), BOUNDS });
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), soffit: L(TX.concrete, { color: 0xb4d8ca, emissive: 0x14201c, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };

@@ -6,21 +6,23 @@ import { signTexture } from './textures.js';
 import { tiles } from './store.js';
 import { ROOMS } from './rooms.js';
 import { isFree } from './world.js';
+import { buildPlatform, FAR } from './perrong.js';
 const k = Math.hypot(.7056, .7085);
-export const T = { x: -48.25, z: -71.7, ux: -.7056 / k, uz: -.7085 / k, stairs: 9.6, open: 112, len: 150, w: 8.7, d: 4.6, edge: 3.6, a: -30.2, b: 9.2, side: 9, st: 6.2 };
+export const T = { x: -48.25, z: -71.7, ux: -.7056 / k, uz: -.7085 / k, stairs: 9.6, open: 112, len: 150, w: 10.5, d: 4.6, edge: 1.55, out: 7.75, a: -30.2, b: 9.2, side: 9, st: 6.2 };
 // the ways in through the short sides of the house, after OpenStreetMap: from t0 to t1, out to the walls w and e
 export const SIDE = { t0: -12.4, t1: -8.4, w: -32.15, e: 26.6 };
+export const FACE = { a: [-1, 0], b: [1, 0], r: [0, 1], l: [0, -1] };
 export const trenchLocal = (x, z) => { const dx = x - T.x, dz = z - T.z; return [dx * T.ux + dz * T.uz, dx * -T.uz + dz * T.ux]; };
 export const trenchWorld = (t, s) => [T.x + T.ux * t - T.uz * s, T.z + T.uz * t + T.ux * s];
 // y tells the two levels apart: the buses stand on top of the platforms
 export function metroY(x, z, y) {
-  const [t, s] = trenchLocal(x, z), a = Math.abs(s), low = y < -1.8; if (t < 0 || t > T.len || a > 9) return 0;
+  const [t, s] = trenchLocal(x, z), a = Math.abs(s), low = y < -1.8; if (t < 0 || a > (t < T.stairs ? 9 : T.w)) return 0; if (t > T.len) return !low || t > FAR.end + .5 ? 0 : t < FAR.s0 ? -T.d : t < FAR.s1 ? -T.d + (FAR.floor + T.d) * (t - FAR.s0) / (FAR.s1 - FAR.s0) : FAR.floor;
   if (t < T.stairs) return Math.abs(a - T.st) <= 1.55 && (low || t < 8.8) ? -T.d * t / T.stairs : 0;
-  if ((t < T.open && !low) || a > T.w) return 0; return a > T.edge ? -T.d : a > T.edge - .6 ? -T.d - (T.edge - a) / .6 * .9 : -T.d - .9;
+  if (t < T.open && !low) return 0; const d = Math.max(T.edge - a, a - T.out); return -T.d - Math.min(1, Math.max(0, d / .5)) * .9;
 }
-export function metroZone(x, z, y = 0) { const [t, s] = trenchLocal(x, z), a = Math.abs(s); if (y > -1.8 && t > SIDE.t0 && t < SIDE.t1 && a >= 3.6 && s > SIDE.w && s < SIDE.e) return s > 0 ? 'mge' : 'mgw'; if (a > 9.1) return null; if (y < -1.8 && t > 0 && t < T.len + .5) return 'mlow'; return t > T.a && t < T.b + .1 ? a < 3.6 ? 'mhall' : s > 0 ? 'mr' : 'ml' : null; }
+export function metroZone(x, z, y = 0) { const [t, s] = trenchLocal(x, z), a = Math.abs(s); if (y > -1.8 && t > SIDE.t0 && t < SIDE.t1 && a >= 3.6 && s > SIDE.w && s < SIDE.e) return s > 0 ? 'mge' : 'mgw'; if (y < -1.8 && t > 0 && t < FAR.end + .5 && a < T.w + .2) return 'mlow'; if (a > 9.1) return null; return t > T.a && t < T.b + .1 ? a < 3.6 ? 'mhall' : s > 0 ? 'mr' : 'ml' : null; }
 // where the ceiling is, or null under the open sky
-export const metroCeil = (x, z, y) => { const q = metroZone(x, z, y), t = trenchLocal(x, z)[0]; return !q ? null : q !== 'mlow' ? 3.45 : t > T.open ? null : t > 9 ? -1.2 : 3.45; };
+export const metroCeil = (x, z, y) => { const q = metroZone(x, z, y), t = trenchLocal(x, z)[0]; return !q ? null : q !== 'mlow' ? 3.45 : t > FAR.s1 - 1.5 ? -5.86 : t > T.len ? -1.2 : t > T.open ? Math.abs(Math.abs(trenchLocal(x, z)[1]) - 4.65) < 3.3 ? -1.05 : null : t > 9 ? -1.2 : 3.45; };
 export const METRO = 63800, metroGaps = (i, len) => ({ 0: [[len - 3, len]], 1: [[0, 3]], 2: [[len - 2, len]], 3: [[0, 2]], 4: [[len - 3, len]], 5: [[0, 3]], 6: [[len - 3.9, len]] })[i] || [];
 export const metroHoles = () => [...[-1, 1].map(q => [[0, 4.7 * q], [T.b, 4.7 * q], [T.b, 7.7 * q], [0, 7.7 * q]]), [[T.open, -T.w], [T.len, -T.w], [T.len, T.w], [T.open, T.w]]].map(h => h.map(p => trenchWorld(...p)));
 export const GATES = [-6, -4.6, -3.2];
@@ -62,7 +64,7 @@ export function buildMetro(W, scene, Batch, addSeg, addCircle, bark, sign) {
   for (let t = -27; t < 9; t += 5) for (const s of [-1.7, 1.7]) { const [x, z] = P(t, s); S.cyl(x, 2.98, z, .07, .38, .34, 12, [.34, .35, .37]); G.cyl(x, 2.8, z, .32, .32, .03, 12, [1.6, 1.4, 1]); bx(t, 3.3, s, .03, .5, .03, dark); }
   for (const [t, s] of [[-24, 0], [-13, 0], [-3, 0], [6, 0], [-3, 6], [-3, -6]]) { const [x, z] = P(t, s); W.lamps.push({ x, y: 2.7, z, c: 0xffe8c4, i: 9, lum: .9, f: t, flick: t === 6 }); }
   // the entrances after photos: steel doors with a blue band, one pair always open, the blue board with the yellow line above, lit glass beside, concrete pillars and the round T on an arm
-  const FACE = { a: [-1, 0], b: [1, 0], r: [0, 1], l: [0, -1] }, BACK = { a: 'b', b: 'a', r: 'l', l: 'r' }, round = (t, s, f) => { // the lit T, readable from both sides
+  const BACK = { a: 'b', b: 'a', r: 'l', l: 'r' }, round = (t, s, f) => { // the lit T, readable from both sides
     const [dt, ds] = FACE[f], [x, z] = P(t, s), [x1, z1] = P(t + dt, s + ds), ball = new THREE.Mesh(new THREE.SphereGeometry(.78, 20, 14), new THREE.MeshLambertMaterial({ color: 0xe8e6de, emissive: 0x6a6860 })); ball.scale.z = .42; ball.position.set(x, 5, z); ball.rotation.y = Math.atan2(x1 - x, z1 - z); scene.add(ball); for (const [d, g] of [[.35, f], [-.35, BACK[f]]]) own(t + dt * d, 5, s + ds * d, g, 1.3, '', { logo: 't', em: .6 }).material.side = 0; };
   const board = '#1a2150', concrete = [.62, .6, .56];
   for (const [t, f, q, front] of [[T.a, 'a', -1, true], [T.b, 'b', 1, false]]) {
@@ -101,25 +103,7 @@ export function buildMetro(W, scene, Batch, addSeg, addCircle, bark, sign) {
   for (const [t0, s0, t1, s1, dt, ds] of [[T.a, -30, T.a, 20, -1, 0], [T.b, -30, T.b, 25, 1, 0], [-28, SIDE.w, 7, SIDE.w, 0, -1], [-28, SIDE.e, 7, SIDE.e, 0, 1]]) { const l = Math.hypot(t1 - t0, s1 - s0), n = Math.round(l / 6.6); for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n + dt * 3.4, s = s0 + (s1 - s0) * i / n + ds * 3.4, [x, z] = P(t, s); if ((ds ? Math.abs(t + 10.4) < 2.6 || Math.abs(t + 13.8) < 1.4 : Math.abs(s) < (dt < 0 ? 7.5 : 4)) || ROOMS.some(R => Math.hypot(R.x + R.nx * 3.4 - x, R.z + R.nz * 3.4 - z) < 2.4) || !isFree(x, z, .6)) continue; S.cyl(x, 1.88, z, .19, .19, 3.76, 12, concrete); addCircle(x, z, .22, 3.7); } }
   // benches under the roof by the buses, where people used to wait
   for (const s of [-6.9, 6.9]) { for (let i = 0; i < 4; i++) { bx(T.b + .62 + i * .12, .46, s, .1, .05, 2.6, [.16, .24, .2]); if (i < 3) bx(T.b + .5, .62 + i * .14, s, .05, .1, 2.6, [.16, .24, .2]); } for (const d of [-1.1, 1.1]) bx(T.b + .76, .22, s + d, .5, .44, .08, dark); solid(T.b + .4, s - 1.3, T.b + 1.05, s + 1.3, -.3, .5); }
-  // ---- platforms, under the bus square and out into the open
-  const L = T.len, O = T.open, t0 = T.stairs, mid = (t0 + L) / 2, len = L - t0;
-  slab(S, 9, -3.7, L, 3.7, bed, [.17, .16, .16]);
-  for (const q of [-1, 1]) {
-    const lo = Math.min(T.edge * q, T.w * q), hi = Math.max(T.edge * q, T.w * q); slab(F, t0, lo, L, hi, low, [.78, .78, .8]); slab(S, t0, Math.min(3.95 * q, 4.2 * q), L, Math.max(3.95 * q, 4.2 * q), low + .012, [1, .92, .55]); bx(mid, low - .45, T.edge * q, len, .9, .1, [.5, .5, .5]); bx(mid, low + .02, (T.edge + .08) * q, len, .05, .26, white);
-    bx((t0 + O) / 2, -3.35, T.w * q, O - t0, 4.3, .14, [.82, .84, .86]); bx((t0 + O) / 2, -3.5, (T.w - .08) * q, O - t0, .5, .03, [.2, .32, .62]); bx((L + O) / 2, -2.2, T.w * q, L - O, 6.6, .3, [.34, .33, .34]); seg(t0, T.w * q, O, T.w * q, -7, -1.2); seg(O, T.w * q, L, T.w * q, -7, 1.05);
-    bx(t0, -3.3, 8.2 * q, .14, 4.4, 1, white); seg(t0, 7.7 * q, t0, T.w * q, -7, -1.2);
-    for (let t = 15; t < 110; t += 8) { const [x, z] = P(t, 5.2 * q); S.cyl(x, -2.9, z, .2, .2, 3.5, 12, salmon); addCircle(x, z, .22, 2, true); bx(t + 3, -1.28, 6.2 * q, 4.4, .07, .22, (t * 3 + q) % 5 < 3 ? [1.5, 1.5, 1.35] : [.35, .35, .35], (t * 3 + q) % 5 < 3 ? G : S); }
-    for (const t of [26, 50, 74, 98]) { const [x, z] = P(t + q * 2, 7.1 * q); bark.cyl(x, -2.9, z, .5, .62, 3.5, 9, [2.6, 1.9, 1.3]); bark.cyl(x, -4.3, z, .62, .85, .6, 9, [2.2, 1.6, 1.1]); addCircle(x, z, .7, 2, true); }
-    for (const t of [20, 42, 66, 90]) { own(t, -2.15, (T.w - .12) * q, q > 0 ? 'l' : 'r', 4, 'VÄLLINGBY', { bg: '#0c0d10', fg: '#ffffff', font: 'bold 54px Arial', em: .7 }); for (let i = 0; i < 4; i++) bx(t + 5, low + .46, (8.1 + i * .12) * q, 2.2, .05, .1, [.5, .3, .15]); for (const a of [-.9, .9]) bx(t + 5 + a, low + .23, 8.3 * q, .08, .46, .4, dark); solid(t + 3.9, 8 * q, t + 6.1, 8.6 * q, -7, low + .5); }
-    for (const t of [34, 82]) { bx(t, -1.75, 5.2 * q, 3, .55, .18, [.03, .03, .04]); own(t - .02, -1.75, 5.2 * q - q * .1, q > 0 ? 'l' : 'r', 2.8, q > 0 ? '19  Hässelby strand  Aldrig' : '19  Farsta strand  Aldrig', { bg: '#0b0c10', fg: '#ff9a20', font: 'bold 44px Arial', em: 1 }); }
-    for (const r of [-.72, .72]) bx(mid, bed + .16, 1.75 * q + r, len, .13, .08, [.5, .42, .36]);
-  }
-  for (let t = 11; t < L; t += 1.4) for (const s of [-1.75, 1.75]) bx(t, bed + .05, s, .28, .1, 2.3, [.3, .25, .2]);
-  bx(t0, -3.3, 0, .14, 4.6, 9.4, [.3, .3, .32]); seg(t0, -4.7, t0, 4.7, -7, -1.2); bx((9.1 + O) / 2, -1.12, 0, O - 9.1, .1, 17.6, [.55, .56, .58]); for (let t = 14; t < O; t += 6) bx(t, -1.25, 0, .3, .2, 17.4, [.45, .46, .48]);
-  bx(O, -.1, 0, .3, 2.2, 17.6, [.34, .33, .34]); seg(O, -T.w, O, T.w, -1.2, 1.05); bx(L, -2.2, 0, .3, 6.6, 17.6, [.34, .33, .34]); seg(L, -T.w, L, T.w, -7, 1.05);
-  // a green car that never left
-  for (const t of [64, 81.4]) { bx(t, -3.55, 1.8, 17, 2.4, 2.6, [.1, .34, .2]); bx(t, -2.25, 1.8, 16.6, .3, 2.2, [.4, .42, .42]); bx(t, -4.95, 1.8, 15, .5, 2.2, dark); for (const s of [.47, 3.13]) { bx(t, -4.45, s, 17, .12, .04, [.8, .7, .3]); for (let i = -3; i <= 3; i++) { const d = i % 2 !== 0; bx(t + i * 2.3, d ? -3.55 : -3.1, s, d ? 1.3 : 1.6, d ? 2 : .9, .05, d ? [.16, .42, .26] : (i + t | 0) % 3 ? [.05, .07, .08] : [.9, .8, .45], !d && !((i + t | 0) % 3) ? G : S); } } solid(t - 8.5, .5, t + 8.5, 3.1, -7, -1.6); }
-  for (let t = 16; t < L; t += 11) { const [x, z] = P(t, t % 2 ? 6 : -6); W.lamps.push({ x, y: -1.75, z, c: t < O ? 0xe4f0ff : 0xffc080, i: 11, lum: .8, f: t, flick: t % 3 === 0 }); }
+  buildPlatform(W, scene, Batch, addSeg, addCircle, bark);
   const M = (o = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o }); scene.add(S.mesh(M({ side: 2, map: sketch() })), F.mesh(M({ map: tiles([186, 176, 156], 'rgba(70,70,70,.5)', 4, 12) })), G.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }), false)); const c = C.mesh(M({ transparent: true, opacity: .3, depthWrite: false }), false); c.renderOrder = 4; scene.add(c);
 }
-export const metroSpots = [[18, 6], [27, 5], [36, -6], [45, 6.5], [54, -6], [62, 6], [71, -6.5], [84, 6], [95, -5.5], [104, 6], [124, 6], [132, -6]];
+export const metroSpots = [[18, 6], [27, 5], [36, -6], [45, 6.5], [54, -6], [62, 6], [71, -6.5], [84, 6], [97, -5.8], [104, 6], [124, 6], [132, -6]];
