@@ -23,6 +23,8 @@ addRing([[-1.7, -1.6], [LEN + 1.8, -1.6], [LEN + 1.8, BACK + 1.6], [-1.7, BACK +
 export const doorOk = (i, t, shop) => i === FRONT && (shop ? t > 58 && t < 84 : Math.abs(t - 52.4) < 1.4);
 export const garSigns = u => { for (let i = 0; i < 9; i++) u[`${GARAGE}:${i}:false`] = u[`${GARAGE}:${i}:true`] = i === FRONT ? [[-9, LEN - S0 + .3], [49.5, 55.4], [LEN - 47 - 23, LEN - 47 - 6], [LEN - N1 - .3, 999]] : [[-9, 999]]; };
 // what the ground is made of here: two lanes, stones on the pavements and on the refuge between them
+export const garIsles = () => [[3, 47.5], [52.5, 97]].map(([a, b]) => [[a, -10.4], [b, -10.4], [b, -13.1], [a, -13.1]].map(p => garWorld(...p)));
+export const garGroundAt = (x, z) => { const [u, v] = garLocal(x, z); return u > -5 && u < 110 && v < BACK + 1 && v > -25.5; };
 export function garGround(fill) { const q = (c, u0, u1, d0, d1) => fill(c, [[u0, -d0], [u1, -d0], [u1, -d1], [u0, -d1]].map(p => garWorld(...p))); q('#00ff00', -3, 108, -BACK, 17.6); q('#0000ff', N1, S0, 0, 4.4); q('#0000ff', 2, 71, 17.6, 24.5); q('#0000ff', 3, 47.5, 10.4, 13.1); q('#0000ff', 52.5, 97, 10.4, 13.1); }
 
 const letters = (t, w, h, c, font, bg) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); } g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(t, w / 2, h * .54, w * .96); return tex(k, { repeat: false }); };

@@ -8,6 +8,6 @@
   o.hunts = [hunt('behind the shelter', [18.4, -112], [18.4, -105.8]), hunt('round the bus', [4, -118], [4, -106]), hunt('from Läkarhuset', [38, -140], [0, -100]), hunt('to the wall', [10, -130], [19.8, -121.4])];
   // the stairwell of Läkarhuset can still be reached, and so can everybody and everything
   const R = G.ROOMS.find(R => R.b === 70670); if (R) { G.begin(false); G.S.q.met = 1; P.p.set(R.x + R.nx * 4, 0, R.z + R.nz * 4); P.v.set(0, 0, 0); G.stream(true); G.keys = { KeyW: true }; let d = 9; for (let k = 0; k < 120; k++) { away(); P.yaw = Math.atan2(P.p.x - R.x, P.p.z - R.z); P.inv = 9; G.step(1 / 60); d = Math.min(d, Math.hypot(P.p.x - R.x, P.p.z - R.z)); } G.keys = {}; o.door = d.toFixed(1); if (d > .5) bad.push('BAD the door of Läkarhuset is blocked'); }
-  G.begin(false); const stuck = G.garOpen ? [] : G.spots.filter(s => !(s.y < -1) && !/^(b|v|nb)\d+$/.test(s.id) /* these stand inside houses on purpose */ && !G.isFree(s.x, s.z, .3)).map(s => s.id); o.spots = G.spots.length; if (stuck.length) bad.push('BAD stuck ' + stuck);
+  G.begin(false); const stuck = G.garOpen ? [] : G.spots.filter(s => !(s.y < -1) && !/^(b|v|nb|bh)\d+$/.test(s.id) /* these stand inside houses on purpose */ && !G.isFree(s.x, s.z, .3)).map(s => s.id); o.spots = G.spots.length; if (stuck.length) bad.push('BAD stuck ' + stuck);
   G.begin(false); G.manual = false; localStorage.clear(); return JSON.stringify(o);
 })()

@@ -1,4 +1,4 @@
-// The building with the shared entrance on Pajalagatan: hall at street level, Hemköp straight ahead, Coop one floor down.
+// The building with the shared entrance on Pajalagatan, after the centre's own map (block D) and a film from inside: an open well with escalators in the hall, Hemköp's long glass front along it, and Coop one floor down with its name on the edge of the well.
 // Local axes: u runs along the facade from the south-east corner, v runs into the building.
 import * as THREE from 'three';
 import { Batch, addSeg } from './world.js';
@@ -10,7 +10,7 @@ export const storeWorld = (u, v) => [O[0] + U[0] * u + V[0] * v, O[1] + U[1] * u
 export const DOORS = { 5: [12, 18], 3: [79.2, 82.2] }; // wall index of building 77704 -> opening along that wall
 export function storeZone(x, z) {
   const [u, v] = storeLocal(x, z); if (u < 1 || u > 85 || v < 0 || v > 50.5) return null;
-  if (u <= 27) return v < 16 ? (u > 2 ? 'hall' : null) : 'hemkop'; if (u < 43) return v > 5 && v < 11 ? 'ramp' : null; return v > 2 && v < 44 ? 'coop' : null;
+  if (u <= 43 && v >= 16) return 'hemkop'; if (u <= 27) return u > 2 ? 'hall' : null; if (u < 43) return v >= 11 ? 'hall' : v > 5 ? 'ramp' : null; return v > 2 && v < 44 ? 'coop' : null;
 }
 export function storeY(x, z) { const q = storeZone(x, z); if (q === 'coop') return DEEP; return q === 'ramp' ? DEEP * (storeLocal(x, z)[0] - 27) / 16 : 0; }
 export const storeCeil = q => q === 'coop' ? DEEP + 3.4 : 3.4;
@@ -18,9 +18,9 @@ export const storeHole = () => [[27, 5], [43, 5], [43, 2], [85, 2], [85, 44], [4
 
 const H = 3.7, C0 = DEEP, C1 = DEEP + H;
 const WALLS = [ // u0,v0,u1,v1,y0,y1,colour
-  [2, .3, 2, 16, 0, H], [27, .3, 27, 5, 0, H], [27, 11, 27, 16, 0, H], [2, 16, 10, 16, 0, H], [18, 16, 27, 16, 0, H],
-  [1, 16, 1, 50.3, 0, H], [27, 16, 27, 50.3, 0, H], [1, 50.3, 10, 50.3, 0, H], [13, 50.3, 27, 50.3, 0, H], [1, 16, 2, 16, 0, H],
-  [27, 5, 43, 5, C0 - .5, H], [27, 11, 43, 11, C0 - .5, H],
+  [2, .3, 2, 16, 0, H], [27, .3, 27, 5, 0, H],
+  [1, 16, 1, 50.3, 0, H], [43, 11, 43, 50.3, 0, H], [1, 50.3, 10, 50.3, 0, H], [13, 50.3, 43, 50.3, 0, H], [1, 16, 2, 16, 0, H],
+  [27, 5, 43, 5, C0 - .5, H], [27, 11, 43, 11, C0 - .5, -.02],
   [43, 2, 43, 5, C0, H], [43, 11, 43, 44, C0, H], [43, 2, 85, 2, C0, H], [85, 2, 85, 44, C0, H], [43, 44, 85, 44, C0, H], [43, 5, 43, 11, C1, H]
 ];
 // solid furniture: [u0,v0,u1,v1,height,floor,kind]
@@ -33,8 +33,11 @@ add(51.9, 8.4, 53, 9.6, 1.6, C0, 'promo'); for (const v of [18, 21, 24, 27]) add
 add(45, 41, 49.5, 42, 1.1, C0, 'post'); add(43.3, 30, 44.3, 34, 2, C0, 'pant'); add(56, 41, 58, 43.5, 1.2, C0, 'boxes');
 for (const u of [6, 10.5, 15]) add(u - .5, 28, u + .5, 43, 1.95, 0, 'gondolaR'); add(1.1, 20, 2, 46, 2.2, 0, 'fridge'); add(17.5, 49.3, 26, 50.2, 2.1, 0, 'meat');
 for (const [u, v] of [[7, 20.5], [11, 23.5], [6, 24.5], [15.5, 20.5]]) add(u - 1.1, v - .9, u + 1.1, v + .9, 1, 0, 'fruit'); for (const u of [19.5, 22, 24.5]) add(u, 19, u + 1, 23, 1, 0, 'tillR'); add(20.5, 30, 22, 44, .95, 0, 'freezer');
+for (const u of [30, 34.5, 39]) { add(u - .5, 24, u + .5, 34, 1.95, 0, 'gondolaR'); add(u - .5, 36.5, u + .5, 46, 1.95, 0, 'gondolaR'); } add(42, 20, 42.9, 48, 2.2, 0, 'fridge'); add(28, 49.3, 41, 50.2, 2.1, 0, 'bread'); for (const u of [27.5, 30]) add(u, 18.4, u + 1, 21.6, 1, 0, 'tillR'); add(33, 11.35, 35.4, 11.95, .5, 0, 'benchW'); add(37.4, 11.35, 39.8, 11.95, .5, 0, 'benchW'); add(43.1, 14, 43.5, 20, 2.9, C0, 'halso'); add(43.1, 21, 43.5, 27, 2.9, C0, 'kili'); add(43.1, 28, 43.6, 29.2, 1.9, C0, 'bankomat');
 add(19.4, 14.6, 20, 15.2, 1.9, 0, 'baskets'); add(4, 6, 4.6, 9, .5, 0, 'bench'); add(4, 11, 4.6, 14, .5, 0, 'bench');
-const FENCE = [[50, 2, 50, 6.3, C0], [50, 11.5, 50, 17.4, C0], [50, 38, 50, 44, C0], [18.6, 18, 18.6, 24, 0]];
+// the way past the well for those who hunt you: along the gallery
+export function wellWay(p, g) { const a = storeLocal(p.x, p.z), b = storeLocal(g.x, g.z), at = q => { const [x, z] = storeWorld(...q); return { x, z }; }; if (a[0] < 27 && b[0] > 27.2 && b[1] >= 11) { const t = (27 - a[0]) / (b[0] - a[0]); if (a[1] + (b[1] - a[1]) * t < 11.8) return at([26.4, 13.4]); } if (a[0] > 26.2 && a[1] > 11 && b[1] < 11.5 && b[0] < 29) return at(a[0] > 26.8 ? [25.8, 13] : [25, 8.5]); return g; }
+const GLASS = [[2, 10], [18, 31.4], [36.6, 43]], FENCE = [[27, 11, 43, 11, 0], [50, 2, 50, 6.3, C0], [50, 11.5, 50, 17.4, C0], [50, 38, 50, 44, C0], [18.6, 18, 18.6, 24, 0]];
 // lockers to hide in: u, v, floor
 const LOCKERS = [[83.2, 40.6, C0], [46, 3, C0], [57, 27.2, C0], [26.2, 46.5, 0], [2, 48.5, 0], [26.2, 2, 0]]; export const HIDES = LOCKERS.map(l => storeWorld(l[0], l[1]));
 export const LOOT = { cans: storeWorld(73, 27.2), korv: storeWorld(70, 41.6), cansR: storeWorld(12.8, 45.5) };
@@ -43,12 +46,13 @@ export function storeCollision(W) {
   for (const [a, b, c, d, y0, y1] of WALLS) addSeg(...storeWorld(a, b), ...storeWorld(c, d), y0 - .3, y1);
   for (const [a, b, c, d, h, y] of SHELVES) { const P = [[a, b], [c, b], [c, d], [a, d]].map(p => storeWorld(...p)); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], y - .3, y + h, h > 1.2)); }
   for (const [a, b, c, d, y] of FENCE) addSeg(...storeWorld(a, b), ...storeWorld(c, d), y - .3, y + 1, false);
+  for (const [a, b] of GLASS) addSeg(...storeWorld(a, 16), ...storeWorld(b, 16), -.3, H); { const P = [[30.6, 13.2], [31.4, 13.2], [31.4, 14], [30.6, 14]].map(p => storeWorld(...p)); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], -.3, H)); }
   for (const [u, v, y] of LOCKERS) { const P = [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].map(q => storeWorld(u + q[0], v + q[1])); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], y - .3, y + 2.1, false)); }
   // sliding doors stop only enemies that have not seen you go in
   W.doors = [[12, 18, .15], [10, 13, 50.35]].map(([a, b, v]) => { const s = addSeg(...storeWorld(a, v), ...storeWorld(b, v), -.3, 3.1, false); s.door = true; const [x, z] = storeWorld((a + b) / 2, v); return { a, b, v, x, z, open: 0 }; });
   const lamp = (u, v, y, c, i, o = {}) => { const [x, z] = storeWorld(u, v); W.lamps.push({ x, y: y + 2.5, z, c, i: i * .42, lum: i / 20, f: u + v, in: v >= 16 || u > 27 ? 1 : 0, ...o }); };
   lamp(15, 4, 0, 0xffe6c0, 22); lamp(15, 12, 0, 0xffe6c0, 20); lamp(14, 20, 0, 0xfff0d8, 22); lamp(22, 21, 0, 0xffe0c0, 12, { flick: true }); lamp(4, 34, 0, 0xbfe0ff, 14); lamp(11.5, 48, 0, 0x50ff90, 12);
-  lamp(35, 8, -2.2, 0xd8ecff, 12); lamp(47, 8, C0, 0xfff4e0, 24); lamp(47, 24, C0, 0xfff4e0, 16); lamp(56, 8, C0, 0xfff4e0, 26); lamp(53, 23, C0, 0xe8fff0, 18, { flick: true }); lamp(65, 13, C0, 0xfff4e0, 18); lamp(82, 14, C0, 0xbfe0ff, 16); lamp(82, 32, C0, 0xbfe0ff, 12, { flick: true }); lamp(47, 38, C0, 0x80c0ff, 10);
+  lamp(35, 8, -2.2, 0xd8ecff, 12); lamp(35, 13.5, 0, 0xffe6c0, 20); lamp(30, 20, 0, 0xfff0d8, 20); lamp(37, 29, 0, 0xffe6c0, 14); lamp(33, 42, 0, 0xbfe0ff, 12, { flick: true }); lamp(47, 8, C0, 0xfff4e0, 24); lamp(47, 24, C0, 0xfff4e0, 16); lamp(56, 8, C0, 0xfff4e0, 26); lamp(53, 23, C0, 0xe8fff0, 18, { flick: true }); lamp(65, 13, C0, 0xfff4e0, 18); lamp(82, 14, C0, 0xbfe0ff, 16); lamp(82, 32, C0, 0xbfe0ff, 12, { flick: true }); lamp(47, 38, C0, 0x80c0ff, 10);
 }
 
 function products(seed, cols) { // five shelves of packages, each drawn with its label, and price strips
@@ -73,21 +77,28 @@ export function buildStore(W) { // the visible part: created when you come near,
   const sign = (u, y, v, a, w, text, o) => { const { t, a: q } = o.logo ? logoTexture(o.logo) : signTexture(text, o); if (!o.logo) own.push(t); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / q), new THREE.MeshBasicMaterial({ map: t, transparent: !o.bg, side: 2, color: o.k || 0xc8c8c8 })); own.push(m.geometry, m.material); const [x, z] = P(u, v); m.position.set(x, y, z); m.rotation.y = a; G.add(m); return m; };
   const FV = Math.atan2(-V[0], -V[1]), FU = Math.atan2(-U[0], -U[1]), white = [1.15, 1.12, 1.05], green = [.02, .5, .18], dark = [.12, .12, .13], steel = [.62, .64, .66], red = [.72, .06, .08], wood = [.62, .4, .2];
   // shell
-  flat('stone', 2, .1, 27, 16, .02, 3); flat('tile', 1, 16, 27, 50.4, .02, 3); flat('stone', 43, 2, 50, 44, C0 + .01, 3); flat('tile', 50, 2, 85, 44, C0 + .01, 3); flat('solid', 27, 5, 43, 11, .01, 2, [.3, .31, .33], C0 + .01);
-  flat('ceil', 1, 0, 27, 50.4, H, 4.8); flat('ceil', 27, 5, 43, 11, H, 4.8); flat('ceil', 43, 2, 85, 44, C1, 4.8);
+  flat('stone', 2, .1, 27, 16, .02, 3); flat('stone', 27, 11, 43, 16, .02, 3); flat('tile', 1, 16, 43, 50.4, .02, 3); flat('stone', 43, 2, 50, 44, C0 + .01, 3); flat('tile', 50, 2, 85, 44, C0 + .01, 3); flat('solid', 27, 5, 43, 11, .01, 2, [.3, .31, .33], C0 + .01);
+  flat('ceil', 1, 0, 27, 50.4, H, 4.8); flat('ceil', 27, 5, 43, 16, H, 4.8); flat('ceil', 27, 16, 43, 50.4, H, 4.8); flat('ceil', 43, 2, 85, 44, C1, 4.8);
   for (const [a, b, c, d, y0, y1] of WALLS) { const l = Math.hypot(c - a, d - b); if (a === c) bx('solid', a, (y0 + y1) / 2, (b + d) / 2, .16, y1 - y0, l, white); else bx('solid', (a + c) / 2, (y0 + y1) / 2, b, l, y1 - y0, .16, white); }
   bx('solid', 7, 1.9, .35, 10, 3.8, .1, [.3, .3, .32]); bx('solid', 22.5, 1.9, .35, 9, 3.8, .1, [.3, .3, .32]); bx('solid', 15, 3.45, .1, 6.2, .7, .5, dark); sign(13.5, 3.45, -.2, FV, 1.8, '', { logo: 'coop' }); sign(16.4, 3.45, -.2, FV, 2, '', { logo: 'hemkop', bg: 1 });
   for (const [u, v] of [[8, 13.4], [22, 13.4]]) bx('solid', u, H / 2, v, .6, H, .6, white);
   // ceiling: beams and fluorescent tubes, some of them dead
   const tube = (u, v, y, on) => bx(on ? 'glow' : 'solid', u, y - .12, v, .16, .06, 1.6, on ? [1.5, 1.45, 1.3] : [.4, .4, .4]);
-  for (let u = 46; u < 85; u += 4) { bx('solid', u, C1 - .1, 23, .18, .2, 42, white); for (let v = 5; v < 43; v += 5) tube(u + 2, v, C1, v < 15 || (u * 7 + v) % 4 === 0); } for (let v = 18; v < 50; v += 4) { bx('solid', 14, H - .1, v, 26, .2, .16, white); for (const u of [4, 9, 14, 19, 24]) tube(u, v + 2, H, v < 24 || (u + v) % 5 === 0); } for (const u of [6, 12, 18, 24]) for (const v of [5, 11]) tube(u, v, H, true);
+  for (let u = 46; u < 85; u += 4) { bx('solid', u, C1 - .1, 23, .18, .2, 42, white); for (let v = 5; v < 43; v += 5) tube(u + 2, v, C1, v < 15 || (u * 7 + v) % 4 === 0); } for (let v = 18; v < 50; v += 4) { bx('solid', 22, H - .1, v, 42, .2, .16, white); for (const u of [4, 9, 14, 19, 24, 29, 34, 39]) tube(u, v + 2, H, v < 24 || (u + v) % 5 === 0); } for (const u of [6, 12, 18, 24]) for (const v of [5, 11]) tube(u, v, H, true);
   // ramp: moving walkway with black handrails and glass
   for (const v of [5.35, 8, 10.65]) { for (const [y, k, h] of [[1, 'solid', .1], [.5, 'glass', .85]]) { const [x, z] = P(35, v); B(k).box(x, C0 / 2 + y, z, Math.hypot(16, C0), h, .07, ang, k === 'solid' ? [.05, .05, .05] : undefined, 1, 0, Math.atan2(C0, 16)); } }
   for (let u = 27.4; u < 43; u += .5) bx('solid', u, C0 * (u - 27) / 16 + .02, 8, .05, .02, 5.4, [.5, .52, .55]);
-  bx('solid', 27.1, 3.2, 8, .3, .9, 6, [.09, .09, .1]); sign(26.9, 3.2, 8, FU, 2.4, '', { logo: 'coop' }); 
+  // steps on the two escalators, and the edge of the well: black, with a line of light and the name of the shop below
+  for (let i = 0; i < 40; i++) for (const v of [6.68, 9.33]) bx('solid', 27.2 + i * .4, C0 * (i + .5) / 40 + .06, v, .38, .12, 2.4, i % 2 ? [.34, .36, .4] : [.44, .46, .5]);
+  const led = [1.5, 1.6, 1.8]; bx('solid', 35, -.34, 10.94, 16, .72, .14, [.07, .07, .09]); bx('glow', 35, .04, 10.86, 16, .05, .05, led); bx('solid', 43.02, .05, 8, .3, 1.3, 6, [.07, .07, .09]); bx('glow', 42.85, .72, 8, .04, .05, 6, led); for (const [u, w, l] of [[30, 2, 1], [32.6, 2.4, 0], [38.2, 2, 1], [40.8, 2.4, 0]]) sign(u, -.34, 10.84, FV, w, l ? '' : 'Öppet 8–22', l ? { logo: 'coop' } : { fg: '#cfeaff', font: 'bold 60px Arial', pad: 6 }); sign(42.84, .1, 6.7, FU, 2, '', { logo: 'coop' }); sign(42.84, .1, 9.4, FU, 2.2, 'Öppet 8–22', { fg: '#cfeaff', font: 'bold 60px Arial', pad: 6 });
+  for (const [u, v, w, d] of [[35, 11, 16, .3], [35, 5.1, 16, .2], [27, 8, .3, 6]]) { bx('solid', u, H - .3, v, w, .6, d, [.07, .07, .09]); bx('glow', u, H - .62, v, w + .02, .04, d + .04, led); }
+  bx('solid', 31, H / 2, 13.6, .8, H, .8, [1.1, 1.08, 1.04]); for (let y = .3; y < H; y += .3) bx('solid', 31, y, 13.6, .82, .02, .82, [.8, .78, .75]);
+  // Hemköp's front of glass, with tall frames and red posters
+  for (const [a, b] of GLASS) { const n = Math.round((b - a) / 2.6); bx('glass', (a + b) / 2, 1.45, 16, b - a, 2.9, .05); for (let i = 0; i <= n; i++) bx('solid', a + (b - a) * i / n, 1.45, 16, .1, 2.9, .12, [.3, .3, .33]); for (let i = 0; i < n; i++) if (i % 2) { const u = a + (b - a) * (i + .5) / n; bx('solid', u, 1, 15.6, .8, 1.5, .05, red); bx('solid', u, 1.05, 15.56, .64, 1, .03, [1.2, 1.15, 1.05]); bx('solid', u, .12, 15.6, .9, .24, .4, dark); } }
+
   // fronts
-  bx('solid', 14, 3.3, 16, 8.2, .85, .3, [.75, .73, .7]); sign(14, 3.3, 15.8, FV, 4.4, 'Hemköp', { fg: '#ff2418', font: '800 90px "Avenir Next",Arial', pad: 6 }); bx('solid', 50, C0 + 3.05, 23, .3, .8, 42, dark); sign(49.8, C0 + 3.05, 8, FU, 2.4, '', { logo: 'coop' }); sign(49.8, C0 + 3.05, 11.4, FU, 2.4, 'Öppet 8–22', { fg: '#cfeaff', font: 'bold 60px Arial', pad: 6 }); sign(49.8, C0 + 3.05, 26, FU, 2.4, '', { logo: 'coop' });
-  for (const [a, b, c, d, y] of FENCE) { bx('glass', a, y + .55, (b + d) / 2, .05, .9, d - b); for (let v = b; v <= d + .1; v += (d - b) / 3) bx('solid', a, y + .55, v, .09, 1.1, .09, dark); }
+  bx('solid', 22.5, 3.3, 16, 41, .85, .3, [.95, .92, .86]); sign(28.5, 3.3, 15.8, FV, 3.6, 'Hemköp', { fg: '#ff2418', font: '800 90px "Avenir Next",Arial', pad: 6 }); sign(22.5, 3.3, 15.8, FV, 2.6, 'Alla dagar 7–22', { fg: '#ffffff', font: 'bold 60px Arial', pad: 6 }); sign(34, 3.3, 15.8, FV, 2.6, 'Alla dagar 7–22', { fg: '#ffffff', font: 'bold 60px Arial', pad: 6 }); sign(39.5, 3.3, 15.8, FV, 2.4, 'Hemköp', { fg: '#ff2418', font: '800 90px "Avenir Next",Arial', pad: 6 }); sign(14, 3.3, 15.8, FV, 4.4, 'Hemköp', { fg: '#ff2418', font: '800 90px "Avenir Next",Arial', pad: 6 }); bx('solid', 50, C0 + 3.05, 23, .3, .8, 42, dark); sign(49.8, C0 + 3.05, 8, FU, 2.4, '', { logo: 'coop' }); sign(49.8, C0 + 3.05, 11.4, FU, 2.4, 'Öppet 8–22', { fg: '#cfeaff', font: 'bold 60px Arial', pad: 6 }); sign(49.8, C0 + 3.05, 26, FU, 2.4, '', { logo: 'coop' });
+  for (const [a, b, c, d, y] of FENCE) { if (b === d) { bx('glass', (a + c) / 2, y + .55, b, c - a, .95, .05); bx('solid', (a + c) / 2, y + 1.06, b, c - a, .08, .12, [.05, .05, .05]); for (let u = a; u <= c + .1; u += 2) bx('solid', u, y + .52, b, .06, 1.05, .08, dark); continue; } bx('glass', a, y + .55, (b + d) / 2, .05, .9, d - b); for (let v = b; v <= d + .1; v += (d - b) / 3) bx('solid', a, y + .55, v, .09, 1.1, .09, dark); }
   for (const v of [6.5, 8.9, 11.3]) bx('solid', 50, C0 + .6, v, .12, 1.2, .12, dark); for (const v of [7.7, 10.1]) flat('solid', 48.2, v - .9, 51.5, v + .9, C0 + .025, 1, [.1, .1, .1]);
   bx('solid', 49.2, C0 + .8, 13, .5, 1.6, 1, green); sign(48.9, C0 + 1, 13, FU, .8, '', { logo: 'coop', k: 0xffffff });
   // furniture
@@ -99,6 +110,9 @@ export function buildStore(W) { // the visible part: created when you come near,
     else if (k === 'promo') { bx('solid', u, y + .07, v, 1.2, .14, 1.2, wood); for (let i = 0; i < 5; i++) bx('solid', u, y + .28 + i * .27, v, 1.05 - (i % 2) * .06, .25, 1.05, i % 2 ? [1, .42, .05] : [.95, .3, .05]); bx('solid', u, y + 1.9, v, .9, .6, .05, [1, .5, .05]); }
     else if (k.startsWith('till')) { const cc = k === 'tillR' ? red : green; bx('solid', u, y + .42, v, w, .84, l, steel); bx('solid', u, y + .87, v, w * .95, .05, l * .6, [.07, .07, .07]); const pu = k === 'tillR' ? u : c - .6, pv = k === 'tillR' ? b + .6 : v; bx('solid', pu, y + 1.2, pv, .1, .7, .1, dark); bx('glow', pu, y + 1.5, pv, .3, .25, .3, [.25, .5, .6]); bx('solid', pu, y + 2.2, pv, .06, 1.4, .06, dark); bx('glow', pu, y + 2.75, pv, .4, .3, .4, cc.map(q => q * 1.4 + .05)); }
     else if (k === 'scan') { bx('solid', u, y + .5, v, w, 1, l, white); bx('solid', u, y + 1.2, v, .12, .9, .55, green); bx('glow', u - .08, y + 1.35, v, .04, .3, .4, [.4, .8, .9]); bx('glow', u, y + 1.9, v, .1, .12, .1, [.1, 1.4, .4]); }
+    else if (k === 'benchW') { for (let i = 0; i < 4; i++) bx('solid', u, y + .46, b + .08 + i * .15, w, .05, .1, red); for (let i = 0; i < 3; i++) bx('solid', u, y + .62 + i * .14, b, w, .1, .05, red); for (const e of [a + .2, c - .2]) bx('solid', e, y + .22, v, .06, .44, .5, dark); }
+    else if (k === 'halso' || k === 'kili') { const H1 = k === 'halso'; bx('solid', u, y + h / 2, v, w, h, l, H1 ? [.2, .42, .24] : [.62, .3, .12]); for (let i = 0; i < 11; i++) bx('solid', c + .02, y + .15 + i * .2, v, .04, .17, l - .5, [.5, .5, .54]); sign(c + .05, y + 2.62, v, FU + Math.PI, 3.6, H1 ? 'Hälsokosten' : 'Kilimanjaro', { fg: '#fff6dc', font: '60px Spartan', pad: 6 }); }
+    else if (k === 'bankomat') { bx('solid', u, y + h / 2, v, w, h, l, [.05, .25, .6]); bx('glow', c + .02, y + 1.35, v, .03, .35, .5, [.3, .7, 1]); bx('solid', c + .03, y + 1, v, .05, .12, .4, dark); sign(c + .04, y + 1.72, v, FU + Math.PI, .95, 'Bankomat', { fg: '#ffffff', font: 'bold 60px Arial' }); }
     else if (k === 'post') { bx('solid', u, y + h / 2, v, w, h, l, [.1, .12, .2]); sign(47, C0 + 2.5, 43.7, FV, 2.6, 'postnord', { bg: '#0b5fa5', fg: '#ffffff', font: 'bold 60px Arial' }); }
     else if (k === 'pant') { for (const q of [31, 33]) { bx('solid', u, y + 1, q, w, 2, 1.7, dark); bx('glow', c + .02, y + 1.35, q, .03, 1, 1.1, [.08, .7, .2]); bx('solid', c + .04, y + 1.1, q, .04, .35, .35, [.02, .02, .02]); } sign(44.45, C0 + 2.4, 32, FU + Math.PI, 1.6, 'PANTA', { fg: '#ffffff', font: 'bold 60px Arial', bg: '#0a7a34' }); }
     else if (k === 'boxes') for (let i = 0; i < 5; i++) bx('solid', a + .4 + (i % 3) * .65, y + .3 + (i > 2 ? .55 : 0), v - .5 + (i % 2) * .9, .6, .55, .7, [.62, .45, .28]);
@@ -106,7 +120,7 @@ export function buildStore(W) { // the visible part: created when you come near,
     else if (k === 'bench') { for (let i = 0; i < 4; i++) bx('solid', a + .08 + i * .15, y + .46, v, .1, .05, l, red); for (let i = 0; i < 3; i++) bx('solid', a, y + .62 + i * .14, v, .05, .1, l, red); }
   }
   // hanging department signs
-  const dep = (u, v, y, t, a, bg = '#ffffff', fg = '#0a7a34') => sign(u, y, v, a, 2.4, t, { bg, fg, font: '60px Spartan' }); dep(58, 14.6, C0 + 2.75, 'Frukt & grönt', FU); dep(71, 3.1, C0 + 2.6, 'Bröd', FV + Math.PI); dep(83.8, 23, C0 + 2.7, 'Mejeri', FU); dep(71, 42.8, C0 + 2.7, 'Kött & chark', FV); dep(69, 27.2, C0 + 2.8, 'Kolonial', FU); dep(8, 26.4, 2.8, 'Nybakat', FV, '#e9dcc0', '#7a1420'); dep(2.2, 33, 2.75, 'Mejeri', FU + Math.PI, '#e9dcc0', '#7a1420'); dep(21.5, 49.1, 2.7, 'Kött', FV, '#e9dcc0', '#7a1420'); dep(11.5, 50.1, 3.3, 'UTGÅNG', FV, '#0a8a3c', '#ffffff');
+  const dep = (u, v, y, t, a, bg = '#ffffff', fg = '#0a7a34') => sign(u, y, v, a, 2.4, t, { bg, fg, font: '60px Spartan' }); dep(58, 14.6, C0 + 2.75, 'Frukt & grönt', FU); dep(71, 3.1, C0 + 2.6, 'Bröd', FV + Math.PI); dep(83.8, 23, C0 + 2.7, 'Mejeri', FU); dep(71, 42.8, C0 + 2.7, 'Kött & chark', FV); dep(69, 27.2, C0 + 2.8, 'Kolonial', FU); dep(8, 26.4, 2.8, 'Nybakat', FV, '#e9dcc0', '#7a1420'); dep(2.2, 33, 2.75, 'Mejeri', FU + Math.PI, '#e9dcc0', '#7a1420'); dep(34.5, 49.1, 2.7, 'Bröd', FV, '#e9dcc0', '#7a1420'); dep(41.8, 33, 2.75, 'Dryck', FU, '#e9dcc0', '#7a1420'); dep(21.5, 49.1, 2.7, 'Kött', FV, '#e9dcc0', '#7a1420'); dep(11.5, 50.1, 3.3, 'UTGÅNG', FV, '#0a8a3c', '#ffffff');
   // lockers and stacks of cans
   for (const [u, v, y] of LOCKERS) { bx('solid', u, y + 1.05, v, 1, 2.1, 1, [.2, .34, .42]); for (const s of [-1, 1]) { bx('solid', u + s * .25, y + 1.05, v - .51, .46, 1.96, .03, [.28, .46, .56]); bx('solid', u + s * .25, y + 1.05, v + .51, .46, 1.96, .03, [.28, .46, .56]); for (let i = 0; i < 4; i++) for (const q of [-.53, .53]) bx('solid', u + s * .25, y + 1.6 + i * .07, v + q, .28, .025, .02, [.03, .03, .04]); } }
   for (const [q, y] of [[LOOT.cans, C0], [LOOT.cansR, 0]]) for (let i = 0; i < 4; i++) for (let j = 0; j < 4 - i; j++) B('solid').cyl(q[0] + (j - (3 - i) / 2) * .16, y + .1 + i * .19, q[1], .07, .07, .18, 7, j % 2 ? [.9, .75, .1] : [.75, .08, .1]);

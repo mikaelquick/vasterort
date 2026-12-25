@@ -32,7 +32,7 @@ function bricks(g, w, h, r, base, bh, ink = .3) {
   for (let y = 0, k = 0; y < h; y += bh, k++) for (let x = k % 2 ? -bh : 0; x < w; x += bw) { g.fillStyle = shade(base, .86 + r() * .34); g.fillRect(x + 1, y + 1, bw - 2, bh - 2); const q = r(); if (q < ink) p.box(x + 1, y + 1, bw - 2, bh - 2, 1, INK, 0); else if (q < ink + .06) p.hatch(x + 1, y + 1, bw - 2, bh - 2, 4, .8, INK, .6); else if (q < ink + .12) p.line(x + 4, y + bh * .5, x + bw * .6, y + bh * .5, .7); }
 }
 // which windows are lit is fixed, since the shadows in them and the creatures behind them stand there
-const LIT = { brown: '0000000000100000', yellow: '0010010100000001', redbrick: '0101000000000110', tower: '1100000010000111', towerwhite: '0001000100000111', towerpink: '0000110101000000', white: '0000000000000000', shop: '0011011100100000', cream: '0010011101000000', bronze: '0011001001100001', lakar: '0001010100010001', tbana: '0000100100100100', cinema: '0000000000000000', darkbrick: '1111000000010001', hall: '1001000000000000' };
+const LIT = { brown: '0000000000100000', yellow: '0010010100000001', redbrick: '0101000000000110', tower: '1100000010000111', towerwhite: '0001000100000111', towerpink: '0000110101000000', white: '0000000000000000', shop: '0011011100100000', cream: '0010011101000000', grek: '0010011101000000', bronze: '0011001001100001', lakar: '0001010100010001', tbana: '0000100100100100', cinema: '0000000000000000', darkbrick: '1111000000010001', hall: '1001000000000000' };
 
 // A facade covers 4 bays x 4 floors, with a matching glow map. Measures are in 32 units to a bay.
 function facade(name, seed, { base, brick, win = [16, 16], frame = '#efe8d6', ribbon, balcony, corrugated, pillar, spandrel, bands }) {
@@ -151,6 +151,7 @@ export function makeTextures() {
       F('brown', 11, { base: '#a07a54', win: [14, 15] }), F('yellow', 12, { base: '#d3a95a', win: [14, 15], balcony: '#7f9a68' }), F('redbrick', 13, { base: '#a84e38', brick: 1, win: [14, 15] }),
       F('tower', 14, { base: '#bdb2a2', frame: '#5a5058', win: [18, 14], balcony: '#d8cdb8' }), F('towerwhite', 15, { base: '#d5cab6', frame: '#6a6068', win: [16, 14], balcony: '#e6dcc6' }), F('towerpink', 16, { base: '#cc8a78', frame: '#4c3a3c', win: [14, 14] }),
       F('white', 17, { base: '#cfc8ba', frame: '#3c3640', ribbon: 1, win: [28, 13] }), F('shop', 18, { base: '#ebe6da', frame: '#f6f2e8', win: [25, 16], pillar: '#8c8290' }), F('cream', 23, { base: '#ead9a6', frame: '#faf4e4', win: [13, 12], spandrel: '#3f629a' }),
+      F('grek', 26, { base: '#a9afd0', frame: '#eceaf0', win: [13, 12] }),
       F('bronze', 24, { base: '#8a7a62', frame: '#3a3438', corrugated: 1, ribbon: 1, win: [30, 5] }), F('lakar', 25, { base: '#a25f48', brick: 1, frame: '#3c2628', ribbon: 1, win: [28, 11], bands: '#e2452f' }), F('tbana', 19, { base: '#dcdcd4', frame: '#6c6a74', ribbon: 1, win: [28, 15], corrugated: 1 }),
       F('cinema', 20, { base: '#f4bc40', frame: '#4a3820', ribbon: 1, win: [28, 3] }), F('darkbrick', 21, { base: '#8a4234', brick: 1, frame: '#2a1c20', ribbon: 1, win: [28, 8] }), F('hall', 22, { base: '#a2a0a8', frame: '#4a4852', corrugated: 1, ribbon: 1, win: [28, 8] })]),
       teak: tall(54, '#c9773a', '#8a4c22', 1, 64, 224, '10110010'), trappan: tall(72, '#efeade', '#b08a48', 0, 44, 300, '11011010'), kfem: kfem() },

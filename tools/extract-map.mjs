@@ -50,7 +50,7 @@ for (const e of elements) {
   else if (t.highway && t.highway !== 'steps' && t.highway !== 'construction') {
     if (t.layer === '-1') continue;
     const w = { secondary: 12, tertiary: 8, residential: 7, unclassified: 7, living_street: 5, service: 4.5, pedestrian: 5 }[t.highway] || 2.4;
-    out.roads.push({ k: w > 3 && t.highway !== 'pedestrian' ? 'road' : t.highway === 'pedestrian' ? 'ped' : 'path', w, p: P, c: closed && t.area === 'yes' || undefined });
+    out.roads.push({ k: w > 3 && t.highway !== 'pedestrian' ? 'road' : t.highway === 'pedestrian' ? 'ped' : 'path', w, n: t.name, p: P, c: closed && t.area === 'yes' || undefined });
   } else if (t.amenity === 'parking' && t.layer !== '-1') out.roads.push({ k: 'park', w: 0, p: P, c: true });
   else if (closed && (t.landuse === 'retail')) out.plaza.push(P);
   else if (closed && (['grass', 'forest', 'meadow'].includes(t.landuse) || t.leisure === 'park' || ['wood', 'scrub', 'grassland'].includes(t.natural)))
