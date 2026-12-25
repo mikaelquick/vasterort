@@ -5,7 +5,7 @@
   // from behind: silent, nobody else wakes
   fresh(36, -40); { const e = pick('gast'), w = G.enemies.find(q => q !== e && q.kind === 'gast' && q.st !== 'dead'); only(e, w); calm(e); calm(w); e.p.set(-190, 0, 150); e.a = 0; w.p.set(-190, 0, 158); w.a = 0; P.p.set(-190, 0, 148.7); P.crouch = true; run(.1); const n = G.near?.label; G.press('use'); run(1.3); o.takedown = [n, e.st, w.st, P.grab === null]; const e2 = w; calm(e2); e2.a = Math.PI; P.p.set(-190, 0, 156.6); run(.02); o.front = G.near?.label || 'none'; }
   // lures
-  const count = () => G.enemies.filter(e => e.lure > 0 && e.st === 'idle').length; fresh(36, -40); for (const e of G.enemies) if (e.st !== 'dead') calm(e); P.crouch = true; G.press('box'); o.boxes = G.boxes(); run(2.5); o.box = count(); run(9); const L = G.lures.find(l => l.kind === 'box'); o.boxNear = L && G.enemies.filter(e => e.st !== 'dead' && e.p.distanceTo(L.p) < 6).length; if (L) { P.p.x += 12; const k = G.stats.kills; L.hit(); o.boom = [G.stats.kills - k, G.S.boom]; }
+  const count = () => G.enemies.filter(e => e.lure > 0 && e.st === 'idle').length; fresh(36, -40); for (const e of G.enemies) if (e.st !== 'dead') calm(e); P.crouch = true;
   fresh(36, -40); for (const e of G.enemies) if (e.st !== 'dead') calm(e); P.pitch = .1; G.press('bang'); run(2.6); o.bang = [G.S.bangs, count()]; run(4); o.bangGone = G.lures.length;
   fresh(-20, 60); { const c = G.cars.find(c => Math.hypot(c.x, c.z - 110) < 40); P.p.set(c.x + 3, 0, c.z + 3); G.stream(true); for (const e of G.enemies) if (e.st !== 'dead') calm(e); G.alarm(c.x, c.z); run(2); o.alarm = count(); run(13); o.alarmOff = [G.lures.length, c.glow.visible]; } o.cars = G.cars.length;
   // the screamer wakes the street

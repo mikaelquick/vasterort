@@ -159,11 +159,14 @@ export function buildWorld(scene) {
     const [mx, mz] = at(27, 13); for (const [a, b] of [[-.9, -.6], [.9, -.6], [-.9, .6], [.9, .6]]) B('metal').box(mx + a, 13.5, mz + b, .14, 10, .14, 0, [.8, .84, .9]); for (let y = 9; y < 18; y += 1.8) for (const b of [-.6, .6]) for (const s of [-1, 1]) B('metal').box(mx, y + .9, mz + b, .08, 2.5, .08, 0, [.8, .84, .9], 1, 0, s * .78); W.mast = [mx, mz]; }
   // Kfem's red floating roof
   { const o = [[62, 108], [66, 104], [130, 158], [116.5, 172]]; for (const [y, u] of [[14.6, 1], [13.9, -1]]) flat('redglass', o, y, .25, [1, 1, 1], u); o.forEach((a, i) => { const q = o[(i + 1) % 4], l = Math.hypot(q[0] - a[0], q[1] - a[1]); B('redglass').box((a[0] + q[0]) / 2, 14.25, (a[1] + q[1]) / 2, l, .7, .2, -Math.atan2(q[1] - a[1], q[0] - a[0])); }); }
-  // glass roof over Pajalagatan
-  { const a = [-14, -83], b = [92, 21], n = 26, w = 9.5, dx = (b[0] - a[0]) / n, dz = (b[1] - a[1]) / n, l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l;
-    for (let i = 0; i <= n; i++) { const x = a[0] + dx * i, z = a[1] + dz * i; B('concrete').box(x, 11.2, z, .2, .35, w * 2, -Math.atan2(uz, ux), [.75, .72, .62]); }
-    for (let k = -3; k <= 3; k++) B('concrete').box((a[0] + b[0]) / 2 - uz * k * 3.1, 11.3, (a[1] + b[1]) / 2 + ux * k * 3.1, l, .14, .14, -Math.atan2(uz, ux), [.75, .72, .62]);
-    flat('awning', [[a[0] + uz * w, a[1] - ux * w], [b[0] + uz * w, b[1] - ux * w], [b[0] - uz * w, b[1] + ux * w], [a[0] - uz * w, a[1] + ux * w]], 11.5, .2, [1, 1, 1], -1); }
+  // glass roof over Pajalagatan: its true outline (OpenStreetMap 25336), 14 m up as in the city's plan. Where the map lets it in over the corner of Hemköp it stops at the wall instead
+  { const P = [[-10.2, -88.6], [-12.7, -86], [-22.7, -75.9], [-11.8, -65.3], [11.6, -42.1], [76.3, 21.5], [90.2, 35.2], [107.3, 17.8], [93.1, 3.9], [25.5, -62.6], [21.5, -66.5], [17, -62.3]], Y = 14, a = [11.6, -42.1], b = [76.3, 21.5], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, rot = -Math.atan2(uz, ux), col = [.75, .72, .62], at = (t, s) => [a[0] + ux * t + uz * s, a[1] + uz * t - ux * s], Q = P.map(p => [(p[0] - a[0]) * ux + (p[1] - a[1]) * uz, (p[0] - a[0]) * uz - (p[1] - a[1]) * ux]);
+    const bars = (i, step, off, f) => { const j = 1 - i, v = Q.map(q => q[i]); for (let c = Math.min(...v) + off; c < Math.max(...v); c += step) { const h = []; Q.forEach((p, k) => { const q = Q[(k + 1) % Q.length]; if (p[i] > c !== q[i] > c) h.push(p[j] + (q[j] - p[j]) * (c - p[i]) / (q[i] - p[i])); }); h.sort((a, b) => a - b); for (let k = 0; k + 1 < h.length; k += 2) f(c, (h[k] + h[k + 1]) / 2, h[k + 1] - h[k]); } };
+    bars(0, 4.2, 1, (t, s, d) => { const [x, z] = at(t, s); B('concrete').box(x, Y - .3, z, .2, .4, d, rot, col); }); bars(1, 3.1, .8, (s, t, d) => { const [x, z] = at(t, s); B('concrete').box(x, Y - .18, z, d, .14, .14, rot, col); });
+    P.forEach((p, i) => { const q = P[(i + 1) % P.length]; B('concrete').box((p[0] + q[0]) / 2, Y - .2, (p[1] + q[1]) / 2, Math.hypot(q[0] - p[0], q[1] - p[1]), .45, .16, -Math.atan2(q[1] - p[1], q[0] - p[0]), col); });
+    for (let t = 3; t < l; t += 12) { const [x, z] = at(t, -.7); B('concrete').box(x, (8.6 + Y) / 2, z, .22, Y - 8.6, .22, rot, col); } // it stands on the roofs on both sides
+    { const c = [24.9, -56.1], d = [87.3, 3.4], m = Math.hypot(d[0] - c[0], d[1] - c[1]), vx = (d[0] - c[0]) / m, vz = (d[1] - c[1]) / m; for (let t = 4; t < m; t += 12) B('concrete').box(c[0] + vx * t + vz * .7, (8.6 + Y) / 2, c[1] + vz * t - vx * .7, .22, Y - 8.6, .22, rot, col); }
+    W.glass = { P, Y }; flat('awning', P, Y, .2, [1, 1, 1], -1); }
 
   // ---- ground: a splat map picks asphalt, cobbles, dead grass and dust
   const S = 2048, G = 680, cvs = document.createElement('canvas'); cvs.width = cvs.height = S; const g = cvs.getContext('2d', { willReadFrequently: true });

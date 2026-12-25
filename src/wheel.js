@@ -3,24 +3,25 @@ import * as THREE from 'three';
 import { G, P, pickMesh } from './game.js';
 import { human, dog, gull, weapon, SKINS } from './characters.js';
 import { moveFace } from './faces.js';
-import { boxMesh, canMesh } from './lures.js';
+import { canMesh } from './lures.js';
 import { kotteMesh, surMesh } from './specials.js';
 import { sfx } from './audio.js';
+import { MELEE, meleeKind } from './melee.js';
 import { Batch } from './world.js';
-export const SLOTS = ['revolver', 'shotgun', 'smg', 'bang', 'bat', 'box', 'can', 'kotte', 'sur'], GUNS = ['revolver', 'shotgun', 'smg'];
+export const SLOTS = ['revolver', 'shotgun', 'smg', 'bang', 'bat', 'can', 'kotte', 'sur'], GUNS = ['revolver', 'shotgun', 'smg'];
 const N = SLOTS.length, TAU = Math.PI * 2, pics = {}; let w = null, hold = 0, k = 0;
-export const owned = s => s === 'bat' || (s === 'can' ? G.S.cans > 0 : s === 'bang' ? G.S.bangs > 0 : s === 'box' ? G.boxes() > 0 : s === 'kotte' || s === 'sur' ? !!G.S.q[s] && G.S[s + 'N'] > 0 : !!G.S.q[s]);
-export const thrown = s => s === 'can' || s === 'bang' || s === 'box' || s === 'kotte' || s === 'sur';
+export const owned = s => s === 'bat' || (s === 'can' ? G.S.cans > 0 : s === 'bang' ? G.S.bangs > 0 : s === 'kotte' || s === 'sur' ? !!G.S.q[s] && G.S[s + 'N'] > 0 : !!G.S.q[s]);
+export const thrown = s => s === 'can' || s === 'bang' || s === 'kotte' || s === 'sur';
 export const equip = s => { if (!owned(s)) return sfx('dry'); if (GUNS.includes(s)) { if (P.gun !== s) P.rel = 0; P.gun = s; } if (!thrown(P.eq)) P.was = P.eq; P.eq = s; sfx('click'); };
 // ---- pictures
-const GOODS = ['kr', 'ammo', 'shells', 'korv', 'spik1', 'spik2', 'damp', 'mag', 'rulle', 'aid', 'vitamin'], TILT = ['ammo', 'shells', 'korv', 'mag', 'rulle', 'aid', 'vitamin', 'kr', 'box', 'can', 'bang', 'kotte', 'sur'];
+const GOODS = ['kr', 'ammo', 'shells', 'korv', 'spik1', 'spik2', 'damp', 'mag', 'rulle', 'aid', 'vitamin'], TILT = ['ammo', 'shells', 'korv', 'mag', 'rulle', 'aid', 'vitamin', 'kr', 'can', 'bang', 'kotte', 'sur'];
 const made = { // things only seen on the counter
   rulle(b) { b.cyl(0, 0, 0, .11, .085, .5, 9, [1.15, .95, .65], 0, 0, 1.2); b.cyl(-.2, .08, 0, .045, .045, .26, 7, [1.1, .3, .15], 0, 0, 1.2); b.cyl(.13, -.05, 0, .1, .09, .24, 9, [.8, .85, .95], 0, 0, 1.2); b.cyl(-.24, .13, .03, .05, .02, .05, 6, [1.2, 1.15, .95], 0, 0, 1.2); },
   aid(b) { b.box(0, 0, 0, .56, .4, .2, 0, [1.1, 1.1, 1.1]); b.box(0, 0, .105, .26, .08, .02, 0, [.1, .75, .3]); b.box(0, 0, .105, .08, .26, .02, 0, [.1, .75, .3]); b.box(0, .23, 0, .2, .05, .05, 0, [.4, .42, .46]); },
   vitamin(b) { b.cyl(0, 0, 0, .13, .13, .34, 10, [1.3, .55, .08]); b.cyl(0, .21, 0, .11, .11, .09, 10, [1.15, 1.15, 1.15]); b.cyl(0, 0, 0, .133, .133, .16, 10, [1.15, 1.15, 1.1]); b.cyl(0, 0, .1, .055, .055, .08, 10, [1.3, .55, .08], Math.PI / 2); }
 };
-const model = s => { const q = G.S.q, g = new THREE.Group(); if (s === 'boss') return bossHead(); if (s.startsWith('f.')) return faceOf(s.slice(2)); if (made[s]) { const b = new Batch(); made[s](b); g.add(b.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))); return g; } if (s === 'spik1' || s === 'spik2') { g.add(weapon.bat(), weapon.nails()); if (s === 'spik2') g.add(weapon.wire()); return g; } if (s === 'damp') { const m = weapon.silencer(); m.traverse(q => { if (q.material) { q.material = q.material.clone(); q.material.emissive?.set(0x3a4460); } }); g.add(weapon.revolver(), m); return g; } if (s === 'mag') { g.add(weapon.clip()); return g; } if (GOODS.includes(s)) { g.add(pickMesh(s)); return g; } if (s === 'kotte') g.add(kotteMesh()); else if (s === 'sur') g.add(surMesh()); else if (s === 'can') g.add(canMesh()); else if (s === 'bang') g.add(pickMesh('bang')); else if (s === 'box') g.add(boxMesh()); else g.add(weapon[s]()); if (s === 'bat') { if (q.spik > 0) g.add(weapon.nails()); if (q.spik > 1) g.add(weapon.wire()); } if (s === 'revolver' && q.damp) g.add(weapon.silencer()); return g; };
-const look = s => s + (s === 'bat' ? q0('spik') : s === 'revolver' ? q0('damp') : ''), q0 = n => G.S.q[n] || 0;
+const model = s => { const q = G.S.q, g = new THREE.Group(); if (s === 'boss') return bossHead(); if (s.startsWith('f.')) return faceOf(s.slice(2)); if (made[s]) { const b = new Batch(); made[s](b); g.add(b.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))); return g; } if (s === 'spik1' || s === 'spik2') { g.add(weapon.bat(), weapon.nails()); if (s === 'spik2') g.add(weapon.wire()); return g; } if (s === 'damp') { const m = weapon.silencer(); m.traverse(q => { if (q.material) { q.material = q.material.clone(); q.material.emissive?.set(0x3a4460); } }); g.add(weapon.revolver(), m); return g; } if (s === 'mag') { g.add(weapon.clip()); return g; } if (GOODS.includes(s)) { g.add(pickMesh(s)); return g; } if (s === 'kotte') g.add(kotteMesh()); else if (s === 'sur') g.add(surMesh()); else if (s === 'can') g.add(canMesh()); else if (s === 'bang') g.add(pickMesh('bang')); else if (s.startsWith('m.')) g.add(weapon[s.slice(2)]()); else g.add(weapon[s === 'bat' ? meleeKind() : s]()); if (s === 'bat' && meleeKind() !== 'kniv') { if (q.spik > 0) g.add(weapon.nails()); if (q.spik > 1) g.add(weapon.wire()); } if (s === 'revolver' && q.damp) g.add(weapon.silencer()); return g; };
+const look = s => s + (s === 'bat' ? q0('spik') + meleeKind() : s === 'revolver' ? q0('damp') : ''), q0 = n => G.S.q[n] || 0;
 let studio, rt; const PW = 420, PH = 260;
 function shoot(s) {
   if (!studio) { studio = new THREE.Scene(); const a = new THREE.DirectionalLight(0xffffff, 3.4), b = new THREE.DirectionalLight(0x7fa0ff, 2.2); a.position.set(-3, 4, 2); b.position.set(-1, -2, -4); studio.add(a, b, new THREE.AmbientLight(0xffffff, 1.5)); rt = new THREE.WebGLRenderTarget(PW, PH, { samples: 4 }); }
@@ -39,11 +40,11 @@ function bossHead() {
 // anybody's face, for the picture language
 const FACES = ['hero', 'gast', 'polis', 'ra', 'chef', 'stins', 'hund', 'mas', 'lopare', 'jatte', 'blind', 'gunilla', 'amina', 'marisol', 'brittmarie', 'ebele', 'vakt', 'korv'], square = s => s === 'boss' || s.startsWith('f.');
 function faceOf(k) { const g = new THREE.Group(), r = k === 'hund' ? dog() : k === 'mas' ? gull() : human(k === 'gast' ? SKINS.gast[0] : SKINS[k]), h = r.head; h.removeFromParent(); h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); g.add(h); return g; }
-export const isPic = s => s === 'boss' || SLOTS.includes(s) || GOODS.includes(s) || (s.startsWith('f.') && FACES.includes(s.slice(2)));
+export const isPic = s => s === 'boss' || s.startsWith('m.') || SLOTS.includes(s) || GOODS.includes(s) || (s.startsWith('f.') && FACES.includes(s.slice(2)));
 // square, with a pale edge so that black shows against the night
 function rim(p) { const c = document.createElement('canvas'), g = c.getContext('2d'), o = document.createElement('canvas'), q = o.getContext('2d'); o.width = PW; o.height = c.width = c.height = PH; q.drawImage(p.dark, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#ffe9c4'; q.fillRect(0, 0, PW, PH); for (let i = 0; i < 24; i++) g.drawImage(o, Math.cos(i * .2618) * 7 - (PW - PH) / 2, Math.sin(i * .2618) * 7); g.drawImage(p.img, -(PW - PH) / 2, 0); p.img = c; return p; }
 export const pic = s => pics[look(s)] ||= s === 'boss' ? rim(shoot(s)) : shoot(s);
-export const warmWheel = () => [...SLOTS, ...GOODS, 'boss', ...FACES.map(f => 'f.' + f)].forEach(pic);
+export const warmWheel = () => [...SLOTS, ...GOODS, 'boss', ...Object.keys(MELEE).map(k => 'm.' + k), ...FACES.map(f => 'f.' + f)].forEach(pic);
 // ---- input
 export const wheel = () => w;
 export function updWheel(dt) { // real time in. True while it is up: then everything else stands still

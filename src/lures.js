@@ -1,9 +1,9 @@
-// Things that draw a crowd: firecrackers, the boombox and the alarms of parked cars.
+// Things that draw a crowd: firecrackers and the alarms of parked cars.
 import * as THREE from 'three';
 import { sketch } from './textures.js';
-import { addSeg, groundY, place, Batch } from './world.js';
+import { addSeg, place, Batch } from './world.js';
 import { sfx } from './audio.js';
-import { G, scene, P, enemies, burst, muffle, outer, hurtE, hurtPlayer, noise } from './game.js';
+import { G, scene, P, enemies, burst, muffle, outer, } from './game.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), R = Math.random;
 export const lures = [], cars = [];
 
@@ -15,26 +15,15 @@ export function attract(p, r) {
   }
 }
 const canM = new THREE.MeshLambertMaterial({ color: 0xc8202a, emissive: 0x301010 }), canG = new THREE.CylinderGeometry(.06, .06, .17, 8); export const canMesh = () => new THREE.Mesh(canG, canM);
-let boxG; export const boxMesh = () => { if (!boxG) { const b = new Batch(); b.box(0, .22, 0, .86, .42, .24, 0, [.2, .21, .25]); for (const s of [-.27, .27]) { b.geom(new THREE.CylinderGeometry(.15, .15, .03, 12).rotateX(Math.PI / 2).translate(s, .2, .13), null, [.8, .82, .88]); b.geom(new THREE.CylinderGeometry(.09, .09, .05, 9).rotateX(Math.PI / 2).translate(s, .2, .13), null, [.1, .1, .12]); } b.box(0, .27, .13, .22, .13, .03, 0, [.85, .15, .15]); b.box(0, .54, 0, .7, .04, .05, 0, [.75, .77, .82]); for (const s of [-.34, .34]) b.box(s, .48, 0, .04, .13, .05, 0, [.75, .77, .82]); boxG = b; } return boxG.mesh(new THREE.MeshLambertMaterial({ vertexColors: true })); };
-export const placed = () => lures.filter(l => l.kind === 'box').length;
-export function putBox() {
-  const x = P.p.x + Math.sin(P.a) * .9, z = P.p.z + Math.cos(P.a) * .9, m = boxMesh(), y = groundY(x, z, P.p.y); m.position.set(x, y, z); m.rotation.y = P.a; scene.add(m); sfx('click');
-  const l = { kind: 'box', m, p: V(x, y + .3, z), t: 16, n: 1.6, i: 0, hit() { boom(l); } }; lures.push(l); l.use = { x, z, y, r: 1.7, label: 'Ta bergsprängaren', if: () => true, fn() { drop(l); sfx('pick'); } }; G.inter.push(l.use); return l;
-}
 export function crackle(m) { lures.push({ kind: 'bang', m, p: m.position.clone(), t: 2.6, n: .55, hurt: new Set() }); }
-function drop(l) { scene.remove(l.m); const i = lures.indexOf(l); if (i >= 0) lures.splice(i, 1); if (l.use) G.inter.splice(G.inter.indexOf(l.use), 1); }
-function boom(l) {
-  drop(l); G.S.boom = Math.max(0, G.S.boom - 1); sfx('burst', l.p.distanceTo(P.p) * .3); burst(l.p, 40, '#ff9030', 9, .16, 7, .9, 9); burst(l.p, 24, '#30323a', 7, .12, 6, 1.2, 12); G.muzzle.position.copy(l.p); G.muzzle.intensity = 75;
-  for (const e of [...enemies]) { const d = e.p.distanceTo(l.p); if (e.st !== 'dead' && d < 6) hurtE(e, 11 * (1 - d / 8), l.p, false, 'boom'); } if (P.p.distanceTo(l.p) < 3.6) hurtPlayer(3, l.p); noise(26);
-}
+function drop(l) { scene.remove(l.m); const i = lures.indexOf(l); if (i >= 0) lures.splice(i, 1); }
 export const clearLures = () => { for (const l of [...lures]) if (l.kind !== 'car') drop(l); else l.t = 0; };
 export function updLures(dt) {
   for (const l of [...lures]) {
     l.t -= dt; l.n -= dt; const d = l.p.distanceTo(P.p);
-    if (l.t < 0) { if (l.kind === 'bang') drop(l); else if (l.kind === 'car') { lures.splice(lures.indexOf(l), 1); l.car.glow.visible = false; } else l.m.scale.setScalar(1); continue; }
-    if (l.kind === 'box') l.m.scale.y = 1 + Math.max(0, l.n) * .5; if (l.n > 0) continue;
+    if (l.t < 0) { if (l.kind === 'bang') drop(l); else if (l.kind === 'car') { lures.splice(lures.indexOf(l), 1); l.car.glow.visible = false; } continue; }
+    if (l.n > 0) continue;
     if (l.kind === 'bang') { l.n = .1 + R() * .22; sfx('crack', d * .5); burst(l.p, 9, '#ffd060', 5, .06, 3, .3, 6); G.muzzle.position.copy(l.p).setY(l.p.y + .4); G.muzzle.intensity = 24; attract(l.p, 32); for (const e of enemies) if (e.st !== 'dead' && !e.boss && !l.hurt.has(e) && e.p.distanceTo(l.p) < 3.2) { l.hurt.add(e); e.st = 'stun'; e.t = 1.5; e.det = Math.min(e.det, .5); } }
-    if (l.kind === 'box') { l.n = .23; sfx('beat' + l.i++ % 8, d * .8); if (l.i % 3 === 0) attract(l.p, 45); }
     if (l.kind === 'car') { l.n = .42; l.car.glow.visible = !l.car.glow.visible; if (l.car.glow.visible) sfx('horn', d * .5); attract(l.p, 42); }
   }
 }

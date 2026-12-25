@@ -15,7 +15,7 @@ const SAY = {
   espresso: ['BARISTAN', 'Nej, vi har inte havremjölk.', ['DU', 'Jag sa inget.'], 'Kasta en burk så går de efter ljudet. Gå efter den du med.'],
   interflora: ['FLORISTEN', 'Rör inte blommorna.', ['DU', 'Något tips?'], 'De blinda ser inget men hör allt. Så håll tyst.'],
   olearys: ['BARTENDERN', 'Du får inget att dricka.', ['DU', 'Hur slår man Stinsen?'], 'Med tåget. Ställ dig gärna bredvid.'],
-  nostalgi: ['SAMLAREN', 'Fingrarna bort från hyllan.', ['DU', 'Vad gör bergsprängaren?'], 'Den lockar dit alla döda. De har också dålig smak.'],
+  nostalgi: ['SAMLAREN', 'Fingrarna bort från hyllan.', ['DU', 'Har du något att slå med?'], 'Det ligger skräp på stan. Ta ett, lämna ditt. Jag städar inte.'],
   clas: ['SÄLJAREN', 'Vi har rast. Alltid.', ['DU', 'Något tips?'], 'Slå på en bil så tjuter larmet. Då springer de dit, inte hit.'],
   kjell: ['SÄLJAREN', 'Du har säkert tappat kvittot.', ['DU', 'Något tips?'], 'Håll dig i mörkret så syns du inte. Skönt för alla.'],
   stadium: ['SÄLJAREN', 'Du ser otränad ut.', ['DU', 'Jag springer ju jämt.'], 'Spring och tryck k:C så glider du. Snyggare än så blir det inte.']
