@@ -1,5 +1,5 @@
 // What he fights with is always in his left hand and the gun in his right. The club never jumps from one place to another: it is carried there.
-// It leaves the hand only when the hand has something else to do: over the shoulder for the shotgun, in under the arm to load, swallow a pill or hold somebody.
+// It leaves the hand only when the hand has something else to do: over the shoulder for the shotgun, in under the arm to swallow a pill or hold somebody.
 import * as THREE from 'three';
 import { P, G } from './game.js';
 const V = (...a) => new THREE.Vector3(...a), Q = (...a) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...a)), S = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t);
@@ -12,10 +12,10 @@ export const putAway = () => { hold.out = hold.back = 1; hold.wait = .15; };
 // before he is drawn: where should it be
 export function updHands(dt) {
   const h = hold, hit = P.swing > 0, long = G.aiming && P.gun === 'shotgun'; h.wait = long ? .45 : Math.max(0, h.wait - dt); if (!hit) h.drew = false; else if (h.out > .5 && h.back > .5) h.drew = true;
-  const busy = !hit && (P.rel > 0 || (P.eat > .02 && P.eat < .9) || !!P.grab), up = !hit && (h.wait > 0 || (busy && h.out > .5 && h.back > .5)); if (h.out <= 0) h.back = up ? 1 : 0; else h.back = go(h.back, up ? 1 : busy ? 0 : h.back, dt / .16);
+  const busy = !hit && ((P.eat > .02 && P.eat < .9) || !!P.grab), up = !hit && (h.wait > 0 || (busy && h.out > .5 && h.back > .5)); if (h.out <= 0) h.back = up ? 1 : 0; else h.back = go(h.back, up ? 1 : busy ? 0 : h.back, dt / .16);
   h.out = go(h.out, up || busy ? 1 : 0, dt / (hit ? .07 : h.back > .5 ? .3 : .16)); h.over = hit ? 0 : Math.sin(h.out * Math.PI) * h.back;
 }
-// while he aims with the other hand it rests on his shoulder like a batter's between two balls: the fist in front of the chest, the wood over the shoulder and up behind him
+// while he aims or loads with the other hand it rests on his shoulder like a batter's between two balls: the fist in front of the chest, the wood over the shoulder and up behind him
 const REST = V(.12, .5, -1).normalize(), Z = V(0, 0, 1), rq = new THREE.Quaternion(), tw = new THREE.Quaternion();
 function lean() {
   const b = P.w.bat, k = S(P.prop || 0); b.rotation.set(-.15, 0, 0); if (k <= 0) return; P.r.root.updateMatrixWorld(true); P.r.torso.getWorldQuaternion(tw); P.r.handL.getWorldQuaternion(q).invert(); rq.setFromUnitVectors(Z, REST).premultiply(tw).premultiply(q); b.quaternion.slerp(rq, k);

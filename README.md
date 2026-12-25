@@ -38,6 +38,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/wheel.js` | Vapenhjulet (håll in Tab), med bilder tagna av spelets egna modeller |
 | `src/gator.js` | Gatorna efter kartan: asfalt, kantsten, upphöjda trottoarer, mittlinjer och övergångsställen |
 | `src/hands.js` | Närstridsvapnet i vänster hand och skjutvapnet i höger, och hur det bärs till ryggen eller under armen |
+| `src/reload.js` | Omladdning med en hand mot bältet, det som faller ut och den ovanliga snurren |
 | `src/wave.js` | Små vågor av döda som ibland kommer in från strålningsområdet, alltid utom synhåll |
 | `src/skogsra.js` | Skogsråets slag: snabb höger, seg vänster, båda händerna och hopp, med rytm, poser och ljud |
 | `src/arkaden.js` | Hörnet vid Solursgången: övervåningen på granitpelare och de stängda butikerna under (Cubus, Nordea, Forex, foto) |
