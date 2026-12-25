@@ -4,6 +4,7 @@ import { makeTextures, signTexture, rng, tex } from './textures.js';
 import { logoTexture, SHOPS } from './logos.js';
 import { planRooms, gapsOf, buildRooms, nearFront, ROOMS, DOOR_H } from './rooms.js';
 import { T, trenchLocal, trenchWorld, metroY, metroGaps, metroHoles, buildMetro, METRO } from './metro.js';
+import { gangY, gangHoles, gangTaken, buildGang } from './gangen.js';
 import { buildTorget, onStair, stairY, stairTaken, TRAPPAN, FONTANEN } from './torget.js';
 import { buildShades } from './shades.js';
 import { buildVitrines } from './vitrines.js';
@@ -14,7 +15,8 @@ import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from 
 
 export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262 };
 export { trenchLocal, trenchWorld };
-export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z) ? storeY(x, z) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y); }
+export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z) ? storeY(x, z) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y); }
+let dug = false; // the walk under the street is dug when all else has its place, so that nothing in the town moves
 
 // ---------------------------------------------------------------- collision (2D segments with a height range)
 const CELL = 8, segGrid = new Map(), circGrid = new Map();
@@ -59,7 +61,7 @@ export function inPoly(x, z, P) { let c = false; for (let i = 0, j = P.length - 
 for (const b of MAP.buildings) { b.bb = [Math.min(...b.p.map(p => p[0])), Math.min(...b.p.map(p => p[1])), Math.max(...b.p.map(p => p[0])), Math.max(...b.p.map(p => p[1]))]; }
 export const inBuilding = (x, z, m = 0) => MAP.buildings.some(b => x > b.bb[0] - m && x < b.bb[2] + m && z > b.bb[1] - m && z < b.bb[3] + m && inPoly(x, z, b.p));
 export function isFree(x, z, r) {
-  if (x < BOUNDS.x0 + 3 || x > BOUNDS.x1 - 3 || z < BOUNDS.z0 + 3 || z > BOUNDS.z1 - 3 || inBuilding(x, z) || nearFront(x, z) || stairTaken(x, z)) return false; const [mt, ms] = trenchLocal(x, z); if (Math.abs(ms) < 10.5 && mt > T.open - 2 && mt < T.len + 2) return false; if (Math.abs(ms) < 4 && mt > T.a - 5 && mt < T.b + 5) return false;
+  if (x < BOUNDS.x0 + 3 || x > BOUNDS.x1 - 3 || z < BOUNDS.z0 + 3 || z > BOUNDS.z1 - 3 || inBuilding(x, z) || nearFront(x, z) || stairTaken(x, z) || (dug && gangTaken(x, z))) return false; const [mt, ms] = trenchLocal(x, z); if (Math.abs(ms) < 10.5 && mt > T.open - 2 && mt < T.len + 2) return false; if (Math.abs(ms) < 4 && mt > T.a - 5 && mt < T.b + 5) return false;
   const p = { x, y: groundY(x, z), z }; collide(p, r); return Math.hypot(p.x - x, p.z - z) < .02;
 }
 export function place(x, z, r = 1) { // nearest free spot
@@ -94,7 +96,7 @@ export const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix
 
 export function buildWorld(scene) {
   const TX = makeTextures(), r = rng(1954), W = { bays: [], tex: TX, lamps: [], update: [], fountains: [], rings: [], map: MAP };
-  const batches = {}, B = k => batches[k] ||= new Batch();
+  const batches = {}, scrap = new Batch(); let mute = false; const B = k => mute ? scrap : batches[k] ||= new Batch(), ring = (...a) => { if (!mute) addCircle(...a); };
   const L = (map, o = {}) => new THREE.MeshLambertMaterial({ map, vertexColors: true, ...o });
   const byId = Object.fromEntries(MAP.buildings.map(b => [b.id, b]));
 
@@ -198,7 +200,7 @@ export function buildWorld(scene) {
       diffuseColor.rgb *= c;`);
   };
   { const sh = new THREE.Shape([[-340, -340], [340, -340], [340, 340], [-340, 340]].map(p => new THREE.Vector2(...p)));
-    sh.holes.push(...metroHoles().map(h => new THREE.Path(h.map(p => new THREE.Vector2(...p)))), new THREE.Path(storeHole().map(p => new THREE.Vector2(...p))));
+    sh.holes.push(...[...metroHoles(), ...gangHoles()].map(h => new THREE.Path(h.map(p => new THREE.Vector2(...p)))), new THREE.Path(storeHole().map(p => new THREE.Vector2(...p))));
     const gg = new THREE.ShapeGeometry(sh), P = gg.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i), 0, P.getY(i)); const ix = gg.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
     const N = gg.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0); const m = new THREE.Mesh(gg, gm); m.receiveShadow = true; scene.add(m); }
 
@@ -259,13 +261,13 @@ export function buildWorld(scene) {
 
   // trees: leafy in the streets, pines in the forests, pollarded lindens by the church
   const bark = [.62, .5, .42], branch = (x, y, z, a, tilt, l, w, d) => { const dx = Math.sin(tilt) * Math.cos(a), dz = Math.sin(tilt) * Math.sin(a), dy = Math.cos(tilt), ex = x + dx * l, ey = y + dy * l, ez = z + dz * l; const m = new THREE.Matrix4().compose(new THREE.Vector3((x + ex) / 2, (y + ey) / 2, (z + ez) / 2), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz)), new THREE.Vector3(1, 1, 1)); B('bark').geom(new THREE.CylinderGeometry(w * .62, w, l, 5, 1, true), m, bark); if (d > 0) for (let i = 0, n = d > 2 ? 3 : 2; i < n; i++) branch(ex, ey, ez, a + (i / n) * 6.28 + r() * 1.4, Math.min(1.5, tilt * .6 + .35 + r() * .5), l * (.6 + r() * .2), w * .6, d - 1); };
-  const leafTree = (x, z, s = 1) => { addCircle(x, z, .32 * s, 5); branch(x, -.1, z, r() * 6, r() * .1, 2.3 * s, .2 * s, 1); for (let i = 0; i < 5; i++) { const a = i * 1.57 + r(), q = i === 4 ? 0 : 1.15 * s, R = (1.25 + r() * .45) * s, c = .75 + r() * .5; B('leaves').geom(new THREE.IcosahedronGeometry(R, 1), mat4(x + Math.cos(a) * q, (i === 4 ? 4.9 : 3.6 + r() * .7) * s, z + Math.sin(a) * q, r(), r() * 6), [c, c * 1.05, c * .8]); } };
-  const pine = (x, z, s = 1) => { addCircle(x, z, .3, 6); B('bark').cyl(x, 4 * s, z, .1, .26, 8 * s, 6, bark); for (let i = 0; i < 4; i++) B('needles').geom(new THREE.ConeGeometry((2.5 - i * .5) * s, 2.7 * s, 7, 1), mat4(x, (4 + i * 1.65) * s, z, (r() - .5) * .15, r() * 6), [.6 + r() * .4, .8, .6]); };
+  const leafTree = (x, z, s = 1) => { ring(x, z, .32 * s, 5); branch(x, -.1, z, r() * 6, r() * .1, 2.3 * s, .2 * s, 1); for (let i = 0; i < 5; i++) { const a = i * 1.57 + r(), q = i === 4 ? 0 : 1.15 * s, R = (1.25 + r() * .45) * s, c = .75 + r() * .5; B('leaves').geom(new THREE.IcosahedronGeometry(R, 1), mat4(x + Math.cos(a) * q, (i === 4 ? 4.9 : 3.6 + r() * .7) * s, z + Math.sin(a) * q, r(), r() * 6), [c, c * 1.05, c * .8]); } };
+  const pine = (x, z, s = 1) => { ring(x, z, .3, 6); B('bark').cyl(x, 4 * s, z, .1, .26, 8 * s, 6, bark); for (let i = 0; i < 4; i++) B('needles').geom(new THREE.ConeGeometry((2.5 - i * .5) * s, 2.7 * s, 7, 1), mat4(x, (4 + i * 1.65) * s, z, (r() - .5) * .15, r() * 6), [.6 + r() * .4, .8, .6]); };
   const pollard = (x, z) => { addCircle(x, z, .25, 4); B('bark').cyl(x, 1.3, z, .13, .2, 2.6, 6, bark); for (let i = 0; i < 7; i++) { const a = i * .9 + r() * .3; branch(x, 2.5, z, a, .9 + r() * .4, 1, .1, 0); } B('leaves').geom(new THREE.IcosahedronGeometry(1.15, 1), mat4(x, 3.3, z, r(), r()), [.9, 1, .75]); };
   for (const p of [[-70, -34], [-77, -28], [-84, -24], [-92, -30], [-98, -38]]) { const q = place(...p, .5); pollard(...q); }
   for (let i = 0; i < 6; i++) { const q = place(-168 + i * 7, 12 + i * 2.2, .5); pollard(...q); }
   for (const p of [[-34, 14], [-24, 34], [-14, 30], [4, 50], [12, 88], [22, 92], [-46, 26], [-50, -22]]) leafTree(...place(...p, 1), .85 + r() * .3);
-  let n = 0; for (const f of MAP.green) { const xs = f.p.map(p => p[0]), zs = f.p.map(p => p[1]), x0 = Math.max(-300, Math.min(...xs)), x1 = Math.min(300, Math.max(...xs)), z0 = Math.max(-300, Math.min(...zs)), z1 = Math.min(300, Math.max(...zs)), A = (x1 - x0) * (z1 - z0); for (let i = 0; i < A / (f.k === 'forest' ? 110 : 330) && n < 420; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (!inPoly(x, z, f.p) || Math.hypot(x - 112, z + 195) < 24 || (isInB(x, z) && !isFree(x, z, 1.6)) || inBuilding(x, z, 2)) continue; const pt = g.getImageData(px(x), px(z), 1, 1).data; if (pt[0] < 200) continue; n++; r() < (f.k === 'forest' ? .6 : .3) ? pine(x, z, .8 + r() * .7) : leafTree(x, z, .9 + r() * .5); } }
+  let n = 0; for (const f of MAP.green) { const xs = f.p.map(p => p[0]), zs = f.p.map(p => p[1]), x0 = Math.max(-300, Math.min(...xs)), x1 = Math.min(300, Math.max(...xs)), z0 = Math.max(-300, Math.min(...zs)), z1 = Math.min(300, Math.max(...zs)), A = (x1 - x0) * (z1 - z0); for (let i = 0; i < A / (f.k === 'forest' ? 110 : 330) && n < 420; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (!inPoly(x, z, f.p) || Math.hypot(x - 112, z + 195) < 24 || (isInB(x, z) && !isFree(x, z, 1.6)) || inBuilding(x, z, 2)) continue; const pt = g.getImageData(px(x), px(z), 1, 1).data; if (pt[0] < 200) continue; n++; mute = gangTaken(x, z, 1.6); r() < (f.k === 'forest' ? .6 : .3) ? pine(x, z, .8 + r() * .7) : leafTree(x, z, .9 + r() * .5); mute = false; } }
   function isInB(x, z) { return x > BOUNDS.x0 && x < BOUNDS.x1 && z > BOUNDS.z0 && z < BOUNDS.z1; }
 
   // rusty Volvos (240-ish boxes)
@@ -279,10 +281,10 @@ export function buildWorld(scene) {
   const barrel = (x, z) => { [x, z] = place(x, z, .5); const y = groundY(x, z); B('green').cyl(x, y + .45, z, .32, .26, .9, 9, [.1, .38, .26]); B('dark').cyl(x, y + .91, z, .27, .27, .04, 9); B('green').cyl(x, y + .72, z, .325, .315, .07, 9, [.9, .9, .9]); addCircle(x, z, .32, 1); };
   const boombox = (x, y, z, a) => { const q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)]; B('green').box(x, y + .19, z, .84, .38, .2, a, [.16, .17, .2]); for (const s of [-.27, .27]) { const [X, Z] = q(s, .1); B('green').geom(new THREE.CylinderGeometry(.13, .13, .03, 10).rotateX(Math.PI / 2), mat4(X, y + .17, Z, 0, a), [.75, .77, .82]); B('dark').geom(new THREE.CylinderGeometry(.08, .08, .05, 8).rotateX(Math.PI / 2), mat4(X, y + .17, Z, 0, a)); } const [X, Z] = q(0, .1); B('green').box(X, y + .17, Z, .2, .14, .03, a, [.7, .12, .12]); B('green').box(x, y + .5, z, .7, .035, .05, a, [.7, .72, .76]); for (const s of [-.34, .34]) { const [U, V] = q(s, 0); B('green').box(U, y + .44, V, .035, .15, .05, a, [.7, .72, .76]); } };
   const crate = (x, z) => { [x, z] = place(x, z, .7); const a = r() * 3, s = .7 + r() * .4, y = groundY(x, z), col = r() < .5 ? [.14, .27, .72] : [.7, .13, .13]; B('green').box(x, y + s / 2, z, s, s, s, a, col); for (const k of [.3, .5, .7]) B('dark').box(x, y + s * k, z, s + .02, s * .07, s + .02, a); if (r() < .6) boombox(x, y + s, z, a); addCircle(x, z, s * .6, 1.4); };
-  for (const p of [[-30, 3], [-26, 2], [10, 38], [36, 66], [-60, 24], [-88, -44], [-66, -48], [22, -42], [50, -16], [84, 14], [102, 200], [92, 220], [136, 204], [-150, 8], [-166, -10], [70, -112], [150, -40], [32, 232], [-94, 40], [112, 176], [-120, -90], [16, 100]]) { barrel(...p); if (r() < .7) barrel(p[0] + 1, p[1] + .6); if (r() < .6) crate(p[0] - 1.3, p[1] + 1); }
+  for (const p of [[-30, 3], [-26, 2], [10, 38], [36, 66], [-60, 24], [-88, -44], [-66, -48], [22, -42], [50, -16], [84, 14], [102, 200], [92, 220], [136, 204], [-150, 8], [-166, -10], [64, -121], [150, -40], [32, 232], [-94, 40], [112, 176], [-120, -90], [16, 100]]) { barrel(...p); if (r() < .7) barrel(p[0] + 1, p[1] + .6); if (r() < .6) crate(p[0] - 1.3, p[1] + 1); }
   // a pair of sneakers thrown over a post
   const kicks = (x, z) => { [x, z] = place(x, z, .4); B('metal').cyl(x, 1.7, z, .05, .06, 3.4, 6, [.7, .72, .76]); B('metal').box(x + .3, 3.35, z, .7, .05, .05, 0, [.7, .72, .76]); for (const s of [0, 1]) { const X = x + .42 + s * .16, y = 2.55 - s * .16; B('canvas').box(X, (3.35 + y) / 2, z, .015, 3.35 - y, .015, 0, [1, 1, 1]); B('canvas').box(X, y - .08, z + .05, .12, .11, .34, 0, [1.2, 1.2, 1.2], 1, .5); B('canvas').box(X, y, z - .05, .11, .14, .15, 0, [1.2, 1.2, 1.2], 1, .5); for (let i = -1; i < 2; i++) B('dark').box(X, y - .07 - i * .02, z + .04 + i * .05, .13, .1, .02, 0, [1, 1, 1], 1, .9); } addCircle(x, z, .12, 1.8); };
-  for (const p of [[-88, -110], [-98, -100], [84, -120], [92, 176], [84, 192], [-40, 40], [178, 26], [-156, 0], [20, 226], [130, -170], [94, -216]]) kicks(...p);
+  for (const p of [[-88, -110], [-98, -100], [75, -126], [92, 176], [84, 192], [-40, 40], [178, 26], [-156, 0], [20, 226], [130, -170], [94, -216]]) kicks(...p);
   { const [x, z] = place(158, -20, 2.5); B('dark').cyl(x, 1.9, z, .1, .13, 3.8, 8); B('dark').box(x, 3.6, z + .4, .1, .1, .9); B('canvas').box(x, 3.75, z + .85, 1.9, 1.2, .07, 0, [1.2, 1.2, 1.2]); for (const s of [-1, 1]) B('canvas').box(x + s * .3, 3.55, z + .9, .05, .5, .02, 0, [.9, .1, .1]); for (const y of [3.3, 3.8]) B('canvas').box(x, y, z + .9, .65, .05, .02, 0, [.9, .1, .1]); B('canvas').geom(new THREE.TorusGeometry(.28, .025, 5, 14).rotateX(Math.PI / 2), mat4(x, 3.25, z + 1.2), [1.2, .35, .1]); B('canvas').geom(new THREE.CylinderGeometry(.27, .17, .42, 9, 1, true), mat4(x, 3.03, z + 1.2), [.9, .9, .9]); addCircle(x, z, .3, 4); W.hoop = [x, z]; } // basketball hoop at Solursgränd
   // wide concrete bowls full of flowers
   const bowl = (x, z) => { [x, z] = place(x, z, 1.1); B('stone').cyl(x, .32, z, 1.15, .6, .6, 14, [1.35, 1.3, 1.2]); addCircle(x, z, 1.05, .8); const fc = [[1.1, 1.1, 1.15], [.45, .35, .95], [1.1, .8, .2], [.95, .2, .3]]; for (let i = 0; i < 26; i++) { const a = r() * 6.28, q = Math.sqrt(r()) * 1, s = .12 + r() * .1; B(i % 3 ? 'cloth' : 'leaves').box(x + Math.cos(a) * q, .68 + (1 - q) * .22, z + Math.sin(a) * q, s, s, s, r() * 3, i % 3 ? fc[(r() * 4) | 0] : [.8, 1, .7]); } };
@@ -308,8 +310,9 @@ export function buildWorld(scene) {
   { const list = []; for (let i = 0; i < 60000 && list.length < 11000; i++) { const x = BOUNDS.x0 - 20 + r() * 520, z = BOUNDS.z0 - 20 + r() * 534, q = g.getImageData(px(x), px(z), 1, 1).data; if (q[0] > 200 && q[2] < 40 && !inBuilding(x, z)) list.push([x, z]); }
     const geo = new THREE.BufferGeometry(), v = [], c = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, w = .05, h = .45 + (i % 3) * .16, dx = Math.cos(a) * .14, dz = Math.sin(a) * .14; v.push(dx - w, 0, dz, dx + w, 0, dz, dx * 2.4, h, dz * 2.4); c.push(.13, .22, .12, .13, .22, .12, .5, .75, .38); } geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
     const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: 2 }), tU = { value: 0 }; mt.onBeforeCompile = s => { s.uniforms.uT = tU; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x += sin(uT*2.+instanceMatrix[3].x*.4+instanceMatrix[3].z*.3)*.16*position.y;'); }; W.update.push((dt) => tU.value += dt);
-    const T = {}; for (const p of list) { const q = [mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1), new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)]; (T[Math.floor(p[0] / 130) + ',' + Math.floor(p[1] / 130)] ||= []).push(q); } for (const l of Object.values(T)) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach(([a, c], i) => { m.setMatrixAt(i, a); m.setColorAt(i, c); }); m.receiveShadow = true; scene.add(m); } }
+    const T = {}; for (const p of list) { const q = [mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1), new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)]; if (!gangTaken(p[0], p[1], .3)) (T[Math.floor(p[0] / 130) + ',' + Math.floor(p[1] / 130)] ||= []).push(q); } for (const l of Object.values(T)) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach(([a, c], i) => { m.setMatrixAt(i, a); m.setColorAt(i, c); }); m.receiveShadow = true; scene.add(m); } }
 
+  dug = true; buildGang(W, scene, B, Batch, addSeg, addCircle); for (const [x, z, y, w, logo] of [[50, -101.4, 8.4, 6, 'sats'], [51.6, -99.8, 5.4, 4.6, 'hemkop'], [46.4, -104.8, 5.4, 4.4, 'coop'], [49.6, -93.4, 8.4, 5, 'sats'], [50.6, -94.4, 5.4, 4.4, 'hemkop'], [45.8, -89.9, 5.4, 4, 'coop']]) signOn(77704, x, z, y, w, '', { logo, off: .25 });
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
   buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
