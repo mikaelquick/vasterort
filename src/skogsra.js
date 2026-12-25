@@ -22,12 +22,14 @@ const UPR = { R: [.12, -.95, -.12, -.05, .8, -1.45, -1.95, -.25, -.7, .25, -.9, 
 // where it meets you: the arm straight out, his weight on the front foot. Then on through and out on the other side
 const MEET = { R: [.2, .3, 0, -.12, -.25, -1.5, -.2, -.04, .1, .5, -.7, .4, .15, -.75, .5, .84], L: [.5, -.35, -.05, -.32, .2, .3, -.4, -.7, -1.75, -.02, -.04, -.75, .55, .4, .2, .83], B: [.55, 0, 0, -.42, 0, -1.85, .08, -.04, -1.85, -.08, -.04, .4, .35, -.8, .8, .78], J: [.45, 0, 0, -.35, 0, -1.75, -.1, -.15, -1.75, .1, -.15, .55, .7, -.6, .9, .9] };
 const HIT = { R: [.32, 1.1, .14, -.2, -.85, -1.2, 1.2, -.35, .55, .5, -.6, .5, .15, -.85, .7, .78], L: [.98, -.7, -.1, -.65, .4, .5, -.45, -.6, -.55, -.45, -.12, -.95, .95, .5, .35, .7], B: [1.15, 0, 0, -.75, 0, -.75, .14, -.08, -.75, -.14, -.08, .5, .5, -1.0, 1.25, .6], J: [.95, 0, 0, -.6, 0, -.7, .1, -.1, -.7, -.1, -.1, .5, .6, -.95, 1.3, .62] };
+// stopped by crossed arms: thrown back halfway to where it came from, the chest open
+const BACK = Object.fromEntries(Object.keys(UPR).map(k => [k, MEET[k].map((v, i) => i === 0 ? -.28 : i === 3 ? .25 : v + (UPR[k][i] - v) * .55)]));
 const L = (a, b, t) => a + (b - a) * t, sm = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t), J = r => [[r.torso.rotation, 'x'], [r.torso.rotation, 'y'], [r.torso.rotation, 'z'], [r.head.rotation, 'x'], [r.head.rotation, 'y'], [r.aR.rotation, 'x'], [r.aR.rotation, 'z'], [r.aR.f.rotation, 'x'], [r.aL.rotation, 'x'], [r.aL.rotation, 'z'], [r.aL.f.rotation, 'x'], [r.lR.rotation, 'x'], [r.lR.f.rotation, 'x'], [r.lL.rotation, 'x'], [r.lL.f.rotation, 'x'], [r.body.position, 'y']];
 export function raPose(e, dt) {
   const r = e.r, on = e.mv && (e.st === 'wind' || e.st === 'swing') ? 1 : 0; r.mix = Math.max(0, Math.min(1, (r.mix || 0) + (on ? dt * 9 : -dt * 3.2))); if (!r.mix) { r.pose = null; return; } const j = J(r);
   r.pose ||= j.map(([o, k]) => o[k]); if (on) { const k = blow(e), a = UPR[k], b = HIT[k], M = MEET[k], w = e.st === 'wind', q = e.t / e.wind, still = w ? sm((q - .7) / .2) : 0, c = 1 - Math.exp(-dt * (5 + 6 * q)); // up in one long pull and held for a moment at the top
     if (w) { r.top = null; for (let i = 0; i < a.length; i++) r.pose[i] = L(r.pose[i], a[i] + (i === 5 || i === 8 ? Math.sin(e.t * 46) * .035 * still : 0), c); }
     else { // and then all the way: faster and faster until it meets you, on through, and he stands there a moment in the end of it
-      r.top ||= [...r.pose]; const h = e.leap ? .42 : BLOWS[k].hit, on = Math.min(1, e.t / h) ** 1.7, by = 1 - (1 - Math.min(1, Math.max(0, (e.t - h) / .17))) ** 2; for (let i = 0; i < a.length; i++) r.pose[i] = L(L(r.top[i], M[i], on), b[i], by); } }
+      r.top ||= [...r.pose]; const h = e.leap ? .42 : BLOWS[k].hit, on = Math.min(1, e.t / h) ** 1.7, by = 1 - (1 - Math.min(1, Math.max(0, (e.t - h) / .17))) ** 2; for (let i = 0; i < a.length; i++) r.pose[i] = L(L(r.top[i], M[i], on), (e.blk ? BACK[k] : b)[i], by); } }
   const m = sm(r.mix); j.forEach(([o, k], i) => o[k] = L(o[k], r.pose[i], m)); r.dirty = true;
 }
