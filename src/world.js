@@ -21,7 +21,7 @@ import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from 
 
 export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262 };
 export { trenchLocal, trenchWorld };
-export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z) ? storeY(x, z) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || walkY(x, z); }
+export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || walkY(x, z); }
 let dug = false; // the walk under the street is dug when all else has its place, so that nothing in the town moves
 
 // ---------------------------------------------------------------- collision (2D segments with a height range)
@@ -224,8 +224,8 @@ export function buildWorld(scene) {
   { const R = 5.1, geo = new THREE.PlaneGeometry(R * 2, R * 2).rotateX(-Math.PI / 2), list = [], c = Math.SQRT1_2;
     const area = [[-97, -47], [-58, -92], [-14, -48], [-31, 2], [8, 40], [44, 76], [62, 104], [34, 100], [-4, 76], [-14, 46], [-29, 61], [-44, 46], [-60, 26], [-54, 12], [-80, -12]];
     for (let i = -20; i < 20; i++) for (let j = -20; j < 20; j++) { const u = i * 10.9 + (j % 2) * 5.4, v = j * 9.7, x = (u - v) * c - 44, z = (u + v) * c - 2; if (inPoly(x, z, area) && !inBuilding(x, z)) list.push([x, z]); }
-    const atBuses = ([x, z]) => (x + z) * c < -85 || korTaken(x, z, 4.6); // they belong to the squares with the fountains, not to Kirunaplan
-    const turn = list.map(() => r() * 6); [TX.ring, TX.ring2].forEach((map, k) => { const L = list.map((p, i) => [p, turn[i]]).filter(([p], i) => i % 2 === k && !atBuses(p)), mat = new THREE.MeshLambertMaterial({ map, alphaTest: .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), m = new THREE.InstancedMesh(geo, mat, L.length); L.forEach(([p, a], i) => m.setMatrixAt(i, mat4(p[0], .015, p[1], 0, a))); m.receiveShadow = true; scene.add(m); }); W.rings = list.filter(p => !atBuses(p)); }
+    const noRing = ([x, z]) => (x + z) * c < -85 || (x + z) * c > 52 || korTaken(x, z, 4.6); // they belong to the square with the fountains, not to Kirunaplan or the parking by Grekiska Kolgrillsbaren
+    const turn = list.map(() => r() * 6); [TX.ring, TX.ring2].forEach((map, k) => { const L = list.map((p, i) => [p, turn[i]]).filter(([p], i) => i % 2 === k && !noRing(p)), mat = new THREE.MeshLambertMaterial({ map, alphaTest: .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), m = new THREE.InstancedMesh(geo, mat, L.length); L.forEach(([p, a], i) => m.setMatrixAt(i, mat4(p[0], .015, p[1], 0, a))); m.receiveShadow = true; scene.add(m); }); W.rings = list.filter(p => !noRing(p)); }
 
   // ---- signs
   const mats = {}, sign = (x, y, z, ry, w, text, o = {}) => { const { t, a } = o.logo ? logoTexture(o.logo) : signTexture(text, o); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / a), o.neon ? new THREE.MeshBasicMaterial({ map: t, transparent: true, color: new THREE.Color(o.neon), side: 2, depthWrite: false }) : new THREE.MeshLambertMaterial({ map: t, color: o.logo ? 0x8c8c8c : 0xffffff, transparent: !o.bg, alphaTest: o.logo ? .3 : 0, side: o.bg ? 0 : 2, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.em ?? .22 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
