@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { G, P, pickMesh } from './game.js';
 import { human, dog, gull, weapon, SKINS } from './characters.js';
-import { moveFace } from './faces.js';
 import { canMesh } from './lures.js';
 import { kotteMesh, surMesh } from './specials.js';
 import { sfx } from './audio.js';
@@ -20,7 +19,7 @@ const made = { // things only seen on the counter
   aid(b) { b.box(0, 0, 0, .56, .4, .2, 0, [1.1, 1.1, 1.1]); b.box(0, 0, .105, .26, .08, .02, 0, [.1, .75, .3]); b.box(0, 0, .105, .08, .26, .02, 0, [.1, .75, .3]); b.box(0, .23, 0, .2, .05, .05, 0, [.4, .42, .46]); },
   vitamin(b) { b.cyl(0, 0, 0, .13, .13, .34, 10, [1.3, .55, .08]); b.cyl(0, .21, 0, .11, .11, .09, 10, [1.15, 1.15, 1.15]); b.cyl(0, 0, 0, .133, .133, .16, 10, [1.15, 1.15, 1.1]); b.cyl(0, 0, .1, .055, .055, .08, 10, [1.3, .55, .08], Math.PI / 2); }
 };
-const model = s => { const q = G.S.q, g = new THREE.Group(); if (s === 'boss') return bossHead(); if (s.startsWith('f.')) return faceOf(s.slice(2)); if (made[s]) { const b = new Batch(); made[s](b); g.add(b.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))); return g; } if (s === 'spik1' || s === 'spik2') { g.add(weapon.bat(), weapon.nails()); if (s === 'spik2') g.add(weapon.wire()); return g; } if (s === 'damp') { const m = weapon.silencer(); m.traverse(q => { if (q.material) { q.material = q.material.clone(); q.material.emissive?.set(0x3a4460); } }); g.add(weapon.revolver(), m); return g; } if (s === 'mag') { g.add(weapon.clip()); return g; } if (GOODS.includes(s)) { g.add(pickMesh(s)); return g; } if (s === 'kotte') g.add(kotteMesh()); else if (s === 'sur') g.add(surMesh()); else if (s === 'can') g.add(canMesh()); else if (s === 'bang') g.add(pickMesh('bang')); else if (s.startsWith('m.')) g.add(weapon[s.slice(2)]()); else g.add(weapon[s === 'bat' ? meleeKind() : s]()); if (s === 'bat' && meleeKind() !== 'kniv') { if (q.spik > 0) g.add(weapon.nails()); if (q.spik > 1) g.add(weapon.wire()); } if (s === 'revolver' && q.damp) g.add(weapon.silencer()); return g; };
+const model = s => { const q = G.S.q, g = new THREE.Group(); if (s.startsWith('f.')) return faceOf(s.slice(2)); if (made[s]) { const b = new Batch(); made[s](b); g.add(b.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))); return g; } if (s === 'spik1' || s === 'spik2') { g.add(weapon.bat(), weapon.nails()); if (s === 'spik2') g.add(weapon.wire()); return g; } if (s === 'damp') { const m = weapon.silencer(); m.traverse(q => { if (q.material) { q.material = q.material.clone(); q.material.emissive?.set(0x3a4460); } }); g.add(weapon.revolver(), m); return g; } if (s === 'mag') { g.add(weapon.clip()); return g; } if (GOODS.includes(s)) { g.add(pickMesh(s)); return g; } if (s === 'kotte') g.add(kotteMesh()); else if (s === 'sur') g.add(surMesh()); else if (s === 'can') g.add(canMesh()); else if (s === 'bang') g.add(pickMesh('bang')); else if (s.startsWith('m.')) g.add(weapon[s.slice(2)]()); else g.add(weapon[s === 'bat' ? meleeKind() : s]()); if (s === 'bat' && meleeKind() !== 'kniv') { if (q.spik > 0) g.add(weapon.nails()); if (q.spik > 1) g.add(weapon.wire()); } if (s === 'revolver' && q.damp) g.add(weapon.silencer()); return g; };
 const look = s => s + (s === 'bat' ? q0('spik') + meleeKind() : s === 'revolver' ? q0('damp') : ''), q0 = n => G.S.q[n] || 0;
 let studio, rt; const PW = 420, PH = 260;
 function shoot(s) {
@@ -31,19 +30,23 @@ function shoot(s) {
   const cv = () => { const q = document.createElement('canvas'); q.width = PW; q.height = PH; return q; }, img = cv(), g = img.getContext('2d'), d = g.createImageData(PW, PH); for (let j = 0; j < PH; j++) for (let i = 0; i < PW; i++) { const f = ((PH - 1 - j) * PW + i) * 4, t = (j * PW + i) * 4, a = px[f + 3]; for (let n = 0; n < 3; n++) d.data[t + n] = a ? 255 * Math.min(1, px[f + n] / a) ** .4545 : 0; d.data[t + 3] = a; } g.putImageData(d, 0, 0);
   const dark = cv(), e = dark.getContext('2d'); e.drawImage(img, 0, 0); e.globalCompositeOperation = 'source-in'; e.fillStyle = '#05070c'; e.fillRect(0, 0, PW, PH); return { img, dark };
 }
-// the sign of a boss: Gunilla as a horned shadow. Only her glasses glow and her tongue has a colour; no lips and no skin
-function bossHead() {
-  const r = human(SKINS.gunilla), g = new THREE.Group(); for (let i = 0; i < 90; i++) moveFace(r, { gurn: 1, mug: 5, long: 1, dt: .03 }); const h = r.head, flat = c => new THREE.MeshBasicMaterial({ color: c }), ink = flat(0x0b0d1c), glow = flat(0xffb52e), tongue = flat(0xe0457a);
-  h.position.set(0, 0, 0); h.rotation.set(.05, 0, -.1); h.scale.set(1.4, 1, 1.15); r.tongue.scale.x *= 1.7; r.tongue.position.y -= .01; for (const c of [...h.children]) if (!c.isMesh && c !== r.tongue) h.remove(c); h.traverse(m => { if (m.isMesh) m.material = ink; }); r.tongue.traverse(m => { if (m.isMesh) m.material = tongue; });
-  const add = (q, m, x, y, z, rz = 0) => { const o = new THREE.Mesh(q, m); o.position.set(x, y, z); o.rotation.z = rz; h.add(o); return o; }; for (const s of [-1, 1]) { add(new THREE.CircleGeometry(.036, 18), glow, s * .055, .155, .19); add(new THREE.CircleGeometry(.012, 10).scale(.55, 1.9, 1), ink, s * .055, .155, .193); add(new THREE.ConeGeometry(.036, .2, 7), ink, s * .12, .36, .02, -s * .5); } g.add(h); return g;
+// the sign of a boss: a horned head in the dark. Only the eyes and the teeth show. Drawn large and simple, it is seldom more than a thumbnail
+function bossSign() {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = PH; g.translate(130, 0); g.lineJoin = g.lineCap = 'round'; const both = f => { for (const m of [1, -1]) { g.save(); g.scale(m, 1); f(m); g.restore(); } };
+  const head = () => { g.beginPath(); g.moveTo(0, 62); g.bezierCurveTo(26, 60, 44, 62, 58, 70); g.bezierCurveTo(84, 62, 98, 40, 92, 10); g.bezierCurveTo(124, 46, 118, 92, 86, 110); g.bezierCurveTo(94, 134, 92, 158, 80, 178); g.bezierCurveTo(74, 214, 40, 244, 0, 250); g.lineTo(-1, 250); g.lineTo(-1, 62); g.fill(); };
+  both(() => { g.fillStyle = g.strokeStyle = '#ffe9c4'; g.lineWidth = 15; head(); g.stroke(); }); both(() => { g.fillStyle = '#0d0f20'; head(); }); both(() => { g.strokeStyle = '#2c3157'; g.lineWidth = 5; g.beginPath(); g.moveTo(98, 44); g.quadraticCurveTo(102, 72, 78, 88); g.moveTo(76, 172); g.quadraticCurveTo(70, 206, 40, 228); g.stroke(); }); // the light catches horn and jaw
+  both(() => { g.fillStyle = '#ff9a1e'; g.beginPath(); g.moveTo(12, 136); g.lineTo(72, 102); g.quadraticCurveTo(76, 138, 46, 146); g.quadraticCurveTo(24, 150, 12, 136); g.fill(); g.fillStyle = '#ffe27a'; g.beginPath(); g.moveTo(24, 136); g.lineTo(62, 116); g.quadraticCurveTo(60, 136, 44, 140); g.fill(); g.fillStyle = '#0d0f20'; g.beginPath(); g.ellipse(42, 128, 4.5, 13, .15, 0, 7); g.fill(); g.beginPath(); g.moveTo(3, 164); g.lineTo(12, 154); g.lineTo(11, 168); g.fillStyle = '#2c3157'; g.fill(); });
+  // the grin: long teeth from above, shorter from below, none of them straight
+  g.fillStyle = '#8c1220'; g.beginPath(); g.moveTo(-70, 164); g.quadraticCurveTo(0, 194, 70, 164); g.quadraticCurveTo(54, 226, 0, 232); g.quadraticCurveTo(-54, 226, -70, 164); g.fill(); g.save(); g.clip(); g.fillStyle = '#fff6de'; g.strokeStyle = '#0d0f20'; g.lineWidth = 3.5; const top = x => 179 - (x / 70) ** 2 * 15, low = x => 233 - (x / 70) ** 2 * 44;
+  for (const [x, w, l] of [[-56, 15, 22], [-38, 20, 42], [-18, 18, 25], [0, 18, 28], [18, 18, 24], [38, 20, 45], [56, 15, 20]]) { g.beginPath(); g.moveTo(x - w / 2 - 1, top(x) - 9); g.lineTo(x + w / 2 + 1, top(x) - 9); g.lineTo(x - x * .05, top(x) + l); g.closePath(); g.fill(); g.stroke(); }
+  for (const [x, w, l] of [[-46, 13, 17], [-27, 17, 24], [-9, 16, 19], [9, 16, 21], [27, 17, 25], [46, 13, 16]]) { g.beginPath(); g.moveTo(x - w / 2 - 1, low(x) + 8); g.lineTo(x + w / 2 + 1, low(x) + 8); g.lineTo(x, low(x) - l); g.closePath(); g.fill(); g.stroke(); } g.restore();
+  return { img: c, dark: c };
 }
 // anybody's face, for the picture language
-const FACES = ['hero', 'gast', 'polis', 'ra', 'chef', 'stins', 'hund', 'mas', 'lopare', 'jatte', 'blind', 'gunilla', 'amina', 'marisol', 'brittmarie', 'ebele', 'vakt', 'korv'], square = s => s === 'boss' || s.startsWith('f.');
+const FACES = ['hero', 'gast', 'polis', 'ra', 'chef', 'stins', 'hund', 'mas', 'lopare', 'jatte', 'blind', 'gunilla', 'amina', 'marisol', 'brittmarie', 'ebele', 'vakt', 'korv'], square = s => s.startsWith('f.');
 function faceOf(k) { const g = new THREE.Group(), r = k === 'hund' ? dog() : k === 'mas' ? gull() : human(k === 'gast' ? SKINS.gast[0] : SKINS[k]), h = r.head; h.removeFromParent(); h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); g.add(h); return g; }
 export const isPic = s => s === 'boss' || s.startsWith('m.') || SLOTS.includes(s) || GOODS.includes(s) || (s.startsWith('f.') && FACES.includes(s.slice(2)));
-// square, with a pale edge so that black shows against the night
-function rim(p) { const c = document.createElement('canvas'), g = c.getContext('2d'), o = document.createElement('canvas'), q = o.getContext('2d'); o.width = PW; o.height = c.width = c.height = PH; q.drawImage(p.dark, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#ffe9c4'; q.fillRect(0, 0, PW, PH); for (let i = 0; i < 24; i++) g.drawImage(o, Math.cos(i * .2618) * 7 - (PW - PH) / 2, Math.sin(i * .2618) * 7); g.drawImage(p.img, -(PW - PH) / 2, 0); p.img = c; return p; }
-export const pic = s => pics[look(s)] ||= s === 'boss' ? rim(shoot(s)) : shoot(s);
+export const pic = s => pics[look(s)] ||= s === 'boss' ? bossSign() : shoot(s);
 export const warmWheel = () => [...SLOTS, ...GOODS, 'boss', ...Object.keys(MELEE).map(k => 'm.' + k), ...FACES.map(f => 'f.' + f)].forEach(pic);
 // ---- input
 export const wheel = () => w;

@@ -6,11 +6,12 @@ import { animate } from './characters.js';
 import { sfx } from './audio.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), R = Math.random, L = (a, b, k) => a + (b - a) * k, sm = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 const CUT = [0, 2, 3.3, 5], o = new THREE.Object3D(), M = new THREE.Matrix4(); let F = null, cue = null;
+const WILD = ['polis', 'ra']; // they walk about in the open and may have heard you from far away
 export const film = () => F;
 // ask for one; it starts as soon as the player stands on his own feet. Checks run without them unless they set G.films
 export function announce(e) { if ((G.manual && !G.films) || F || cue || G.S.q['f_' + e.kind]) return; cue = e; }
 export const forget = () => { cue = F = null; if (G.mode === 'film') G.mode = 'play'; };
-export function filmDue() { const e = cue; if (!e || G.mode !== 'play') return; if (e.st === 'dead' || !enemies.includes(e) || P.dead) { cue = null; return; } if (P.grab || P.hid || P.room || P.leap > 0 || P.roll > 0) return; cue = null; start(e); }
+export function filmDue() { const e = cue; if (!e || G.mode !== 'play') return; if (e.st === 'dead' || !enemies.includes(e) || P.dead) { cue = null; return; } if (P.grab || P.hid || P.room || P.leap > 0 || P.roll > 0) return; cue = null; if (WILD.includes(e.kind) && (e.st === 'idle' || Math.hypot(P.p.x - e.p.x, P.p.z - e.p.z) > 24 || rayWalls(P.p.x, P.p.y + 1.6, P.p.z, e.p.x, e.p.y + e.h * .8, e.p.z) < 1)) return; start(e); } // too far off or behind a house: it comes when you meet
 function start(e) {
   G.S.q['f_' + e.kind] = 1; const to = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), y = e.p.y + 1; let back = 0; for (let d = 1; d <= 7; d++) { const x = e.p.x - Math.sin(to) * d, z = e.p.z - Math.cos(to) * d; if (rayWalls(e.p.x, y, e.p.z, x, y, z) < 1 || Math.abs(groundY(x, z, e.p.y) - e.p.y) > .4) break; back = d; }
   F = { e, t: 0, to, end: e.p.clone(), from: V(e.p.x - Math.sin(to) * back, e.p.y, e.p.z - Math.cos(to) * back), back, far: Math.hypot(P.p.x - e.p.x, P.p.z - e.p.z), n: -1, step: 0, side: R() < .5 ? 1 : -1, yaw: to };
