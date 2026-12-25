@@ -97,6 +97,8 @@ export function buildWalkers() {
   G.walkers = walkers; G.walkWays = ways; G.crowd = (x, z, r) => { count(); return crowd(x, z, r); };
 }
 export const warmWalkers = () => { HEIR.forEach((h, i) => retire(body('walk:' + i + 'b', { ...WHO[i], ...h }))); for (const w of walkers) if (!w.r) { make(w); w.r.root.position.set(w.x, w.y, w.z); } };
+// a new game: the first four again, all alive
+export const renewWalkers = () => { endDuel(); for (const w of walkers) if (w.heir || w.dead) { const v = ROOMS.filter(q => stands(q) && !taken(q)).sort(() => R() - .5).map(q => [q, visit(q)]).find(l => l[1]); if (!v) continue; if (w.r) drop(w); Object.assign(w, WHO[w.i], { heir: 0, dead: 0, said: -1, saved: 0, last: null, turned: 0 }); fresh(w); enter(w, ...v); } };
 export const dropWalkers = () => { for (const w of walkers) if (w.r) drop(w); };
 let n = 0;
 export function updWalkers(dt, eye) {

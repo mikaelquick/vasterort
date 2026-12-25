@@ -16,14 +16,13 @@ const girls = () => G.npcs.slice(0, 2), home = () => W.totems[0], far = () => Ma
 export const callOff = () => { if (!C) return; if (phone) phone.visible = false; if (C.st === 'talk') ui.closeTalk(); C = null; P.ear = 0; G.cam.clearViewOffset(); };
 const calm = () => !P.dead && !P.hid && !P.grab && !P.eat && !P.roll && !P.slide && !(P.leap > 0) && !P.jump && !P.swing && !G.aiming && !(P.rel > 0) && !enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && e.p.distanceTo(P.p) < 16);
 export const callDue = () => { const q = G.S.q; return !G.hunt && !G.boss && !G.getBoss() && (q.ready || (q.polis && q.ra && q.chef)) && !q.ringt && !q.st2 && !q.win; };
-// rings when it is quiet around him; E answers, and if he lets it ring he answers in the end anyway
+// rings when it is quiet around him, and after the first signal he answers by himself. Nothing to choose
 export function updCall(dt) {
   if (C) return run(dt); if (G.mode !== 'play' || !callDue() || (G.manual && !G.calls)) { wait = 9; return; } if ((wait -= dt) > 0) return; wait = .5; if (far() < 25 || !calm()) return; C = { st: 'ring', t: 0, n: 0, ear: 0, open: 0 };
 }
 export const answer = () => { if (C?.st === 'ring' && calm()) { C.st = 'lift'; C.t = 0; G.S.q.ringt = 1; G.save(); G.keys = {}; G.rmb = G.lmb = G.aimT = false; P.crouch = false; P.v.set(0, 0, 0); } };
-export const ringing = () => C?.st === 'ring' && calm() ? { label: 'Svara', call: 1, fn: answer } : null;
 function run(dt) {
-  C.t += dt; if (C.st === 'ring') { if (!callDue() || G.mode === 'talk') return callOff(); if (G.mode !== 'play') return; if (C.t > C.n * 1.5) { C.n++; sfx('ring'); } if (C.t > 8) answer(); return; }
+  C.t += dt; if (C.st === 'ring') { if (!callDue() || G.mode === 'talk') return callOff(); if (G.mode !== 'play') return; if (C.t > C.n * 1.5) { C.n++; sfx('ring'); } if (C.t > .9) answer(); return; }
   if (P.dead || (C.st !== 'lift' && !['talk', 'call'].includes(G.mode))) return callOff();
   if (C.st === 'lift') { G.mode = 'call'; C.ear = go(C.ear, 1, dt / .5); if (C.ear >= 1 && C.t > .62) { sfx('blip'); C.st = 'talk'; C.t = 0; begin(); } }
   else if (C.st === 'talk') { C.open = go(C.open, 1, dt / .55); if (G.mode === 'call') { C.st = 'end'; C.t = 0; sfx('blop'); } }
