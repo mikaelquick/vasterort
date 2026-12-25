@@ -20,6 +20,7 @@ import { buildShades } from './shades.js';
 import { buildVitrines } from './vitrines.js';
 import { buildWindows } from './windows.js';
 import { buildPaving } from './paving.js';
+import { buildMark, buildBands, buildCurb, slabbed, arcTex, LAT } from './mark.js';
 import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { KONTOR, HILL, backY, backHole, backGround, onHill, northAt, kontorFacade, buildBacken } from './backen.js';
 import { HALLEN, TEGEL, GLAS, areY, areHole, areGround, onAre, southAt, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
@@ -213,10 +214,10 @@ export function buildWorld(scene) {
   const splat = new THREE.CanvasTexture(cvs); splat.flipY = false; splat.minFilter = splat.magFilter = THREE.LinearFilter; splat.generateMipmaps = false;
   const gm = new THREE.MeshLambertMaterial({ map: TX.asphalt });
   gm.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { tS: { value: splat }, tG: { value: TX.grass }, tC: { value: TX.cobble }, tD: { value: TX.dust } });
+    Object.assign(s.uniforms, { tS: { value: splat }, tG: { value: TX.grass }, tC: { value: arcTex() }, tO: { value: TX.cobble }, tD: { value: TX.dust } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vW; uniform sampler2D tS,tG,tC,tD;
+      varying vec2 vW; uniform sampler2D tS,tG,tC,tD,tO;
       float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+1.),f.x),f.y);}`)
       .replace('#include <map_fragment>', `
       vec3 s = texture2D(tS, vW/${G.toFixed(1)}+.5).rgb; float n = nn(vW*.9)*.5+nn(vW*2.7)*.3+nn(vW*.13)*.5;
@@ -225,7 +226,8 @@ export function buildWorld(scene) {
       float kb = smoothstep(.4,.6,s.b), kg = smoothstep(.47,.53,s.r + (n-.65)*.5), ka = smoothstep(.45,.55,s.g), kd = smoothstep(.8,.86,n)*(1.-.5*s.b); vec3 a = vec3(0.), gr = a, co = a, du = a;
       if (kd > 0. || (ka < 1. && kb < 1. && kg < 1.)) du = textureGrad(tD, vW/4.5, X/4.5, Y/4.5).rgb;
       if (ka > 0. && kb < 1. && kg < 1.) { if (alt < 1.) a = textureGrad(map, vW/5., X/5., Y/5.).rgb*(1.-alt); if (alt > 0.) a += textureGrad(map, w2/5., X2/5., Y2/5.).rgb*alt; }
-      if (kb > 0. && kg < 1.) co = textureGrad(tC, vW/6.4, X/6.4, Y/6.4).rgb;
+      /* the squares: stones in circles round the points where the paving circles lie. Up in the west and by the houses they lie in straight rows */
+      if (kb > 0. && kg < 1.) { if (vW.y - vW.x > 104. || vW.x < -100.) co = textureGrad(tO, vW/6.4, X/6.4, Y/6.4).rgb; else { mat2 M = mat2(.70711/${LAT[0].toFixed(1)}, -.70711/${LAT[1].toFixed(1)}, .70711/${LAT[0].toFixed(1)}, .70711/${LAT[1].toFixed(1)}); co = textureGrad(tC, (M*(vW + vec2(44., 2.)))*vec2(1., -1.), (M*X)*vec2(1., -1.), (M*Y)*vec2(1., -1.)).rgb; } }
       if (kg > 0.) { if (alt < 1.) gr = textureGrad(tG, vW/4., X/4., Y/4.).rgb*(1.-alt); if (alt > 0.) gr += textureGrad(tG, w2/4., X2/4., Y2/4.).rgb*alt; }
       vec3 c = mix(mix(mix(mix(du*.8, a, ka), co, kb), gr, kg), du, kd); c *= .86+.3*nn(vW*.05+7.);
       diffuseColor.rgb *= c;`);
@@ -235,6 +237,7 @@ export function buildWorld(scene) {
     const gg = new THREE.ShapeGeometry(sh), P = gg.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i), 0, P.getY(i)); const ix = gg.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
     const N = gg.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0); const m = new THREE.Mesh(gg, gm); m.receiveShadow = true; scene.add(m); }
 
+  buildMark(W, scene); buildCurb(B, addCircle);
   // ---- paving circles (the pattern of the squares)
   { const R = 5.1, geo = new THREE.PlaneGeometry(R * 2, R * 2).rotateX(-Math.PI / 2), list = [], c = Math.SQRT1_2;
     const area = [[-97, -47], [-58, -92], [-14, -48], [-31, 2], [8, 40], [44, 76], [62, 104], [34, 100], [-4, 76], [-14, 46], [-29, 61], [-44, 46], [-60, 26], [-54, 12], [-80, -12]];
@@ -348,6 +351,7 @@ export function buildWorld(scene) {
     const kir = []; kirGround((c, P) => c === '#00ff00' && kir.push(P)); const inKir = (x, z, m) => { const t = (x - z) * Math.SQRT1_2, s = (x + z) * Math.SQRT1_2; return t > -53 - m && t < 58 + m && s > -140 && s < -90; }, plaza = (x, z) => MAP.plaza.some(p => inPoly(x, z, p));
     buildGator(W, scene, B, Batch, { isles: garIsles(), skip: q => q.w < 5 && q.p.every(p => plaza(...p)), keep: (x, z, m) => kir.some(P => inPoly(x, z, P)) || kolTaken(x, z, m - .5) || gangTaken(x, z, .2),
       clear: (x, z) => { const [t, s] = trenchLocal(x, z); return inKir(x, z, 0) || inBuilding(x, z, .15) || (Math.abs(s) < 11 && t > T.open - 4 && t < T.len + 4) || garGroundAt(x, z) || stairTaken(x, z) || korTaken(x, z, .2) || kolTaken(x, z, -.05); } }); }
+  buildBands(scene, { groundY, free: (k, x, z) => !inBuilding(x, z) && !slabbed(x, z) && !onRoad(x, z) && g.getImageData(px(x), px(z), 1, 1).data[2] > 200 && !korTaken(x, z, .3) && !W.rings.some(q => Math.hypot(q[0] - x, q[1] - z) < 5.1) });
   buildKlotter(scene, Batch); buildGang(W, scene, B, Batch, addSeg, addCircle); buildGarage(W, scene, B, Batch, addSeg, addCircle); for (const [x, z, y, w, logo] of [[50, -101.4, 8.4, 6, 'sats'], [51.6, -99.8, 5.4, 4.6, 'hemkop'], [46.4, -104.8, 5.4, 4.4, 'coop'], [49.6, -93.4, 8.4, 5, 'sats'], [50.6, -94.4, 5.4, 4.4, 'hemkop'], [45.8, -89.9, 5.4, 4, 'coop']]) signOn(77704, x, z, y, w, '', { logo, off: .25 });
   for (const F of W.fronts) F.shut = shutFront(F) || arkFront(F); buildArkaden(W, scene, B, Batch, addSeg, addCircle, sign); buildMcd(W, scene, B, Batch, addCircle, byId, sign); buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign); buildLakarhus(W, scene, B, Batch, byId);
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);

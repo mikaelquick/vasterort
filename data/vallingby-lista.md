@@ -1,0 +1,106 @@
+# Vad som skiljer spelet från riktiga Vällingby centrum
+
+Uppmätt 2026-12-25. Källor: husens konturer från OpenStreetMap (jämförda med Google Maps satellitbild), butikernas bredd från centrumets egen karta (september 2022, vallingbycentrum.se), dagens butiker från centrumets butikslista, markhöjder från Lantmäteriets Min karta och utseendet från Street View 2016 till 2026.
+Bredderna är avlästa ur en ritad karta: räkna med någon meters fel. x = öster, z = söder, i meter från spelets mitt.
+
+## Stämmer redan
+- Husens läge, storlek och avstånden mellan dem. Spelet bygger på kartans konturer. Stickprov: Åhlénshusets långsida är 87 m på kartan och cirka 88 m på satellitbilden.
+- Själva centrumet är plant på riktigt: Pajalagatan, Vällingbygången, Vännäsgången, torget och Vällingbyplan ligger alla mellan 29,0 och 29,7 m över havet. Bussplatsen är också plan (den ligger på ett däck, parkeringen är 4 till 5 m lägre).
+
+## 1. Sluttningar
+| Plats | På riktigt | I spelet |
+|---|---|---|
+| Trappan mellan Fontänen och tandvården (-64,24 till -75,34) | upp 4,5 m, 36 steg | plant |
+| Trappan mellan Trappan och S:t Tomas kyrka (-110,-25 till -118,7) | upp 5 m, 40 steg | plant |
+| Platsen bakom Fontänen, Tegelhögen, biblioteket, Folkets hus | 5 till 8 m högre än torget | plant |
+| Vittangigatan | 32 m i norr, 38 vid biblioteket, 33 vid Vittangiplan, 27 i söder: en rygg 8 m över torget | plant |
+| Trapporna vid (-28,118) | ner cirka 4 m, 30 steg | plant |
+| Ångermannagatan söderut, från (148,-20) till (184,90) | ner 2,5 m | plant |
+| Ångermannagatan norrut, från (62,-112) till (-20,-190) | ner 2 m, sedan backen vid 170 och 172 | bara backen |
+| Årevägen, från (160,132) till (84,226) | ner 5 m och vidare ner till 15 m över havet | backen finns |
+
+## 2. Butiker med fel bredd eller läge
+"Går in" = har ett rum. Nästan alla rum är 6,2 m breda och 5,8 m djupa i spelet, oavsett butik.
+
+| Plats på centrumets karta | Butik | Riktig bredd | I spelet | Mitt på väggen (x,z) | Skyltens läge |
+|---|---|---|---|---|---|
+| H1 | (liten lokal) | 7 m | SAKNAS | 22,-48 |  |
+| H2 | Guldfynd | 9 m | skylt | 27,-42 | fel läge 7 m |
+| H3 | Twilfit | 8 m | skylt | 34,-36 | fel läge 88 m |
+| H4 | Åhléns mot Pajalagatan | 20 m | SAKNAS | 44,-26 |  |
+| H5 | Carlings | 8 m | skylt | 54,-16 |  |
+| H6 | BikBok | 9 m | skylt | 60,-11 | fel läge 6 m |
+| H7 | Dressmann | 10 m | skylt | 66,-4 | fel läge 4 m |
+| H8 | Normal | 17 m | går in | 76,5 | fel läge 6 m |
+| H10 | Tele2 | 6 m | skylt | 68,25 |  |
+| H11 | Barnbolaget | 14 m | SAKNAS | 61,32 |  |
+| H12 | Elgiganten Phone House | 6 m | skylt | 53,40 | fel läge 4 m |
+| H13 | Apotek Hjärtat | 29 m | går in | 41,53 | fel läge 9 m |
+| H15 | In & Finn | 12 m | SAKNAS | 12,45 |  |
+| H16 | Restaurang (Re:bel 2022) | 12 m | SAKNAS | 4,37 |  |
+| H17 | Partyland | 12 m | skylt | -5,29 | fel läge 16 m |
+| H18 | O'Learys mot söder | 32 m | går in | -20,13 | fel läge 28 m |
+| H18 | O'Learys mot torget | 37 m | går in | -19,-11 | fel läge 4 m |
+| H4 | Åhléns mot torget | 10 m | SAKNAS | -2,-28 |  |
+| H19 | Interflora | 9 m | går in | 5,-35 | fel läge 3 m |
+| I8 | Lekia | 9 m | skylt | 90,20 | fel läge 4 m |
+| I10 | Vällingby Outlet | 8 m | SAKNAS | 102,31 |  |
+| I11 | Klackenbergs | 10 m | skylt | 108,37 | fel läge 9 m |
+| I12 | Hallbergs Guld | 9 m | skylt | 115,44 | fel läge 5 m |
+| I4 | Lindex | 15 m | går in | 62,43 | fel läge 7 m |
+| I2 | Ticket | 10 m | skylt | 48,57 | fel läge 4 m |
+| I14 | Stockholms Stadsmission | 29 m | skylt | 97,68 | fel läge 3 m |
+| I15 | FS Guld | 7 m | SAKNAS | 85,81 |  |
+| G5 | Espresso House | 10 m | går in | -12,-73 | fel läge 4 m |
+| G7 | Pressbyrån | 12 m | går in | -37,-40 | fel läge 9 m |
+| G3 | Baronen | 10 m | går in | -50,-84 | fel läge 9 m |
+| G9 | Hårateljén | 6 m | skylt | -59,-37 | fel läge 2 m |
+| G1 | Hårstudio Sthlm | 10 m | SAKNAS | -33,-94 |  |
+| E14 | Cubus (2022) | 14 m | SAKNAS | 30,-51 |  |
+| E13 | (ingen angiven) | 18 m | SAKNAS | 41,-41 |  |
+| E12 | Glitter | 9 m | skylt | 51,-31 | fel läge 9 m |
+| E11 | Ur & Penn | 8 m | skylt | 57,-26 | fel läge 9 m |
+| E10 | Jarméus | 13 m | SAKNAS | 65,-18 |  |
+| E9 | KappAhl | 15 m | skylt | 74,-9 | fel läge 4 m |
+| E8 | Din Sko | 11 m | skylt | 83,-0 | fel läge 4 m |
+| E7 | Synoptik | 20 m | skylt | 104,-15 | fel läge 4 m |
+| E17 | Forex | 9 m | skylt | 46,-78 | fel läge 17 m |
+| D2 | Mangal | 9 m | skylt | -40,-118 | fel läge 0 m |
+| D3 | JM Tobak | 10 m | skylt | -33,-111 | fel läge 1 m |
+| D4 | Umi & Chao | 8 m | skylt | -26,-105 | fel läge 2 m |
+| D5 | Polisen | 8 m | skylt | -20,-99 | fel läge 0 m |
+| D6 | Taco Bar | 8 m | skylt | -15,-93 | fel läge 3 m |
+| D8 | Wayne's Coffee | 19 m | skylt | 1,-78 | fel läge 11 m |
+| A1 | Smarteyes | 13 m | skylt | 86,-95 | fel läge 6 m |
+| A2 | Arken Zoo | 16 m | skylt | 95,-84 | fel läge 6 m |
+| A3 | Specsavers | 13 m | går in | 105,-74 | fel läge 5 m |
+| A4 | Volkswagen | 20 m | SAKNAS | 116,-62 |  |
+| A5 | Shades | 22 m | SAKNAS | 131,-46 |  |
+
+Lägena för Glitter, Ur & Penn, Forex, Twilfit och Wayne's skiljer sig mellan centrumets karta och OpenStreetMap och ska kontrolleras i Street View innan de flyttas.
+O'Learys: kartan ritar 32 x 37 m, spelet har 23 x 11 m efter foton. Kontrollera innan den byggs om.
+
+## 3. Butiker som bytts ut
+- Finns i spelet men inte i centrumets lista i dag: BikBok, Partyland, Nilson, Backmans, Sushi Yama, Direkten.
+- Finns i dag men saknas i spelet: Barnbolaget, Panduro, Godishuset, Khazzoum Guldsmedja, FS Guld, Jarméus, In & Finn, Mat Ceylon, Munchie Chicken, Babas Burgers, Vällingby Spel & Tobak, Hårstudio Sthlm, Shades, Matmissionen.
+
+## 4. Utseende
+- Undersidan av skärmtaken är ljust grågrön, i spelet mörk.
+- Åhléns har röda skyltar och egna fönster 20 m längs Pajalagatan och en ingång från torget.
+- Pajalagatan har långa röda bänkar och blomlådor mitt i gången.
+
+## 5. Marken
+Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. På riktigt (Street View 2016 till 2026, rakt ner):
+
+| Plats | På riktigt |
+|---|---|
+| Pajalagatan | släta stenplattor: mörkgrå längs husen, brunröda band och ett ljust fält i mitten som delas av i rutor |
+| Vännäsgången | mörka släta plattor, grå ram runt brunare fält, låga runda stenpollare |
+| Vällingbygången | liten gatsten i bågar, med breda ljusa band som svänger genom gången |
+| Torget | gatsten i bågar runt ringarna; stenarna följer ringen, raka rader finns inte |
+| Vällingbyplan vid Lindex | samma bågar och ljusa band som på torget, lång kantsten av granit längs butikerna, cirka 4 m ut |
+| Solursgången | gatsten i bågar med ljusa band, murar av granit på sidorna |
+| Bussplatsen | slät grå beläggning med fogar och lagningar; refuger och trottoar i gatsten med ljusa bågar |
+| Ångermannagatan | ljusgrå asfalt, mittremsa av ljus sten med låg kant |
+
+**Byggt (`src/mark.js`, refugen i `src/gator.js`):** allt i tabellen, även refugen av ljus gatsten på Ångermannagatan med luckor vid övergångsställena, granitkanten längs butikerna på Vällingbyplan, ljusa bågar på Solursgången och trottoaren vid bussplatsen, och de tre runda stenarna på Vännäsgången.

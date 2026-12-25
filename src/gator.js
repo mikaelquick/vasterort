@@ -5,12 +5,15 @@ import { rng, tex, shade } from './textures.js';
 import { quadOn } from './gangen.js';
 import { hill as hill2, onHill, backLocal, HILL } from './backen.js';
 import { areY, areCut, areEdge } from './arevagen.js';
+import { setts } from './mark.js';
 const hill = (x, z) => hill2(x, z) + areY(x, z);
 const CELL = .5, N = 1200, H = .12, WALK = 2.3, at = (x, z) => { const i = Math.floor(x / CELL) + N / 2, j = Math.floor(z / CELL) + N / 2; return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
 const walk = new Uint8Array(N * N), road = new Uint16Array(N * N);
 // how high the pavement is here, and whether this is a street
 export const walkY = (x, z) => { const k = at(x, z); return k >= 0 && walk[k] ? H : 0; }; export const onRoad = (x, z) => { const k = at(x, z); return k >= 0 && road[k] > 0; };
 const CROSS = [[141.1, -10.9], [-161.1, -62.8], [-175.8, -54.5], [-19.6, -194.1], [-42.8, -216.3], [-123.3, -58.5], [101.3, -55.7], [-55.7, -154.7], [-53, -140.6], [-108.7, 68.7], [-56.5, 137.5], [-181.3, -70.7], [-211.4, -173.3], [-17.4, -176.5], [72, 121.5], [110, 158.8], [106.6, -60.2], [146.5, -14.2], [128.6, 160.6], [127.6, 176.3]];
+// the island of pale setts between the lanes of Ångermannagatan, straight down the middle; it opens where people and cars cross
+const MID = [[-2.9, -173.7], [66.8, -98.3], [103.9, -58], [143.4, -13.6]], midAt = (x, z) => { let d = 1e9; for (let i = 0; i + 1 < MID.length; i++) { const [a, b] = [MID[i], MID[i + 1]], u = b[0] - a[0], v = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v))); d = Math.min(d, Math.hypot(a[0] + u * t - x, a[1] + v * t - z)); } return d; };
 const LINED = /Ångermanna|Årev|Bergslags|Vällingbyv/;
 
 // ways that meet end to end become one long street, so that the pavement follows round the bends
@@ -59,7 +62,14 @@ export function buildGator(W, scene, B, Batch, { isles, skip, keep: shut, clear:
   for (const P of isles) quad(walkB, P.map(p => [p[0], .03, p[1]]), UP, P.map(p => [(p[0] + p[1]) * .2526, (p[0] - p[1]) * .2526]), [1, 1, 1]); // between the lanes outside the garage
   // a dashed line down the middle of the bigger streets
   const box = (x, z, dx, dz, l, w, c = [.95, .95, .9]) => { const k = Math.hypot(dx, dz), up = hill(x + dx / k * .5, z + dz / k * .5) - hill(x - dx / k * .5, z - dz / k * .5); B('canvas').box(x, .016 + hill(x, z), z, l, .012, w, -Math.atan2(dz, dx), c, 1, 0, Math.atan(up)); }, zebra = CROSS.map(([x, z]) => { let best = [9, null]; for (const q of list) if (q.w > 4) q.P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (i + 1 < q.P.length && d < best[0]) best = [d, q, i]; }); return best[1] && { x, z, q: best[1], i: best[2] }; }).filter(Boolean);
-  for (const q of list) if (LINED.test(q.n) && q.w > 5) { let u = 0; for (let i = 0; i + 1 < q.P.length; i++) { const a = q.P[i], b = q.P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if ((u++) % 3 === 0 && !far(a) && !keep(x, z, 3) && road[at(x, z)] === q.id && !zebra.some(e => Math.hypot(e.x - x, e.z - z) < 4)) box(x, z, b[0] - a[0], b[1] - a[1], Math.min(l, 2.2), .13); } }
+  for (const q of list) if (LINED.test(q.n) && q.w > 5) { let u = 0; for (let i = 0; i + 1 < q.P.length; i++) { const a = q.P[i], b = q.P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if ((u++) % 3 === 0 && !far(a) && !keep(x, z, 3) && road[at(x, z)] === q.id && midAt(x, z) > 5 && !zebra.some(e => Math.hypot(e.x - x, e.z - z) < 4)) box(x, z, b[0] - a[0], b[1] - a[1], Math.min(l, 2.2), .13); } }
   for (const { x, z, q, i } of zebra) { const a = q.P[i], b = q.P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; if (keep(x, z, 3)) continue; for (let s = -q.w / 2 + .5; s < q.w / 2; s += 1) box(x - dz * s, z + dx * s, dx, dz, 3, .5); }
+  { const midB = new Batch(), S = .8, F = []; for (let i = 0; i + 1 < MID.length; i++) { const a = MID[i], b = MID[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.round(l / S); for (let k = 0; k < m; k++) F.push([a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m, (b[0] - a[0]) / l, (b[1] - a[1]) / l]); }
+    const open = F.map(([x, z]) => zebra.some(e => Math.hypot(e.x - x, e.z - z) < 5.2) || list.some(q => q.P.some((p, i) => i + 1 < q.P.length && midAt(...p) < 2.4 && Math.hypot(p[0] - x, p[1] - z) < q.w / 2 + 2)) || keep(x, z, 1)), gap = F.map((_, i) => { let d = 9; for (let k = -4; k <= 4; k++) if (open[i + k] !== false) d = Math.min(d, Math.abs(k)); return d; }), wide = i => Math.min(1.35, .3 + gap[i] * .38), top = .1, C = [1.12, 1.1, 1.06];
+    for (let i = 0; i + 1 < F.length; i++) if (gap[i] && gap[i + 1]) { const e = (k, s, d) => { const [x, z, u, v] = F[k], w = (wide(k) - d) * s; return [x - v * w, z + u * w]; }, uvm = p => [(p[0] * F[i][2] + p[1] * F[i][3]) / 2.56, (p[1] * F[i][2] - p[0] * F[i][3]) / 2.56], put = (B, l, y, c, t) => quad(B, l.map((p, k) => [p[0], y[k], p[1]]), UP, t || l.map(uvm), c), st = [[.02, .02], [.1, .02], [.1, .04], [.02, .04]];
+      put(midB, [e(i, -1, .16), e(i + 1, -1, .16), e(i + 1, 1, .16), e(i, 1, .16)], [top, top, top, top], [1, 1, 1]); for (const s of [-1, 1]) { const a = e(i, s, 0), b = e(i + 1, s, 0), t = F[i], out = [-t[3] * s, 0, t[2] * s]; put(walkB, [a, b, e(i + 1, s, .17), e(i, s, .17)], [top, top, top, top].map(y => y + .012), C, st); line(a, b, 0, top + .012, out, C.map(v => v * .8)); }
+      for (const [k, o] of [[i, i - 1], [i + 1, i + 2]]) if (!gap[o]) line(e(k, -1, 0), e(k, 1, 0), 0, top + .012, [F[k][2] * (o < k ? -1 : 1), 0, F[k][3] * (o < k ? -1 : 1)], C); fill(walk, e(i, -1, 0), e(i + 1, -1, 0), e(i + 1, 1, 0), e(i, 1, 0), 1); }
+    for (let k = 0; k < walk.length; k++) if (walk[k]) road[k] = 0;
+    scene.add(...midB.tiles(new THREE.MeshLambertMaterial({ map: setts(), vertexColors: true }), false)); }
   scene.add(...roadB.tiles(new THREE.MeshLambertMaterial({ map: tar(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false), ...walkB.tiles(new THREE.MeshLambertMaterial({ map: paving(), vertexColors: true }), false)); return n;
 }

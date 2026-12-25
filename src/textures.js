@@ -93,10 +93,10 @@ export function stone(g, r, x, y, w, h, base, a = 0, ink = 2) {
   path(); g.fillStyle = base; g.fill(); g.save(); g.clip(); g.lineCap = 'round'; g.strokeStyle = shade(base, .72); g.lineWidth = w * .15; g.beginPath(); g.moveTo(X, -Y * .7); g.lineTo(X, Y); g.lineTo(-X * .8, Y); g.stroke(); g.strokeStyle = shade(base, 1.24); g.lineWidth = w * .075; g.beginPath(); g.moveTo(-X * .84, Y * .5); g.lineTo(-X * .84, -Y * .82); g.lineTo(X * .5, -Y * .82); g.stroke(); g.restore(); path(); g.strokeStyle = '#322b3c'; g.lineWidth = ink; g.stroke(); g.restore();
 }
 // weeds and moss that have found the joints
-const moss = (p, r, x, y, s) => { for (let i = 0; i < 7; i++) { const a = r() * TAU, l = s * (.4 + r() * .8); p.curve([x, y, x + Math.cos(a) * l * .5, y + Math.sin(a) * l * .5 - 2, x + Math.cos(a) * l, y + Math.sin(a) * l], 1.5 + r(), shade('#6c9348', .65 + r() * .65)); } };
-function wear(g, p, r, x, y, k, base) { // what has happened to this one
+export const moss = (p, r, x, y, s) => { for (let i = 0; i < 7; i++) { const a = r() * TAU, l = s * (.4 + r() * .8); p.curve([x, y, x + Math.cos(a) * l * .5, y + Math.sin(a) * l * .5 - 2, x + Math.cos(a) * l, y + Math.sin(a) * l], 1.5 + r(), shade('#6c9348', .65 + r() * .65)); } };
+export function wear(g, p, r, x, y, k, base) { // what has happened to this one
   const m = r(); if (m < .07) { p.hatch(x - k * .1, y - k * .1, k * .42, k * .42, 6, 1, '#322b3c', .7); } else if (m < .11) { p.line(x - k * .38, y - k * .1 + r() * k * .2, x + k * .38, y - k * .1 + r() * k * .2, 1.7, '#322b3c', 5); } else if (m < .16) for (let i = 0; i < 5; i++) p.dot(x + (r() - .5) * k * .6, y + (r() - .5) * k * .6, 1 + r() * 1.3, shade(base, .62)); else if (m < .185) { g.fillStyle = 'rgba(108,147,72,.5)'; g.beginPath(); g.ellipse(x + k * .15, y + k * .2, k * .24, k * .16, .4, 0, TAU); g.fill(); } }
-const TONES = ['#8b8391', '#938b96', '#817a8b', '#9a919a', '#877f8c', '#8f8590'];
+export const TONES = ['#8b8391', '#938b96', '#817a8b', '#9a919a', '#877f8c', '#8f8590'];
 function cobble() { // 6.4 metres before it repeats
   const r = rng(5), S = 2048, [c, g] = cv(S), p = penOf(g, r, 1.3), n = 32, k = S / n; wash(g, S, S, r, '#433b4d', 20, .2);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = rng(j * 97 + i * 13 + 7), o = q(), base = shade(o < .035 ? '#c2b8aa' : TONES[q() * 6 | 0], .9 + q() * .2), X = (i + .5 - (j % 2) * .5) * k, y = (j + .5) * k, w = k - 6 - q() * 3, tilt = (q() - .5) * .07, seed = q() * 1e6; for (const x of X < k ? [X, X + S] : [X]) { const z = rng(seed);
