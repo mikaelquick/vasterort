@@ -10,6 +10,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), UP = 8, all = new Set(), pole
 const sm = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, c = V(), A = new THREE.Quaternion(), E = new THREE.Euler();
 function make() { const g = new THREE.Group(), cloth = new THREE.Mesh(new THREE.PlaneGeometry(.56, .36, 7, 1).translate(-.28, .51, 0), white); g.add(new THREE.Mesh(pole, wood), cloth); g.cloth = cloth.geometry; g.visible = false; return g; }
 export function yieldNow(q) {
+  if (q.duel || q.dead) return; // no time for that
   if (q.flag) { q.flag.end = Math.max(q.flag.end, q.flag.t + UP); return; } hush(q); q.flag = { t: 0, end: UP, m: make(), r: q.r, w: 0, T: V(0, 0, 0), i: Math.random() * 90 | 0, left: !!q.walker }; if (q.flag.left) q.flag.m.children[1].scale.x = -1; /* those with a gun have it in the right hand and wave with the left */ (q.flag.left ? q.r.handL : q.r.hand).add(q.flag.m); all.add(q); sfx('swing', 6);
 }
 // a shot from o along d that gets as far as best: who is in the way, or so near that they feel the wind of it. Gives how far it goes

@@ -6,6 +6,7 @@ import { collide, isFree, groundY } from './world.js';
 import { inCar } from './lures.js';
 import { folk } from './people.js';
 import { gabbing } from './gab.js';
+import { duel, duelStep, updDuel, endDuel, fresh } from './duell.js';
 import { G, P, scene, inter, enemies, ui, manner } from './game.js';
 const R = Math.random, D = q => ['DU', q], col = (coat, pants, skin, hair, o = {}) => ({ coat, pants, shirt: coat, belt: '#1c1a18', metal: '#8a8a80', skin, hair, boots: '#1c1814', ...o });
 export const WHO = [
@@ -14,7 +15,14 @@ export const WHO = [
   { name: 'VÄKTAREN', gun: 'revolver', skin: { col: col('#23262e', '#23262e', '#8a5a3c', '#17100c', { stripe: '#e4f030', hat: '#17181c', badge: '#e8e8e0' }), reflex: 1, badge: 1, lang: 1, hat: 'keps', face: 1, thin: .94 }, say: [['Legitimation.', D('Jag räddar staden.'), 'Så ser du inte ut på bilden.'], ['Ingen springer här.', D('De döda springer.'), 'De har tillstånd.'], ['Jag får tolv spänn i timmen.', D('För det här?'), 'Före skatt.']] },
   { name: 'BUDET', gun: 'revolver', skin: { col: col('#18a8a0', '#23252c', '#c98a68', '#2a1a10', { stripe: '#f0f0ea', hat: '#e8e8e0', lace: '#18a8a0', boots: '#f0f0ea' }), track: 1, hat: 'hjälm', face: 1, thin: .9 }, say: [['En pizza till Baronen.', D('Är den varm?'), 'Den var det i tisdags.'], ['Dörrkoden, tack.', D('Jag bor inte här.'), 'Det syns på skorna.'], ['Dricks?', D('Nej.'), 'Då såg jag inga zombies bakom dig.']] }
 ];
-export const walkLines = WHO.flatMap(w => w.say.flat().map(l => Array.isArray(l) ? l[1] : l));
+// what they say the first time after you have helped them out, and who comes when one of them is dead: after a long while, and never while you look
+const THANKS = [['Jag hade läget under kontroll.', D('Du sprang.'), 'Taktiskt.'], ['Den där var min.', D('Den höll på att äta dig.'), 'Vi umgicks.'], ['Ska du ha dricks?', D('Gärna.'), 'Ät inte gul snö.'], ['Det där skriver vi inte upp.', D('Att jag räddade dig?'), 'Att jag skrek.']];
+const HEIR = [
+  { name: 'JÄGARENS BROR', skin: { col: col('#4a5a3a', '#4a3a2c', '#dcb298', '#5a4030', { hat: '#c8d020' }), hat: 'skärm', beard: 1, face: 1 }, say: [['Har du sett min bror?', D('Ja.'), 'Säg inget mer.'], ['Han sköt sämre än jag.', D('Säkert?'), 'Han är ju död.']] },
+  { name: 'FARMODERN', skin: { col: col('#8a4a5c', '#3a3f4a', '#e6c4ac', '#b8b4b0', { scarf: '#4a8a6a' }), bun: 1, kjol: 1, glas: 1, scarf: 1, scale: .95, face: 1 }, say: [['Mormor sköt alltid snett.', D('Beklagar.'), 'Jag fick geväret.'], ['Nu är det jag som köper garn.', D('Samma garn?'), 'Hennes var fult.']] },
+  { name: 'VIKARIEN', skin: { col: col('#2c3a30', '#23262e', '#e0b89a', '#c89a4a', { stripe: '#e4f030', hat: '#17181c', badge: '#e8e8e0' }), reflex: 1, badge: 1, hat: 'keps', face: 1 }, say: [['Jag hoppar in i dag.', D('Var är den ordinarie?'), 'Sjuk. Väldigt.'], ['Elva spänn i timmen.', D('Den förra fick tolv.'), 'Den förra fick mer än så.']] },
+  { name: 'NYA BUDET', skin: { col: col('#d8547a', '#23252c', '#f0c8a8', '#1a1210', { stripe: '#f0f0ea', hat: '#e8e8e0', lace: '#d8547a', boots: '#f0f0ea' }), track: 1, hat: 'hjälm', face: 1, thin: .92 }, say: [['Den förra blev sen.', D('Hur sen?'), 'Kommer inte.'], ['Jag tog över rutten.', D('Går det bra?'), 'Den slutar i en mage.']] } ];
+export const walkLines = [...WHO, ...HEIR, { say: THANKS }].flatMap(w => w.say.flat().map(l => Array.isArray(l) ? l[1] : l));
 export const walkers = [];
 // ---- the ways between the shops: a grid of one metre that is only looked at where somebody needs it
 const X0 = -110, Z0 = -130, W = 330, H = 380, cell = new Uint8Array(W * H), ways = new Map(), at = (x, z) => { const i = Math.round(x - X0), j = Math.round(z - Z0); return i < 1 || j < 1 || i >= W - 1 || j >= H - 1 ? -1 : j * W + i; }, px = k => k % W + X0, pz = k => (k / W | 0) + Z0;
@@ -67,7 +75,14 @@ function gossip(w, t) {
   const f = w.pal, ok = w.r && Math.hypot(P.p.x - w.x, P.p.z - w.z) < 13 && !P.hid && f?.r && f.at === 'in' && !f.path && !f.fear && !f.flag && !w.flag && G.mode === 'play' && !(gabbing() && !w.g); if (!ok) return hushW(w); if (w.g && G.t < w.g.t + w.g.len + .5) return; if (w.g) { hushW(w); w.talk = w.turn % 4 ? .1 : 7 + R() * 9; return; } if ((w.talk -= t) > 0 || f.gab) return;
   const mine = w.turn++ % 2 === 0; w.g = w.gab = f.gab = { who: mine ? w : f, to: mine ? f : w, i: R() * 90 | 0, t: G.t, len: 1.4 + R() * 2 };
 }
-const make = w => { const r = w.r = figure('walk:' + w.i, () => { const h = human(w.skin), g = weapon[w.gun](); g.rotation.x = .6; h.hand.add(g); h.gun = g; return h; }); r.mesh.material.emissive.setRGB(.06, .055, .05); r.root.rotation.y = w.a; r.ph = w.i * 2.1; scene.add(r.root); return r; };
+const body = (key, w) => figure(key, () => { const h = human(w.skin), g = weapon[w.gun](); g.rotation.x = .6; h.hand.add(g); h.gun = g; return h; });
+const make = w => { const r = w.r = body('walk:' + w.i + (w.heir ? 'b' : ''), w); r.gun.rotation.x = .6; r.mesh.material.emissive.setRGB(.06, .055, .05); r.root.rotation.y = w.a; r.ph = w.i * 2.1; scene.add(r.root); return r; };
+// one step along the way; true when he is in through the door
+function stride(w, v, dt) { const [x, z] = w.path[w.k], l = Math.hypot(x - w.x, z - w.z), s = Math.min(l, v * dt); if (l > .01) { w.a = Math.atan2(x - w.x, z - w.z); w.x += (x - w.x) / l * s; w.z += (z - w.z) / l * s; } if (l - s < .05 && ++w.k >= w.path.length) { enter(w, w.plan, w.next); return true; } return false; }
+// the dead stand in his way: back to the shop he came from, if nobody else has gone in there
+function goBack(w) { const q = w.last; if (w.turned || !q || q.broken || w.k < 2 || walkers.some(o => o !== w && (o.R === q || o.to === q))) return; const v = visit(q); if (!v) return; w.path = [...w.path.slice(0, w.k).reverse(), roomWorld(q, ...v.spot)]; w.k = 0; w.last = w.plan; w.plan = w.to = q; w.next = v; w.turned = 1; }
+// somebody new, in a shop far from you
+function heir(w) { const l = ROOMS.filter(q => stands(q) && !taken(q) && Math.hypot(q.x - P.p.x, q.z - P.p.z) > 62), q = l[R() * l.length | 0], v = q && visit(q); if (!v) return void (w.back += 10); Object.assign(w, HEIR[w.i], { heir: 1, dead: 0, said: -1, saved: 0, last: null, turned: 0 }); fresh(w); enter(w, q, v); }
 const drop = w => { hushW(w); if (G.with === w) G.with = null; scene.remove(w.r.root); retire(w.r); w.r = null; };
 // out in the street: does a crowd stand where he is going, or come towards him? Then round it, or back where he came from, or to another door
 const street = w => w.k > 1 && w.k < w.path.length - 3;
@@ -77,31 +92,34 @@ function beware(w, t) {
   const a = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]].map(([i, j]) => at(w.x + i, w.z + j)).find(open), l = [w.plan, w.last, ...ROOMS.filter(q => stands(q) && !taken(q) && close(q, w.plan))], q = l[(w.no || 0) % l.length]; if (a === undefined || (q !== w.plan && walkers.some(o => o !== w && (o.R === q || o.to === q)))) { w.no = (w.no || 0) + 1; return; } const g = outside(q); if (g < 0) return; w.re = q; ask(w, a, g, w.name);
 }
 export function buildWalkers() {
-  count(); for (const [i, q] of WHO.entries()) { const w = { ...q, i, walker: 1, y: 0 }, l = ROOMS.filter(s => stands(s) && !taken(s) && !mobbed(s)).sort(() => R() - .5); for (const s of l) { const v = visit(s); if (v) { enter(w, s, v); w.stay *= R(); break; } } if (!w.R) continue; walkers.push(w);
-    w.use = { x: w.x, z: w.z, r: 2, folk: w, label: 'Prata', if: () => !!w.r && !w.fear && !w.flag, fn: () => { hushW(w); G.with = w; ui.talk(w.name, w.say[(w.said = (w.said ?? -1) + 1) % w.say.length]); } }; inter.push(w.use); }
+  count(); for (const [i, q] of WHO.entries()) { const w = { ...q, i, walker: 1, y: 0 }, l = ROOMS.filter(s => stands(s) && !taken(s) && !mobbed(s)).sort(() => R() - .5); for (const s of l) { const v = visit(s); if (v) { enter(w, s, v); w.stay *= R(); break; } } if (!w.R) continue; walkers.push(w); fresh(w);
+    w.use = { x: w.x, z: w.z, r: 2, folk: w, label: 'Prata', if: () => !!w.r && !w.fear && !w.flag && !w.duel && !w.dead, fn: () => { hushW(w); G.with = w; if (w.saved) { w.saved = 0; return ui.talk(w.name, THANKS[w.i]); } ui.talk(w.name, w.say[(w.said = (w.said ?? -1) + 1) % w.say.length]); } }; inter.push(w.use); }
   G.walkers = walkers; G.walkWays = ways; G.crowd = (x, z, r) => { count(); return crowd(x, z, r); };
 }
-export const warmWalkers = () => { for (const w of walkers) if (!w.r) { make(w); w.r.root.position.set(w.x, w.y, w.z); } };
+export const warmWalkers = () => { HEIR.forEach((h, i) => retire(body('walk:' + i + 'b', { ...WHO[i], ...h }))); for (const w of walkers) if (!w.r) { make(w); w.r.root.position.set(w.x, w.y, w.z); } };
 export const dropWalkers = () => { for (const w of walkers) if (w.r) drop(w); };
 let n = 0;
 export function updWalkers(dt, eye) {
-  n++; if (G.hunt || G.getBoss?.()) return dropWalkers(); look(); const live = G.mode === 'play' || G.mode === 'title';
+  n++; if (G.hunt || G.getBoss?.()) { endDuel(); return dropWalkers(); } look(); const live = G.mode === 'play' || G.mode === 'title'; updDuel(dt, walkers.filter(w => w.at === 'out' && street(w)));
   for (const w of walkers) {
     const dx = P.p.x - w.x, dz = P.p.z - w.z, near = Math.hypot(dx, dz), level = Math.abs(P.p.y - w.y) < 1.5 && !P.hid; let speed = 0;
     if (w.g && !live) hushW(w);
     // the feet: along the line, slower and crouching past the dead, and he waits a moment if you stand in the way
-    if (live && !w.flag) {
+    if (w.dead) { if (G.mode === 'play' && (w.dead += dt) > w.back) heir(w); }
+    else if (w.duel) { if (G.mode === 'play') { if (job?.w === w) job = null; speed = duelStep(w, dt, stride, goBack); } }
+    else if (live && !w.flag) {
       if (w.at === 'in') { if (!w.R.broken) { gossip(w, dt); if ((w.stay -= dt) < 0) { if (!w.plan) choose(w); if (w.plan) leave(w); else w.stay = 8; } } }
       else { beware(w, dt); const [x, z] = w.path[w.k], l = Math.hypot(x - w.x, z - w.z), ahead = near < 1.15 && level && (dx * (x - w.x) + dz * (z - w.z)) > 0; w.halt = ahead ? (w.halt || 0) + dt : 0; if ((!ahead || w.halt > 2.5) && !w.stop) { speed = w.fear ? .95 : 1.45; const s = Math.min(l, speed * dt); if (l > .01) { w.a = Math.atan2(x - w.x, z - w.z); w.x += (x - w.x) / l * s; w.z += (z - w.z) / l * s; } if (l - s < .05 && ++w.k >= w.path.length) enter(w, w.plan, w.next); }
         if (w.path && !w.stop) for (const q of [w.last, w.plan]) if (Math.hypot(w.x - q.x, w.z - q.z) < 1.5) q.pass = .5; }
     }
     // the body, only when you are near enough to see it
-    const ex = eye.x - w.x, ez = eye.z - w.z, d = Math.hypot(ex, ez), q = w.at === 'in' ? w.R : null, seen = d < (q ? 38 : 58) && eye.y > -2 && (!q || (eye.x - q.x) * q.nx + (eye.z - q.z) * q.nz > -6.5); if (!w.r) { if (!seen) continue; make(w); } else if (d > 66) { drop(w); continue; }
+    const ex = eye.x - w.x, ez = eye.z - w.z, d = Math.hypot(ex, ez), q = w.at === 'in' ? w.R : null, seen = d < (q ? 38 : 58) && eye.y > -2 && (!q || (eye.x - q.x) * q.nx + (eye.z - q.z) * q.nz > -6.5); if (w.dead > 63) { if (w.r) drop(w); continue; } if (!w.r) { if (!seen) continue; make(w); } else if (d > 66) { drop(w); continue; }
     w.r.root.visible = seen; w.acc = (w.acc || 0) + dt; w.use.x = w.x; w.use.z = w.z; if (!seen) continue;
+    if (w.dead) { const t = Math.min(.12, w.acc); w.acc = 0; w.r.root.rotation.y = w.a; w.r.root.position.set(w.x, w.y - Math.max(0, w.dead - 60) * .4, w.z); animate(w.r, { speed: 0, dt: t, dead: Math.min(1, w.dead * 2.4) }); continue; }
     if (near < .7 && near > .01 && level) { P.p.x += dx / near * (.7 - near); P.p.z += dz / near * (.7 - near); }
-    if ((w.look = (w.look || 0) - dt) < 0) { w.look = .4; w.fear = !!(q ? q.broken : enemies.some(e => e.st !== 'dead' && Math.abs(e.p.y - w.y) < 2 && Math.hypot(e.p.x - w.x, e.p.z - w.z) < 9)); w.r.mesh.castShadow = !q && d < 30; if (!q) w.y = groundY(w.x, w.z); }
-    const talk = G.say && G.with === w, role = w.gab ? w.gab.who === w ? 'say' : null : talk ? G.say.who !== 'DU' ? 'say' : 'gurn' : null; if (!role && !w.gab && (n + w.i) % (d < 14 ? 1 : d < 30 ? 2 : 4)) { w.r.root.position.set(w.x, w.y, w.z); continue; } const t = Math.min(.12, w.acc); w.acc = 0;
+    if ((w.look = (w.look || 0) - dt) < 0) { w.look = .4; w.fear = !w.duel && !!(q ? q.broken : enemies.some(e => e.st !== 'dead' && Math.abs(e.p.y - w.y) < 2 && Math.hypot(e.p.x - w.x, e.p.z - w.z) < 9)); w.r.mesh.castShadow = !q && d < 30; if (!q) w.y = groundY(w.x, w.z); }
+    const talk = G.say && G.with === w, role = w.gab ? w.gab.who === w ? 'say' : null : talk ? G.say.who !== 'DU' ? 'say' : 'gurn' : null; if (!role && !w.gab && !w.duel && (n + w.i) % (d < 14 ? 1 : d < 30 ? 2 : 4)) { w.r.root.position.set(w.x, w.y, w.z); continue; } const t = Math.min(.12, w.acc); w.acc = 0;
     let a = w.a; if (w.gab) { const g = w.gab.who === w ? w.gab.to : w.gab.who; a = Math.atan2(g.x - w.x, g.z - w.z); } else if (talk) a = Math.atan2(G.cam.position.x - w.x, G.cam.position.z - w.z); else if (w.halt > .3 || (q && near < 2.6)) a = Math.atan2(dx, dz);
-    let k = (a - w.r.root.rotation.y) % 6.2832; if (k > Math.PI) k -= 6.2832; if (k < -Math.PI) k += 6.2832; w.r.root.rotation.y += k * Math.min(1, t * 7); w.r.root.position.set(w.x, w.y, w.z); animate(w.r, { speed, dt: t, crouch: w.fear && !role, ...manner(w, t, role) });
+    let k = (a - w.r.root.rotation.y) % 6.2832; if (k > Math.PI) k -= 6.2832; if (k < -Math.PI) k += 6.2832; w.r.root.rotation.y += k * Math.min(1, t * 7); w.r.root.position.set(w.x, w.y, w.z); const aim = !!w.duel && !w.run && !(w.rel > 0); w.r.gun.rotation.x = aim ? 1.5 : .6; animate(w.r, { speed, dt: t, crouch: w.fear && !role, aim, two: aim && w.gun !== 'revolver', hurt: w.duel && w.shook > 0 ? .6 : 0, ...manner(w, t, role) });
   }
 }

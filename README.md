@@ -67,6 +67,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/backen.js` | Ångermannagatan förbi 170 och 172: backen, husen och murarna runt den och avspärrningen längst ner |
 | `src/call.js` | Samtalet från tjejerna efter tredje bossen: signalen, svaret och den delade bilden |
 | `src/walkers.js` | De fyra beväpnade som går mellan butikerna: vägarna, besöken, småpratet och replikerna |
+| `src/duell.js` | När någon av de beväpnade skjuter: jakten, flykten, döden och ersättaren (testas av `/check50.js`) |
 | `src/baronen.js` | Restaurang Baron vid Kirunaplan efter foton: fasaden, uteserveringen, puben och den arga gubben, som gestikulerar tyst och skriker när man pratar med honom |
 | `src/logos.js` | Butiksskyltar ritade efter de riktiga, med positioner från OpenStreetMap (fanprojekt utan koppling till butikerna; varumärkena tillhör sina ägare) |
 | `tools/extract-map.mjs` | Gör `data/map.json` av OpenStreetMap-data (`data/osm-raw.json`, ingår inte i repot) |
