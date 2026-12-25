@@ -4,6 +4,7 @@ import { WOMEN } from './women.js';
 import { addFace, moveFace } from './faces.js';
 import { sketch } from './textures.js';
 import { deadHead, deerSnout, liveHead } from './drawn.js';
+import { ANGRY } from './baronen.js';
 
 const c = h => new THREE.Color(h).toArray();
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, map: sketch() });
@@ -85,6 +86,8 @@ export function human(o) {
     if (o.hat === 'cap') { b.cyl(0, .33, 0, .22, .16, .12, 8, C.hat); b.box(0, .28, .17, .24, .03, .14, 0, [.02, .02, .02], 1, .25); b.box(0, .34, .19, .08, .07, .03, 0, C.metal); }
     if (o.blind) { b.box(0, .17, .01, .265, .1, .3, 0, C.hat); b.box(.13, .1, -.12, .04, .26, .05, 0, C.hat, 1, 0, .3); }
     if (o.mane) { b.box(0, .2, -.09, .29, .24, .16, 0, C.hair); for (const s of [-1, 1]) b.box(s * .13, -.05, .02, .06, .5, .2, 0, C.hair); b.box(0, -.12, -.13, .28, .6, .06, 0, C.hair); b.box(0, .02, .15, .11, .13, .03, 0, [.12, .01, .01]); }
+    if (o.hat === 'luva') { b.cyl(0, .27, -.03, .19, .195, .085, 12, C.hat); b.cyl(0, .36, -.035, .12, .185, .12, 12, C.hat); b.cyl(.01, .435, -.05, .04, .12, .05, 10, C.hat); }
+    if (o.arg) { const ink = C.skin.map(v => v * .42); for (const s of [-1, 1]) { b.box(s * .056, .196, .134, .078, .026, .022, 0, C.hair.map(v => v * .62), 1, 0, s * .46); b.box(s * .012, .2, .1275, .005, .038, .006, 0, ink, 1, 0, s * .12); b.box(s * .034, .077, .148, .07, .024, .024, 0, C.hair, 1, 0, -s * .16); b.box(s * .078, .054, .14, .022, .06, .02, 0, C.hair, 1, 0, s * .2); b.box(s * .148, .03, -.03, .05, .44, .15, 0, C.hair, 1, 0, s * .1); b.box(s * .13, -.12, .04, .05, .2, .06, 0, C.hair, 1, -.12, s * .16); b.box(s * .082, .118, .127, .034, .005, .006, 0, ink, 1, 0, s * .3); b.box(s * .11, .21, .02, .012, .012, .16, 0, ink.map(v => v * 1.6), 1, .2); } b.box(0, .222, .1275, .1, .005, .006, 0, ink); } // brows like two axes, a moustache and a vein at each temple
     if (o.hat === 'beanie') b.cyl(0, .3, 0, .08, .15, .16, 7, C.hat);
     if (o.antlers) { deerSnout(b, C); for (const s of [-1, 1]) { b.cyl(s * .3, .5, -.05, .02, .045, .75, 5, C.horn, 0, 0, -s * .75); for (let i = 0; i < 3; i++) b.cyl(s * (.22 + i * .18), .56 + i * .16, -.02, .01, .028, .36, 4, C.horn, .3, 0, s * .25); } }
   }, o.eyes ? [[-.06, .158, .137, .036, o.eyes, 3], [.06, .158, .137, .036, o.eyes, 3]] : null);
@@ -147,6 +150,7 @@ export const DEAD = ['coop', 'coop2', 'hemkop', 'sl', 'apotek', 'apotek2', 'tant
 export const SKINS = {
   ...Object.fromEntries(Object.entries(WOMEN).map(([k, w]) => [k, { ...w, face: 1 }])),
   ...Object.fromEntries(Object.entries(WEAR).map(([k, w]) => [k, { ...w, face: 1 }])),
+  get arg() { return ANGRY; },
   hero: { col: { coat: '#2450d8', pants: '#2450d8', shirt: '#f0f0ec', belt: '#16328c', metal: '#e0b040', skin: '#b08a70', hair: '#1c1512', hat: '#f0f0ec', stripe: '#ffffff', boots: '#f4f4f0', lace: '#14161c', lips: '#a8524a' }, hat: 'bucket', track: 1, chain: 1, face: 1, rund: 1 },
   gast: [
     { col: { coat: '#1f5a40', pants: '#1f5a40', shirt: '#9a9c92', belt: '#123626', metal: '#777', skin: '#a39c7c', hair: '#222', hat: '#1a1c20', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, eyes: '#ffb030', thin: .88, hat: 'keps' },
