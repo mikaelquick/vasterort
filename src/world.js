@@ -30,16 +30,16 @@ export function addCircle(x, z, r, h = 2, lo = false) { // lo: stands on the pla
   for (let i = cellOf(x - r); i <= cellOf(x + r); i++) for (let j = cellOf(z - r); j <= cellOf(z + r); j++) { const k = key(i, j); (circGrid.get(k) || circGrid.set(k, []).get(k)).push(c); }
   return c;
 }
-export function collide(p, r, wallsOnly, doors = 0) { // doors: 0 opens all, 1 is stopped by the doors of small rooms, 2 by sliding doors too
+export function collide(p, r, wallsOnly, doors = 0, air = 0) { // air: how high over the ground, so that low things pass underneath; doors: 0 opens all, 1 is stopped by the doors of small rooms, 2 by sliding doors too
   let hit = false;
   for (let it = 0; it < 2; it++) for (let i = cellOf(p.x - r); i <= cellOf(p.x + r); i++) for (let j = cellOf(p.z - r); j <= cellOf(p.z + r); j++) {
     for (const s of segGrid.get(key(i, j)) || []) {
-      if (!s.on || (s.door && !(s.port ? doors : doors > 1)) || p.y + 1.2 < s.y0 || p.y + .3 > s.y1) continue;
+      if (!s.on || (s.door && !(s.port ? doors : doors > 1)) || p.y + air + 1.2 < s.y0 || p.y + air + .3 > s.y1) continue;
       const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((p.x - s.ax) * dx + (p.z - s.az) * dz) / (dx * dx + dz * dz)));
       const ex = p.x - s.ax - dx * t, ez = p.z - s.az - dz * t, d = Math.hypot(ex, ez);
       if (d < r && d > 1e-5) { p.x += ex / d * (r - d); p.z += ez / d * (r - d); hit = true; }
     }
-    if (!wallsOnly) for (const c of circGrid.get(key(i, j)) || []) { if (c.lo !== p.y < -2) continue; const ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez), R = r + c.r; if (d < R && d > 1e-5) { p.x += ex / d * (R - d); p.z += ez / d * (R - d); hit = true; } }
+    if (!wallsOnly) for (const c of circGrid.get(key(i, j)) || []) { if (c.lo !== p.y < -2 || (air && air + .3 >= c.h)) continue; const ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez), R = r + c.r; if (d < R && d > 1e-5) { p.x += ex / d * (R - d); p.z += ez / d * (R - d); hit = true; } }
   }
   return hit;
 }

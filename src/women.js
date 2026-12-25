@@ -11,7 +11,7 @@ export const WOMEN = {
 const ME = 'DU';
 export const HOSTS = [
   { who: 'GUNILLA', name: 'Gunilla', skin: 'gunilla' },
-  { who: 'MARISOL', name: 'Marisol', skin: 'marisol', label: 'Prata med Marisol', hi: ['Marisol. Ful jacka du har.', [ME, 'Hej på dig med.']], tips: ['Löparen tappar saker. Om du hinner ikapp, sengångare.', 'Håll in k:Tab och byt vapen. Svårare är det inte.', 'Spring och tryck k:C så glider du. På rumpan, som vanligt.', 'Tryck k:Space precis när de slår. Inte sen, som du brukar.'] },
-  { who: 'BRITT-MARIE', name: 'Britt-Marie', skin: 'brittmarie', label: 'Prata med Britt-Marie', hi: ['Britt-Marie. Torka av fötterna.', [ME, 'Vi är utomhus.']], tips: ['Rusar jätten, rulla undan. Stå inte där och gapa.', 'Är de många? Göm dig i en port, fegis.', 'k:F för piller. Du ser hemsk ut.'] },
+  { who: 'MARISOL', name: 'Marisol', skin: 'marisol', label: 'Prata med Marisol', hi: ['Marisol. Ful jacka du har.', [ME, 'Hej på dig med.']], tips: ['Hoppa med k:F. Över bilar också, om du orkar.', 'Håll in k:F längs en vägg så springer du på den. Skryt inte.', 'Löparen tappar saker. Om du hinner ikapp, sengångare.', 'Håll in k:Tab och byt vapen. Svårare är det inte.', 'Spring och tryck k:C så glider du. På rumpan, som vanligt.', 'Tryck k:Space precis när de slår. Inte sen, som du brukar.'] },
+  { who: 'BRITT-MARIE', name: 'Britt-Marie', skin: 'brittmarie', label: 'Prata med Britt-Marie', hi: ['Britt-Marie. Torka av fötterna.', [ME, 'Vi är utomhus.']], tips: ['Rusar jätten, rulla undan. Stå inte där och gapa.', 'Är de många? Göm dig i en port, fegis.', 'k:1 för piller. Du ser hemsk ut.'] },
   { who: 'EBELE', name: 'Ebele', skin: 'ebele', label: 'Prata med Ebele', hi: ['Ebele. Fatta dig kort.', [ME, 'Jag har inte sagt något.']], tips: ['Ta fram slagträet så laddas pistolen. Till och med du klarar det.', 'Måsarna snor dina piller. Skjut dem.', 'Smyg bakom dem och tryck k:E. Tyst, för en gångs skull.'] }
 ];

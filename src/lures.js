@@ -38,6 +38,8 @@ export function updLures(dt) {
     if (l.kind === 'car') { l.n = .42; l.car.glow.visible = !l.car.glow.visible; if (l.car.glow.visible) sfx('horn', d * .5); attract(l.p, 42); }
   }
 }
+// a car is hollow to the collision: only its sides stop anybody, so ask here before you put somebody down
+export const inCar = (x, z, m = .43) => cars.some(c => { const X = x - c.x, Z = z - c.z, s = Math.sin(c.a), k = Math.cos(c.a); return Math.abs(X * k - Z * s) < .9 + m && Math.abs(X * s + Z * k) < 2.3 + m; });
 export function alarm(x, z) { const c = cars.find(c => Math.hypot(c.x - x, c.z - z) < 2.7); if (!c || lures.some(l => l.car === c)) return false; lures.push({ kind: 'car', car: c, p: V(c.x, .8, c.z), t: 13, n: 0 }); return true; }
 
 // boxy cars from the early nineties
@@ -47,7 +49,7 @@ export function buildCars() {
     [x, z] = place(x, z, 2.5); const c = cols[i % 7], q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)], bx = (dx, y, dz, w, h, d, k) => { const [X, Z] = q(dx, dz); B.box(X, y, Z, w, h, d, a, k); }, dk = [.06, .07, .09];
     bx(0, .62, 0, 1.72, .5, 4.5, c); bx(0, 1.12, -.25, 1.5, .52, 2.5, dk); bx(0, 1.4, -.25, 1.46, .07, 2.3, c); for (const s of [-1, 1]) { for (const t of [-1.48, .98, -.2]) bx(s * .73, 1.12, t, .07, .54, .09, c); bx(s * .6, .7, 2.26, .32, .18, .04, [.95, .92, .8]); bx(s * .62, .7, -2.26, .3, .2, .04, [.7, .08, .06]); for (const t of [-1.4, 1.4]) { const [X, Z] = q(s * .8, t); B.geom(new THREE.CylinderGeometry(.32, .32, .2, 12).rotateZ(Math.PI / 2).rotateY(a).translate(X, .32, Z), null, dk); } } bx(0, .45, 2.27, 1.74, .14, .1, dk); bx(0, .45, -2.27, 1.74, .14, .1, dk); bx(0, .66, 2.26, .7, .16, .03, [.3, .3, .32]);
     const C = [[-.9, -2.3], [.9, -2.3], [.9, 2.3], [-.9, 2.3]].map(p => q(...p)); C.forEach((p, j) => addSeg(...p, ...C[(j + 1) % 4], -.3, 1.35, false));
-    const g = new THREE.Group(); for (const s of [-1, 1]) for (const t of [-2.29, 2.29]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.3, .16, .06), glow), [X, Z] = q(s * .62, t); m.position.set(X, .72, Z); m.rotation.y = a; g.add(m); } g.visible = false; scene.add(g); cars.push({ x, z, glow: g });
+    const g = new THREE.Group(); for (const s of [-1, 1]) for (const t of [-2.29, 2.29]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.3, .16, .06), glow), [X, Z] = q(s * .62, t); m.position.set(X, .72, Z); m.rotation.y = a; g.add(m); } g.visible = false; scene.add(g); cars.push({ x, z, a, glow: g });
   });
   scene.add(B.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, map: sketch() })));
 }
