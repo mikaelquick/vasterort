@@ -239,7 +239,7 @@ function updJump(dt, m) {
   const j = P.jump; j.t += dt;
   if (j.k === 'vault') { const q = Math.min(1, j.t / j.T), x = Math.sin(j.a), z = Math.cos(j.a); P.hop = lerp(j.h, 0, q) + Math.sin(q * Math.PI) * .95; if (q > .35 && !j.hand) { j.hand = 1; sfx('step'); } if (q < 1) { P.v.x = (j.x - j.x0) / j.T; P.v.z = (j.z - j.z0) / j.T; } else { P.p.x = j.x; P.p.z = j.z; P.v.x = x * j.v; P.v.z = z * j.v; land(); } return; }
   const v = Math.hypot(P.v.x, P.v.z), on = m.lengthSq() > .1; if (!j.smash && v > 3 && on && vault(Math.atan2(P.v.x, P.v.z), .5)) return;
-  j.no -= dt; j.wall = 0; if (G.keys.KeyF && !j.smash && j.no <= 0 && j.t > .1 && j.wt < .95 && v > 4.5 && P.st > 0) { // feet on the wall
+  j.no -= dt; j.wall = 0; if ((G.keys.KeyF || G.keys.Mouse4) && !j.smash && j.no <= 0 && j.t > .1 && j.wt < .95 && v > 4.5 && P.st > 0) { // feet on the wall
     const w = wallAt(.8); if (w !== null) { const nx = Math.sin(w), nz = Math.cos(w), d = P.v.x * nx + P.v.z * nz, x = P.v.x - nx * d, z = P.v.z - nz * d, l = Math.hypot(x, z); if (l > v * .5) { j.wall = angd(Math.atan2(x, z), w) > 0 ? 1 : -1; j.wt += dt; P.st -= dt * 14; P.v.x = x / l * 8.8 + nx * .6; P.v.z = z / l * 8.8 + nz * .6; j.max = 8.8; j.vy = lerp(j.vy, .5 - j.wt, 1 - Math.exp(-dt * 12)); if ((j.sf = (j.sf || 0) + dt) > .19) { j.sf = 0; sfx('step'); burst($V(P.p.x + nx * .4, P.p.y + P.hop + .15, P.p.z + nz * .4), 3, DUST, 1.2, .07, .8, .4, 4); } } } }
   if (!j.wall) { const c = 1 - Math.exp(-dt * (on ? 3.5 : 1)), s = on ? Math.max(j.max, 3) : 0; P.v.x = lerp(P.v.x, m.x * s, c); P.v.z = lerp(P.v.z, m.z * s, c); j.vy -= (j.smash ? 42 : 15) * dt; }
   P.hop = Math.min(isLow() ? .7 : 2.6, P.hop + j.vy * dt); if (P.hop <= 0) land();
