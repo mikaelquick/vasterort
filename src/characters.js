@@ -3,7 +3,7 @@ import { Batch } from './world.js';
 import { WOMEN } from './women.js';
 import { addFace, moveFace } from './faces.js';
 import { sketch } from './textures.js';
-import { deadHead, deerSnout, liveHead } from './drawn.js';
+import { deadHead, deerSnout, liveHead, mooseHorns } from './drawn.js';
 import { ANGRY } from './baronen.js';
 
 const c = h => new THREE.Color(h).toArray();
@@ -89,6 +89,7 @@ export function human(o) {
     if (o.hat === 'luva') { b.cyl(0, .27, -.03, .19, .195, .085, 12, C.hat); b.cyl(0, .36, -.035, .12, .185, .12, 12, C.hat); b.cyl(.01, .435, -.05, .04, .12, .05, 10, C.hat); }
     if (o.arg) { const ink = C.skin.map(v => v * .42); for (const s of [-1, 1]) { b.box(s * .056, .196, .134, .078, .026, .022, 0, C.hair.map(v => v * .62), 1, 0, s * .46); b.box(s * .012, .2, .1275, .005, .038, .006, 0, ink, 1, 0, s * .12); b.box(s * .034, .077, .148, .07, .024, .024, 0, C.hair, 1, 0, -s * .16); b.box(s * .078, .054, .14, .022, .06, .02, 0, C.hair, 1, 0, s * .2); b.box(s * .148, .03, -.03, .05, .44, .15, 0, C.hair, 1, 0, s * .1); b.box(s * .13, -.12, .04, .05, .2, .06, 0, C.hair, 1, -.12, s * .16); b.box(s * .082, .118, .127, .034, .005, .006, 0, ink, 1, 0, s * .3); b.box(s * .11, .21, .02, .012, .012, .16, 0, ink.map(v => v * 1.6), 1, .2); } b.box(0, .222, .1275, .1, .005, .006, 0, ink); } // brows like two axes, a moustache and a vein at each temple
     if (o.hat === 'beanie') b.cyl(0, .3, 0, .08, .15, .16, 7, C.hat);
+    if (o.moose) mooseHorns(b, C);
     if (o.antlers) { deerSnout(b, C); for (const s of [-1, 1]) { b.cyl(s * .3, .5, -.05, .02, .045, .75, 5, C.horn, 0, 0, -s * .75); for (let i = 0; i < 3; i++) b.cyl(s * (.22 + i * .18), .56 + i * .16, -.02, .01, .028, .36, 4, C.horn, .3, 0, s * .25); } }
   }, o.eyes ? [[-.06, .158, .137, .036, o.eyes, 3], [.06, .158, .137, .036, o.eyes, 3]] : null);
   // three stripes down the outside of sleeves and trouser legs
@@ -158,7 +159,7 @@ export const SKINS = {
     { col: { coat: '#23252c', pants: '#23252c', shirt: '#8a8a86', belt: '#17181c', metal: '#777', skin: '#98a07c', hair: '#222', hat: '#3c4a78', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, eyes: '#ffb030', thin: .9, hat: 'bucket' },
     ...DEAD.map((k, i) => dead(WEAR[k], ['#a39c7c', '#98a07c', '#b0a888'][i % 3]))],
   skytt: { col: { coat: '#c4202a', pants: '#17181c', shirt: '#d8d8d0', belt: '#17181c', metal: '#d0a840', skin: '#c0b490', hair: '#222', hat: '#c4202a', stripe: '#f0f0ec', boots: '#e0e0d8', lace: '#c4202a' }, skull: 1, track: 1, chain: 1, eyes: '#ff4020', hat: 'bucket', thin: .92 },
-  ra: { col: { coat: '#33281f', pants: '#2b221b', shirt: '#4a3a2c', belt: '#2b221b', metal: '#444', skin: '#c8bfa2', hair: '#222', hat: '#222', boots: '#1f1813', horn: '#8c7a5c' }, skull: 1, ribs: 1, antlers: 1, claws: 1, long: 1.6, thin: .8, eyes: '#50ffb0', scale: 1.75 },
+  ra: { col: { coat: '#4d5f2e', pants: '#3b3226', shirt: '#8a3a24', belt: '#2b221b', metal: '#8a8a80', skin: '#98a07c', hair: '#3a2817', hat: '#222', stripe: '#ff7a1a', boots: '#241a12', horn: '#a88050' }, skull: 1, reflex: 1, blod: 1, moose: 1, long: 1.2, thin: 1.12, eyes: '#50ffb0', scale: 1.8 },
   stins: { col: { coat: '#161d33', pants: '#10131f', shirt: '#b0a684', belt: '#3a0c0a', metal: '#d8a838', skin: '#cfc4a0', hair: '#222', hat: '#141a2e', boots: '#0b0a0a', scarf: '#7a1010' }, skull: 1, buttons: 1, tails: 1, scarf: 1, hat: 'cap', eyes: '#ff3010', scale: 2.35 },
   lopare: { col: { coat: '#ff4f1a', pants: '#17181c', shirt: '#ff4f1a', belt: '#17181c', metal: '#777', skin: '#b8a888', hair: '#222', hat: '#e8f020', stripe: '#e8f020', boots: '#e8f020', lace: '#ff4f1a' }, skull: 1, track: 1, bare: 1, hat: 'band', eyes: '#ff5020', thin: .76, long: 1.05 },
   jatte: { col: { coat: '#343a4c', pants: '#23262f', shirt: '#343a4c', belt: '#2c2820', metal: '#c8c8c0', skin: '#8f9880', hair: '#222', hat: '#23262f', stripe: '#d8e828', boots: '#0b0b0d', badge: '#d8e828' }, skull: 1, reflex: 1, badge: 1, blod: 1, hat: 'cap', eyes: '#ff2010', thin: 1.42, long: 1.12, scale: 1.42 },
