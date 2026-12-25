@@ -69,7 +69,7 @@ export function human(o) {
     if (o.skull) deadHead(b, o, C);
     else if (o.rund) { // the same round face as the women: nose, ears, brows and lips
       const sph = (x, y, z, rx, ry, rz, c, n = 2) => b.geom(new THREE.IcosahedronGeometry(1, n).scale(rx, ry, rz).translate(x, y, z), null, c); sph(0, .12, .012, .128, .158, .135, C.skin); sph(0, .045, .02, .112, .085, .118, C.skin); sph(0, .1, .15, .024, .027, .027, C.skin, 1); sph(0, .175, -.035, .143, .13, .137, C.hair);
-      for (const s of [-1, 1]) { b.box(s * .052, .161, .134, .05, .009, .014, 0, [.06, .04, .04], 1, 0, -s * .12); b.box(s * .052, .187, .128, .054, .014, .012, 0, C.hair, 1, 0, -s * .1); sph(s * .128, .11, -.005, .02, .034, .024, C.skin, 1); }
+      for (const s of [-1, 1]) { b.box(s * .052, .161, .134, .05, .009, .014, 0, [.06, .04, .04], 1, 0, -s * .12); b.box(s * .052, .187, .128, .054, .014, .012, 0, C.hair, 1, 0, -s * .1); sph(s * .128, .11, -.005, .02, .034, .024, C.skin, 1); } if (o.snacka) { sph(.142, .112, .004, .017, .02, .018, [.95, .95, .93], 1); b.box(.146, .085, .022, .012, .04, .014, 0, [.95, .95, .93], 1, -.5); } // the thing in his left ear
       b.box(0, .047, .138, .054, .011, .012, 0, C.lips); b.box(0, .036, .137, .038, .011, .012, 0, C.lips); }
     else { b.box(0, .13, 0, .23, .28, .25, 0, C.skin); b.box(0, .11, .14, .05, .08, .05, 0, C.skin); b.box(0, .02, .03, .2, .1, .21, 0, C.hair); b.box(0, .2, -.03, .25, .16, .24, 0, C.hair); }
     if (o.face && !o.rund) { for (const s of [-1, 1]) { if (!o.lang) b.box(s * .055, .19, .128, .05, .012, .012, 0, C.hair); } b.box(0, .045, .137, .07, .014, .012, 0, [.32, .12, .1]); if (!o.beard) b.box(0, .02, .04, .205, .105, .212, 0, C.skin); }
@@ -152,7 +152,7 @@ export const SKINS = {
   ...Object.fromEntries(Object.entries(WOMEN).map(([k, w]) => [k, { ...w, face: 1 }])),
   ...Object.fromEntries(Object.entries(WEAR).map(([k, w]) => [k, { ...w, face: 1 }])),
   get arg() { return ANGRY; },
-  hero: { col: { coat: '#2450d8', pants: '#2450d8', shirt: '#f0f0ec', belt: '#16328c', metal: '#e0b040', skin: '#b08a70', hair: '#1c1512', hat: '#f0f0ec', stripe: '#ffffff', boots: '#f4f4f0', lace: '#14161c', lips: '#a8524a' }, hat: 'bucket', track: 1, chain: 1, face: 1, rund: 1 },
+  hero: { col: { coat: '#2450d8', pants: '#2450d8', shirt: '#f0f0ec', belt: '#16328c', metal: '#e0b040', skin: '#b08a70', hair: '#1c1512', hat: '#f0f0ec', stripe: '#ffffff', boots: '#f4f4f0', lace: '#14161c', lips: '#a8524a' }, hat: 'bucket', track: 1, chain: 1, face: 1, rund: 1, snacka: 1 },
   gast: [
     { col: { coat: '#1f5a40', pants: '#1f5a40', shirt: '#9a9c92', belt: '#123626', metal: '#777', skin: '#a39c7c', hair: '#222', hat: '#1a1c20', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, eyes: '#ffb030', thin: .88, hat: 'keps' },
     { col: { coat: '#6a1f2c', pants: '#23252c', shirt: '#8a8a86', belt: '#17181c', metal: '#777', skin: '#b0a888', hair: '#222', hat: '#6a1f2c', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, ribs: 1, eyes: '#ffb030', thin: .85, hat: 'beanie' },
@@ -235,7 +235,7 @@ function reach(u, T, side, w) {
 const TIPS = [[r => r.aR.f, -.4, .05], [r => r.aL.f, -.4, .05], [r => r.lR.f, -.42, .12], [r => r.lL.f, -.42, .12], [r => r.lR, -.42, .1], [r => r.lL, -.42, .1], [r => r.head, .36, .12], [r => r.head, .05, .16], [r => r.aR, 0, .12], [r => r.aL, 0, .12], [r => r.torso, .3, .24], [r => r.torso, 0, .22]];
 // r.up is how far he is lifted. It is taken away again before the next picture, goes up at once and comes down softly: otherwise he shakes
 function above(r, hop) { r.root.updateMatrixWorld(true); let m = -9; for (const [f, y, rad] of TIPS) m = Math.max(m, r.root.position.y - hop - RD.set(0, y, 0).applyMatrix4(f(r).matrixWorld).y + rad); return m > .08 ? m + .02 : m < -.08 ? 0 : (m + .08) ** 2 / .32 + (m + .08) * .125; }
-const MOUTH = new THREE.Vector3(), POCKET = new THREE.Vector3(.3, .12, .3);
+const EAR = new THREE.Vector3(), MOUTH = new THREE.Vector3(), POCKET = new THREE.Vector3(.3, .12, .3);
 export function animate(r, s) {
   r.dirty = true;
   const k = Math.min(1, s.dt * 14), ph = r.ph += s.dt * (3.2 + s.speed * 1.45) * (s.speed > .1 ? 1 : .35), mv = Math.min(1, s.speed / 3), sw = Math.sin(ph);
@@ -268,7 +268,7 @@ export function animate(r, s) {
   else if (s.rk && s.air?.k !== 'lunge') { const K = s.rk, f = Math.min(1, s.dt * 34); st(r.aR, K[0], K[1], K[2], f); st(r.aR.f, K[3], 0, 0, f); }
   else if (s.air?.k !== 'lunge') { st(r.aR, ax, 0, az, s.aim && !s.rel ? 1 : k); st(r.aR.f, fx, 0, fz); } if (!(s.swing && (s.two || s.hard || s.left)) && s.air?.k !== 'lunge') { const o = s.over || 0, f = o ? Math.max(k, Math.min(1, s.dt * 22)) : k; /* over: up over the shoulder with it */ st(r.aL, L(lx, -2.75, o), 0, L(lz, .3, o), f); st(r.aL.f, L(lf, -2.2, o), 0, lfz, f); }
   if (s.prop > 0 && !s.swing) reach(r.aL, HELP.set(.27, .47, .3), 1, s.prop); // the fist in front of the chest, the club over the shoulder
-  if (s.flag) reach(r.aR, s.flag.T, -1, s.flag.w); // giving up, with a flag
+  if (s.flag?.left) { const w = s.flag.w; reach(r.aL, s.flag.T, 1, w); r.aR.rotation.set(L(r.aR.rotation.x, -.08, w), L(r.aR.rotation.y, 0, w), L(r.aR.rotation.z, -.16, w)); r.aR.f.rotation.set(L(r.aR.f.rotation.x, -.12, w), 0, 0); } else if (s.flag) reach(r.aR, s.flag.T, -1, s.flag.w); // giving up, with a flag
   r.body.rotation.x = s.roll ? s.roll * 6.283 : lean; if (s.roll) { // tucked up like a ball
     let t = Math.min(1, s.roll * 7, (1 - s.roll) * 4); t *= t * (3 - 2 * t); r.body.position.y = L(.95, .55, t); r.torso.rotation.set(L(r.torso.rotation.x, .75, t), 0, 0); r.head.rotation.set(L(r.head.rotation.x, .6, t), 0, 0); for (const l of [r.lR, r.lL]) { l.rotation.set(L(l.rotation.x, -1.9, t), 0, 0); l.f.rotation.x = L(l.f.rotation.x, 2.1, t); } if (!s.swing) for (const [a, k] of [[r.aR, 1], [r.aL, -1]]) { a.rotation.set(L(a.rotation.x, -1.1, t), 0, L(a.rotation.z, k * .15, t)); a.f.rotation.x = L(a.f.rotation.x, -1.3, t); } }
   if (dv) { const x = Math.sin(s.to), g = Math.min(1, s.dive / .75); r.body.rotation.z = -dv * x; r.body.position.y = L(.95, .3, Math.min(1, dv) * g); st(r.lR, .1, 0, -.12, .5); st(r.lL, -.35, 0, .16, .5); r.lR.f.rotation.x = .35; r.lL.f.rotation.x = .95; r.head.rotation.z = dv * x * .4; r.head.rotation.x = -dv * Math.cos(s.to) * .45; r.dove = 1; } else if (r.dove) { r.dove = 0; r.body.rotation.z = r.head.rotation.z = 0; } // flat through the air, head first
@@ -298,6 +298,9 @@ export function animate(r, s) {
     const q = s.eat, S = (a, b) => { const t = Math.min(1, Math.max(0, (q - a) / (b - a))); return t * t * (3 - 2 * t); }, on = S(0, .16) * (1 - S(.84, 1)), t = on * (s.speed > 1 ? .7 : 1), up = S(.16, .42), gulp = Math.sin(S(.74, .9) * Math.PI);
     if (s.speed < 1) { r.body.rotation.y = -1.05 * on; r.spun = 1; } r.torso.rotation.y = L(r.torso.rotation.y, -.75, t); r.head.rotation.set(L(r.head.rotation.x, -.3 * S(.3, .48) * (1 - S(.56, .66)) - gulp * .25, on), L(r.head.rotation.y, -.85, t), Math.sin(q * 60) * .05 * S(.58, .62) * on);
     MOUTH.set(0, .043, .2 - .035 * S(.42, .5)).applyEuler(r.head.rotation).add(r.head.position); MOUTH.lerpVectors(POCKET, MOUTH, up); reach(r.aL, MOUTH, 1, on * (1 - S(.6, .78)));
+  }
+  if (s.ear > 0) { // two fingers on the thing in his left ear, elbow out, head bent towards it
+    const q = s.ear; r.head.rotation.z = L(r.head.rotation.z, -.13, q); r.head.rotation.y = L(r.head.rotation.y, .1, q); EAR.set(.215 - .022 * (s.press || 0), .1, .03).applyEuler(r.head.rotation).add(r.head.position); reach(r.aL, EAR, 1, q);
   }
   if (leapt) { // the leap with the blow in it: arched back with the knee up, hanging, and then everything folds forward
     const q = s.air.q, S = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), up = S(q / .42), e = S((q - .62) / .34), f = Math.min(1, s.dt * 24), ax = L(-1.1 - 2 * up, -.6, e); st(r.torso, L(-.34 * up, .62, e), L(-.3 * up, .12, e) * m, 0, f); st(r.head, L(.22 * up, -.35, e), 0, 0, f); st(A, ax, 0, L(-.3, .12, e) * m, f); st(A.f, L(-.95 * up, -.05, e), 0, 0, f); st(B, gunny ? L(-1.2 * up, .7, e) : ax, 0, (gunny ? .55 : L(.45, -.3, e)) * m, f); st(B.f, L(-1.05 * up, -.2, e), 0, 0, f); st(r.lL, L(-1.35 * up, -.75, e), 0, 0, f); st(r.lL.f, L(1.5 * up, .55, e), 0, 0, f); st(r.lR, L(.55 * up, .45, e), 0, 0, f); st(r.lR.f, L(1.1 * up, .5, e), 0, 0, f); r.body.rotation.x = L(r.body.rotation.x, .1, f);

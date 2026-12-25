@@ -58,7 +58,7 @@ function chat(f) { const s = SAY[f.R.logo], own = f.at === 'out' ? TALK.out : f.
 const way = f => { const R = f.R, v = f.home[1]; return [[0, 1.2], ...(f.staff ? [[.1, 4], [.1, 5.35]] : v > 3 ? [[0, 3.6]] : [])].map(p => roomWorld(R, ...p)); };
 export function stroll(f, out, now) {
   const R = f.R, door = roomWorld(R, 0, -.9), side = [f.i % 2 ? 1 : -1, f.i % 2 ? -1 : 1].flatMap(k => [2.3, 1.8, 2.7].map(u => roomWorld(R, u * k, -.95))).find(([x, z]) => { const p = { x, y: 0, z }; collide(p, .4); return Math.hypot(p.x - x, p.z - z) < .02 && !G.meleeSpots.some(s => Math.hypot(s.x - x, s.z - z) < 2.6) && !folk.some(q => q !== f && q.R === R && q.spot && Math.hypot(q.spot[0] - x, q.spot[1] - z) < 1); });
-  if (out && (!side || R.broken || f.pharm || f.pin)) return false; const end = out ? side : roomWorld(R, ...f.home); f.spot = out ? side : null; f.at = out ? 'out' : 'in'; f.next = 25 + Math.random() * 45; f.leg = 1; f.wait = 0; f.a = f.a0 + (out ? (f.i % 3 - 1) * .3 - f.turn : 0);
+  if (out && (!side || R.broken || f.pharm || f.pin || G.walkers?.some(w => w.pal === f && w.at === 'in'))) return false; /* he has a visitor */ const end = out ? side : roomWorld(R, ...f.home); f.spot = out ? side : null; f.at = out ? 'out' : 'in'; f.next = 25 + Math.random() * 45; f.leg = 1; f.wait = 0; f.a = f.a0 + (out ? (f.i % 3 - 1) * .3 - f.turn : 0);
   if (now) { f.path = null; [f.x, f.z] = end; } else { const w = way(f); f.path = out ? [...w.reverse(), door, end] : [door, ...w, end]; } if (f.c) f.c.lo = out || !!f.path; return true;
 }
 export function buildPeople(pharmacy) {

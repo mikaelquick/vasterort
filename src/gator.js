@@ -3,6 +3,9 @@ import * as THREE from 'three';
 import MAP from '../data/map.json';
 import { rng, tex, shade } from './textures.js';
 import { quadOn } from './gangen.js';
+import { hill as hill2, onHill, backLocal, HILL } from './backen.js';
+import { areY, areCut, areEdge } from './arevagen.js';
+const hill = (x, z) => hill2(x, z) + areY(x, z);
 const CELL = .5, N = 1200, H = .12, WALK = 2.3, at = (x, z) => { const i = Math.floor(x / CELL) + N / 2, j = Math.floor(z / CELL) + N / 2; return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
 const walk = new Uint8Array(N * N), road = new Uint16Array(N * N);
 // how high the pavement is here, and whether this is a street
@@ -25,8 +28,10 @@ const tar = () => { const r = rng(62), S = 1024, c = document.createElement('can
   g.fillStyle = shade(base, .82); g.fillRect(600, 380, 170, 110); g.strokeRect(600, 380, 170, 110); return tex(c); };
 
 // keep: no street here at all; clear: no pavement here
-export function buildGator(W, scene, B, Batch, { isles, skip, keep, clear }) {
-  const quad = quadOn((x, y, z) => [x, y, z], [1, 0], [0, 1]), UP = [0, 1, 0], roadB = new Batch(), walkB = new Batch(), L = 330, far = p => Math.abs(p[0]) > L || Math.abs(p[1]) > L;
+export function buildGator(W, scene, B, Batch, { isles, skip, keep: shut, clear: free }) {
+  const clear = (x, z) => free(x, z) || areEdge(x, z);
+  const keep = (x, z, m) => shut(x, z, m) || areCut(x, z) || (onHill(x, z, 7) && backLocal(x, z)[0] > HILL.end - 1); // the street breaks off behind what blocks it at the foot of the hill
+  const quad = quadOn((x, y, z) => [x, y + hill(x, z), z], [1, 0], [0, 1]), UP = [0, 1, 0], roadB = new Batch(), walkB = new Batch(), L = 330, far = p => Math.abs(p[0]) > L || Math.abs(p[1]) > L;
   const fill = (g, a, b, c, d, v) => { const n = Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - d[0], c[1] - d[1])) / .24), m = Math.ceil(Math.max(Math.hypot(d[0] - a[0], d[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1])) / .24); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const s = i / n, t = j / m, x = (a[0] + (b[0] - a[0]) * s) * (1 - t) + (d[0] + (c[0] - d[0]) * s) * t, z = (a[1] + (b[1] - a[1]) * s) * (1 - t) + (d[1] + (c[1] - d[1]) * s) * t, k = at(x, z); if (k >= 0) g[k] = !g[k] || g === walk || g[k] === v ? v : 65535; } };
   const list = chains(skip).map((q, id) => {
     const P = []; q.p.forEach((a, i) => { const b = q.p[i + 1]; if (!b) return P.push(a); const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.4)); for (let k = 0; k < n; k++) P.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); });
@@ -53,7 +58,7 @@ export function buildGator(W, scene, B, Batch, { isles, skip, keep, clear }) {
   for (let k = 0; k < walk.length; k++) if (road[k]) walk[k] = 0;
   for (const P of isles) quad(walkB, P.map(p => [p[0], .03, p[1]]), UP, P.map(p => [(p[0] + p[1]) * .2526, (p[0] - p[1]) * .2526]), [1, 1, 1]); // between the lanes outside the garage
   // a dashed line down the middle of the bigger streets
-  const box = (x, z, dx, dz, l, w, c = [.95, .95, .9]) => B('canvas').box(x, .016, z, l, .012, w, -Math.atan2(dz, dx), c), zebra = CROSS.map(([x, z]) => { let best = [9, null]; for (const q of list) if (q.w > 5) q.P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (i + 1 < q.P.length && d < best[0]) best = [d, q, i]; }); return best[1] && { x, z, q: best[1], i: best[2] }; }).filter(Boolean);
+  const box = (x, z, dx, dz, l, w, c = [.95, .95, .9]) => { const k = Math.hypot(dx, dz), up = hill(x + dx / k * .5, z + dz / k * .5) - hill(x - dx / k * .5, z - dz / k * .5); B('canvas').box(x, .016 + hill(x, z), z, l, .012, w, -Math.atan2(dz, dx), c, 1, 0, Math.atan(up)); }, zebra = CROSS.map(([x, z]) => { let best = [9, null]; for (const q of list) if (q.w > 5) q.P.forEach((p, i) => { const d = Math.hypot(p[0] - x, p[1] - z); if (i + 1 < q.P.length && d < best[0]) best = [d, q, i]; }); return best[1] && { x, z, q: best[1], i: best[2] }; }).filter(Boolean);
   for (const q of list) if (LINED.test(q.n) && q.w > 5) { let u = 0; for (let i = 0; i + 1 < q.P.length; i++) { const a = q.P[i], b = q.P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (a[0] + b[0]) / 2, z = (a[1] + b[1]) / 2; if ((u++) % 3 === 0 && !far(a) && !keep(x, z, 3) && road[at(x, z)] === q.id && !zebra.some(e => Math.hypot(e.x - x, e.z - z) < 4)) box(x, z, b[0] - a[0], b[1] - a[1], Math.min(l, 2.2), .13); } }
   for (const { x, z, q, i } of zebra) { const a = q.P[i], b = q.P[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l; if (keep(x, z, 3)) continue; for (let s = -q.w / 2 + .5; s < q.w / 2; s += 1) box(x - dz * s, z + dx * s, dx, dz, 3, .5); }
   scene.add(...roadB.tiles(new THREE.MeshLambertMaterial({ map: tar(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false), ...walkB.tiles(new THREE.MeshLambertMaterial({ map: paving(), vertexColors: true }), false)); return n;

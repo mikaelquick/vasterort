@@ -11,7 +11,7 @@ export const hush = q => { if (cur?.all.includes(q)) stop(); };
 export const gabbing = () => cur;
 export function updGab(dt) {
   if (cur) { if (G.mode !== 'play' || !cur.all.every(ok) || off(cur.all[0]) > FAR || P.hid) return stop(); if (G.t < cur.end) return; if (--cur.turns <= 0) return stop(); const g = cur.all[0].gab; return speak(g.to, g.who); }
-  if (G.mode !== 'play' || G.boss || P.hid || Math.abs(P.p.y) > 1.5 || (wait -= dt) > 0) return; wait = 1;
+  if (G.mode !== 'play' || G.boss || P.hid || Math.abs(P.p.y) > 1.5 || (wait -= dt) > 0) return; wait = 1; if (G.walkers?.some(w => w.g)) { wait = 8 + Math.random() * 11; return; }
   const l = [...folk, ...(G.npcs || [])].filter(q => off(q) < NEAR && ok(q)); if (!l.length) return; const a = l.filter(q => q !== last)[Math.random() * l.length | 0] || l[0], pals = l.filter(q => same(a, q)), b = pals[Math.random() * pals.length | 0];
   if (b && Math.random() < .5) { cur = { all: [a, b], turns: 2 + (Math.random() * 2 | 0) }; speak(a, b); } else if (off(a) < 8 && rayWalls(a.x, 1.6, a.z, P.p.x, P.p.y + 1.5, P.p.z, true) > .95) { cur = { all: [a], turns: 1 }; speak(a, P.p); } else return; last = a;
 }

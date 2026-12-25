@@ -7,6 +7,7 @@ import { rng } from './textures.js';
 import { METRO } from './metro.js';
 import { GARAGE, doorOk } from './garage.js';
 import { planBaron, buildBaron } from './baronen.js';
+import { buildOlearys } from './olearys.js';
 export const ROOMS = [], DOOR_H = 2.5; const H = 2.9;
 export const roomAt = (x, z) => { for (const R of ROOMS) { const dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > (R.far || 60)) continue; const v = -(dx * R.nx + dz * R.nz), u = dx * R.ux + dz * R.uz; if (v > 0 && v < R.d && u > (R.lo ?? -R.w / 2) && u < (R.hi ?? R.w / 2)) return R; } return null; };
 export const roomWorld = (R, u, v) => [R.x + R.ux * u - R.nx * v, R.z + R.uz * u - R.nz * v];
@@ -41,6 +42,7 @@ export function buildRooms(W, scene, Batch, addSeg, sign) {
   for (const R of ROOMS) {
     const ang = -Math.atan2(R.uz, R.ux), P = (u, v) => roomWorld(R, u, v), port = R.kind === 'port', look = LOOK[R.logo] || [], glass = !port && R.b !== METRO, bx = (u, y, v, w, h, d, col, B = port ? S : SH) => { const [x, z] = P(u, v); B.box(x, y, z, w, h, d, ang, col); }, w = R.w / 2, seg = (a, b, c, d, y1 = 4, cam = true) => addSeg(...P(a, b), ...P(c, d), -.3, y1, cam), solid = (a, b, c, d, h) => { seg(a, b, c, b, h, h > 1.3); seg(c, b, c, d, h, h > 1.3); seg(c, d, a, d, h, h > 1.3); seg(a, d, a, b, h, h > 1.3); };
     if (R.lo) { buildBaron(W, scene, Batch, addSeg); door(R, ang, P); continue; }
+    if (R.logo === 'olearys') { buildOlearys(W, scene, Batch, addSeg, R); door(R, ang, P); continue; }
     const tone = port ? [[.36, .52, .44], [.6, .46, .26], [.36, .46, .6], [.62, .36, .3]][R.n % 4] : look[0] || [.86, .85, .82], upper = port ? [.84, .82, .74] : tone, f1 = port ? [.52, .5, .46] : [.62, .52, .4], f2 = port ? [.2, .2, .22] : [.56, .46, .35];
     const goods = (look[2] || []).map(c => new THREE.Color(c).toArray()); if (!goods.length) goods.push(...all);
     // shell

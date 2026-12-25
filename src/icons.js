@@ -58,6 +58,6 @@ export function row(l, h, el = document.createElement('span')) { el.className ||
 // onto the canvas over the game: y is the middle, a is 0 for left, .5 for centred, 1 for right
 export function put(g, l, x, y, h, a = .5, gap = h * .18) { const s = split(l).map(icon), w = s.reduce((n, c) => n + wide(c, h) + gap, -gap); x -= w * a; for (const c of s) { const q = wide(c, h); g.drawImage(c, x, y - h / 2, q, h); x += q + gap; } return w; }
 // what E does here
-export const doing = l => l.startsWith('Prata') || l.startsWith('Tala med sp') ? 'talk' : ({ 'Öppna kassaskåpet': 'safe', 'Kliv ut': 'door', 'Fäll tyst': 'skull', 'Öppna väskan': 'bag', 'Göm dig': 'no:eye', 'Ta burkar': 'can', 'Ta piller': 'korv', 'Byt tillhygge': 'swap', 'Tala med apotekaren': 'aid', 'Handla hos Korv-Göte': 'korv kr' })[l] || 'talk';
+export const doing = l => l.startsWith('Prata') || l.startsWith('Tala med sp') ? 'talk' : ({ 'Öppna kassaskåpet': 'safe', 'Kliv ut': 'door', 'Svara': 'ear sound', 'Fäll tyst': 'skull', 'Öppna väskan': 'bag', 'Göm dig': 'no:eye', 'Ta burkar': 'can', 'Ta piller': 'korv', 'Byt tillhygge': 'swap', 'Tala med apotekaren': 'aid', 'Handla hos Korv-Göte': 'korv kr' })[l] || 'talk';
 // for the checks: true for anything that would come out as a plain word
 export const wordy = n => !isPic(n) && !P[n] && !/^(k:|m:)/.test(n) && !(n.startsWith('no:') ? !wordy(n.slice(3)) : /^[+×-]?\d+$/.test(n));

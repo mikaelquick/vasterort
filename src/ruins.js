@@ -15,7 +15,7 @@ export function planRuin(P, y0, h, o) {
   const top = (x, z) => { const t = (x - c[0]) * o.dir[0] + (z - c[1]) * o.dir[1] + o.off; if (t <= 0) return fl; return Math.max(o.base, Math.min(fl, Math.round(fl - t * o.slope / fh - hash(Math.round(x / 2.6), Math.round(z / 2.6)) * 1.8))); };
   return { P, y0, h, o, c, fl, fh, top, low: y0 + o.base * fh };
 }
-export function buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans }) {
+export function buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans, onHill }) {
   const r = rng(1986), ember = new Batch(), warn = new Batch(), fires = [], smoke = [], solid = [], PAPER = [[.75, .62, .45], [.45, .58, .55], [.7, .45, .4], [.55, .55, .7], [.8, .78, .7]];
   for (const { P, y0, o, c, fl, fh, top, low, style } of plans) {
     // what is left of the outer walls, one window bay at a time
@@ -54,10 +54,10 @@ export function buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBu
   for (const p of [[-64, 16, 3], [-33, -40, 3.2], [22, 48, 3], [-90, -62, 3.5], [56, -20, 3], [100, 30, 3]]) heap(p[0], p[1], p[2], 26, p[2] > 3.1);
   // the end of the map: road blocks, fence, warning signs and a bank of wreckage
   const side = (x0, z0, x1, z1, nx, nz) => { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.round(l / 3), ry = nx ? Math.PI / 2 : 0; for (let i = 0; i < n; i++) {
-    const t = (i + .5) / n, x = x0 + (x1 - x0) * t + nx * .75, z = z0 + (z1 - z0) * t + nz * .75, [mt, ms] = trenchLocal(x, z); if (inBuilding(x, z, .4) || (Math.abs(ms) < 11 && mt > T.open - 4 && mt < T.len + 4)) continue; const c = i % 2 ? [.85, .82, .8] : [1, .32, .22];
+    const t = (i + .5) / n, x = x0 + (x1 - x0) * t + nx * .75, z = z0 + (z1 - z0) * t + nz * .75, [mt, ms] = trenchLocal(x, z); if (inBuilding(x, z, .4) || onHill(x, z, 1) || (Math.abs(ms) < 11 && mt > T.open - 4 && mt < T.len + 4)) continue; const c = i % 2 ? [.85, .82, .8] : [1, .32, .22];
     B('concrete').box(x, .2, z, 2.9, .4, .8, ry, [.7, .68, .66]); B('concrete').box(x, .65, z, 2.85, .6, .36, ry + (r() - .5) * .04, c); const X = x + nx * .7, Z = z + nz * .7; B('metal').box(X, 1.5, Z, .08, 3, .08, 0, [.6, .62, .66]); for (const y of [1.3, 2.1, 2.9]) B('dark').box(X, y, Z, 3, .035, .035, ry, [2, 2, 2.2]);
     if (i % 7 === 3) { const a = Math.atan2(-nx, -nz), h = .75, rx = Math.cos(a), rz = -Math.sin(a), px = X - nx * .08, pz = Z - nz * .08; warn.quad([px - rx * h, 1.35, pz - rz * h], [px + rx * h, 1.35, pz + rz * h], [px + rx * h, 2.85, pz + rz * h], [px - rx * h, 2.85, pz - rz * h], 0, 0, 1, 1, [-nx, 0, -nz]); }
-    const d = 3.5 + r() * 4, s = 1.6 + r() * 2.6; if (!inBuilding(x + nx * d, z + nz * d, 2)) B('concrete').box(x + nx * d, s * .35, z + nz * d, s * 1.5, s, s, r() * 6, [.5, .46, .48], 1, (r() - .5) * 1.1, (r() - .5) * 1.1); } }, b = BOUNDS;
+    const d = 3.5 + r() * 4, s = 1.6 + r() * 2.6; if (!inBuilding(x + nx * d, z + nz * d, 2) && !onHill(x + nx * d, z + nz * d, 4)) B('concrete').box(x + nx * d, s * .35, z + nz * d, s * 1.5, s, s, r() * 6, [.5, .46, .48], 1, (r() - .5) * 1.1, (r() - .5) * 1.1); } }, b = BOUNDS;
   side(b.x0, b.north, b.x1, b.north, 0, -1); side(b.x0, b.z1, b.x1, b.z1, 0, 1); side(b.x0, b.north, b.x0, b.z1, -1, 0); side(b.x1, b.north, b.x1, b.z1, 1, 0);
   for (const q of solid) addCircle(q[0], q[1], q[2], 1);
   { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#e8b818'; g.fillRect(0, 0, 128, 128); g.strokeStyle = g.fillStyle = '#14120c'; g.lineWidth = 6; g.strokeRect(6, 6, 116, 116); for (let i = 0; i < 3; i++) { const a = i * 2.0944 - Math.PI / 2 - .5236; g.beginPath(); g.arc(64, 50, 32, a, a + 1.0472); g.arc(64, 50, 10, a + 1.0472, a, true); g.fill(); } g.beginPath(); g.arc(64, 50, 6, 0, 7); g.fill(); g.font = 'bold 21px Arial'; g.textAlign = 'center'; g.fillText('STRÅLNING', 64, 112, 108); const t = tex(c, { repeat: false }); scene.add(warn.mesh(new THREE.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .35 }), false)); }
