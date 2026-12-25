@@ -8,9 +8,8 @@ export const LAKAR = 70670; const Q = Math.SQRT1_2, ANG = Math.PI / 4;
 export const kirWorld = (t, s) => [(s + t) * Q, (s - t) * Q];
 const ISLES = [[-106.4, -27, 30], [-114.5, -8, 30], [-121, 4, 30]], HW = 1.3, SHELTERS = [['C', 18.4, 0, 1], ['D', -16.3, 0, 1], ['E', 18.4, 1, 1], ['F', 19.8, 2, -1]];
 export const BUSES = [[-4, -103.5, '119 Hässelby gård'], [4, -111.6, '117 Brommaplan'], [12, -123.9, '541 Ej i trafik']];
-// the road: smooth and grey from the kerb outside the T-banehuset and all the way over to Kirunagatan. The paving with its pale rings stops at the kerb, so the rings along it are cut in half, as they are in reality
+// the road: smooth and grey from the kerb outside the T-banehuset and all the way over to Kirunagatan. Outside the kerb there is plain paving
 const KERB = [[-50, -110], [-46, -103], [-39, -99.6], [-32, -99], [20, -99], [28, -100.3], [36, -104.5], [44, -111], [50, -118], [54.5, -127], [56.5, -138]], ROAD = [...KERB, [-50, -138]];
-export const onRoad = (x, z) => { const t = (x - z) * Q, s = (x + z) * Q; let c = false; for (let i = 0, j = ROAD.length - 1; i < ROAD.length; j = i++) if ((ROAD[i][1] > s) !== (ROAD[j][1] > s) && t < (ROAD[j][0] - ROAD[i][0]) * (s - ROAD[i][1]) / (ROAD[j][1] - ROAD[i][1]) + ROAD[i][0]) c = !c; return c; };
 export function kirGround(fill) { const q = (c, t0, t1, s0, s1) => fill(c, [[t0, s0], [t1, s0], [t1, s1], [t0, s1]].map(p => kirWorld(...p))); q('#0000ff', -40, 30, -100, -93); fill('#00ff00', ROAD.map(p => kirWorld(...p))); for (const [s, a, b] of ISLES) q('#0000ff', a, b, s - HW, s + HW); }
 const paint = (w, h, f, o = { repeat: false }) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); f(g, w, h); return tex(k, o); };
 
