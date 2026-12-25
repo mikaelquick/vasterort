@@ -1,4 +1,4 @@
-// The language of the game: pictures only, so that anybody can play. A line is a row of names, 'bomb arrow f.gast', and every name is a picture:
+// The language of the game: pictures only, except what people say (ui.talk). A line is a row of names, 'bomb arrow f.gast', and every name is a picture:
 // f.x is the face of x, k:E a key, m:l and m:r the mouse, no:x is x crossed out, '+2' and the like are written as they are, the rest are drawn here or are photos of real things.
 import { pic, isPic } from './wheel.js';
 import { G } from './game.js';

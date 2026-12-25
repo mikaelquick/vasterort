@@ -11,7 +11,14 @@ const CAST = {
   interflora: [[BEHIND, 'florist'], [RIGHT, 'gubbe']], synsam: [[BEHIND, 'apotek2'], [LEFT, 'kontor']], lindex: [[WALK, 'sjal'], [BEHIND, 'butik']], stadium: [[BEHIND, 'kjell'], [RIGHT, 'ung']], normal: [[BEHIND, 'butik'], [LEFT, 'mamma']], kicks: [[BEHIND, 'butik'], [RIGHT, 'sjal']], olearys: [[BEHIND, 'barista'], [LEFT, 'bygg'], [RIGHT, 'ung']], nostalgi: [[BEHIND, 'gubbe'], [DESK, 'tant']], clas: [[BEHIND, 'kjell'], [WALK, 'bygg']], tiger: [[RIGHT, 'mamma']]
 };
 const SAY = {
-  pressbyran: ['BUTIKSBITRÄDET', 'heart', ['DU', 'f.gast f.gast ?'], 'door = heart'], espresso: ['BARISTAN', 'f.gast ear', ['DU', '?'], 'can arrow sound arrow f.gast'], interflora: ['FLORISTEN', 'f.blind no:eye', ['DU', '?'], 'f.blind ear ! sneak'], olearys: ['BARTENDERN', 'f.stins !', ['DU', 'bat f.stins ?'], 'train arrow f.stins skull'], nostalgi: ['SAMLAREN', 'box sound', ['DU', '?'], 'box = f.gast f.gast f.gast run'], clas: ['SÄLJAREN', 'bat arrow car sound', ['DU', '?'], 'car = f.gast f.gast run'], kjell: ['SÄLJAREN', 'moon = no:eye', ['DU', '?'], 'no:sun sneak'], stadium: ['SÄLJAREN', 'f.hero heart', ['DU', 'run'], 'run + k:C = slide']
+  pressbyran: ['BUTIKSBITRÄDET', 'Köp något eller gå.', ['DU', 'Det är zombies där ute.'], 'Då stänger du dörren efter dig.'],
+  espresso: ['BARISTAN', 'Nej, vi har inte havremjölk.', ['DU', 'Jag sa inget.'], 'Kasta en burk så går de efter ljudet. Gå efter den du med.'],
+  interflora: ['FLORISTEN', 'Rör inte blommorna.', ['DU', 'Något tips?'], 'De blinda ser inget men hör allt. Så håll tyst.'],
+  olearys: ['BARTENDERN', 'Du får inget att dricka.', ['DU', 'Hur slår man Stinsen?'], 'Med tåget. Ställ dig gärna bredvid.'],
+  nostalgi: ['SAMLAREN', 'Fingrarna bort från hyllan.', ['DU', 'Vad gör bergsprängaren?'], 'Den lockar dit alla döda. De har också dålig smak.'],
+  clas: ['SÄLJAREN', 'Vi har rast. Alltid.', ['DU', 'Något tips?'], 'Slå på en bil så tjuter larmet. Då springer de dit, inte hit.'],
+  kjell: ['SÄLJAREN', 'Du har säkert tappat kvittot.', ['DU', 'Något tips?'], 'Håll dig i mörkret så syns du inte. Skönt för alla.'],
+  stadium: ['SÄLJAREN', 'Du ser otränad ut.', ['DU', 'Jag springer ju jämt.'], 'Spring och tryck k:C så glider du. Snyggare än så blir det inte.']
 };
 export const folk = [];
 let n = 0;

@@ -8,9 +8,10 @@ export const WOMEN = {
   ebele: { col: col('#e87a18', '#1f3c94', '#5a3826', '#120a08', { scarf: '#f0c030', boots: '#d8b050', lips: '#7a1c30' }), fyll: { belly: 1.14, hip: 1.44, bust: 1.24 }, bun: 2, kjol: 1, sash: 1, pearls: 1, scale: 1.13 }
 };
 // by save point; the two on the square share the first
+const ME = 'DU';
 export const HOSTS = [
   { who: 'GUNILLA', name: 'Gunilla', skin: 'gunilla' },
-  { who: 'MARISOL', name: 'Marisol', skin: 'marisol', label: 'Prata med Marisol', tips: ['f.lopare run = drop', 'k:Tab = revolver bat bang', 'run + k:C = slide', 'f.gast hit ! k:Space = ok'] },
-  { who: 'BRITT-MARIE', name: 'Britt-Marie', skin: 'brittmarie', label: 'Prata med Britt-Marie', tips: ['f.jatte arrow ! roll', 'f.gast f.gast f.gast arrow door', 'k:F = korv heart'] },
-  { who: 'EBELE', name: 'Ebele', skin: 'ebele', label: 'Prata med Ebele', tips: ['bat = revolver load', 'f.mas korv ! revolver', 'sneak f.gast k:E = skull'] }
+  { who: 'MARISOL', name: 'Marisol', skin: 'marisol', label: 'Prata med Marisol', hi: ['Marisol. Ful jacka du har.', [ME, 'Hej på dig med.']], tips: ['Löparen tappar saker. Om du hinner ikapp, sengångare.', 'Håll in k:Tab och byt vapen. Svårare är det inte.', 'Spring och tryck k:C så glider du. På rumpan, som vanligt.', 'Tryck k:Space precis när de slår. Inte sen, som du brukar.'] },
+  { who: 'BRITT-MARIE', name: 'Britt-Marie', skin: 'brittmarie', label: 'Prata med Britt-Marie', hi: ['Britt-Marie. Torka av fötterna.', [ME, 'Vi är utomhus.']], tips: ['Rusar jätten, rulla undan. Stå inte där och gapa.', 'Är de många? Göm dig i en port, fegis.', 'k:F för piller. Du ser hemsk ut.'] },
+  { who: 'EBELE', name: 'Ebele', skin: 'ebele', label: 'Prata med Ebele', hi: ['Ebele. Fatta dig kort.', [ME, 'Jag har inte sagt något.']], tips: ['Ta fram slagträet så laddas pistolen. Till och med du klarar det.', 'Måsarna snor dina piller. Skjut dem.', 'Smyg bakom dem och tryck k:E. Tyst, för en gångs skull.'] }
 ];
