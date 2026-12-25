@@ -7,6 +7,7 @@ import { tiles } from './store.js';
 import { ROOMS } from './rooms.js';
 import { isFree } from './world.js';
 import { buildPlatform, FAR } from './perrong.js';
+import { buildHall, HIGH, paid } from './sparrhall.js';
 const k = Math.hypot(.7056, .7085);
 export const T = { x: -48.25, z: -71.7, ux: -.7056 / k, uz: -.7085 / k, stairs: 9.6, open: 112, len: 150, w: 10.5, d: 4.6, edge: 1.55, out: 7.75, a: -30.2, b: 9.2, side: 9, st: 6.2 };
 // the ways in through the short sides of the house, after OpenStreetMap: from t0 to t1, out to the walls w and e
@@ -20,12 +21,11 @@ export function metroY(x, z, y) {
   if (t < T.stairs) return Math.abs(a - T.st) <= 1.55 && (low || t < 8.8) ? -T.d * t / T.stairs : 0;
   if (t < T.open && !low) return 0; const d = Math.max(T.edge - a, a - T.out); return -T.d - Math.min(1, Math.max(0, d / .5)) * .9;
 }
-export function metroZone(x, z, y = 0) { const [t, s] = trenchLocal(x, z), a = Math.abs(s); if (y > -1.8 && t > SIDE.t0 && t < SIDE.t1 && a >= 3.6 && s > SIDE.w && s < SIDE.e) return s > 0 ? 'mge' : 'mgw'; if (y < -1.8 && t > 0 && t < FAR.end + .5 && a < T.w + .2) return 'mlow'; if (a > 9.1) return null; return t > T.a && t < T.b + .1 ? a < 3.6 ? 'mhall' : s > 0 ? 'mr' : 'ml' : null; }
+export function metroZone(x, z, y = 0) { const [t, s] = trenchLocal(x, z), a = Math.abs(s); if (y > -1.8 && t > SIDE.t0 && t < SIDE.t1 && a >= 3.6 && s > SIDE.w && s < SIDE.e) return s > 0 ? 'mge' : 'mgw'; if (y < -1.8 && t > 0 && t < FAR.end + .5 && a < T.w + .2) return 'mlow'; if (a > 9.1) return null; return t > T.a && t < T.b + .1 ? paid(t, s) ? s > 0 ? 'mr' : 'ml' : 'mhall' : null; }
 // where the ceiling is, or null under the open sky
-export const metroCeil = (x, z, y) => { const q = metroZone(x, z, y), t = trenchLocal(x, z)[0]; return !q ? null : q !== 'mlow' ? 3.45 : t > FAR.s1 - 1.5 ? -5.86 : t > T.len ? -1.2 : t > T.open ? Math.abs(Math.abs(trenchLocal(x, z)[1]) - 4.65) < 3.3 ? -1.05 : null : t > 9 ? -1.2 : 3.45; };
+export const metroCeil = (x, z, y) => { const q = metroZone(x, z, y), t = trenchLocal(x, z)[0]; return !q ? null : q !== 'mlow' ? t > HIGH && Math.abs(trenchLocal(x, z)[1]) < 9 ? 6.4 : 3.45 : t > FAR.s1 - 1.5 ? -5.86 : t > T.len ? -1.2 : t > T.open ? Math.abs(Math.abs(trenchLocal(x, z)[1]) - 4.65) < 3.3 ? -1.05 : null : t > 9 ? -1.2 : 3.45; };
 export const METRO = 63800, metroGaps = (i, len) => ({ 0: [[len - 3, len]], 1: [[0, 3]], 2: [[len - 2, len]], 3: [[0, 2]], 4: [[len - 3, len]], 5: [[0, 3]], 6: [[len - 3.9, len]] })[i] || [];
 export const metroHoles = () => [...[-1, 1].map(q => [[0, 4.7 * q], [T.b, 4.7 * q], [T.b, 7.7 * q], [0, 7.7 * q]]), [[T.open, -T.w], [T.len, -T.w], [T.len, T.w], [T.open, T.w]]].map(h => h.map(p => trenchWorld(...p)));
-export const GATES = [-6, -4.6, -3.2];
 
 export function buildMetro(W, scene, Batch, addSeg, addCircle, bark, sign) {
   const S = new Batch(), F = new Batch(), G = new Batch(), C = new Batch(), A = -Math.atan2(T.uz, T.ux), P = trenchWorld, D = T.d, low = -D, bed = -D - .9;
@@ -36,21 +36,17 @@ export function buildMetro(W, scene, Batch, addSeg, addCircle, bark, sign) {
   const white = [.9, .9, .88], dark = [.13, .13, .15], steel = [.6, .62, .65], navy = [.07, .11, .26], salmon = [.86, .5, .42], yellow = [.95, .75, .08];
   // ---- the hall
   slab(F, T.a, -9, 0, 9, .03); slab(F, 0, -4.7, T.b, 4.7, .03); for (const q of [-1, 1]) slab(F, 0, Math.min(7.7 * q, 9 * q), T.b, Math.max(7.7 * q, 9 * q), .03);
-  bx((T.a + T.b) / 2, 3.55, 0, T.b - T.a, .1, 18, [.2, .2, .22]); for (let t = -28; t < 9; t += 3.1) bx(t, 3.38, 0, .2, .3, 18, [.07, .07, .09]);
+  bx((T.a + HIGH) / 2, 3.55, 0, HIGH - T.a, .1, 18, [.2, .2, .22]); for (let t = -28; t < HIGH; t += 3.1) bx(t, 3.38, 0, .2, .3, 18, [.07, .07, .09]);
   for (const q of [-1, 1]) {
     for (const [a, b] of [[T.a, SIDE.t0], [SIDE.t1, T.b]]) { bx((a + b) / 2, 1.75, 9 * q, b - a, 3.5, .14, white); seg(a, 8.95 * q, b, 8.95 * q, -.3, 4); } for (const t of [T.a + .12, T.b - .1]) { bx(t, 1.75, 6 * q, .14, 3.5, 6, white); bx(t, 1.25, 3 * q, .3, 2.5, .16, navy); }
     // outside, beside both doors: blue tiles below, lit glass above
     for (const t of [T.a + .02, T.b]) { bx(t, .45, 6 * q, .1, .9, 6, navy); bx(t, 3.3, 6 * q, .1, .5, 6, dark); for (let i = 0; i < 3; i++) { bx(t, 1.97, (4 + i * 2) * q, .1, 2.15, 1.9, [[.85, .72, .45], [.5, .62, .68], [.8, .7, .5]][i], G); bx(t, 1.97, (3.05 + i * 2) * q, .14, 2.2, .1, dark); } }
     // closed kiosks along the passage, then the barriers, then a glass wall beside the stairs
-    for (const [a, b] of [[T.a, SIDE.t0], [SIDE.t1, -7]]) { const m = (a + b) / 2, w = b - a; bx(m, 1.75, 3.7 * q, w, 3.5, .16, [.72, .72, .7]); bx(m, .5, 3.6 * q, w, 1, .05, navy); seg(a, 3.6 * q, b, 3.6 * q, -.3, 4); } bx(-10.4, 3.02, 3.7 * q, 4, .96, .16, [.72, .72, .7]); for (let t = -30; t < -7.1; t += .3) bx(t, 3.05, 3.6 * q, .13, .84, .06, [.86, .86, .83]); bx(-18.6, 2.62, 3.58 * q, 23.2, .1, .1, [.07, .07, .09]); for (const t of [-23.2, -16.2, SIDE.t0, SIDE.t1, -7.1]) bx(t, 1.75, 3.52 * q, .2, 3.5, .2, [.07, .07, .09]);
-    bx(-7, 1.75, 6.35 * q, .16, 3.5, 5.3, white); seg(-7, 3.6 * q, -7, 9 * q, -.3, 4);
-    for (const t of [-6.7, -5.3, -3.9, -2.5, -1.5]) { bx(t, .52, 3.6 * q, .28, 1.04, 1.5, steel); bx(t, 1.06, 3.6 * q, .3, .05, 1.54, dark); bx(t, 1.1, 3.05 * q, .16, .05, .2, [.1, 1.1, .3], G); solid(t - .14, 2.85 * q, t + .14, 4.35 * q, -.3, 1.05); }
-    bx(3.8, .5, 3.6 * q, 10.6, 1, .05, [.75, .9, .92], C); bx(3.8, 1.04, 3.6 * q, 10.6, .07, .09, steel); for (let t = -1.4; t < 9.2; t += 2.1) bx(t, .52, 3.6 * q, .08, 1.04, .08, steel); seg(-1.5, 3.6 * q, T.b, 3.6 * q, -.3, 1.05, false); bx(-4.1, 2.75, 3.6 * q, 5.8, .5, .2, navy); bx(-4.1, 2.48, 3.6 * q, 5.8, .05, .22, yellow); for (const t of [-7, -1.2]) bx(t, 1.4, 3.6 * q, .18, 2.8, .18, [.07, .07, .09]);
-    own(-4.1, 2.75, 3.6 * q - q * .13, q > 0 ? 'l' : 'r', 3.4, q > 0 ? 'Hässelby strand   Aldrig' : 'Farsta strand   Aldrig', { bg: '#0b0c10', fg: '#ff9a20', font: 'bold 44px Arial', em: 1 });
+    for (const [a, b] of [[T.a, SIDE.t0]]) { const m = (a + b) / 2, w = b - a; bx(m, 1.75, 3.7 * q, w, 3.5, .16, [.72, .72, .7]); bx(m, .5, 3.6 * q, w, 1, .05, navy); seg(a, 3.6 * q, b, 3.6 * q, -.3, 4); } bx(SIDE.t0 - .06, 1.75, 6.3 * q, .12, 3.5, 5.4, white); seg(SIDE.t0, 3.6 * q, SIDE.t0, 9 * q, -.3, 4); for (let t = -30; t < SIDE.t0; t += .3) bx(t, 3.05, 3.6 * q, .13, .84, .06, [.86, .86, .83]); bx(-21.3, 2.62, 3.58 * q, 17.8, .1, .1, [.07, .07, .09]); for (const t of [-23.2, -16.2, SIDE.t0]) bx(t, 1.75, 3.52 * q, .2, 3.5, .2, [.07, .07, .09]);
+    bx(3.8, .5, 3.6 * q, 10.6, 1, .05, [.75, .9, .92], C); bx(3.8, 1.04, 3.6 * q, 10.6, .07, .09, steel); for (let t = -1.4; t < 9.2; t += 2.1) bx(t, .52, 3.6 * q, .08, 1.04, .08, steel); seg(-1.5, 3.6 * q, T.b, 3.6 * q, -.3, 1.05, false);
     // stairs
     for (let i = 0; i < 24; i++) bx((i + .5) * .4, -D * (i + 1) / 24 - .25, T.st * q, .42, .6, 3, i % 2 ? [.5, .5, .5] : [.44, .44, .45]); for (const s of [4.7, 7.7]) { bx(T.stairs / 2, -D / 2 - .4, s * q, T.stairs, D + .8, .12, white); bx(T.b / 2, .5, s * q, T.b, .95, .04, [.75, .9, .92], C); bx(T.b / 2, 1.02, s * q, T.b, .07, .08, steel); bx(T.stairs / 2, -D / 2 + .95, (s + (s < 6 ? .12 : -.12)) * q, Math.hypot(T.stairs, D), .07, .07, dark, S, 0); seg(0, s * q, T.stairs, s * q, -7, 1.05, false); }
-    bx(T.b + .1, -.6, T.st * q, .2, 1.2, 3.1, white); own(-.3, 2.6, T.st * q, 'a', 2.6, q > 0 ? 'Mot Hässelby strand' : 'Mot Farsta strand', { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 });
-    bx(-.3, 3.1, T.st * q, .05, .7, .05, dark);
+    bx(T.b + .1, -.6, T.st * q, .2, 1.2, 3.1, white);
   }
   // Pressbyrån and the flowers still have light on, the kiosk after them is shuttered, then the ticket window
   for (const q of [-1, 1]) {
@@ -60,8 +56,8 @@ export function buildMetro(W, scene, Batch, addSeg, addCircle, bark, sign) {
   }
   own(-26, 2.95, -3.55, 'r', 3.6, '', { logo: 'pressbyran', bg: 1, em: .5 }); own(-26, 2.95, 3.55, 'l', 3.4, 'BLOMMOR', { bg: '#1d6b3a', fg: '#ffffff', em: .5 }); own(-14.3, 2.95, -3.55, 'r', 2.8, 'BILJETTER', { bg: '#101c3a', fg: '#ffffff', font: 'bold 60px Arial', em: .6 });
   for (const t of [-23, -17]) for (const q of [-1, 1]) { bx(t, .8, 3.3 * q, .7, 1.6, .5, q > 0 ? navy : [.1, .2, .5]); bx(t, 1.25, 3.04 * q, .45, .35, .03, [.4, .9, 1.1], G); solid(t - .35, 3.04 * q, t + .35, 3.6 * q, -.3, 1.6); }
-  own(3, 2.75, 0, 'a', 3.6, 'Bussar  Kirunaplan', { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 }); own(-24, 2.75, 0, 'b', 3.6, 'Vällingby centrum', { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 });
-  for (let t = -27; t < 9; t += 5) for (const s of [-1.7, 1.7]) { const [x, z] = P(t, s); S.cyl(x, 2.98, z, .07, .38, .34, 12, [.34, .35, .37]); G.cyl(x, 2.8, z, .32, .32, .03, 12, [1.6, 1.4, 1]); bx(t, 3.3, s, .03, .5, .03, dark); }
+  own(-24, 2.75, 0, 'b', 3.6, 'Vällingby centrum', { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 });
+  for (let t = -27; t < HIGH; t += 5) for (const s of [-1.7, 1.7]) { const [x, z] = P(t, s); S.cyl(x, 2.98, z, .07, .38, .34, 12, [.34, .35, .37]); G.cyl(x, 2.8, z, .32, .32, .03, 12, [1.6, 1.4, 1]); bx(t, 3.3, s, .03, .5, .03, dark); }
   for (const [t, s] of [[-24, 0], [-13, 0], [-3, 0], [6, 0], [-3, 6], [-3, -6]]) { const [x, z] = P(t, s); W.lamps.push({ x, y: 2.7, z, c: 0xffe8c4, i: 9, lum: .9, f: t, flick: t === 6 }); }
   // the entrances after photos: steel doors with a blue band, one pair always open, the blue board with the yellow line above, lit glass beside, concrete pillars and the round T on an arm
   const BACK = { a: 'b', b: 'a', r: 'l', l: 'r' }, round = (t, s, f) => { // the lit T, readable from both sides
@@ -89,11 +85,11 @@ export function buildMetro(W, scene, Batch, addSeg, addCircle, bark, sign) {
   }
   // through the short sides: a tiled passage each way, with a door of its own under the canopy
   for (const [S1, q, f, name] of [[SIDE.w, -1, 'l', 'Trappan'], [SIDE.e, 1, 'r', 'Pajalagatan']]) {
-    const m = (S1 + 3.6 * q) / 2, len = Math.abs(S1) - 3.6, o = d => S1 + q * d, C0 = -10.4; slab(F, SIDE.t0, Math.min(S1, 9 * q), SIDE.t1, Math.max(S1, 9 * q), .03); bx(C0, 3.5, (S1 + 9 * q) / 2, 4.1, .1, Math.abs(S1) - 9, [.3, .3, .32]);
-    for (const [t, e] of [[SIDE.t0, 1], [SIDE.t1, -1]]) { bx(t - e * .07, 1.75, m, .14, 3.5, len, white); bx(t + e * .02, .5, m, .06, 1, len, navy); bx(t + e * .03, 1.03, m, .07, .06, len, yellow); seg(t, 3.6 * q, t, S1, -.3, 4); for (let s = 6; s < Math.abs(S1); s += 4.5) bx(t + e * .04, 1.75, s * q, .1, 3.5, .16, [.07, .07, .09]);
-      for (let s = 8.25, n = 0; s < Math.abs(S1) - 1.5; s += 4.5, n++) if ((n + (e > 0 ? 0 : 1)) % 2 === 0) { bx(t + e * .04, 1.95, s * q, .06, 1.5, 1.1, dark); bx(t + e * .06, 1.95, s * q, .05, 1.36, .96, [[.75, .3, .26], [.28, .42, .68], [.8, .68, .3]][n % 3], n % 4 ? S : G); bx(t + e * .09, 1.75, s * q, .02, .5, .5, [.86, .84, .78]); } }
-    for (let s = 6; s < Math.abs(S1); s += 4.5) bx(C0, 3.4, s * q, 4, .16, .2, [.07, .07, .09]); for (const s of [8, 15, 22]) if (s < Math.abs(S1) - 1) { const [x, z] = P(C0, s * q), out = s === 15; bx(C0, 3.38, s * q, .22, .07, 1.5, out ? [.4, .4, .38] : [1.5, 1.45, 1.3], out ? S : G); W.lamps.push({ x, y: 2.8, z, c: 0xffe8c4, i: out ? 4 : 8, lum: out ? .4 : .8, f: s, flick: out }); }
-    own(C0, 3, 3.4 * q, BACK[f], 2.6, name, { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 }); own(C0, 2.85, o(-1.2), BACK[f], 2.6, name, { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 }); own(C0, 2.98, 9 * q, f, 2.6, 'Tunnelbana', { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 });
+    const m = (S1 + 9 * q) / 2, len = Math.abs(S1) - 9, o = d => S1 + q * d, C0 = -10.4; slab(F, SIDE.t0, Math.min(S1, 9 * q), SIDE.t1, Math.max(S1, 9 * q), .03); bx(C0, 3.5, (S1 + 9 * q) / 2, 4.1, .1, Math.abs(S1) - 9, [.3, .3, .32]);
+    for (const [t, e] of [[SIDE.t0, 1], [SIDE.t1, -1]]) { bx(t - e * .07, 1.75, m, .14, 3.5, len, white); bx(t + e * .02, .5, m, .06, 1, len, navy); bx(t + e * .03, 1.03, m, .07, .06, len, yellow); seg(t, 9 * q, t, S1, -.3, 4); for (let s = 10.5; s < Math.abs(S1); s += 4.5) bx(t + e * .04, 1.75, s * q, .1, 3.5, .16, [.07, .07, .09]);
+      for (let s = 12.75, n = 0; s < Math.abs(S1) - 1.5; s += 4.5, n++) if ((n + (e > 0 ? 0 : 1)) % 2 === 0) { bx(t + e * .04, 1.95, s * q, .06, 1.5, 1.1, dark); bx(t + e * .06, 1.95, s * q, .05, 1.36, .96, [[.75, .3, .26], [.28, .42, .68], [.8, .68, .3]][n % 3], n % 4 ? S : G); bx(t + e * .09, 1.75, s * q, .02, .5, .5, [.86, .84, .78]); } }
+    for (let s = 10.5; s < Math.abs(S1); s += 4.5) bx(C0, 3.4, s * q, 4, .16, .2, [.07, .07, .09]); for (const s of [15, 22]) if (s < Math.abs(S1) - 1) { const [x, z] = P(C0, s * q), out = s === 15; bx(C0, 3.38, s * q, .22, .07, 1.5, out ? [.4, .4, .38] : [1.5, 1.45, 1.3], out ? S : G); W.lamps.push({ x, y: 2.8, z, c: 0xffe8c4, i: out ? 4 : 8, lum: out ? .4 : .8, f: s, flick: out }); }
+    own(C0, 2.98, 9 * q, BACK[f], 2.6, name, { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 }); own(C0, 2.85, o(-1.2), BACK[f], 2.6, name, { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 }); own(C0, 2.98, 9.4 * q, f, 2.6, 'Tunnelbana', { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 });
     // the door
     bx(C0, 2.72, o(.4), 5, .46, .2, navy); bx(C0, 2.47, o(.42), 5, .06, .22, yellow); own(C0 + .15 * q, 2.73, o(.52), f, 2.2, 'VÄLLINGBY', { bg: board, fg: '#ffffff', font: 'bold 70px Arial', em: .9 }); own(C0 - 1.35 * q, 2.73, o(.53), f, .42, '', { logo: 't', em: .8 }); bx(C0, 3.3, o(.3), 5, .7, .05, [.42, .5, .56], G); for (let t = -2.5; t <= 2.51; t += 1.25) bx(C0 + t, 3.3, o(.36), .07, .76, .1, steel);
     for (const e of [-1, 1]) { const t = C0 + 1.65 * e; bx(t, 1.25, o(.3), .6, 2.3, .05, [.75, .9, .92], C); for (const d of [-.3, .3]) bx(t + d, 1.25, o(.3), .08, 2.42, .1, steel); bx(t, .16, o(.3), .6, .3, .09, steel); bx(t, 1.18, o(.3), .6, .17, .08, navy); bx(t, 2.42, o(.3), .6, .09, .1, steel); bx(C0 + 2.25 * e, 1.25, o(.32), .5, 2.5, .3, navy); seg(C0 + 1.33 * e, o(.3), C0 + 2.5 * e, o(.3), -.3, 2.5, false); }
@@ -103,7 +99,7 @@ export function buildMetro(W, scene, Batch, addSeg, addCircle, bark, sign) {
   for (const [t0, s0, t1, s1, dt, ds] of [[T.a, -30, T.a, 20, -1, 0], [T.b, -30, T.b, 25, 1, 0], [-28, SIDE.w, 7, SIDE.w, 0, -1], [-28, SIDE.e, 7, SIDE.e, 0, 1]]) { const l = Math.hypot(t1 - t0, s1 - s0), n = Math.round(l / 6.6); for (let i = 0; i <= n; i++) { const t = t0 + (t1 - t0) * i / n + dt * 3.4, s = s0 + (s1 - s0) * i / n + ds * 3.4, [x, z] = P(t, s); if ((ds ? Math.abs(t + 10.4) < 2.6 || Math.abs(t + 13.8) < 1.4 : Math.abs(s) < (dt < 0 ? 7.5 : 4)) || ROOMS.some(R => Math.hypot(R.x + R.nx * 3.4 - x, R.z + R.nz * 3.4 - z) < 2.4) || !isFree(x, z, .6)) continue; S.cyl(x, 1.88, z, .19, .19, 3.76, 12, concrete); addCircle(x, z, .22, 3.7); } }
   // benches under the roof by the buses, where people used to wait
   for (const s of [-6.9, 6.9]) { for (let i = 0; i < 4; i++) { bx(T.b + .62 + i * .12, .46, s, .1, .05, 2.6, [.16, .24, .2]); if (i < 3) bx(T.b + .5, .62 + i * .14, s, .05, .1, 2.6, [.16, .24, .2]); } for (const d of [-1.1, 1.1]) bx(T.b + .76, .22, s + d, .5, .44, .08, dark); solid(T.b + .4, s - 1.3, T.b + 1.05, s + 1.3, -.3, .5); }
-  buildPlatform(W, scene, Batch, addSeg, addCircle, bark);
+  buildHall(W, scene, Batch, addSeg, addCircle); buildPlatform(W, scene, Batch, addSeg, addCircle, bark);
   const M = (o = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o }); scene.add(S.mesh(M({ side: 2, map: sketch() })), F.mesh(M({ map: tiles([186, 176, 156], 'rgba(70,70,70,.5)', 4, 12) })), G.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }), false)); const c = C.mesh(M({ transparent: true, opacity: .3, depthWrite: false }), false); c.renderOrder = 4; scene.add(c);
 }
 export const metroSpots = [[18, 6], [27, 5], [36, -6], [45, 6.5], [54, -6], [62, 6], [71, -6.5], [84, 6], [97, -5.8], [104, 6], [124, 6], [132, -6]];

@@ -4,6 +4,7 @@ import { makeTextures, signTexture, rng, tex } from './textures.js';
 import { logoTexture, SHOPS, LOGO } from './logos.js';
 import { planRooms, gapsOf, buildRooms, nearFront, ROOMS, DOOR_H } from './rooms.js';
 import { T, trenchLocal, trenchWorld, metroY, metroGaps, metroHoles, buildMetro, METRO } from './metro.js';
+import { buildKlotter } from './klotter.js';
 import { gangY, gangHoles, gangTaken, buildGang } from './gangen.js';
 import { garY, garHoles, GARAGE, FRONT, BASE, buildGarage, garSigns, garGround, garGroundAt, garIsles } from './garage.js';
 import { walkY, onRoad, buildGator } from './gator.js';
@@ -347,7 +348,7 @@ export function buildWorld(scene) {
     const kir = []; kirGround((c, P) => c === '#00ff00' && kir.push(P)); const inKir = (x, z, m) => { const t = (x - z) * Math.SQRT1_2, s = (x + z) * Math.SQRT1_2; return t > -53 - m && t < 58 + m && s > -140 && s < -90; }, plaza = (x, z) => MAP.plaza.some(p => inPoly(x, z, p));
     buildGator(W, scene, B, Batch, { isles: garIsles(), skip: q => q.w < 5 && q.p.every(p => plaza(...p)), keep: (x, z, m) => kir.some(P => inPoly(x, z, P)) || kolTaken(x, z, m - .5) || gangTaken(x, z, .2),
       clear: (x, z) => { const [t, s] = trenchLocal(x, z); return inKir(x, z, 0) || inBuilding(x, z, .15) || (Math.abs(s) < 11 && t > T.open - 4 && t < T.len + 4) || garGroundAt(x, z) || stairTaken(x, z) || korTaken(x, z, .2) || kolTaken(x, z, -.05); } }); }
-  buildGang(W, scene, B, Batch, addSeg, addCircle); buildGarage(W, scene, B, Batch, addSeg, addCircle); for (const [x, z, y, w, logo] of [[50, -101.4, 8.4, 6, 'sats'], [51.6, -99.8, 5.4, 4.6, 'hemkop'], [46.4, -104.8, 5.4, 4.4, 'coop'], [49.6, -93.4, 8.4, 5, 'sats'], [50.6, -94.4, 5.4, 4.4, 'hemkop'], [45.8, -89.9, 5.4, 4, 'coop']]) signOn(77704, x, z, y, w, '', { logo, off: .25 });
+  buildKlotter(scene, Batch); buildGang(W, scene, B, Batch, addSeg, addCircle); buildGarage(W, scene, B, Batch, addSeg, addCircle); for (const [x, z, y, w, logo] of [[50, -101.4, 8.4, 6, 'sats'], [51.6, -99.8, 5.4, 4.6, 'hemkop'], [46.4, -104.8, 5.4, 4.4, 'coop'], [49.6, -93.4, 8.4, 5, 'sats'], [50.6, -94.4, 5.4, 4.4, 'hemkop'], [45.8, -89.9, 5.4, 4, 'coop']]) signOn(77704, x, z, y, w, '', { logo, off: .25 });
   for (const F of W.fronts) F.shut = shutFront(F) || arkFront(F); buildArkaden(W, scene, B, Batch, addSeg, addCircle, sign); buildMcd(W, scene, B, Batch, addCircle, byId, sign); buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign); buildLakarhus(W, scene, B, Batch, byId);
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);

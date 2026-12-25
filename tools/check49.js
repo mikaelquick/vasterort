@@ -1,0 +1,7 @@
+// In-page check of what people have written on the walls: it sits on a wall with free sight in front of it, somebody can stand and read it, and it is only drawn when you are close.
+(() => {
+  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.films = false; G.begin(false); G.stream(true); const L = G.SCRIBBLES, all = []; G.scene.traverse(m => { if (m.isMesh && m.renderOrder === 1 && m.geometry.attributes.position.count === 6 && m.material.emissiveIntensity === .22) all.push(m); }); if (all.length !== L.length) bad.push('BAD ' + all.length + ' of ' + L.length); if (new Set(all.map(m => m.material)).size !== 1) bad.push('BAD more than one picture');
+  const see = () => { P.v.set(0, 0, 0); for (let i = 0; i < 30; i++) { P.inv = 9; P.hp = 12; for (const e of G.enemies) e.p.set(9000, 0, 9000); G.step(1 / 60); } G.render(.016); return all.map(m => m.visible); }; o.most = 0;
+  L.forEach(([x, y, z, nx, nz, w, , text], i) => { const X = x + nx * 1.05, Z = z + nz * 1.05, Y = G.groundY(X, Z, y - 2.2); P.p.set(X, Y, Z); P.yaw = Math.atan2(nx, nz); const v = see(); if (!v[i]) bad.push('BAD not drawn: ' + text); if (y - P.p.y < .4 || y - P.p.y > 3.2) bad.push('BAD out of reach: ' + text + ' ' + (y - P.p.y).toFixed(1)); if (Math.hypot(P.p.x - X, P.p.z - Z) > 1.2) bad.push('BAD nobody can stand there: ' + text); o.most = Math.max(o.most, v.filter(Boolean).length); });
+  P.p.set(157, 0, -200); if (see().some(Boolean)) bad.push('BAD drawn from far away'); G.begin(false); G.manual = false; localStorage.clear(); return JSON.stringify(o);
+})()

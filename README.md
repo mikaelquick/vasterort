@@ -58,6 +58,9 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/gab.js` | Småpratet: folk nära dig säger något i förbifarten, till dig eller till en kompis |
 | `src/people.js` | De levande i butikerna: personal och kunder |
 | `src/fronts.js` | Skyltfönstren (åtta sorters butiker), skyltbanden, skyltarna under taken och Kfems fasader, efter Street View |
+| `src/sparrhall.js` | Spärrhallen efter foto: hög hall med svart stål, spärrarna och de blå tavlorna |
+| `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita: texter och platser |
+| `src/dack.js` | Parkeringen under bussarna, mellan gångtunneln och perrongen |
 | `src/perrong.js` | Perrongerna i tunnelbanan efter foton: mittspåret, pelarna, skyltarna, trapporna till Lyckselevägen (blockerat), klottret |
 | `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, rondellen som är avspärrad, parkeringen och hallen med Willys, Lidl och Clas Ohlson |
 | `src/olearys.js` | O'Learys: entrén med det sneda taket, uteserveringen och insidan |
