@@ -10,7 +10,7 @@ const R = 330;
 // Hand-made knowledge from Street View: [style, height, name]
 const B = {
   63795: ['shop', 9, 'Åhlénshuset'], 63800: ['tbana', 8, 'T-banehuset'], 77704: ['shopflats', 18, ''], 77712: ['bronze', 9, ''],
-  63794: ['shop', 10, ''], 68190: ['shop', 10, ''], 63968: ['kfem', 14, 'Kfem'], 14349: ['hall', 9, 'Hallen vid Årevägen'],
+  63794: ['shop', 10, ''], 68190: ['bronze', 10, ''], 63968: ['kfem', 14, 'Kfem'], 14349: ['hall', 9, 'Hallen vid Årevägen'],
   77713: ['cream', 8, 'Konditori Pallas'], 77711: ['cream', 8.5, ''], 21556: ['shop', 8, ''],
   68149: ['cinema', 9, 'Fontänen'], 77714: ['white', 7, 'Trappan'], 77715: ['darkbrick', 5, 'Tegelhögen'], 77716: ['darkbrick', 5.5, 'Biblioteket'],
   69994: ['church', 9, 'S:t Tomas kyrka'], 77708: ['darkbrick', 6, ''], 33753: ['pink', 12, 'Västerortskyrkan'], 14061: ['towerpink', 33, ''],

@@ -32,7 +32,7 @@ function atlas() {
 // W.fronts: every shop front, not drawn yet. put(front, cuts) draws one with holes in it.
 export function buildWindows(W, scene, Batch, lit, put, { addSeg, isFree, inBuilding, inPoly, BOUNDS, ROOMS, byId, METRO }) {
   const r = rng(2611), all = [], cuts = new Map();
-  W.fronts.forEach((F, f) => { const { a, q, n, c, o, gaps, id } = F, len = Math.hypot(q[0] - a[0], q[1] - a[1]), bay = len / c, d = [(q[0] - a[0]) / len, (q[1] - a[1]) / len]; if (bay < 3 || bay > 5.2) return;
+  W.fronts.forEach((F, f) => { const { a, q, n, c, o, gaps, id, shut } = F, len = Math.hypot(q[0] - a[0], q[1] - a[1]), bay = len / c, d = [(q[0] - a[0]) / len, (q[1] - a[1]) / len]; if (shut || bay < 3 || bay > 5.2) return;
     for (let i = 0; i < c; i++) { const t = (i + .5) * bay, x = a[0] + d[0] * t, z = a[1] + d[1] * t, h = bay / 2; if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1 || gaps.some(([g, k]) => k > t - h + .05 && g < t + h - .05) || inBuilding(x + n[0] * 1.4, z + n[1] * 1.4)) continue;
       if (W.vitrines.some(v => v.n[0] * n[0] + v.n[1] * n[1] > .9 && Math.hypot(v.wx - x, v.wz - z) < v.w / 2 + h - .1)) continue; const at = (u, v) => [x + d[0] * u - n[0] * v, z + d[1] * u - n[1] * v];
       const deep = id !== METRO && [-h, 0, h].every(u => [.15, 1, 2.3].every(v => inPoly(...at(u, v), byId[id].p))) && !ROOMS.some(R => Math.hypot(R.x - x, R.z - z) < 9) && isFree(...at(0, -1.6), .5) && isFree(...at(0, -3.4), .5);

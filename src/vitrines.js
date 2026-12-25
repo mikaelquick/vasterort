@@ -52,7 +52,7 @@ const FS = `varying vec2 p; varying float d; uniform vec4 S[${N}]; uniform vec2 
     float g=smoothstep(.012,-.012,m); vec2 f=vec2(abs(p.x-eye.x),p.y-eye.y); float w=smoothstep(.021,.011,length(vec2(f.x-eye.z,f.y)*vec2(1.,1.25)))*look; float al=g*solid; if(al<.01) discard; vec3 c=mix(vec3(.028,.012,.03),vec3(1.05,.95,.7),w); gl_FragColor=vec4(mix(c,fog,(1.-exp(-d*d*.00011))*.8),al); }`;
 export function buildVitrines(W, scene, lit, { isFree, BOUNDS, inBuilding }) {
   const r = rng(909), all = [];
-  for (const { a, q, n, c, o, gaps } of W.fronts) { // rows of whole windows with light in most of them, no door in the way and room to stand in front
+  for (const { a, q, n, c, o, gaps, shut } of W.fronts) { if (shut) continue; // rows of whole windows with light in most of them, no door in the way and room to stand in front
     const len = Math.hypot(q[0] - a[0], q[1] - a[1]), bay = len / c; if (bay < 3.2) continue; for (const m of [5, 4, 3]) for (let i = 0; i + m <= c; i++) {
       const t0 = i * bay, t1 = t0 + m * bay, on = Array.from({ length: m }, (_, j) => lit[((Math.round(o * 8) + c - 1 - i - j) % 8 + 8) % 8]).filter(Boolean).length; if (on < m - 1 || gaps.some(([g, h]) => h > t0 - .1 && g < t1 + .1)) continue; const at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len]; if (![.1, .5, .9].every(f => { const [x, z] = at(L(t0, t1, f)); return [1.2, 3.5, 6].every(s => { const X = x + n[0] * s, Z = z + n[1] * s; return X > BOUNDS.x0 && X < BOUNDS.x1 && Z > BOUNDS.z0 && Z < BOUNDS.z1 && !inBuilding(X, Z) && (s < 3 || isFree(X, Z, .3)); }); })) continue;
       const [x, z] = at((t0 + t1) / 2); all.push({ x, z, n, bay, w: m * bay, m, q: r() - m * .15 });
