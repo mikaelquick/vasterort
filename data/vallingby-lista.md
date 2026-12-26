@@ -118,6 +118,10 @@ Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. P
 
 **Byggt (`src/mark.js`, refugen i `src/gator.js`):** allt i tabellen, även refugen av ljus gatsten på Ångermannagatan med luckor vid övergångsställena, granitkanten längs butikerna på Vällingbyplan, ljusa bågar på Solursgången och trottoaren vid bussplatsen, och de tre runda stenarna på Vännäsgången.
 
+**Färger och storlek (jämfört rakt ner i Street View 2016 till 2022):** stenarna på torget är cirka 10 cm, i spelet 17 cm för att de ska synas. Ringarna är bruna inuti med ett gräddvitt band på cirka en meter, marken mellan dem är mörkt blågrå. Pajalagatan har mörkgrå plattor i raka rader, ljusgrå kanter och dova rödbruna band. Asfalten är neutralt grå. Inget av det är lila, det kommer bara av himlen.
+
+**Runt om centrum (Street View 2016 till juli 2026), byggt i `src/mark.js` (`SLABS`, `YARDS`, `VIT`):** släta plattor i rödbrunt med grå band längs butikerna på Ångermannagatan och runt hörnet mot Vittangigatan, mörk smågatsten med ljusa bågar längs muren vid Vittangiplan, asfalt med kantsten bakom Fontänen, vid Kirunaplan och runt husen, gräsmattor med ren kant i övrigt. Trottoarerna utanför centrum är asfalt med granitkant.
+
 ## 6. Hallen nedanför rulltrappan och Coop
 Efter foton på Google Maps 2019 till december 2026.
 

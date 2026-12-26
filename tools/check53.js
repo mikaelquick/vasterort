@@ -1,5 +1,5 @@
 // the hall at the foot of the escalators and Coop: walk to every part of it, the roof is high where the boss is, and nobody gets stuck
-(() => { const G = __blod, P = G.P, o = {}, bad = []; G.manual = true; G.films = false; G.begin(false);
+(() => { const G = __blod, P = G.P, o = {}, bad = []; G.noChef = 1; /* the manager would shut the shop */ G.manual = true; G.films = false; G.begin(false);
   const D = -4.5, W = (u, v) => G.storeWorld(u, v), put = (u, v, y = D) => { const [x, z] = W(u, v); P.p.set(x, y, z); P.v.set(0, 0, 0); G.stream(true); }, step = n => { for (let i = 0; i < n; i++) { P.inv = 9; P.hp = 12; for (const e of G.enemies) if (!e.boss) e.p.set(9000, 0, 9000); G.step(1 / 60); } };
   const walk = (name, ...pts) => { for (const [u, v] of pts) { const [x, z] = W(u, v); let n = 0; while (Math.hypot(x - P.p.x, z - P.p.z) > .5 && n++ < 600) { P.yaw = Math.atan2(-(x - P.p.x), -(z - P.p.z)); G.keys.KeyW = true; step(1); } G.keys.KeyW = false; if (n >= 600) { bad.push(`BAD stuck ${name} ${u},${v}`); return; } } };
   put(15, 7, 0); step(10); walk('down', [13.4, 11], [13.4, 27]); if (P.p.y > -4.3) bad.push('BAD not down'); const hall = G.zoneOf(P.p);
@@ -8,4 +8,4 @@
   for (const [k, w] of [['halso', 'down'], ['kili', 'down'], ['beside', 'down'], ['coop', 'coop'], ['out', 'down'], ['up', 0]]) if (o[k] !== w) bad.push(`BAD ${k} ${o[k]}`);
   // the camera keeps under the roof, low by the tills and high in the hall
   o.cam = [[30, 32, -.24], [61, 13, 2.3], [21, 12, -.24]].map(([u, v, c]) => { put(u, v); let top = -9; for (const p of [-.9, 0, .6]) for (let q = 0; q < 6; q++) { P.yaw = q; P.pitch = p; step(20); top = Math.max(top, G.cam.position.y); } if (top > c) bad.push(`BAD camera ${u},${v} ${top.toFixed(2)}`); return +top.toFixed(2); });
-  o.bad = bad; o.hall = hall; return JSON.stringify(o); })();
+  o.bad = bad; o.hall = hall; G.noChef = 0; return JSON.stringify(o); })();

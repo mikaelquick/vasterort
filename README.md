@@ -22,7 +22,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/rooms.js` | Portar och små butiker att gömma sig i |
 | `src/metro.js` | Tunnelbanestationen: ingångarna från torget, bussarna och husets kortsidor, spärrarna, trapporna och perrongerna |
 | `src/lures.js` | Smällare och billarmen som lockar till sig zombies |
-| `src/chef.js`, `src/platform.js` | Bossarna: butikschefen i mörkret på Coop, och Stinsen och tåget på perrongen |
+| `src/chef.js`, `src/platform.js` | Bossarna: butikschefen i mörkret på Coop, som stänger gallret bakom dig när du gått in (testas av `/check69.js`), och Stinsen och tåget på perrongen |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
 | `src/icons.js` | Bildspråket: allt som visas är bilder i stället för ord. Det folk säger är kort, otrevlig svenska |
@@ -32,7 +32,6 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/faces.js` | Munnar, tänder, tungor och ögon, och grimaserna i samtalen |
 | `src/ruins.js` | Efter bomben: raserade höghus, bråte, eldar, rök och avspärrningen runt kartan |
 | `src/shades.js` | Skuggfigurerna i upplysta fönster |
-| `src/specials.js` | Vapnen som bossarna lämnar efter sig, polisbilen |
 | `src/melee.js` | Närstridsvapnen: slagträ, innebandyklubba, morakniv, yxa och skyffel. Man bär ett och byter med E |
 | `src/aura.js` | Skenet kring kvinnorna tills man har pratat med dem |
 | `src/vitrines.js` | Varelserna som går omkring i några av skyltfönstren |
@@ -51,7 +50,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/gator.js` | Gatorna efter kartan: asfalt, kantsten, upphöjda trottoarer, mittlinjer och övergångsställen |
 | `src/hands.js` | Närstridsvapnet i vänster hand och skjutvapnet i höger, och hur det bärs till ryggen eller under armen |
 | `src/reload.js` | Omladdning med en hand mot bältet, det som faller ut och den ovanliga snurren |
-| `src/flag.js` | Skjuter man mot folk ger de upp och viftar med vit flagga medan de pratar |
+| `src/flag.js` | Skjuter man mot folk ger de upp och viftar med vit flagga medan de pratar. Den du skjutit på eller slagit går alltid att prata med och skäller ut dig, 32 samtal som delas ut som kort (testas av `/check68.js`) |
 | `src/hunt.js` | Bosshunt: samma stad utan andra fiender, bossarna kommer till torget. Inget sparas |
 | `src/wave.js` | Små vågor av döda som ibland kommer in från strålningsområdet, alltid utom synhåll |
 | `src/skogsra.js` | Skogsråets slag: snabb höger, seg vänster, båda händerna och hopp, med rytm, poser och ljud. Här finns också polisens batongslag, Butikschefens köttyxa och Stinsens spade (testas av `/check37.js` och `/check55.js`) |
@@ -61,6 +60,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/kortunnel.js` | Trappan vid tunnelbanehusets kortsida och gångtunneln under Kirunaplan, som mynnar på Bräckegatan |
 | `src/oster.js` | Vällingbyvägen ner för backen förbi Västerortskyrkan, avspärrad av en fallen ek (testas av `/check65.js`) |
 | `src/svep.js` | Bossarnas tunga slag: luften efter vapnet, stenar som lyfter, sprickor i marken och kameran som backar (testas av `/check65.js`) |
+| `src/specials.js` | Det bossarna lämnar efter sig: k-pist, kottar, surströmming och Skogsråets armborst, och polisbilen (testas av `/check10.js` och `/check67.js`) |
 | `src/bracke.js` | Parkeringsdäcket på andra sidan Kirunagatan, Bräckegatan en våning ner med utsikt mot perrongen, och Kirunagatan ner för backen i väster. Båda gatorna är avspärrade längst bort (testas av `/check64.js`) |
 | `src/gangen.js` | Solursgången: gången under Ångermannagatan mellan Hemköp och parken, med trappa och räcken |
 | `src/garage.js` | Ångermannagatan med refug och övergångsställe, huset med butikerna och Solursgaraget. Garaget är stängt och insidan laddas inte; öppna sidan med `?garage` (eller sätt `OPEN` till true) för att komma in |

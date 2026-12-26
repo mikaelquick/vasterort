@@ -10,16 +10,16 @@ const mats = {}, geo = {}, mesh = (k, f) => { if (!geo[k]) { const b = new Batch
 export const kotteMesh = () => mesh('kotte', b => { for (let i = 0; i < 6; i++) { const r = [.05, .085, .1, .09, .065, .03][i]; b.cyl(0, i * .045 - .12, 0, r * .55, r, .06, 7, i % 2 ? [.62, .36, .16] : [.48, .26, .11], 0, i * .5); } b.cyl(0, -.17, 0, .015, .015, .06, 5, [.3, .5, .2]); });
 export const surMesh = () => mesh('sur', b => { b.cyl(0, 0, 0, .15, .15, .1, 14, [.85, .12, .1]); b.cyl(0, .045, 0, .152, .165, .035, 14, [1.1, .85, .2]); b.cyl(0, .068, 0, .145, .152, .02, 14, [1, .95, .8]); b.cyl(0, 0, 0, .153, .153, .035, 14, [1.15, 1, .35]); });
 // ---- found on the ground, where the boss fell
-export const LOOTS = { smg: { name: 'K-PIST', from: 'polis' }, kotte: { name: 'KOTTAR', from: 'ra' }, sur: { name: 'SURSTRÖMMING', from: 'chef' } };
+export const LOOTS = { smg: { name: 'K-PIST', from: 'polis' }, kotte: { name: 'KOTTAR', from: 'ra' }, armborst: { name: 'ARMBORST', from: 'ra' }, sur: { name: 'SURSTRÖMMING', from: 'chef' } };
 export function dropSpecial(k, p, make) {
-  if (picks.some(q => q.k === k)) return; const g = new THREE.Group(), m = make(); m.scale.setScalar(k === 'smg' ? 1.5 : 2.4); g.add(m, new THREE.Mesh(new THREE.TorusGeometry(.62, .035, 6, 26).rotateX(Math.PI / 2).translate(0, -.25, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, .7) }))); g.position.copy(p); g.position.y += .9; scene.add(g); picks.push({ k, m: g, v: V(0, 0, 0), t: 0, still: 1, special: 1 });
+  if (picks.some(q => q.k === k)) return; const g = new THREE.Group(), m = make(); m.scale.setScalar(k === 'smg' || k === 'armborst' ? 1.5 : 2.4); g.add(m, new THREE.Mesh(new THREE.TorusGeometry(.62, .035, 6, 26).rotateX(Math.PI / 2).translate(0, -.25, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, .7) }))); g.position.copy(p); g.position.y += .9; if (k === 'armborst') { const [x, z] = place(p.x + 1.7, p.z + .6, .6); g.position.x = x; g.position.z = z; } /* beside the cones */ scene.add(g); picks.push({ k, m: g, v: V(0, 0, 0), t: 0, still: 1, special: 1 });
 }
 // a boss is dead but its weapon was never picked up (or the save is older than the weapon): put it back
 export function owed(make) {
-  const S = G.S, at = { smg: S.dead.polis, kotte: S.dead.ra, sur: S.q.chef && [...storeWorld(52.6, 39.6), 0, DEEP] }; for (const k in at) { const a = at[k]; if (!a || S.q[k]) continue; const y = a[3] ?? 0; dropSpecial(k, V(a[0], y, a[1]), () => make(k)); }
+  const S = G.S, at = { smg: S.dead.polis, kotte: S.dead.ra, armborst: S.dead.ra, sur: S.q.chef && [...storeWorld(52.6, 39.6), 0, DEEP] }; for (const k in at) { const a = at[k]; if (!a || S.q[k]) continue; const y = a[3] ?? 0; dropSpecial(k, V(a[0], y, a[1]), () => make(k)); }
 }
 // pictures for the map: what is still out there, and where; held: a boss still has it
-export function arms() { const S = G.S, c = G.chests.find(c => c.id === 'gun'), s = G.spots.find(s => s.id === 'polis'), [cx, cz] = storeWorld(5.8, 0), l = []; if (!S.q.shotgun) l.push({ k: 'shotgun', x: c.x, z: c.z }); if (!S.q.smg) l.push({ k: 'smg', x: s.x, z: s.z }); if (!S.q.kotte) l.push({ k: 'kotte', x: 112, z: -195 }); if (!S.q.sur) l.push({ k: 'sur', x: cx, z: cz }); for (const a of l) { const q = picks.find(q => q.k === a.k); a.held = a.k !== 'shotgun' && !q; if (q) { a.x = q.m.position.x; a.z = q.m.position.z; } } return l; }
+export function arms() { const S = G.S, c = G.chests.find(c => c.id === 'gun'), s = G.spots.find(s => s.id === 'polis'), [cx, cz] = storeWorld(5.8, 0), l = []; if (!S.q.shotgun) l.push({ k: 'shotgun', x: c.x, z: c.z }); if (!S.q.smg) l.push({ k: 'smg', x: s.x, z: s.z }); if (!S.q.kotte) l.push({ k: 'kotte', x: 112, z: -195 }); if (!S.q.armborst) l.push({ k: 'armborst', x: 114, z: -194 }); if (!S.q.sur) l.push({ k: 'sur', x: cx, z: cz }); for (const a of l) { const q = picks.find(q => q.k === a.k); a.held = a.k !== 'shotgun' && !q; if (q) { a.x = q.m.position.x; a.z = q.m.position.z; } } return l; }
 // ---- thrown
 const zones = []; let rootG;
 export function burstSpecial(k, p) {

@@ -1,6 +1,6 @@
 // In-page check of the square: the stairs at Trappan, the dead following over them, the people in the shops, uniforms and the pharmacist.
 (() => {
-  const G = __blod, P = G.P, o = {}, S = G.stairWorld; G.manual = true; G.begin(false);
+  const G = __blod, P = G.P, o = {}, S = G.stairWorld; G.noChef = 1; /* the manager would shut the shop */ G.manual = true; G.begin(false);
   const walk = (a, b, s = 14) => { P.p.set(...[a[0], G.groundY(...a), a[1]]); P.v.set(0, 0, 0); let top = 0, t = 0; G.keys = { KeyW: true }; while (t++ < s * 60 && Math.hypot(P.p.x - b[0], P.p.z - b[1]) > 1) { P.yaw = Math.atan2(P.p.x - b[0], P.p.z - b[1]); P.inv = 9; P.hp = 12; G.step(1 / 60); top = Math.max(top, P.p.y); } G.keys = {}; return `${(t / 60).toFixed(1)}s top ${top.toFixed(1)} end ${P.p.y.toFixed(1)}${t >= s * 60 ? ' STUCK' : ''}`; };
   o.up = walk(S(-3, 3), S(26, 3)); o.over = walk(S(26, 3), S(46, 3)); o.back = walk(S(46, 2), S(-3, 2), 16);
   const hunt = (from, to) => { G.begin(false); P.p.set(to[0], G.groundY(...to), to[1]); G.stream(true); const e = G.enemies.find(e => e.kind === 'gast' && e.st !== 'dead'); for (const x of G.enemies) if (x !== e) x.p.set(9000, 0, 9000); e.p.set(from[0], G.groundY(...from), from[1]); e.st = 'chase'; e.stuck = 0; let t = 0; while (t++ < 30 * 60 && e.p.distanceTo(P.p) > 2) { P.p.set(to[0], G.groundY(...to), to[1]); P.inv = 9; P.hp = 12; e.lost = 0; if (e.st === 'idle') e.st = 'chase'; e.last = P.p.clone(); G.step(1 / 60); } return t >= 30 * 60 ? 'STUCK ' + e.p.toArray().map(v => v.toFixed(0)) : (t / 60).toFixed(1); };
@@ -10,5 +10,5 @@
   const i = G.inter.find(i => i.label.includes('apotekaren')); P.p.set(i.x, 0, i.z); P.hp = 3; G.S.kr = 30; i.fn(); G.ui.key('Digit1'); o.heal = [P.hp, G.S.kr]; G.ui.key('Digit1'); o.vitamin = [G.S.hpMax, G.S.kr]; G.ui.key('Escape'); G.step(1 / 60);
   // do the living crouch when the dead come running?
   const R = G.ROOMS.find(R => R.logo === 'hjartat'); G.begin(false); P.p.set(R.x + R.nx * 6, 0, R.z + R.nz * 6); G.stream(true); const e = G.enemies.find(e => e.kind === 'gast' && e.st !== 'dead'); e.p.set(R.x + R.nx * 3, 0, R.z + R.nz * 3); for (let k = 0; k < 60; k++) { e.st = 'chase'; e.last = P.p.clone(); P.inv = 9; P.hp = 12; G.step(1 / 60); } o.fear = G.folk.filter(f => f.R === R && f.fear).length;
-  G.begin(false); G.manual = false; return JSON.stringify(o);
+  G.begin(false); G.manual = false; G.noChef = 0; return JSON.stringify(o);
 })()

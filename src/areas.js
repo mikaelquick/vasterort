@@ -14,7 +14,8 @@ export function themes(spots, polis) {
 }
 
 // small packs in the streets that used to be empty, each with one in it who changes how you take them: a runner, a screamer, a rifleman, a blind one who hears, a bull. Never by the hosts, the shops or the bosses, so there is always somewhere to breathe.
+// Nor where people walk between the shops: a pack there keeps the armed ones indoors (check66). The order is in the save, so change a place but never take one out
 // x, z, how many ordinary ones, and who else
 export const FLOCKS = [
   [170, 136, 5, 'lopare'], [-60, -206, 5, 'skrik'], [0, -226, 4, 'hund', 'hund'], [-184, -60, 5, 'lopare'], [-118, -152, 4, 'blind'], [134, -8, 6, 'skrik'], [-22, -96, 5, 'lopare', 'lopare'], [184, -186, 3, 'hund', 'hund'], [126, 154, 5, 'skytt'],
-  [96, -54, 6, 'lopare'], [-28, 56, 4, 'blind'], [188, 94, 4, 'jatte'], [74, 266, 5, 'lopare'], [-122, 66, 5, 'skrik'], [26, -196, 4, 'hund'], [-86, 52, 4, 'lopare'], [-62, -92, 5, 'skytt'], [-76, 128, 5, 'lopare'], [174, 218, 5, 'skrik'], [182, -58, 4, 'lopare', 'blind'], [124, 42, 6, 'lopare'], [-92, -126, 4, 'jatte']];
+  [96, -54, 6, 'lopare'], [-28, 56, 4, 'blind'], [188, 94, 4, 'jatte'], [74, 266, 5, 'lopare'], [-122, 66, 5, 'skrik'], [26, -196, 4, 'hund'], [-86, 52, 4, 'lopare'], [-62, -92, 5, 'skytt'], [-76, 128, 5, 'lopare'], [174, 218, 5, 'skrik'], [182, -58, 4, 'lopare', 'blind'], [-196, -20, 6, 'lopare'], [-92, -126, 4, 'jatte']];

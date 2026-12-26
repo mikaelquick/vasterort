@@ -102,7 +102,7 @@ function beware(w, t) {
 export function buildWalkers() {
   count(); for (const [i, q] of WHO.entries()) { const w = { ...q, i, walker: 1, y: 0 }, l = ROOMS.filter(s => stands(s) && !taken(s) && !mobbed(s)).sort(() => R() - .5); for (const s of l) { const v = visit(s); if (v) { enter(w, s, v); w.stay *= R(); break; } } if (!w.R) continue; walkers.push(w); fresh(w);
     w.use = { x: w.x, z: w.z, r: 2, folk: w, label: 'Prata', if: () => !!w.r && !w.fear && !w.flag && !w.duel && !w.dead, fn: () => { hushW(w); G.with = w; if (w.saved) { w.saved = 0; return ui.talk(w.name, THANKS[w.i]); } ui.talk(w.name, w.say[(w.said = (w.said ?? -1) + 1) % w.say.length]); } }; inter.push(w.use); }
-  G.walkers = walkers; G.walkWays = ways; G.crowd = (x, z, r) => { count(); return crowd(x, z, r); };
+  G.wayWorst = (a, b) => { const g = outside(a), h = outside(b); if (g < 0 || h < 0) return -1; count(); const s = search(g, h); let r; do r = s.next(); while (!r.done); return r.value ? worst(r.value, r.value[0]) : -1; }; G.shopsOut = () => ROOMS.filter(stands); G.walkers = walkers; G.walkWays = ways; G.crowd = (x, z, r) => { count(); return crowd(x, z, r); };
 }
 export const warmWalkers = () => { HEIR.forEach((h, i) => retire(body('walk:' + i + 'b', { ...WHO[i], ...h }))); for (const w of walkers) if (!w.r) { make(w); w.r.root.position.set(w.x, w.y, w.z); } };
 // a new game: the first four again, all alive

@@ -351,3 +351,37 @@ export const ARMED = book({
 // everyone's own first, then what is common, a little of each, from a different place in the list for every person
 export function planTalk(own, kind, i) { const a = [...own || []], b = [...KINDS[kind] || KINDS.staff], c = KINDS.all, out = []; const turn = (l, k) => l.slice(k % l.length).concat(l.slice(0, k % l.length)), B = turn(b, i * 3), C = turn(c, i * 5); while (a.length || B.length) { out.push(...a.splice(0, 2)); if (B.length) out.push(B.shift()); if (C.length) out.push(C.shift()); } return out.concat(C); }
 export const all = () => [OWN, KINDS, TIP, ARMED].flatMap(o => Object.values(o)).flat();
+
+// to the one who has just shot at them, while the white flag is still up. SLAG is for those he has hit with the club instead
+export const ARGA = talk(`Du sköt på mig! Är du blind eller bara dum?|Lite av varje.|Det syns på kläderna.
+  Ser jag död ut?|Ärligt talat?|Svara inte på det!
+  Tack för kulan. Jag hade önskat mig strumpor.|Till jul kanske.|Du är inte bjuden.
+  Grattis, du missade någon som står STILL.|Jag blev nervös.|DU blev nervös?!
+  Varför sköt du mig?!|Du såg misstänkt ut.|Jag står och ANDAS!
+  Zombies är de gröna, ditt geni.|Alla är lite gröna här.|Det är lysrören!
+  Jag överlevde bomben. Och så kommer du.|Förlåt.|Bomben bad också om ursäkt.
+  Fin hjälte vi fick. Skjuter kunderna.|Det var ett varningsskott.|Varning för vad? Dig?
+  Vad har jag gjort dig?!|Inget än.|Då väntar man, idiot!
+  Se, en vit flagga. Ska jag stava den åt dig?|Gärna.|D, U, M. Dum.
+  Det där var min favoritjacka!|Den är hel.|Den är KRÄNKT!
+  Siktar du med ögonen eller med röven?|Det varierar.|Det märks.
+  Jaha. Och vem ska städa om du träffar?|Någon annan.|Typiskt din generation.
+  Vet du vad en kula kostar? Slösa på dig själv!|Hårt sagt.|Du SKÖT mig nyss!
+  Du kunde ha dödat mig!|Men det gjorde jag inte.|Vill du ha en medalj?
+  Jag ringer polisen!|Han är en zombie.|Han lyssnar bättre än du!
+  Min puls är tvåhundra, ditt as.|Bra kondition.|Jag har pacemaker!
+  Var det för min frisyr?|Delvis.|Säg det då! Skjut inte!
+  Skjuter du på allt som rör sig?|Du stod still.|Ännu värre!
+  Åh, en man med pistol. Så originellt.|Jag har hagelgevär också.|Så klart du har.
+  Nästa gång kan du väl säga hej?|Hej.|FÖR SENT!
+  Jag trodde att zombierna var de korkade.|Det är de.|De har aldrig skjutit mig.
+  Du har skrämt bort min sista hjärncell.|Var bor den nu?|Inte hos dig i alla fall.
+  Bra jobbat. Vill du sparka på en duva också?|Finns det någon?|Gå härifrån!`);
+export const SLAG = talk(`Aj! Slog du mig med ett TRÄ?|Det låg nära till hands.|Det gör min fot också!
+  Var det där en hälsning?|En kort en.|Mina hälsningar brukar inte svullna.
+  Slår du folk ofta?|Bara på vardagar.|Det är söndag!
+  Mamma hade rätt om folk i mjukisbyxor.|Vad sa hon?|Precis det här!
+  Jag har ryggskott, ditt monster!|Nu har du två.|Det var inte roligt.
+  Känner du dig stark nu?|Lite.|Du slog en obeväpnad i keps!
+  Jag har betalat skatt i fyrtio år för det här?|Tack.|Jag vill ha tillbaka den!
+  Slå på de döda! De klagar inte!|Du klagar jättebra.|Jag har knappt börjat!`);

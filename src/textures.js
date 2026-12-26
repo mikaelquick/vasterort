@@ -96,11 +96,11 @@ export function stone(g, r, x, y, w, h, base, a = 0, ink = 2) {
 export const moss = (p, r, x, y, s) => { for (let i = 0; i < 7; i++) { const a = r() * TAU, l = s * (.4 + r() * .8); p.curve([x, y, x + Math.cos(a) * l * .5, y + Math.sin(a) * l * .5 - 2, x + Math.cos(a) * l, y + Math.sin(a) * l], 1.5 + r(), shade('#6c9348', .65 + r() * .65)); } };
 export function wear(g, p, r, x, y, k, base) { // what has happened to this one
   const m = r(); if (m < .07) { p.hatch(x - k * .1, y - k * .1, k * .42, k * .42, 6, 1, '#322b3c', .7); } else if (m < .11) { p.line(x - k * .38, y - k * .1 + r() * k * .2, x + k * .38, y - k * .1 + r() * k * .2, 1.7, '#322b3c', 5); } else if (m < .16) for (let i = 0; i < 5; i++) p.dot(x + (r() - .5) * k * .6, y + (r() - .5) * k * .6, 1 + r() * 1.3, shade(base, .62)); else if (m < .185) { g.fillStyle = 'rgba(108,147,72,.5)'; g.beginPath(); g.ellipse(x + k * .15, y + k * .2, k * .24, k * .16, .4, 0, TAU); g.fill(); } }
-export const TONES = ['#8b8391', '#938b96', '#817a8b', '#9a919a', '#877f8c', '#8f8590'];
+export const TONES = ['#666b70', '#70757a', '#5d6268', '#7a7e80', '#686c6e', '#6e6f70']; // dark grey granite, as it lies between the circles
 function cobble() { // 6.4 metres before it repeats
-  const r = rng(5), S = 2048, [c, g] = cv(S), p = penOf(g, r, 1.3), n = 32, k = S / n; wash(g, S, S, r, '#433b4d', 20, .2);
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = rng(j * 97 + i * 13 + 7), o = q(), base = shade(o < .035 ? '#c2b8aa' : TONES[q() * 6 | 0], .9 + q() * .2), X = (i + .5 - (j % 2) * .5) * k, y = (j + .5) * k, w = k - 6 - q() * 3, tilt = (q() - .5) * .07, seed = q() * 1e6; for (const x of X < k ? [X, X + S] : [X]) { const z = rng(seed);
-    if (o > .988) { g.fillStyle = '#3a2f36'; g.beginPath(); g.roundRect(x - w / 2, y - w / 2, w, w, 9); g.fill(); g.fillStyle = '#625047'; g.beginPath(); g.roundRect(x - w / 2 + 5, y - w / 2 + 9, w - 7, w - 11, 8); g.fill(); moss(p, z, x, y, 20); moss(p, z, x + 9, y + 6, 15); } else { stone(g, z, x, y, w, w, o > .965 ? shade('#8b8391', .74) : base, o > .94 ? tilt * 3 : tilt, 1.9); wear(g, p, z, x, y, k, base); } if (z() < .05) moss(p, z, x - k / 2, y - k / 2, 12); } }
+  const r = rng(5), S = 2048, [c, g] = cv(S), p = penOf(g, r, 1.3), n = 38, k = S / n; wash(g, S, S, r, '#36363c', 20, .2);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const q = rng(j * 97 + i * 13 + 7), o = q(), base = shade(o < .02 ? '#a5a298' : TONES[q() * 6 | 0], .9 + q() * .2), X = (i + .5 - (j % 2) * .5) * k, y = (j + .5) * k, w = k - 6 - q() * 3, tilt = (q() - .5) * .07, seed = q() * 1e6; for (const x of X < k ? [X, X + S] : [X]) { const z = rng(seed);
+    if (o > .988) { g.fillStyle = '#3a2f36'; g.beginPath(); g.roundRect(x - w / 2, y - w / 2, w, w, 9); g.fill(); g.fillStyle = '#625047'; g.beginPath(); g.roundRect(x - w / 2 + 5, y - w / 2 + 9, w - 7, w - 11, 8); g.fill(); moss(p, z, x, y, 20); moss(p, z, x + 9, y + 6, 15); } else { stone(g, z, x, y, w, w, o > .965 ? shade('#70757a', .74) : base, o > .94 ? tilt * 3 : tilt, 1.9); wear(g, p, z, x, y, k, base); } if (z() < .05) moss(p, z, x - k / 2, y - k / 2, 12); } }
   return tex(c);
 }
 function ground(seed, base, kind) {
@@ -111,11 +111,11 @@ function ground(seed, base, kind) {
 }
 // The famous paving circles of Vällingby: a pale ring, then cobbles in concentric rows, every stone drawn for itself.
 function ring(seed) {
-  const S = 2048, r = rng(seed), [c, g] = cv(S); g.scale(2, 2); const p = penOf(g, r, .8), o = 512; g.fillStyle = '#433b4d'; g.beginPath(); g.arc(o, o, 504, 0, TAU); g.fill();
-  for (let R = 488, k = 0; R > 30; R -= 30, k++) { const pale = R > 410, n = Math.max(6, Math.round(TAU * R / 33)); for (let i = 0; i < n; i++) { const a = (i + (k % 2) * .5) / n * TAU, x = o + Math.cos(a) * R, y = o + Math.sin(a) * R, w = TAU * R / n - 3, m = r(), base = shade(pale ? ['#d9cfbd', '#e0d7c6', '#cfc4b2'][r() * 3 | 0] : k % 4 === 0 ? '#b3a8aa' : TONES[r() * 6 | 0], .94 + r() * .16);
-    if (m < .011) { g.fillStyle = '#584740'; g.beginPath(); g.arc(x, y, 12, 0, TAU); g.fill(); g.strokeStyle = '#322b3c'; g.lineWidth = 1.2; g.stroke(); moss(p, r, x, y, 13); } else { stone(g, r, x, y, w, 26, m > .975 ? shade(base, .78) : base, a + Math.PI / 2 + (m > .95 ? (r() - .5) * .25 : 0), 1.1); wear(g, p, r, x, y, 26, base); } if (r() < .045) moss(p, r, x + 14 * Math.cos(a), y + 14 * Math.sin(a), 8); } }
-  g.fillStyle = '#d9cfbd'; g.beginPath(); g.arc(o, o, 21, 0, TAU); g.fill(); g.strokeStyle = '#322b3c'; g.lineWidth = 1.4; g.stroke(); g.beginPath(); g.arc(o, o, 13, 0, TAU); g.stroke(); p.dot(o, o, 3, '#322b3c');
-  const q = seed & 1 ? 1 : -1; p.crack(o + q * 210, o - 120, 150, '#322b3c'); p.crack(o - q * 190, o + 170, 120, '#322b3c');
+  // as on the square: small brown stones inside, a broad band of pale ones round them, a metre wide
+  const S = 2048, r = rng(seed), [c, g] = cv(S); g.scale(2, 2); const p = penOf(g, r, .7), o = 512, H = 17, IN = seed & 1 ? ['#86766b', '#8f7e72', '#7b6c64', '#97877a', '#80736c', '#8a7970'] : ['#7f756e', '#887c74', '#766d68', '#918479', '#7c736d', '#857668']; g.fillStyle = '#36343a'; g.beginPath(); g.arc(o, o, 504, 0, TAU); g.fill();
+  for (let R = 495, k = 0; R > 4; R -= H, k++) { const pale = k < 6, n = Math.max(3, Math.round(TAU * R / 18.5)); for (let i = 0; i < n; i++) { const a = (i + (k % 2) * .5) / n * TAU, x = o + Math.cos(a) * R, y = o + Math.sin(a) * R, w = Math.min(19, TAU * R / n) - 2.2, m = r(), base = shade((pale ? ['#d6cdb9', '#dfd6c3', '#cbc1ad', '#d2c6b4'] : IN)[r() * (pale ? 4 : 6) | 0], .9 + r() * .2);
+    if (m < .005) { g.fillStyle = '#4c4039'; g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill(); g.strokeStyle = '#2f2c33'; g.lineWidth = 1; g.stroke(); moss(p, r, x, y, 9); } else { stone(g, r, x, y, w, H - 2.2, m > .97 ? shade(base, .8) : base, a + Math.PI / 2 + (m > .95 ? (r() - .5) * .25 : 0), .8); wear(g, p, r, x, y, 15, base); } if (r() < .03) moss(p, r, x + 8 * Math.cos(a), y + 8 * Math.sin(a), 6); } }
+  stone(g, r, o, o, 15, 15, IN[0], .4, .8); const q = seed & 1 ? 1 : -1; p.crack(o + q * 210, o - 120, 150, '#2f2c33'); p.crack(o - q * 190, o + 170, 120, '#2f2c33');
   g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.arc(o, o, 504, 0, TAU); g.fill(); return tex(c, { repeat: false });
 }
 function radial(inner, outer) { const [c, g] = cv(64); const q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, inner); q.addColorStop(1, outer); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return tex(c, { smooth: true, repeat: false }); }
@@ -135,7 +135,7 @@ export function makeTextures() {
     mosaic: scales(54, '#e0a634', 16), churchbrick: brickwall(31, '#8a4334'), pinkwall: wall(32, '#bd8f84', { n: 9 }), planks: planks(33, '#9a6c42'),
     rooftile: scales(34, '#cc5e3c', 10, 1), rooftar: wall(35, '#5c5562', { slabs: 2, n: 8 }), concrete: wall(36, '#a8a298', { cracks: 2, n: 6, dots: 40, S: 256 }), metal: sheet(37, '#a4a2a8'),
     redglass: scales(38, '#d83a32', 8), stone: wall(39, '#b4ab9c', { n: 9, cracks: 3 }), noise: strokes(40, 'cloth'), leaf: strokes(41, 'leaf'), needle: strokes(42, 'needle'), bark: strokes(43, 'bark'),
-    cobble: cobble(), asphalt: ground(6, '#6d6a74'), grass: ground(7, '#57834a', 'grass'), dust: ground(8, '#8a8486', 'dust'), ring: ring(9), ring2: ring(22),
+    cobble: cobble(), asphalt: ground(6, '#6b6d6f'), grass: ground(7, '#57834a', 'grass'), dust: ground(8, '#888480', 'dust'), ring: ring(9), ring2: ring(22),
     glow: radial('rgba(255,255,255,1)', 'rgba(255,255,255,0)')
   };
 }

@@ -6,12 +6,13 @@ const V = (...a) => new THREE.Vector3(...a), Q = (...a) => new THREE.Quaternion(
 // places as seen from r.back, between the shoulder blades
 const BACK = [V(.2, .33, -.04), Q(1.66, -.36, 0)], ARM = [V(.27, -.06, -.02), Q(.22, -.1, 0)];
 const M = new THREE.Matrix4(), p = V(), q = new THREE.Quaternion(), s = V(), tp = V(), tq = new THREE.Quaternion();
+export const longGun = g => g === 'shotgun' || g === 'armborst'; // both hands
 export const hold = { out: 0, back: 1, wait: 0, drew: false, over: 0 }; // out: how far it is from the hand, back: how much of that is the back and not the arm
 const go = (a, b, d) => a < b ? Math.min(b, a + d) : Math.max(b, a - d);
 export const putAway = () => { hold.out = hold.back = 1; hold.wait = .15; };
 // before he is drawn: where should it be
 export function updHands(dt) {
-  const h = hold, hit = P.swing > 0, long = G.aiming && P.gun === 'shotgun'; h.wait = long ? .45 : Math.max(0, h.wait - dt); if (!hit) h.drew = false; else if (h.out > .5 && h.back > .5) h.drew = true;
+  const h = hold, hit = P.swing > 0, long = G.aiming && longGun(P.gun); h.wait = long ? .45 : Math.max(0, h.wait - dt); if (!hit) h.drew = false; else if (h.out > .5 && h.back > .5) h.drew = true;
   const busy = !hit && ((P.eat > .02 && P.eat < .9) || !!P.grab), up = !hit && (h.wait > 0 || (busy && h.out > .5 && h.back > .5)); if (h.out <= 0) h.back = up ? 1 : 0; else h.back = go(h.back, up ? 1 : busy ? 0 : h.back, dt / .16);
   h.out = go(h.out, up || busy ? 1 : 0, dt / (hit ? .07 : h.back > .5 ? .3 : .16)); h.over = hit ? 0 : Math.sin(h.out * Math.PI) * h.back;
 }

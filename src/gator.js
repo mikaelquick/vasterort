@@ -7,7 +7,7 @@ import { hill as hill2, onHill, backLocal, HILL } from './backen.js';
 import { areY, areCut, areEdge } from './arevagen.js';
 import { kirY } from './bracke.js';
 import { ostY } from './oster.js';
-import { setts } from './mark.js';
+import { setts, slabTex, kindOf } from './mark.js';
 const hill = (x, z) => hill2(x, z) + areY(x, z) + kirY(x, z) + ostY(x, z);
 const CELL = .5, N = 1200, H = .12, WALK = 2.3, at = (x, z) => { const i = Math.floor(x / CELL) + N / 2, j = Math.floor(z / CELL) + N / 2; return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
 const walk = new Uint8Array(N * N), road = new Uint16Array(N * N);
@@ -24,19 +24,19 @@ function chains(skip) {
   for (let i = 0; i < W.length; i++) for (let again = true; again;) { again = false; const a = W[i]; for (let j = i + 1; j < W.length; j++) { const b = W[j]; if (b.w !== a.w) continue; const A0 = key(a.p[0]), A1 = key(a.p.at(-1)), B0 = key(b.p[0]), B1 = key(b.p.at(-1)), one = k => ends.get(k) === 2; if (A1 === B0 && one(A1)) a.p.push(...b.p.slice(1)); else if (A1 === B1 && one(A1)) a.p.push(...b.p.reverse().slice(1)); else if (A0 === B1 && one(A0)) a.p.unshift(...b.p.slice(0, -1)); else if (A0 === B0 && one(A0)) a.p.unshift(...b.p.reverse().slice(0, -1)); else continue; a.n ||= b.n; W.splice(j, 1); again = true; break; } }
   return W;
 }
-const paving = () => { const r = rng(61), c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#5d5862'; g.fillRect(0, 0, 512, 512); for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) { const x = i * 85.33 + (j % 2) * 42.6, col = shade('#a9a4a6', .86 + r() * .2); for (const X of [x, x - 512]) { g.fillStyle = col; g.fillRect(X + 1.5, j * 64 + 1.5, 82, 61); g.fillStyle = 'rgba(255,250,245,.16)'; g.fillRect(X + 1.5, j * 64 + 1.5, 82, 4); } } for (let i = 0; i < 500; i++) { g.fillStyle = r() < .5 ? 'rgba(50,44,58,.22)' : 'rgba(240,235,235,.2)'; g.fillRect(r() * 512, r() * 512, 1 + r() * 3, 1 + r() * 2); } g.strokeStyle = 'rgba(40,34,48,.8)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { let x = r() * 480, y = r() * 480; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 5; q++) { x += (r() - .4) * 34; y += (r() - .4) * 34; g.lineTo(x, y); } g.stroke(); } return tex(c); };
+const paving = () => { const r = rng(61), c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#56585a'; g.fillRect(0, 0, 512, 512); for (let j = 0; j < 8; j++) for (let i = 0; i < 6; i++) { const x = i * 85.33 + (j % 2) * 42.6, col = shade('#a4a5a1', .86 + r() * .2); for (const X of [x, x - 512]) { g.fillStyle = col; g.fillRect(X + 1.5, j * 64 + 1.5, 82, 61); g.fillStyle = 'rgba(255,250,245,.16)'; g.fillRect(X + 1.5, j * 64 + 1.5, 82, 4); } } for (let i = 0; i < 500; i++) { g.fillStyle = r() < .5 ? 'rgba(50,44,58,.22)' : 'rgba(240,235,235,.2)'; g.fillRect(r() * 512, r() * 512, 1 + r() * 3, 1 + r() * 2); } g.strokeStyle = 'rgba(40,34,48,.8)'; g.lineWidth = 2; for (let i = 0; i < 6; i++) { let x = r() * 480, y = r() * 480; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 5; q++) { x += (r() - .4) * 34; y += (r() - .4) * 34; g.lineTo(x, y); } g.stroke(); } return tex(c); };
 
 // asphalt that was rolled out smooth once: stains, a patch and long cracks. It fits edge to edge
-const tar = () => { const r = rng(62), S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), base = '#5f5d67', wrap = (x, y, R, f) => { for (const X of [x, x - S, x + S]) for (const Y of [y, y - S, y + S]) if (X > -R && X < S + R && Y > -R && Y < S + R) f(X, Y); }; g.fillStyle = base; g.fillRect(0, 0, S, S);
+const tar = () => { const r = rng(62), S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), base = '#626567', wrap = (x, y, R, f) => { for (const X of [x, x - S, x + S]) for (const Y of [y, y - S, y + S]) if (X > -R && X < S + R && Y > -R && Y < S + R) f(X, Y); }; g.fillStyle = base; g.fillRect(0, 0, S, S);
   for (let i = 0; i < 34; i++) { const R = 40 + r() * 90, a = Array.from({ length: 11 }, () => .7 + r() * .5), col = shade(base, .92 + r() * .16); wrap(r() * S, r() * S, R * 1.3, (x, y) => { g.fillStyle = col; g.beginPath(); a.forEach((k, j) => g.lineTo(x + Math.cos(j * .571) * R * k, y + Math.sin(j * .571) * R * k)); g.fill(); }); }
   for (let i = 0; i < 2600; i++) { g.fillStyle = shade(base, r() < .5 ? .78 : 1.2); g.fillRect(r() * S, r() * S, 1 + r() * 2.5, 1 + r() * 2); } g.strokeStyle = 'rgba(32,28,40,.8)'; g.lineWidth = 2.4; for (let i = 0; i < 9; i++) { const d = Array.from({ length: 8 }, () => [(r() - .35) * 46, (r() - .4) * 40]); wrap(r() * S, r() * S, 380, (x, y) => { g.beginPath(); g.moveTo(x, y); for (const [u, v] of d) g.lineTo(x += u, y += v); g.stroke(); }); }
   g.fillStyle = shade(base, .82); g.fillRect(600, 380, 170, 110); g.strokeRect(600, 380, 170, 110); return tex(c); };
 
 // keep: no street here at all; clear: no pavement here
-export function buildGator(W, scene, B, Batch, { isles, skip, keep: shut, clear: free }) {
+export function buildGator(W, scene, B, Batch, { isles, skip, keep: shut, clear: free, sett }) {
   const clear = (x, z) => free(x, z) || areEdge(x, z);
   const keep = (x, z, m) => shut(x, z, m) || areCut(x, z) || (onHill(x, z, 7) && backLocal(x, z)[0] > HILL.end - 1); // the street breaks off behind what blocks it at the foot of the hill
-  const quad = quadOn((x, y, z) => [x, y + hill(x, z), z], [1, 0], [0, 1]), UP = [0, 1, 0], roadB = new Batch(), walkB = new Batch(), L = 330, far = p => Math.abs(p[0]) > L || Math.abs(p[1]) > L;
+  const quad = quadOn((x, y, z) => [x, y + hill(x, z), z], [1, 0], [0, 1]), UP = [0, 1, 0], roadB = new Batch(), walkB = new Batch(), top = [new Batch(), new Batch(), new Batch()], L = 330, far = p => Math.abs(p[0]) > L || Math.abs(p[1]) > L;
   const fill = (g, a, b, c, d, v) => { const n = Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - d[0], c[1] - d[1])) / .24), m = Math.ceil(Math.max(Math.hypot(d[0] - a[0], d[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1])) / .24); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const s = i / n, t = j / m, x = (a[0] + (b[0] - a[0]) * s) * (1 - t) + (d[0] + (c[0] - d[0]) * s) * t, z = (a[1] + (b[1] - a[1]) * s) * (1 - t) + (d[1] + (c[1] - d[1]) * s) * t, k = at(x, z); if (k >= 0) g[k] = !g[k] || g === walk || g[k] === v ? v : 65535; } };
   const list = chains(skip).map((q, id) => {
     const P = []; q.p.forEach((a, i) => { const b = q.p[i + 1]; if (!b) return P.push(a); const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.4)); for (let k = 0; k < n; k++) P.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); });
@@ -55,9 +55,9 @@ export function buildGator(W, scene, B, Batch, { isles, skip, keep: shut, clear:
     const ok = i => { if (i < 0 || i + 1 >= q.P.length || far(q.P[i])) return false; for (const d of [.55, wide * .5, wide]) for (const j of [i, i + 1]) { const p = q.off(j, s * (h + d)), k = at(...p); if (k < 0 || road[k] || keep(...p, 0) || clear(...p)) return false; } const a = q.off(i, s * (h + wide)), b = q.off(i + 1, s * (h + wide)); return (b[0] - a[0]) * (q.P[i + 1][0] - q.P[i][0]) + (b[1] - a[1]) * (q.P[i + 1][1] - q.P[i][1]) > 0; };
     for (let i = 0; i + 1 < q.P.length; i++) {
       const l = Math.hypot(q.P[i + 1][0] - q.P[i][0], q.P[i + 1][1] - q.P[i][1]); if (!ok(i)) { run += l; continue; } n++;
-      const e = d => [q.off(i, s * (h + d)), q.off(i + 1, s * (h + d))], [a, b] = e(0), [c, d] = e(.22), [f, g] = e(wide), m = q.M[i], out = [m[0] * s, 0, m[1] * s], back = out.map(v => -v), w = (wide - .22) / 2.8;
+      const e = d => [q.off(i, s * (h + d)), q.off(i + 1, s * (h + d))], [a, b] = e(0), [c, d] = e(.22), [f, g] = e(wide), m = q.M[i], out = [m[0] * s, 0, m[1] * s], back = out.map(v => -v);
       line(a, b, 0, y + .015, back, stone.map(v => v * .8)); quad(walkB, [[a[0], y + .015, a[1]], [b[0], y + .015, b[1]], [d[0], y + .015, d[1]], [c[0], y + .015, c[1]]], UP, [[.02, .02], [.1, .02], [.1, .04], [.02, .04]], stone.map(v => v * (n % 2 ? 1.12 : 1.2)));
-      quad(walkB, [[c[0], y, c[1]], [d[0], y, d[1]], [g[0], y, g[1]], [f[0], y, f[1]]], UP, [[run / 2.8, 0], [(run + l) / 2.8, 0], [(run + l) / 2.8, w], [run / 2.8, w]], [1, 1, 1]); line(f, g, 0, y, out, [.8, .78, .78]);
+      { const P = [c, d, g, f], k = kindOf((c[0] + g[0]) / 2, (c[1] + g[1]) / 2); quad(top[k], P.map(p => [p[0], y, p[1]]), UP, P.map(p => k === 1 ? [(p[0] - p[1]) * .070711, (p[0] + p[1]) * .070711] : k ? [p[0] / 6.4, p[1] / 6.4] : [p[0] / 12, p[1] / 12]), k ? [1, 1, 1] : [1.16, 1.15, 1.13]); } line(f, g, 0, y, out, [.8, .78, .78]);
       const t = [(q.P[i + 1][0] - q.P[i][0]) / l, 0, (q.P[i + 1][1] - q.P[i][1]) / l]; if (!ok(i - 1)) line(a, f, 0, y, t.map(v => -v), stone); if (!ok(i + 1)) line(b, g, 0, y, t, stone); fill(walk, a, b, g, f, 1); run += l;
     } }
   for (let k = 0; k < walk.length; k++) if (road[k]) walk[k] = 0;
@@ -73,5 +73,6 @@ export function buildGator(W, scene, B, Batch, { isles, skip, keep: shut, clear:
       for (const [k, o] of [[i, i - 1], [i + 1, i + 2]]) if (!gap[o]) line(e(k, -1, 0), e(k, 1, 0), 0, top + .012, [F[k][2] * (o < k ? -1 : 1), 0, F[k][3] * (o < k ? -1 : 1)], C); fill(walk, e(i, -1, 0), e(i + 1, -1, 0), e(i + 1, 1, 0), e(i, 1, 0), 1); }
     for (let k = 0; k < walk.length; k++) if (walk[k]) road[k] = 0;
     scene.add(...midB.tiles(new THREE.MeshLambertMaterial({ map: setts(), vertexColors: true }), false)); }
-  scene.add(...roadB.tiles(new THREE.MeshLambertMaterial({ map: tar(), vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false), ...walkB.tiles(new THREE.MeshLambertMaterial({ map: paving(), vertexColors: true }), false)); return n;
+  const asphalt = tar(); [asphalt, slabTex(), sett].forEach((map, i) => scene.add(...top[i].tiles(new THREE.MeshLambertMaterial({ map, vertexColors: true }), false)));
+  scene.add(...roadB.tiles(new THREE.MeshLambertMaterial({ map: asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false), ...walkB.tiles(new THREE.MeshLambertMaterial({ map: paving(), vertexColors: true }), false)); return n;
 }

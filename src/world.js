@@ -22,10 +22,10 @@ import { buildShades } from './shades.js';
 import { buildVitrines } from './vitrines.js';
 import { buildWindows } from './windows.js';
 import { buildPaving } from './paving.js';
-import { buildMark, buildBands, buildCurb, slabbed, arcTex, LAT } from './mark.js';
+import { buildMark, buildBands, buildCurb, slabbed, inSlabs, arcTex, slabTex, under, over, LAT } from './mark.js';
 import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { KONTOR, HILL, backY, backHole, backGround, onHill, kontorFacade, buildBacken } from './backen.js';
-import { inside } from './stangsel.js';
+import { inside, FENCE } from './stangsel.js';
 import { onOst, ostY, ostHole, ostGround, ostCut, ostSink, buildOster } from './oster.js';
 import { onPit, onKir, onDeck, bracY, bracHoles, bracGround, bracCut, bracSink, buildBracke } from './bracke.js';
 import { plan, level, raise, feet, hillY } from './hojd.js';
@@ -217,30 +217,35 @@ export function buildWorld(scene) {
   // ---- ground: a splat map picks asphalt, cobbles, dead grass and dust
   const S = 2048, G = 680, cvs = document.createElement('canvas'); cvs.width = cvs.height = S; const g = cvs.getContext('2d', { willReadFrequently: true });
   const px = v => (v + G / 2) / G * S, path = P => { g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](px(p[0]), px(p[1]))); };
-  g.fillStyle = '#803000'; g.fillRect(0, 0, S, S); g.lineJoin = g.lineCap = 'round';
+  /* painted twice: g as it has always been, for what grows and lies about (the order of the dice hangs on it), and g2 for the eye */
+  const top = document.createElement('canvas'); top.width = top.height = S; const g2 = top.getContext('2d', { willReadFrequently: true });
+  const both = [[g, 0], [g2, 1]]; for (const [g, real] of both) { const path = P => { g.beginPath(); P.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](px(p[0]), px(p[1]))); }, area = (c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); };
+  g.fillStyle = '#803000'; g.fillRect(0, 0, S, S); g.lineJoin = g.lineCap = 'round'; if (real) under(area, (c, P, w) => { g.strokeStyle = c; g.lineWidth = w / G * S; path(P); g.closePath(); g.stroke(); }, MAP.buildings.map(b => b.p), FENCE);
   for (const p of MAP.green) { path(p.p); g.closePath(); g.fillStyle = '#ff0000'; g.fill(); }
   for (const p of MAP.plaza) { path(p); g.closePath(); g.fillStyle = '#0000ff'; g.fill(); }
   for (const k of ['path', 'park', 'ped', 'road']) for (const q of MAP.roads) if (q.k === k) { path(q.p); g.strokeStyle = g.fillStyle = k === 'ped' ? '#0000ff' : k === 'path' ? '#000000' : '#00ff00'; if (q.c) { g.closePath(); g.fill(); } else { g.lineWidth = q.w / G * S; g.stroke(); } }
   // torget and Kirunaplan are always cobbled
   g.fillStyle = '#0000ff'; path([[-95, -45], [-60, -85], [-20, -40], [45, 60], [60, 108], [30, 102], [-45, 34], [-52, 14], [-78, -12]]); g.fill();
   for (const ground of [kirGround, garGround, backGround, areGround, bracGround, ostGround]) ground((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); });
-  const splat = new THREE.CanvasTexture(cvs); splat.flipY = false; splat.minFilter = splat.magFilter = THREE.LinearFilter; splat.generateMipmaps = false;
+  if (real) over(area); }
+  const splat = new THREE.CanvasTexture(top); splat.flipY = false; splat.minFilter = splat.magFilter = THREE.LinearFilter; splat.generateMipmaps = false;
   const gm = new THREE.MeshLambertMaterial({ map: TX.asphalt });
   gm.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { tS: { value: splat }, tG: { value: TX.grass }, tC: { value: arcTex() }, tO: { value: TX.cobble }, tD: { value: TX.dust } });
+    Object.assign(s.uniforms, { tS: { value: splat }, tG: { value: TX.grass }, tC: { value: arcTex() }, tO: { value: TX.cobble }, tD: { value: TX.dust }, tP: { value: slabTex() } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec2 vW; uniform sampler2D tS,tG,tC,tD,tO;
+      varying vec2 vW; uniform sampler2D tS,tG,tC,tD,tO,tP;
       float hh(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);} float nn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hh(i),hh(i+vec2(1,0)),f.x),mix(hh(i+vec2(0,1)),hh(i+1.),f.x),f.y);}`)
       .replace('#include <map_fragment>', `
       vec3 s = texture2D(tS, vW/${G.toFixed(1)}+.5).rgb; float n = nn(vW*.9)*.5+nn(vW*2.7)*.3+nn(vW*.13)*.5;
       /* only what shows here is read. In patches the picture is turned round, so that nobody sees it repeat */
       vec2 X = dFdx(vW), Y = dFdy(vW), w2 = vec2(vW.y, -vW.x)*.73 + 3.7, X2 = vec2(X.y, -X.x)*.73, Y2 = vec2(Y.y, -Y.x)*.73; float alt = smoothstep(.47,.53, nn(vW*.16+31.));
-      float kb = smoothstep(.4,.6,s.b), kg = smoothstep(.47,.53,s.r + (n-.65)*.5), ka = smoothstep(.45,.55,s.g), kd = smoothstep(.8,.86,n)*(1.-.5*s.b); vec3 a = vec3(0.), gr = a, co = a, du = a;
+      float kb = smoothstep(.4,.6,s.b), kg = smoothstep(.47,.53,s.r + (n-.65)*.5), ka = smoothstep(.45,.55,s.g), ks = smoothstep(.55,.7,min(s.g,s.b)), kd = smoothstep(.84,.9,n)*(1.-.7*max(s.b,s.g)); vec3 a = vec3(0.), gr = a, co = a, du = a;
       if (kd > 0. || (ka < 1. && kb < 1. && kg < 1.)) du = textureGrad(tD, vW/4.5, X/4.5, Y/4.5).rgb;
       if (ka > 0. && kb < 1. && kg < 1.) { if (alt < 1.) a = textureGrad(map, vW/5., X/5., Y/5.).rgb*(1.-alt); if (alt > 0.) a += textureGrad(map, w2/5., X2/5., Y2/5.).rgb*alt; }
       /* the squares: stones in circles round the points where the paving circles lie. Up in the west and by the houses they lie in straight rows */
-      if (kb > 0. && kg < 1.) { if (vW.y - vW.x > 104. || vW.x < -100.) co = textureGrad(tO, vW/6.4, X/6.4, Y/6.4).rgb; else { mat2 M = mat2(.70711/${LAT[0].toFixed(1)}, -.70711/${LAT[1].toFixed(1)}, .70711/${LAT[0].toFixed(1)}, .70711/${LAT[1].toFixed(1)}); co = textureGrad(tC, (M*(vW + vec2(44., 2.)))*vec2(1., -1.), (M*X)*vec2(1., -1.), (M*Y)*vec2(1., -1.)).rgb; } }
+      if (kb > 0. && kg < 1. && ks < 1.) { if (vW.y - vW.x > 104. || vW.x < -100.) co = textureGrad(tO, vW/6.4, X/6.4, Y/6.4).rgb; else { mat2 M = mat2(.70711/${LAT[0].toFixed(1)}, -.70711/${LAT[1].toFixed(1)}, .70711/${LAT[0].toFixed(1)}, .70711/${LAT[1].toFixed(1)}); co = textureGrad(tC, (M*(vW + vec2(44., 2.)))*vec2(1., -1.), (M*X)*vec2(1., -1.), (M*Y)*vec2(1., -1.)).rgb; } }
+      if (ks > 0.) { mat2 Q = mat2(.070711, .070711, -.070711, .070711); co = mix(co, textureGrad(tP, vec2(Q*vW)*vec2(1.,1.), Q*X, Q*Y).rgb, ks); }
       if (kg > 0.) { if (alt < 1.) gr = textureGrad(tG, vW/4., X/4., Y/4.).rgb*(1.-alt); if (alt > 0.) gr += textureGrad(tG, w2/4., X2/4., Y2/4.).rgb*alt; }
       vec3 c = mix(mix(mix(mix(du*.8, a, ka), co, kb), gr, kg), du, kd); c *= .86+.3*nn(vW*.05+7.);
       diffuseColor.rgb *= c;`);
@@ -361,9 +366,9 @@ export function buildWorld(scene) {
   areTrees(leafTree); sink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); bracSink(scene, batches, new Set([...circGrid.values()].flat()), new Set([...segGrid.values()].flat()), W.lamps); ostSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps);
   { // streets: not where Kirunaplan has its own, and no pavement in walls, holes and stairs or on the squares
     const kir = []; kirGround((c, P) => c === '#00ff00' && kir.push(P)); const inKir = (x, z, m) => { const t = (x - z) * Math.SQRT1_2, s = (x + z) * Math.SQRT1_2; return t > -53 - m && t < 58 + m && s > -140 && s < -90; }, plaza = (x, z) => MAP.plaza.some(p => inPoly(x, z, p));
-    buildGator(W, scene, B, Batch, { isles: garIsles(), skip: q => q.w < 5 && q.p.every(p => plaza(...p)), keep: (x, z, m) => bracCut(x, z, m * .5) || ostCut(x, z) || kir.some(P => inPoly(x, z, P)) || kolTaken(x, z, m - .5) || gangTaken(x, z, .2),
+    buildGator(W, scene, B, Batch, { sett: TX.cobble, isles: garIsles(), skip: q => q.w < 5 && q.p.every(p => plaza(...p)), keep: (x, z, m) => bracCut(x, z, m * .5) || ostCut(x, z) || kir.some(P => inPoly(x, z, P)) || kolTaken(x, z, m - .5) || gangTaken(x, z, .2),
       clear: (x, z) => { const [t, s] = trenchLocal(x, z); return inKir(x, z, 0) || inBuilding(x, z, .15) || (Math.abs(s) < 11 && t > T.open - 4 && t < T.len + 4) || garGroundAt(x, z) || stairTaken(x, z) || korTaken(x, z, .2) || kolTaken(x, z, -.05); } }); }
-  buildBands(scene, { groundY, free: (k, x, z) => !inBuilding(x, z) && !slabbed(x, z) && !onRoad(x, z) && g.getImageData(px(x), px(z), 1, 1).data[2] > 200 && !korTaken(x, z, .3) && !onPit(x, z, .5) && !W.rings.some(q => Math.hypot(q[0] - x, q[1] - z) < 5.1) });
+  buildBands(scene, { groundY, free: (k, x, z) => !inBuilding(x, z) && !slabbed(x, z) && !onRoad(x, z) && (k === 'vit' || g.getImageData(px(x), px(z), 1, 1).data[2] > 200) && !korTaken(x, z, .3) && !onPit(x, z, .5) && !W.rings.some(q => Math.hypot(q[0] - x, q[1] - z) < 5.1) });
   buildKlotter(scene, Batch); buildGang(W, scene, B, Batch, addSeg, addCircle); buildGarage(W, scene, B, Batch, addSeg, addCircle); for (const [x, z, y, w, logo, off = .25] of [[50, -101.4, 8.4, 6, 'sats'], [51.6, -99.8, 4.75, 4.4, 'hemkopr', 2.36], [46.4, -104.8, 4.75, 3.4, 'coop', 2.36], [49.6, -93.4, 8.4, 5, 'sats'], [50.6, -94.4, 4.75, 4.4, 'hemkopr', 2.36], [45.8, -89.9, 4.75, 3.4, 'coop', 2.36]]) signOn(77704, x, z, y, w, '', { logo, off });
   for (const F of W.fronts) F.shut = shutFront(F) || arkFront(F); ahlensGaps(W); buildArkaden(W, scene, B, Batch, addSeg, addCircle, sign); buildMcd(W, scene, B, Batch, addCircle, byId, sign); buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign); buildLakarhus(W, scene, B, Batch, byId);
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
@@ -377,7 +382,7 @@ export function buildWorld(scene) {
     const { a, q, n, c, o } = F, len = Math.hypot(q[0] - a[0], q[1] - a[1]), bay = len / c, at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len], clip = (l, t) => l.map(([g, h, ...e]) => [Math.max(0, g - t), Math.min(bay, h - t), ...e]).filter(([g, h]) => h - g > .01);
     for (let i = 0; i < c; i++) { const t = i * bay, [x, z] = at(t + bay / 2), [v0, v1] = rowV(kindAt(x, z, x, i)); gaps = clip(F.gaps, t); cuts = clip(holes, t); face('shopfront', at(t), at(t + bay), 0, 3.8, o + (c - 1 - i) / 8, v0, o + (c - i) / 8, v1, [n[0], 0, n[1]]); } gaps = cuts = []; }, { addSeg, isFree, inBuilding, inPoly, BOUNDS, ROOMS, byId, METRO });
   buildPajala(W, scene, B, Batch, addSeg, addCircle);
-  buildPaving(W, scene, (x, z) => g.getImageData(px(x), px(z), 1, 1).data, { isFree: (x, z, q) => !onAre(x, z, 1) && !onKir(x, z, 1) && !onOst(x, z, 1) && isFree(x, z, q), BOUNDS });
+  buildPaving(W, scene, (x, z) => g2.getImageData(px(x), px(z), 1, 1).data, { isFree: (x, z, q) => !onAre(x, z, 1) && !onKir(x, z, 1) && !onOst(x, z, 1) && isFree(x, z, q), BOUNDS });
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), teal: L(TX.concrete, { color: 0x9ad0c4, emissive: 0x1c3430, side: 2 }), cream: L(TX.concrete, { color: 0xffeccc, emissive: 0x4a4234, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
   const whole = ['leaves', 'needles', 'bark', 'awning', 'shopfront', 'rooftile', 'rooftar']; for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)], cut = f || whole.includes(k) || b.p.length < 45000 ? (m, s) => b.tiles(m, s) : (m, s) => b.near(m, s, W.small); for (const m of cut(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }

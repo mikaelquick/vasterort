@@ -1,6 +1,6 @@
 // In-page check of stealth, the shops, streaming and permanent deaths.
 (async () => {
-  const G = __blod, P = G.P, o = {}, run = s => { for (let i = 0; i < s * 60; i++) G.step(1 / 60); }, at = (u, v) => { const [x, z] = G.storeWorld(u, v); P.p.set(x, G.groundY(x, z), z); P.v.set(0, 0, 0); };
+  const G = __blod, P = G.P, o = {}, run = s => { for (let i = 0; i < s * 60; i++) G.step(1 / 60); }, at = (u, v) => { const [x, z] = G.storeWorld(u, v); P.p.set(x, G.groundY(x, z), z); P.v.set(0, 0, 0); }; G.noChef = 1; /* the manager would shut the shop */
   const fresh = () => { G.manual = true; G.begin(false); P.inv = 1e9; P.crouch = false; }, only = e => { for (const q of [...G.enemies]) if (q !== e) { q.p.x += 5000; q.st = 'idle'; } };
   // deaths survive dying, leaving the area and reloading
   fresh(); P.p.set(36, 0, -40); G.stream(true); const v = G.enemies.find(e => e.spot.id.startsWith('h0') && e.st !== 'dead'), id = v.spot.id; o.horde = G.enemies.filter(e => e.st !== 'dead').length; G.hurtE(v, 99, P.p); run(2); const n = () => G.enemies.filter(e => e.spot?.id === id).map(e => e.st).join();
@@ -18,5 +18,5 @@
   o.street = await perf(() => P.p.set(36, 0, -40)); o.coop = await perf(() => at(56, 14));
   // loading while running through the town
   fresh(); { const a = []; for (let i = 0; i < 900; i++) { P.p.set(-40 + i * .14, 0, -100 + i * .14); P.inv = 9; const s = performance.now(); G.step(1 / 60); a.push(performance.now() - s); } a.sort((x, y) => x - y); o.run = { p95: +a[855].toFixed(1), max: +a[899].toFixed(1) }; }
-  G.manual = false; return JSON.stringify(o);
+  G.manual = false; G.noChef = 0; return JSON.stringify(o);
 })()
