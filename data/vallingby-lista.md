@@ -10,11 +10,11 @@ Bredderna är avlästa ur en ritad karta: räkna med någon meters fel. x = öst
 ## 1. Sluttningar
 | Plats | På riktigt | I spelet |
 |---|---|---|
-| Trappan mellan Fontänen och tandvården (-64,24 till -75,34) | upp 4,5 m, 36 steg | plant |
-| Trappan mellan Trappan och S:t Tomas kyrka (-110,-25 till -118,7) | upp 5 m, 40 steg | plant |
-| Platsen bakom Fontänen, Tegelhögen, biblioteket, Folkets hus | 5 till 8 m högre än torget | plant |
-| Vittangigatan | 32 m i norr, 38 vid biblioteket, 33 vid Vittangiplan, 27 i söder: en rygg 8 m över torget | plant |
-| Trapporna vid (-28,118) | ner cirka 4 m, 30 steg | plant |
+| Trappan mellan Fontänen och tandvården (-64,24 till -75,34) | upp 4,5 m, 36 steg | byggd |
+| Trappan mellan Trappan och S:t Tomas kyrka (-110,-25 till -118,7) | upp 5 m, 40 steg | byggd |
+| Platsen bakom Fontänen, Tegelhögen, biblioteket, Folkets hus | 5 till 8 m högre än torget | byggt i riktiga höjder |
+| Vittangigatan | 32 m i norr, 38 vid biblioteket, 33 vid Vittangiplan, 27 i söder: en rygg 8 m över torget | byggd innanför gränsen |
+| Trapporna vid (-28,118) | ner cirka 4 m, 30 steg | byggda |
 | Ångermannagatan söderut, från (148,-20) till (184,90) | ner 2,5 m | plant |
 | Ångermannagatan norrut, från (62,-112) till (-20,-190) | ner 2 m, sedan backen vid 170 och 172 | bara backen |
 | Årevägen, från (160,132) till (84,226) | ner 5 m och vidare ner till 15 m över havet | backen finns |

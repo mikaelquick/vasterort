@@ -3,11 +3,11 @@
 import * as THREE from 'three';
 import { rng } from './textures.js';
 const O = [-70.5, -2.6], U = [-.6938, .7202], N = [-.7202, -.6938], N0 = .35, N1 = 6.2;
-const PROFILE = [[3, 0], [11, 1.85], [13.5, 1.85], [22, 4.2], [30, 4.2], [41, 0]], A = PROFILE[0][0], Z = PROFILE.at(-1)[0], MID = (N0 + N1) / 2;
+const PROFILE = [[3, 0], [11, 1.85], [13.5, 1.85], [22, 4.2], [30, 4.2], [41, 6.5]], A = PROFILE[0][0], Z = PROFILE.at(-1)[0], MID = (N0 + N1) / 2;
 export const TRAPPAN = 77714, FONTANEN = 68149;
 export const stairWorld = (u, n) => [O[0] + U[0] * u + N[0] * n, O[1] + U[1] * u + N[1] * n];
 export const stairLocal = (x, z) => { const dx = x - O[0], dz = z - O[1]; return [dx * U[0] + dz * U[1], dx * N[0] + dz * N[1]]; };
-const high = u => { for (let i = 1; i < PROFILE.length; i++) { const [a, p] = PROFILE[i - 1], [b, q] = PROFILE[i]; if (u <= b) return p + (q - p) * Math.max(0, u - a) / (b - a); } return 0; };
+export const high = u => { for (let i = 1; i < PROFILE.length; i++) { const [a, p] = PROFILE[i - 1], [b, q] = PROFILE[i]; if (u <= b) return p + (q - p) * Math.max(0, u - a) / (b - a); } return 0; };
 const near = (x, z) => x > -106 && x < -66 && z > -10 && z < 32;
 export const onStair = (x, z, m = 0) => { if (!near(x, z)) return false; const [u, n] = stairLocal(x, z); return u > A - m && u < Z + m && n > N0 - .3 - m && n < N1 + .3 + m; };
 // the stairs and the glazed gallery beside them: nothing may be put down here
@@ -26,7 +26,7 @@ export function buildTorget(W, scene, B, addSeg, addCircle, sign, place) {
   const quad = (k, pts, hint, uv = [0, 0, 1, 1], c) => { let q = pts.map(p => V3(...p)); const h = [U[0] * hint[0] + N[0] * hint[2], hint[1], U[1] * hint[0] + N[1] * hint[2]], e = q[1].map((v, i) => v - q[0][i]), f = q[2].map((v, i) => v - q[0][i]), m = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...m), s = m[0] * h[0] + m[1] * h[1] + m[2] * h[2] < 0 ? -1 : 1, [u0, v0, u1, v1] = uv, T = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]], nn = m.map(v => v / l * s), t = (a, b, d) => s > 0 ? B(k).tri(q[a], q[b], q[d], T[a], T[b], T[d], nn, c || [1, 1, 1]) : B(k).tri(q[a], q[d], q[b], T[a], T[d], T[b], nn, c || [1, 1, 1]); t(0, 1, 2); t(0, 2, 3); };
   const wall = (u0, n0, u1, n1, y1, cam = true) => addSeg(...P(u0, n0), ...P(u1, n1), -.5, y1, cam);
 
-  // ---- the stairs: steps, a landing, the terrace and the way down to the street behind
+  // ---- the stairs: steps, a landing, the terrace and the last flight up to the square behind
   const stone = [1.5, 1.42, 1.32], w = N1 - N0;
   for (let i = 1; i < PROFILE.length; i++) { const [a, p] = PROFILE[i - 1], [b, q] = PROFILE[i], n = p === q ? Math.ceil((b - a) / 2) : Math.round(Math.abs(q - p) / .15); for (let k = 0; k < n; k++) { const u = a + (b - a) * (k + .5) / n, y = p === q ? p : Math.max(high(a + (b - a) * k / n), high(a + (b - a) * (k + 1) / n)) - .03, s = .9 + (k % 2) * .1; bx('stone', u, y - .3, MID, (b - a) / n + .02, .6, w, stone.map(v => v * s)); } }
   for (let u = A; u < Z; u += 1) { const v = Math.min(Z, u + 1); for (const [n, f] of [[N1 + .06, 1], [N0 - .06, -1]]) if (f > 0 || u > 36) quad('concrete', [[u, -.1, n], [v, -.1, n], [v, high(v), n], [u, high(u), n]], [0, 0, f], [0, 0, .5, 1], [1.2, 1.15, 1.05]); const y = Math.max(high(u), high(v)) + 1; wall(u, N1, v, N1, y, false); wall(u, N0, v, N0, y, false); }

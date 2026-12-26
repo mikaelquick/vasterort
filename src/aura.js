@@ -1,11 +1,12 @@
 // A warm glow around the women you save with, until you have talked to them the first time.
 import * as THREE from 'three';
 import { G } from './game.js';
+import { hillY } from './hojd.js';
 const uT = { value: 0 }, on = { value: [0, 0, 0, 0] }; let list = [];
 const met = i => !!G.S.q[i ? 'host' + i : 'met'];
 export function buildAuras() {
   list = G.W.totems; const v = [], q = [], ix = [];
-  list.forEach((t, i) => { const two = t.x2 !== undefined, x = two ? (t.x + t.x2) / 2 : t.x, z = two ? (t.z + t.z2) / 2 : t.z; for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { v.push(x, 0, z); q.push(a, b, i, two ? 2.7 : 2); } const k = i * 4; ix.push(k, k + 1, k + 2, k, k + 2, k + 3); });
+  list.forEach((t, i) => { const two = t.x2 !== undefined, x = two ? (t.x + t.x2) / 2 : t.x, z = two ? (t.z + t.z2) / 2 : t.z; for (const [a, b] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { v.push(x, hillY(x, z), z); q.push(a, b, i, two ? 2.7 : 2); } const k = i * 4; ix.push(k, k + 1, k + 2, k, k + 2, k + 3); });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('q', new THREE.Float32BufferAttribute(q, 4)); g.setIndex(ix);
   // the card stands a little behind them, so that the glow is a rim around the body and never covers the face
   const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: 2, blending: THREE.AdditiveBlending, uniforms: { uT, on },

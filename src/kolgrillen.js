@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { addRing } from './gangen.js';
 import { rng, tex } from './textures.js';
 const turned = (O, U) => ({ to: (u, n) => [O[0] + U[0] * u - U[1] * n, O[1] + U[1] * u + U[0] * n], from: (x, z) => { const a = x - O[0], b = z - O[1]; return [a * U[0] + b * U[1], -a * U[1] + b * U[0]]; }, ang: -Math.atan2(U[1], U[0]), U });
-// the stairs: u uphill, n across. Behind the top it slopes down again, since the town around is flat
-const S = turned([-23.3, 115.9], [-.888, .4599]), PROFILE = [[0, 0], [4, 1.35], [5.2, 1.35], [9.2, 2.7], [10.4, 2.7], [14, 3.9], [19, 3.9], [33, 0]], Z = 33, HW = 2;
-const high = u => { for (let i = 1; i < PROFILE.length; i++) { const [a, p] = PROFILE[i - 1], [b, q] = PROFILE[i]; if (u <= b) return p + (q - p) * Math.max(0, u - a) / (b - a); } return 0; };
+// the stairs: u uphill, n across. The top lies level with the street behind (hojd.js)
+const S = turned([-23.3, 115.9], [-.888, .4599]), PROFILE = [[0, 0], [4, 1.35], [5.2, 1.35], [9.2, 2.7], [10.4, 2.7], [14, 4], [17, 4.3]], Z = 17, HW = 2;
+export const high = u => { for (let i = 1; i < PROFILE.length; i++) { const [a, p] = PROFILE[i - 1], [b, q] = PROFILE[i]; if (u <= b) return p + (q - p) * Math.max(0, u - a) / (b - a); } return 0; };
 const nearS = (x, z) => x > -58 && x < -18 && z > 110 && z < 137, onSteps = (x, z, m = 0) => { if (!nearS(x, z)) return false; const [u, n] = S.from(x, z); return u > -m && u < Z + m && Math.abs(n) < HW + m; };
 // the deck: u along the wall of the restaurant, n out towards the street
 const D = turned([38.6, 123.4], [-.681, .7323]), DU0 = 1.4, DU1 = 20.4, DN = -2.2, DY = .26, onDeck = (x, z, m = 0) => { if (x < 18 || x > 46 || z < 118 || z > 146) return false; const [u, n] = D.from(x, z); return u > DU0 - m && u < DU1 + m && n < m && n > DN - m; };
@@ -20,7 +20,7 @@ export const kolWays = [['out', 'are', (X0 + X1) / 2, Z0, 0, -1]];
 export const KOL = { S, top: 16, Z, ramp: [(X0 + X1) / 2, Z0, Z1], deck: D };
 addRing([[X0 - 1.6, Z0 + 2.2], [X1 + 1.6, Z0 + 2.2], [X1 + 1.4, Z1 - 1.4], [X0 - 1.4, Z1 - 1.4]], [[X0 + .4, Z0 - .5], [X1 - .4, Z0 - .5], [X1 - .4, Z1 + .4], [X0 + .4, Z1 + .4]]);
 // the garden walls start at the foot of the stairs, one on each side: together they are one thing to go round
-const WALLS = [[S.to(.6, 2.45), [-43.5, 94.6]], [S.to(.6, -2.45), [1.5, 140]]];
+export const WALLS = [[S.to(.6, 2.45), [-43.5, 94.6]], [S.to(.6, -2.45), [1.5, 140]]];
 { const [a, b] = WALLS.map(([p, q]) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]), d = [(q[0] - p[0]) / l, (q[1] - p[1]) / l], back = d[1] * S.U[0] - d[0] * S.U[1] > 0 ? [d[1], -d[0]] : [-d[1], d[0]], add = (o, ...v) => v.reduce((c, [w, k]) => [c[0] + w[0] * k, c[1] + w[1] * k], o); return { nook: k => add(p, [d, k], [S.U, k]), front: k => add(p, [back, -k]), end: (k, f) => add(q, [d, k], [back, f * k]) }; });
   const round = (m, foot, n, far, k) => [S.to(foot, n), S.to(foot, -n), b.end(m, -1), b.end(m, 1), b.nook(k), S.to(far, -n - (foot < 0 ? 1.6 : 0)), S.to(far, n + (foot < 0 ? 1.6 : 0)), a.nook(k), a.end(m, 1), a.end(m, -1)];
   addRing(round(1.3, -1.7, 1.9, Z + 1.7, 1.7), round(.12, .4, HW - .3, Z - .4, .15)); }
@@ -35,8 +35,7 @@ export function buildKol(W, scene, B, Batch, addSeg, addCircle) {
   const r = rng(1957), bx = (F, k, u, y, n, w, h, d, c, rz = 0) => { const [x, z] = F.to(u, n); (k.box ? k : B(k)).box(x, y, z, w, h, d, F.ang, c, 1, 0, rz); }, seg = (F, a, b, y0, y1, cam = true) => addSeg(...F.to(...a), ...F.to(...b), y0, y1, cam);
   const iron = [.45, .47, .55], rock = () => { const v = .72 + r() * .4; return [v, v * .98, v * 1.02]; };
   // ---- the stone stairs
-  for (let i = 1; i < PROFILE.length; i++) { const [a, p] = PROFILE[i - 1], [b, q] = PROFILE[i], n = p === q ? Math.ceil((b - a) / 2) : i < 7 ? Math.round((q - p) / .15) : 20; for (let k = 0; k < n; k++) { const u = a + (b - a) * (k + .5) / n, y = Math.max(high(a + (b - a) * k / n), high(a + (b - a) * (k + 1) / n)), s = k % 2 ? 1.12 : 1.24; if (i < 7) bx(S, 'stone', u, y - .3, 0, (b - a) / n + .02, .6, HW * 2, [s, s * .97, s * .93]); } }
-  { const l = Math.hypot(14, 3.9); bx(S, 'concrete', 26, 1.95 - .2, 0, l, .4, HW * 2, [.95, .93, .92], -Math.atan2(3.9, 14)); }
+  for (let i = 1; i < PROFILE.length; i++) { const [a, p] = PROFILE[i - 1], [b, q] = PROFILE[i], n = p === q ? Math.ceil((b - a) / 2) : Math.round((q - p) / .15); for (let k = 0; k < n; k++) { const u = a + (b - a) * (k + .5) / n, y = Math.max(high(a + (b - a) * k / n), high(a + (b - a) * (k + 1) / n)), s = k % 2 ? 1.12 : 1.24; if (i < 7) bx(S, 'stone', u, y - .3, 0, (b - a) / n + .02, .6, HW * 2, [s, s * .97, s * .93]); } }
   // rough walls that carry it, with a rail on top
   for (const s of [-1, 1]) { const n = s * (HW + .2); for (let u = 0; u < Z; u += 1) { const y = Math.max(high(u), high(u + 1)) + .22; for (let h = 0, v = 0; h < y; h += .42, v++) { const w = 1 + (v % 2) * .04; bx(S, 'stone', u + .5, Math.min(h + .21, y - .1), n, w, .4, .4 + r() * .1, rock()); } seg(S, [u, s * HW], [u + 1, s * HW], -.5, y + .8, false); seg(S, [u, s * (HW + .42)], [u + 1, s * (HW + .42)], -.5, y + .5, false); }
     for (let i = 1; i < PROFILE.length; i++) { const [a, p] = PROFILE[i - 1], [b, q] = PROFILE[i]; bx(S, 'dark', (a + b) / 2, (p + q) / 2 + 1.05, s * (HW - .08), Math.hypot(b - a, q - p) + .04, .06, .06, iron, Math.atan2(q - p, b - a)); for (const e of [a, (a + b) / 2]) bx(S, 'dark', e, high(e) + .52, s * (HW - .08), .05, 1.05, .05, iron); } }

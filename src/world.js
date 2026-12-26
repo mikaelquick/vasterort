@@ -24,6 +24,7 @@ import { buildMark, buildBands, buildCurb, slabbed, arcTex, LAT } from './mark.j
 import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { KONTOR, HILL, backY, backHole, backGround, onHill, kontorFacade, buildBacken } from './backen.js';
 import { inside } from './stangsel.js';
+import { plan, level, raise, feet, hillY } from './hojd.js';
 import { HALLEN, TEGEL, GLAS, areY, areHole, areGround, onAre, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
@@ -32,7 +33,7 @@ import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from 
 // the piece of the map that the town is sown and drawn on. How far you can walk is decided in stangsel.js
 export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262, north: -256 };
 export { trenchLocal, trenchWorld };
-export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + walkY(x, z); }
+export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + walkY(x, z) + hillY(x, z); }
 let dug = false; // the walk under the street is dug when all else has its place, so that nothing in the town moves
 
 // ---------------------------------------------------------------- collision (2D segments with a height range)
@@ -128,6 +129,7 @@ export function buildWorld(scene) {
   // ---- buildings
   const SHOPWALLS = [63795, 63800, 77704, 77712, 77713, 77711, 21556, 63794, 68190, 63968, 14349, 77715, GARAGE];
   planRooms(MAP, SHOPWALLS, inPoly, inBuilding, (x, z) => { const [t, s] = trenchLocal(x, z); return !stairTaken(x, z) && x > BOUNDS.x0 + 6 && x < BOUNDS.x1 - 6 && z > BOUNDS.z0 + 6 && z < BOUNDS.z1 - 6 && !(t > T.open - 5 && t < T.len + 5 && Math.abs(s) < 11.7) && !(t > T.a - 6 && t < T.b + 6 && Math.abs(s) < 13.5); });
+  plan(); level(MAP, ROOMS);
   // one face of a wall from a to b, leaving out the doorways
   let gaps = [], cuts = [];
   const face = (k, a, b, y0, y1, u0, v0, u1, v1, n) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y, Y = y1) => { if (t1 - t0 < .01 || y >= Y) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], Y, p[1]], [q[0], Y, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v0 + (v1 - v0) * (Y - y0) / (y1 - y0), n); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1, lo, hi] of cuts.length ? [...gaps, ...cuts].sort((a, b) => a[0] - b[0]) : gaps) { put(t, g0, y0); if (lo) put(g0, g1, y0, lo); put(g0, g1, hi || DOOR_H); t = g1; } put(t, l, y0); };
@@ -237,7 +239,7 @@ export function buildWorld(scene) {
   { const sh = new THREE.Shape([[-340, -340], [340, -340], [340, 340], [-340, 340]].map(p => new THREE.Vector2(...p)));
     sh.holes.push(...[...metroHoles(), ...gangHoles(), ...garHoles(), korHole(), kolHole(), backHole(), areHole()].map(h => new THREE.Path(h.map(p => new THREE.Vector2(...p)))), new THREE.Path(storeHole().map(p => new THREE.Vector2(...p))));
     const gg = new THREE.ShapeGeometry(sh), P = gg.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i), 0, P.getY(i)); const ix = gg.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
-    const N = gg.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0); const m = new THREE.Mesh(gg, gm); m.receiveShadow = true; scene.add(m); }
+    const N = gg.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0); const m = new THREE.Mesh(gg, gm); m.receiveShadow = true; scene.add(m); W.flat = m; }
 
   buildMark(W, scene); buildCurb(B, addCircle);
   // ---- paving circles (the pattern of the squares)
@@ -370,6 +372,7 @@ export function buildWorld(scene) {
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), soffit: L(TX.concrete, { color: 0xb4d8ca, emissive: 0x14201c, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
   const whole = ['leaves', 'needles', 'bark', 'awning', 'shopfront', 'rooftile', 'rooftar']; for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)], cut = f || whole.includes(k) || b.p.length < 45000 ? (m, s) => b.tiles(m, s) : (m, s) => b.near(m, s, W.small); for (const m of cut(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }
 
+  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene);
   storeCollision(W); W.out = scene;
   // seen through the doors until the interior has been loaded
   { const b = new Batch(); for (const [u0, u1, v] of [[11, 19, .5], [9.5, 13.5, 50]]) { const a = storeWorld(u0, v), c = storeWorld(u1, v); b.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], 3.8, c[1]], [a[0], 3.8, a[1]], 0, 0, 1, 1, [0, 1, 0], [.12, .11, .09]); } W.plug = b.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), false); scene.add(W.plug); }

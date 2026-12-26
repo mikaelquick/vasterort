@@ -6,8 +6,8 @@
   // pavement beside road, and none of it in houses or on the road
   let w = 0, r = 0; for (let x = -200; x < 220; x += 1.5) for (let z = -200; z < 230; z += 1.5) { const h = G.walkY(x, z), q = G.onRoad(x, z); if (h) w++; if (q) r++; if (h && q) bad.push('BAD both road and pavement'); } o.walk = w; o.road = r; if (w < 1500 || r < 4000) bad.push('BAD too little street');
   put(-142.9, 37.4); for (const [x, z] of [[-139, 42], [-120, 60]]) if (!go(x, z)) bad.push('BAD stuck along the street ' + [P.p.x | 0, P.p.z | 0]);
-  // up the stone stairs, over and down behind, and back
-  put(...at(S, -3, 0)); G.stream(true); if (!go(...at(S, top, 0))) bad.push('BAD not up'); o.top = +P.p.y.toFixed(1); if (P.p.y < 3.7) bad.push('BAD not high ' + P.p.y); if (!go(...at(S, Z + 2, 0)) || P.p.y > .2) bad.push('BAD not down behind'); if (!go(...at(S, top, 0)) || !go(...at(S, -3, 0))) bad.push('BAD not back');
+  // up the stone stairs, onto the street behind, and back
+  put(...at(S, -3, 0)); G.stream(true); if (!go(...at(S, top, 0))) bad.push('BAD not up'); o.top = +P.p.y.toFixed(1); if (P.p.y < 3.7) bad.push('BAD not high ' + P.p.y); if (!go(...at(S, Z + 2, 0)) || P.p.y < 3.7) bad.push('BAD not level behind'); if (!go(...at(S, top, 0)) || !go(...at(S, -3, 0))) bad.push('BAD not back');
   // the way down, and the doors are shut
   put(ramp[0], ramp[1] + 4); G.stream(true); if (!go(ramp[0], ramp[2] + 2)) bad.push('BAD not down to the doors'); o.low = +P.p.y.toFixed(1); if (P.p.y > -3.6) bad.push('BAD not low'); if (go(ramp[0], ramp[2] - 4, 300)) bad.push('BAD through the doors'); if (!go(ramp[0], ramp[1] + 4)) bad.push('BAD not up again');
   // onto the deck by the opening in the rope

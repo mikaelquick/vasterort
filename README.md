@@ -15,6 +15,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/textures.js` | Allt tecknat: väggar, fönster, stenar och löv ritas med penna när spelet startar |
 | `src/characters.js`, `sky.js`, `audio.js`, `ui.js` | Figurer, texturer, himmel, ljud, gränssnitt |
 | `src/store.js` | Huset med Hemköp och Coop: rulltrappan ner till en öppen hall med Coops kassor bredvid, Hälsokosten mitt emot och Kilimanjaro längst in. Coop har lågt tak vid kassorna och en hög hall där bossen är (testas av `/check53.js`) |
+| `src/hojd.js` | Marken i väster i riktiga höjder (`data/hojd.json`, mätta i Lantmäteriets karta): backen bakom torget, Vittangigatan och fyra trappor upp. Allt som står där lyfts när staden byggs (testas av `/check54.js`) |
 | `src/varor.js` | Varorna i hyllorna, lösgodiset och de runda bilderna över gångarna, ritade i kod |
 | `src/butiker.js` | Butikernas riktiga bredd, plats och dagens namn (testas av `/check51.js`) |
 | `src/stangsel.js` | Gränsen för hur långt man kan gå, längs husens baksidor (testas av `/check52.js`) |

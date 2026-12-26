@@ -13,7 +13,7 @@ import { buildOlearys } from './olearys.js';
 // O'Learys has the whole ground floor under the box of teak: the door is by one end, and the windows go on along the next wall
 const HALL = { lo: -20.3, hi: 3.1, w: 23.4, d: 11, far: 600, also: [1, 2.6, 18.9] };
 export const ROOMS = [], DOOR_H = 2.5; const H = 2.9;
-export const roomAt = (x, z) => { for (const R of ROOMS) { const dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > (R.far || 60)) continue; const v = -(dx * R.nx + dz * R.nz), u = dx * R.ux + dz * R.uz; if (v > 0 && v < R.d && u > (R.lo ?? -R.w / 2) && u < (R.hi ?? R.w / 2)) return R; } return null; };
+export const roomAt = (x, z) => { for (const R of ROOMS) { const dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > (R.far || 60) || R.gone) continue; const v = -(dx * R.nx + dz * R.nz), u = dx * R.ux + dz * R.uz; if (v > 0 && v < R.d && u > (R.lo ?? -R.w / 2) && u < (R.hi ?? R.w / 2)) return R; } return null; };
 export const roomWorld = (R, u, v) => [R.x + R.ux * u - R.nx * v, R.z + R.uz * u - R.nz * v];
 export const roomLocal = (R, x, z) => { const dx = x - R.x, dz = z - R.z; return [dx * R.ux + dz * R.uz, -(dx * R.nx + dz * R.nz)]; };
 export const nearFront = (x, z) => ROOMS.some(R => Math.hypot(R.x + R.nx * 1.8 - x, R.z + R.nz * 1.8 - z) < 2.1);
@@ -56,6 +56,7 @@ export function buildRooms(W, scene, Batch, addSeg, sign) {
   // the door: always blocks the dead until it has been smashed
   const door = (R, ang, P) => { R.seg = addSeg(...P(-R.dw / 2, .02), ...P(R.dw / 2, .02), -.3, DOOR_H); R.seg.door = R.seg.port = true; R.leaf = [-1, 1].map(k => { const g = new THREE.Group(), m = new THREE.Mesh(geo[R.kind], doorM), [x, z] = P(k * R.dw / 2, .02); g.position.set(x, 0, z); g.rotation.y = ang; m.scale.x = -k * (R.lo && !R.wide ? R.dw / 2.4 : 1); m.renderOrder = 4; g.add(m); scene.add(g); return { g, m, k }; }); };
   for (const R of ROOMS) {
+    if (R.gone) { R.leaf = []; R.seg = {}; continue; } // under the hill
     const ang = -Math.atan2(R.uz, R.ux), P = (u, v) => roomWorld(R, u, v), port = R.kind === 'port', look = LOOK[R.logo] || [], glass = !port && R.b !== METRO, bx = (u, y, v, w, h, d, col, B = port ? S : SH) => { const [x, z] = P(u, v); B.box(x, y, z, w, h, d, ang, col); }, w = R.w / 2, lo = R.lo ?? -w, hi = R.hi ?? w, mid = (lo + hi) / 2, wide = hi - lo, seg = (a, b, c, d, y1 = 4, cam = true) => addSeg(...P(a, b), ...P(c, d), -.3, y1, cam), solid = (a, b, c, d, h) => { seg(a, b, c, b, h, h > 1.3); seg(c, b, c, d, h, h > 1.3); seg(c, d, a, d, h, h > 1.3); seg(a, d, a, b, h, h > 1.3); };
     if (R.logo === 'baron') { buildBaron(W, scene, Batch, addSeg); door(R, ang, P); continue; }
     if (R.logo === 'olearys') { buildOlearys(W, scene, Batch, addSeg, R); door(R, ang, P); continue; }
