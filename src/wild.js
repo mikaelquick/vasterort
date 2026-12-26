@@ -5,6 +5,7 @@ import { collide, groundY, rayWalls, isFree } from './world.js';
 import { gull, rat, animate } from './characters.js';
 import { lane } from './around.js';
 import { sfx } from './audio.js';
+import { spook } from './tillfallen.js';
 const R = Math.random, turn = (a, b) => { let d = (b - a) % 6.2832; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; return d; }, V = new THREE.Vector3();
 // where gulls like to be: [x, z, how far they spread, chance that they are there when you come]. The fountains get theirs from the map
 const HAUNTS = [[-30, -34, 6, .12], [-6, -106, 6, .12], [-90, -100, 8, .1], [72, 182, 6, .1], [-130, -14, 8, .08], [140, 158, 8, .08], [-16, 92, 7, .08], [110, -180, 9, .08]].map(([x, z, r, k]) => ({ x, z, r, k, near: false }));
@@ -18,7 +19,7 @@ export function land(h, n = 2 + (R() * 4 | 0)) {
 }
 const flush = (g, d) => { if (g.st !== 'fly' && g.fear < 0) g.fear = d; };
 // a bang, a shot or a blow nearby
-export function startle(r) { if (r < 14) return; for (const g of wild.gulls) if (g.p.distanceTo(P.p) < r) flush(g, R() * .4); if (wild.rat && wild.rat.p.distanceTo(P.p) < r) wild.rat.wait = 0; }
+export function startle(r) { spook(r); if (r < 14) return; for (const g of wild.gulls) if (g.p.distanceTo(P.p) < r) flush(g, R() * .4); if (wild.rat && wild.rat.p.distanceTo(P.p) < r) wild.rat.wait = 0; }
 function updGulls(dt, out) {
   if ((look -= dt) < 0) { look = .5; for (const h of HAUNTS) { const d = Math.hypot(h.x - P.p.x, h.z - P.p.z); if (h.near) { if (d > 75) h.near = false; } else if (d < 52 && out) { h.near = true; if (!wild.gulls.length && R() < h.k * (G.dawn > .4 ? 1.5 : 1)) land(h); } } }
   for (let i = wild.gulls.length - 1; i >= 0; i--) {

@@ -187,6 +187,25 @@ export function rat() {
   const root = new THREE.Group(), fur = c('#5a4a3e'), dark = c('#40342c'), pink = c('#c08a80'), body = part(root, 0, .085, 0, b => { b.geom(new THREE.IcosahedronGeometry(.08, 1).scale(.8, .85, 1.7), null, fur); b.geom(new THREE.IcosahedronGeometry(.05, 1).scale(.85, .85, 1.5).translate(0, .015, .15), null, fur); b.box(0, .005, .225, .018, .016, .02, 0, pink); for (const s of [-1, 1]) { b.geom(new THREE.IcosahedronGeometry(.022, 0).translate(s * .036, .06, .125), null, pink); b.box(s * .045, -.065, .07, .02, .04, .05, 0, dark); b.box(s * .05, -.065, -.07, .025, .04, .07, 0, dark); } }, [[-.034, .03, .175, .014, '#08080a', 1], [.034, .03, .175, .014, '#08080a', 1]]), tail = []; let at = body, z = -.12;
   for (let i = 0; i < 4; i++) { at = part(at, 0, i ? 0 : -.03, z, b => b.box(0, 0, -.045, .017 - i * .003, .015 - i * .003, .095, 0, pink)); z = -.09; tail.push(at); } root.scale.setScalar(1.25); return { root, body, tail, up: 0 };
 }
+// somebody in green on the roofs: helmet, a bag with an aerial, a rifle on his back, and a face you cannot see. r.glas are the field glasses
+export function spanare() {
+  const r = human({ col: { coat: '#55633a', pants: '#4a5732', shirt: '#4d5a35', belt: '#23271a', metal: '#3a3f2c', skin: '#2b2e24', hair: '#23271a', hat: '#46532f', boots: '#1c1a16' }, thin: 1.02 }), dark = c('#2f3a22'), brown = c('#5e4a2e'), sand = c('#8a8458');
+  part(r.head, 0, 0, 0, b => { b.cyl(0, .27, -.005, .13, .2, .17, 10, c('#46532f')); b.cyl(0, .19, -.005, .205, .215, .035, 10, c('#3a4627')); b.box(0, .165, .132, .17, .045, .02, 0, c('#c99a78')); for (const s of [-1, 1]) { b.box(s * .045, .165, .144, .026, .018, .01, 0, c('#14120f')); b.box(s * .115, .06, .03, .02, .2, .03, 0, c('#23271a')); } b.box(.09, .3, .1, .09, .06, .05, .6, dark); b.box(-.1, .31, -.04, .1, .06, .1, 0, brown); });
+  part(r.torso, 0, 0, 0, b => { [[-.13, .46, .215, .16, .12, dark], [.12, .3, .235, .14, .16, brown], [-.08, .18, .225, .15, .09, sand], [.16, .53, .16, .13, .08, dark]].forEach(q => b.box(q[0], q[1], q[2], q[3], q[4], .03, 0, q[5], 1, 0, q[0])); for (const s of [-1, 1]) b.box(s * .16, .36, .23, .05, .46, .03, 0, c('#2a2f1e')); for (const s of [-1, 0, 1]) b.box(s * .13, .08, .22, .11, .13, .07, 0, c('#39422a')); b.box(0, .36, -.34, .42, .5, .22, 0, c('#3c4629')); b.box(0, .64, -.33, .46, .12, .16, 0, c('#5a5636')); b.box(.12, .3, -.46, .14, .2, .05, 0, dark); b.cyl(-.17, 1.02, -.36, .006, .012, 1, 4, c('#14150f'), -.1, 0, .06); b.box(.02, .4, -.49, .05, .05, 1.0, 0, c('#1d1e1a'), 1, 1.1, .5); b.box(-.04, .2, -.49, .05, .12, .34, 0, c('#4a3420'), 1, 1.1, .5); });
+  for (const [l, y] of [[r.lR, -.2], [r.lL, -.3], [r.aR, -.15], [r.aL, -.22]]) part(l, 0, 0, 0, b => { b.box(0, y, .075, .11, .12, .05, 0, dark); b.box(.05, y - .1, -.04, .09, .1, .1, .5, brown); });
+  r.glas = part(r.head, 0, .165, .2, b => { for (const s of [-1, 1]) { b.cyl(s * .05, 0, .02, .042, .03, .15, 8, c('#15160f'), Math.PI / 2); b.cyl(s * .05, 0, .098, .036, .036, .008, 8, [1.6, 1.5, 1.1], Math.PI / 2); } b.box(0, 0, 0, .06, .04, .08, 0, c('#15160f')); }); r.glas.visible = false;
+  r.meshes = []; r.root.traverse(m => m.isMesh && m.material.vertexColors && r.meshes.push(m)); return r;
+}
+// a shopping trolley, the handle towards -z
+export function vagn() {
+  const root = new THREE.Group(), st = c('#a8b0bc'), lo = c('#6a727e'); part(root, 0, 0, 0, b => {
+    const Y = [.5, 1.0], w = [.21, .28], Z = [[-.36, .38], [-.44, .5]], bar = (x0, y0, z0, x1, y1, z1, t = .014, col = st) => { const d = new THREE.Vector3(x1 - x0, y1 - y0, z1 - z0), l = d.length(); b.geom(new THREE.BoxGeometry(t, t, l), new THREE.Matrix4().compose(new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize()), new THREE.Vector3(1, 1, 1)), col); };
+    const P = (k, s, t) => { const W = w[0] + (w[1] - w[0]) * k, a = Z[0][0] + (Z[1][0] - Z[0][0]) * k, e = Z[0][1] + (Z[1][1] - Z[0][1]) * k; return [s * W, Y[0] + (Y[1] - Y[0]) * k, a + (e - a) * t]; };
+    for (const k of [0, .33, .66, 1]) { const q = k === 1 ? .024 : .013; for (const s of [-1, 1]) bar(...P(k, s, 0), ...P(k, s, 1), q); for (const t of [0, 1]) bar(...P(k, -1, t), ...P(k, 1, t), q); }
+    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) bar(...P(0, s, i / 8), ...P(1, s, i / 8), .01); for (let i = -2; i < 3; i++) { for (const t of [0, 1]) bar(...P(0, i / 3, t), ...P(1, i / 3, t), .01); bar(...P(0, i / 3, 0), ...P(0, i / 3, 1), .01); }
+    for (const s of [-1, 1]) { bar(s * .25, .16, -.42, s * .25, .16, .48, .03, lo); bar(s * .25, .16, -.4, s * .24, 1.02, -.5, .03, lo); for (const z of [-.4, .46]) { b.cyl(s * .25, .065, z, .065, .065, .035, 10, c('#17181c'), 0, 0, Math.PI / 2); b.box(s * .25, .13, z, .05, .06, .04, 0, lo); } } b.cyl(0, 1.03, -.52, .022, .022, .56, 8, c('#c4202a'), 0, 0, Math.PI / 2);
+  }); return { root };
+}
 export function dog() {
   const root = new THREE.Group(), fur = c('#33211a'), bone = c('#b8ab8a');
   const body = part(root, 0, .68, 0, b => { b.box(0, .02, .22, .32, .36, .52, 0, fur); b.box(0, 0, -.28, .22, .24, .56, 0, fur); for (let i = 0; i < 4; i++) b.box(0, .02, -.38 + i * .12, .26, .28, .03, 0, bone); for (let i = 0; i < 5; i++) b.box(0, .22, -.4 + i * .18, .05, .13, .09, 0, bone, 1, -.4); b.cyl(0, .06, -.75, .02, .05, .5, 5, fur, -1.1); });
@@ -292,6 +311,11 @@ export function animate(r, s) {
     r.torso.rotation.x = L(r.torso.rotation.x, v ? .45 : L(.1, .28, f), w); if (!s.aim && !s.swing && !s.rel && !s.roll) for (const [q, x, z, b] of v ? [[r.aR, -.9, -.9, -.3], [r.aL, -.35, .35, -.05]] : [[r.aR, -.5, -L(.6, 1.2, f), -.4], [r.aL, -.5, L(.6, 1.2, f), -.4]]) { q.rotation.set(L(q.rotation.x, x, w), 0, L(q.rotation.z, z, w)); q.f.rotation.x = L(q.f.rotation.x, b, w); }
     if (!a && w < .03) { r.air = r.al = r.body.rotation.z = 0; }
   }
+  if (r.air > .01 && r.ak === 'pole') { // both hands round the post, the body flung out from it, legs together
+    const w = r.air, m = r.aw || r.pm || 1; r.pm = m; r.poled = 1; r.body.rotation.z = -m * .85 * w; r.body.position.y += .1 * w; r.torso.rotation.set(L(r.torso.rotation.x, .1, w), 0, -m * .2 * w); r.head.rotation.z = m * .55 * w; r.head.rotation.y = m * .25 * w;
+    for (const [l, x, k] of [[r.lR, -.55, .35], [r.lL, -.3, .5]]) { l.rotation.x = L(l.rotation.x, x, w); l.rotation.z = -m * .22 * w; l.f.rotation.x = L(l.f.rotation.x, k, w); }
+    for (const [q, k] of [[r.aR, 1], [r.aL, -1]]) { q.rotation.set(L(q.rotation.x, k === m ? -2.75 : -2.35, w), 0, L(q.rotation.z, k * .22, w)); q.f.rotation.x = L(q.f.rotation.x, -.25, w); }
+  } else if (r.poled) { r.poled = 0; r.torso.rotation.z = r.head.rotation.z = r.head.rotation.y = r.lR.rotation.z = r.lL.rotation.z = r.body.rotation.z = 0; }
   if (s.dip) { const d = Math.sin(Math.min(1, s.dip) * Math.PI * .8) * .22; r.body.position.y -= d * .5; for (const l of [r.lR, r.lL]) { l.rotation.x -= d * 1.6; l.f.rotation.x += d * 3; } }
   if (r.spun) { r.spun = 0; r.body.rotation.y = 0; }
   if (r.air > .01 && r.ak === 'grind') { // side on, low, arms out for balance, as on a board

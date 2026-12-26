@@ -6,11 +6,11 @@ import { onKir, onPit } from './bracke.js';
 import { onOst } from './oster.js';
 import { trenchLocal } from './metro.js';
 export const FENCE = [
-  [-58, -242], [-53, -256], [-25, -256], [-23, -243], [-6, -243], [38, -248], [160, -252], [186, -242], [197, -222], [195, -195], [174, -152], // north, and the half of the park where Skogsrået lives
+  [-58, -242], [-53, -256], [-25, -256], [-23, -243], [-15, -241], [-11, -234], [-5, -214], [4, -207], [14, -202], [31, -175], [46, -169], [91, -177], [73, -204], [82, -244], [160, -252], [186, -242], [197, -222], [195, -195], [174, -152], // north: behind the tall house, past the ruin and along the hedge of the park where Skogsrået lives. The empty lawn west of the park is outside
   [142, -130], [157, -112], [170, -98], [184, -83], [196, -72], [201, -58], [200, -17], [192, 8], [189, 22], [189, 62], [192, 72], [192, 88], [199, 106], [196, 122], [151, 159], // east: past the tall houses and the church, to the last house on Vittangigatan
   [206, 217], [200, 226], [208, 241], [150, 262], [48, 262], // south: Kfem, Willys and the car park
-  [51, 248], [58, 216], [60, 185], [60, 157], [46, 152], [14, 163], [-4, 166], [-26, 148], [-42, 150], [-76, 150], // between the towers. Vittangigatan is shut where it turns
-  [-78, 147], [-95, 124], [-103, 111], [-112, 96], [-150, 61], [-180, 43.5], [-199, 21], // the long curved house
+  [51, 248], [58, 216], [60, 185], [60, 157], [46, 152], [14, 163], [-4, 166], [-26, 148], [-37, 149], [-40, 138], [-57, 111], [-64, 109], [-94, 111], // between the towers. Vittangigatan is shut by the ruin: there was nothing after it
+  [-112, 96], [-150, 61], [-180, 43.5], [-199, 21], // the long curved house
   [-207, -10], [-209, -20], [-204, -36], [-204, -58], [-200, -88], [-195, -86], [-165, -75.6], [-148, -83.6], [-137.5, -89.6], // west: the front of the pale house
   [-148, -119.5], [-129.6, -138], [-135.2, -143.6], [-119.9, -158.8], [-98, -157.4], [-82, -173], [-72, -183], [-76, -199.5], [-53, -224], [-61, -231]]; // the edge of the deck, the open tracks, Läkarhuset, and the garage at the top of the hill
 const E = FENCE.map((a, i) => { const b = FENCE[(i + 1) % FENCE.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; return { a, b, l, d, n: [d[1], -d[0]] }; });
