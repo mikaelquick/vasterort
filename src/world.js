@@ -34,6 +34,7 @@ import { plan, level, raise, feet, hillY } from './hojd.js';
 import { addRoof, roofCorners } from './rorelse.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { HALLEN, TEGEL, GLAS, areY, areHole, areGround, onAre, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
+import { hallGaps, hallSolid } from './hallen.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
 // the map has drawn the edge of Kfem's roof. The wall along Vittangigatan stands nine metres further in, with a broad pavement under the roof
@@ -165,7 +166,7 @@ export function buildWorld(scene) {
       let segs; const gap = b.id === 77704 && DOORS[i], at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len];
       if (gap) { addSeg(...a, ...at(gap[0]), -.5, b.h); addSeg(...at(gap[1]), ...q, -.5, b.h); addSeg(...at(gap[0]), ...at(gap[1]), 3.1, b.h); for (const [t0, t1] of coopFront(i, len, [[0, gap[0]], [gap[1], len]])) { const u = at(t0), v = at(t1), c = Math.max(1, Math.round((t1 - t0) / 4)); B('shopfront').quad([v[0], 0, v[1]], [u[0], 0, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], .25, rowV(FOOD)[0], .25 + c / 8, rowV(FOOD)[1], [n[0], 0, n[1]]); } const u = at(gap[0]), v = at(gap[1]); B('concrete').quad([v[0], 3.1, v[1]], [u[0], 3.1, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], 0, 0, 1, .2, [n[0], 0, n[1]], [.2, .2, .22]); }
       else if (b.id === GARAGE && i >= FRONT - 1) { gaps = []; addSeg(...a, ...q, BASE - .6, b.h); } // the ground floor is built in garage.js
-      else { gaps = b.id === METRO ? [...gapsOf(b.id, i), ...metroGaps(i, len)].sort((a, b) => a[0] - b[0]) : gapsOf(b.id, i); segs = []; let t = 0; for (const [g0, g1] of gaps) { if (g0 > t) segs.push([t, g0, addSeg(...at(t), ...at(g0), -.5, b.h)]); addSeg(...at(g0), ...at(g1), DOOR_H, b.h); t = g1; } if (t < len - .01) segs.push([t, len, addSeg(...at(t), ...q, -.5, b.h)]); }
+      else { gaps = b.id === METRO ? [...gapsOf(b.id, i), ...metroGaps(i, len)].sort((a, b) => a[0] - b[0]) : b.id === HALLEN ? [...gapsOf(b.id, i), ...hallGaps(i)] : gapsOf(b.id, i); segs = []; let t = 0; for (const [g0, g1] of gaps) { if (g0 > t) segs.push([t, g0, addSeg(...at(t), ...at(g0), -.5, b.h)]); addSeg(...at(g0), ...at(g1), DOOR_H, b.h); t = g1; } if (t < len - .01) segs.push([t, len, addSeg(...at(t), ...q, -.5, b.h)]); }
       gaps = (gaps.length || b.id === 63795) && ROOMS.some(R => R.b === b.id && (R.i === i || R.also?.[0] === i) && R.logo) ? [...gapsOf(b.id, i, true), ...(b.id === METRO ? metroGaps(i, len) : [])].sort((a, b) => a[0] - b[0]) : gaps;
       if (blind) { r(); face('churchbrick', a, q, 0, b.h, 0, 0, len / 3, b.h / 3, [n[0], 0, n[1]]); }
       if (shop && !blind) {
@@ -394,7 +395,7 @@ export function buildWorld(scene) {
 
   { const all = new Set([...circGrid.values()].flat()); W.poles = [...all].filter(c => c.pole); } // lamp posts and signs: something to swing round
   W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene);
-  storeCollision(W); W.out = scene;
+  storeCollision(W); hallSolid(W); W.out = scene;
   // seen through the doors until the interior has been loaded
   { const b = new Batch(); for (const [u0, u1, v] of [[1.8, 9.8, .5], [9.5, 13.5, 50]]) { const a = storeWorld(u0, v), c = storeWorld(u1, v); b.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], 3.8, c[1]], [a[0], 3.8, a[1]], 0, 0, 1, 1, [0, 1, 0], [.12, .11, .09]); } W.plug = b.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), false); scene.add(W.plug); }
   // signs are one draw call each: skip those too far away to read

@@ -4,6 +4,7 @@ import { onHill } from './backen.js';
 import { onAre } from './arevagen.js';
 import { onKir, onPit } from './bracke.js';
 import { onOst } from './oster.js';
+import { onHall } from './hallen.js';
 import { trenchLocal } from './metro.js';
 export const FENCE = [
   [-58, -242], [-53, -256], [-25, -256], [-23, -243], [-15, -241], [-11, -234], [-5, -214], [4, -207], [14, -202], [31, -175], [46, -169], [91, -177], [73, -204], [82, -244], [160, -252], [186, -242], [197, -222], [195, -195], [174, -152], // north: behind the tall house, past the ruin and along the hedge of the park where Skogsrået lives. The empty lawn west of the park is outside
@@ -18,6 +19,6 @@ const within = (x, z) => { let c = false; for (const { a, b } of E) if ((a[1] > 
 // the nearest point of the fence, how far off it is and which way is out
 export function edge(x, z) { let m = 1e9, r = null; for (const e of E) { const t = Math.min(e.l, Math.max(0, (x - e.a[0]) * e.d[0] + (z - e.a[1]) * e.d[1])), X = e.a[0] + e.d[0] * t, Z = e.a[1] + e.d[1] * t, d = Math.hypot(x - X, z - Z); if (d < m) { m = d; r = { x: X, z: Z, d, n: e.n }; } } return r; }
 const onTrack = (x, z) => { const [t, s] = trenchLocal(x, z); return t > 100 && t < 177 && Math.abs(s) < 10.6; }; // the platforms go on under the ground outside
-export const inside = (x, z, m = 0) => (onHill(x, z) && z > -300) || onAre(x, z) || onKir(x, z) || onOst(x, z) || onPit(x, z) || onTrack(x, z) || (within(x, z) && (!m || edge(x, z).d > m));
+export const inside = (x, z, m = 0) => (onHill(x, z) && z > -300) || onAre(x, z) || onKir(x, z) || onOst(x, z) || onPit(x, z) || onHall(x, z) || onTrack(x, z) || (within(x, z) && (!m || edge(x, z).d > m));
 export function hold(p) { if (inside(p.x, p.z)) return false; const e = edge(p.x, p.z); p.x = e.x - e.n[0] * .02; p.z = e.z - e.n[1] * .02; return true; }
 export const sides = f => E.forEach(e => f(...e.a, ...e.b, ...e.n));

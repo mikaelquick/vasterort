@@ -16,9 +16,9 @@ export function yieldNow(q, how = 'shot') {
   if (q.flag) { q.flag.end = Math.max(q.flag.end, q.flag.t + UP); return; } hush(q); q.flag = { t: 0, end: UP, m: make(), r: q.r, w: 0, T: V(0, 0, 0), i: Math.random() * 90 | 0, left: !!q.walker }; if (q.flag.left) q.flag.m.children[1].scale.x = -1; /* those with a gun have it in the right hand and wave with the left */ (q.flag.left ? q.r.handL : q.r.hand).add(q.flag.m); all.add(q); sfx('swing', 6);
 }
 // a shot from o along d that gets as far as best: who is in the way, or so near that they feel the wind of it. Gives how far it goes
-export function shotAt(o, d, best) {
+export function shotAt(o, d, best, min = P.dist * .6) {
   let end = best; for (const q of [...folk, ...(G.walkers || []), ...(G.npcs || [])]) {
-    if (!q.r?.root.visible) continue; const t = c.set(q.x, (q.y || 0) + 1.1, q.z).sub(o).dot(d), glass = q.R && q.at === 'in' ? 6 : 0; if (t < P.dist * .6 || t > best + glass) continue; let m = 9; for (const h of [.5, 1.1, 1.6]) { c.set(q.x, (q.y || 0) + h, q.z).sub(o); const k = c.dot(d); m = Math.min(m, Math.sqrt(Math.max(0, c.lengthSq() - k * k))); }
+    if (!q.r?.root.visible) continue; const t = c.set(q.x, (q.y || 0) + 1.1, q.z).sub(o).dot(d), glass = q.R && q.at === 'in' ? 6 : 0; if (t < min || t > best + glass) continue; let m = 9; for (const h of [.5, 1.1, 1.6]) { c.set(q.x, (q.y || 0) + h, q.z).sub(o); const k = c.dot(d); m = Math.min(m, Math.sqrt(Math.max(0, c.lengthSq() - k * k))); }
     if (m < 1) yieldNow(q); if (m < .32 && t < end) end = t;
   } return end;
 }

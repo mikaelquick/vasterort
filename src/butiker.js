@@ -27,10 +27,12 @@ export const NEW = [['barnbol', 4.6], ['infinn', 3.6], ['munchie', 4.4], ['glamo
 // the unit that this point of a wall belongs to
 export const unitAt = (x, z) => UNITS.find(u => { const dx = u.b[0] - u.a[0], dz = u.b[1] - u.a[1], l = u.w, t = ((x - u.a[0]) * dx + (z - u.a[1]) * dz) / l; return t >= 0 && t < l && Math.abs((x - u.a[0]) * dz - (z - u.a[1]) * dx) / l < 2.6; });
 // ---- rooms as wide as the shop: [logo -> metres] for those whose block is not measured above, the door in the middle
-const WIDE = { stadium: 19, kicks: 15, gina: 11, tiger: 11, kjell: 7.5, synsam: 7.5, specsavers: 11 };
+const WIDE = { nostalgi: 11, handelsbanken: 11, clas: 13, stadium: 19, kicks: 15, gina: 11, tiger: 11, kjell: 7.5, synsam: 7.5, specsavers: 11 };
 export function widen(ROOMS, byId, inPoly, world, local, ok) {
   for (const R of ROOMS) { if (!R.logo || R.lo || !['hjartat', 'lindex', 'normal', 'interflora', 'hemtex'].concat(Object.keys(WIDE)).includes(R.logo)) continue; const u = UNITS.find(u => u.k === R.logo), P = byId[R.b].p, a = P[R.i], q = P[(R.i + 1) % P.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); let lo = -(WIDE[R.logo] || 0) / 2, hi = -lo;
     if (u) { const e = [u.a, u.b].map(p => (p[0] - R.x) * R.ux + (p[1] - R.z) * R.uz).sort((a, b) => a - b); lo = e[0]; hi = e[1]; }
     const free = s => { if (R.t + s < .4 || R.t + s > l - .4 || !ok(R, R.t + s)) return false; for (let v = .1; v <= R.d + .2; v += .5) { const p = world(R, s, v); if (!inPoly(...p, P)) return false; for (const o of ROOMS) if (o !== R) { const [U, V] = local(o, ...p); if (V > -.2 && V < o.d + .35 && U > (o.lo ?? -o.w / 2) - .4 && U < (o.hi ?? o.w / 2) + .4) return false; } } return true; };
     const grow = (k, to) => { let s = R.w / 2; while (s + .25 <= to && free(k * (s + .25))) s += .25; return s; }; const L = grow(-1, -lo), H = grow(1, hi); if (L + H < R.w + .6) continue; R.lo = -L; R.hi = H; R.wide = 1; R.far = Math.max(L, H) ** 2 + R.d ** 2 + 1; }
+  // deeper too, where the house has room for it: the till stays where it is, and behind it there is somewhere to go
+  for (const R of ROOMS) { if (!R.logo || ['olearys', 'baron'].includes(R.logo)) continue; const P = byId[R.b].p, lo = R.lo ?? -R.w / 2, hi = R.hi ?? R.w / 2, fits = d => { for (let u = lo - .15; u <= hi + .4; u += .5) for (const v of [d, d + .3]) { const p = world(R, Math.min(u, hi + .15), v); if (!inPoly(...p, P)) return false; for (const o of ROOMS) if (o !== R) { const [U, V] = local(o, ...p); if (V > -.2 && V < o.d + .35 && U > (o.lo ?? -o.w / 2) - .4 && U < (o.hi ?? o.w / 2) + .4) return false; } } return true; }; let d = R.d; while (d < 7.7 && fits(d + .25)) d += .25; R.d = d; R.far = Math.max(-lo, hi) ** 2 + d * d + 1; }
 }

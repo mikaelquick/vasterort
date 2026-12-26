@@ -25,13 +25,13 @@ export function buildReload() { const at = { revolver: [-.32, .02, .13], shotgun
 const cue = (q, n, at, f) => { if (q > at && P.relS < n) { P.relS = n; f(); } };
 export function updReload(dt) {
   fall(dt); const g = P.gun, two = g === 'shotgun', q = P.rel > 0 ? 1 - P.rel / P.relT : 0, W = P.w, e = Math.min(1, dt * 40);
-  if (q) {
+  if (q && KEYS[g]) {
     if (!P.relS) P.trick = false; cue(q, 1, .12, () => { if (g === 'armborst') return sfx('drag'); sfx('magout'); shed(g); }); cue(q, 2, .6, () => sfx('magin'));
     cue(q, 3, .84, () => { sfx('rack'); P.kick = Math.max(P.kick, .25); P.trick = g === 'revolver' && !(G.hot > .05) && !G.aiming && (G.twirl || R() < .1); });
   }
   // once in a while, when nobody is about, he cannot help himself
   if (P.trick && !q) { P.trick = false; P.spin = .55; } if (P.spin > 0) { P.spin -= dt; if (G.aiming || P.swing || P.roll || P.leap > 0 || P.jump || P.eat || P.held || P.kick > .3 || g !== 'revolver' || G.hot > .05) P.spin = 0; }
-  P.rk = q ? pose(g, q) : null; for (const k in KEYS) { const base = 1.5 - (q ? .05 : P.kick * .4); W[k].rotation.set(base + (P.rk && k === g ? P.rk[4] : 0) - (k === 'revolver' && P.spin > 0 ? S(1 - P.spin / .55) * Math.PI * 4 : 0), 0, P.rk && k === g ? P.rk[5] : 0); }
+  P.rk = q && KEYS[g] ? pose(g, q) : null; for (const k in KEYS) { const base = 1.5 - (q ? .05 : P.kick * .4); W[k].rotation.set(base + (P.rk && k === g ? P.rk[4] : 0) - (k === 'revolver' && P.spin > 0 ? S(1 - P.spin / .55) * Math.PI * 4 : 0), 0, P.rk && k === g ? P.rk[5] : 0); }
   { const b = W.armborst, on = G.S.bclip > 0 || (g === 'armborst' && q > .6); b.mag.visible = on; b.string.scale.z += ((on || (g === 'armborst' && q > .12) ? 1 : .04) - b.string.scale.z) * e; b.string.position.z = .225 - .2 * b.string.scale.z; }
   for (const k of ['revolver', 'shotgun', 'smg', 'armborst', 'spikpistol']) P.lh[k].visible = q > .28 && q < .6 && g === k; for (const k of ['revolver', 'smg', 'spikpistol']) W[k].mag.visible = !(q > .12 && q < .6 && g === k);
   W.revolver.slide.position.z += (.13 - (g === 'revolver' && q > .7 && q < .84 ? .09 * Math.min(1, (q - .7) / .06) : two ? 0 : P.kick * .08) - W.revolver.slide.position.z) * e; const open = two && q > .08 && q < .8 ? .85 : 0; W.shotgun.barrel.rotation.x += (open - W.shotgun.barrel.rotation.x) * Math.min(1, dt * (open ? 26 : 34));

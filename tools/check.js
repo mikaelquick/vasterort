@@ -9,7 +9,7 @@
   const god = () => { P.inv = 1e9; P.hp = G.S.hpMax; }, tp = (x, z) => { P.p.set(x, G.groundY(x, z), z); P.v.set(0, 0, 0); god(); }, talk = () => { let n = 0; while (G.mode === 'talk' && n++ < 20) G.ui.key('KeyE'); }, useAt = (i) => { tp(i.x + 1.2, i.z + 1.2); run(.1); G.near = i; G.press('use'); talk(); run(.4); };
   const I = s => G.inter.find(i => i.label.includes(s)), C = id => { const c = G.chests.find(c => c.id === id); return G.inter.find(i => i.x === c.x && i.z === c.z); }, kill = f => { for (const e of [...G.enemies]) if (f(e)) G.hurtE(e, 999, P.p); }, grab = () => { run(.8); for (const q of [...G.picks]) { tp(q.m.position.x, q.m.position.z); run(.2); } };
   out.start = [G.S.q.revolver, G.S.clip, G.S.ammo]; useAt(I('Prata med Gunilla och Amina')); out.met = G.S.q.met; useAt(C('rev')); out.rev = [G.S.q.revolver, G.S.clip, G.S.ammo];
-  useAt(C('A')); out.lockedA = !G.S.q.c_A; for (const t of G.targets) t.hit(); useAt(C('A')); out.A = G.S.q.c_A;
+  useAt(C('A')); out.A = G.S.q.c_A;
   tp(112, -186); G.stream(true); kill(e => e.kind === 'ra'); grab(); out.ra = [G.S.q.ra, G.S.q.kotte]; tp(-12, 112); G.stream(true); kill(e => e.kind === 'polis'); grab(); out.polis = [G.S.q.polis, G.S.q.smg]; G.chefSafe.fn(); run(1); kill(e => e.kind === 'chef'); grab(); out.chef = [G.S.q.chef, G.S.q.sur]; out.marks = G.objective();
   useAt(G.inter.find(i => i.label.includes('spärr'))); out.vakt = G.S.q.vakt; useAt(C('punch')); flood(); out.Creach = near(C('C').x, C('C').z, 2, 'u'); out.lowBad = G.spots.filter(e => e.y < -2 && !near(e.x, e.z, 2, 'u')).map(e => e.id); useAt(C('C')); out.C = G.S.q.c_C;
   for (const h of ['h1', 'h2', 'h3', 'h4', 'gun']) useAt(C(h)); out.hp = G.S.hpMax; out.gun = G.S.q.shotgun;

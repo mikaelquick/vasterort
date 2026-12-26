@@ -5,6 +5,8 @@ import { more } from './vagnvakt.js';
 export const BLOWS = { R: { hit: .28, all: .76, wind: .6, dmg: 2, reach: 3.7 }, L: { hit: .32, all: .88, wind: 1, dmg: 3, reach: 3.7 }, B: { hit: .36, all: 1, wind: 1.2, dmg: 4, reach: 3.9 }, J: { wind: 1.1, dmg: 3, reach: 2.7 }, P: { hit: .29, all: .8, wind: .65, reach: 3.65, near: 2.4 },
   // the manager of Coop: the cleaver from the side, back the same way, and both hands from above
   C: { hit: .25, all: .7, wind: .5, dmg: 3 }, K: { hit: .25, all: .72, wind: .42, dmg: 3 }, D: { hit: .33, all: .94, wind: .95, dmg: 4 },
+  // ... and from further off he throws one (steg.js)
+  Y: { hit: .3, all: .85, wind: .72, dmg: 2 },
   // Stinsen: the spade in a wide sweep, back again, and straight down into the ground
   S: { hit: .33, all: .92, wind: .72, dmg: 4 }, U: { hit: .32, all: .9, wind: .5, dmg: 4 }, T: { hit: .36, all: 1.1, wind: 1.05, dmg: 4 },
   // ... the staff straight at you with all of him behind it, and his boot in the ground: what comes from that is in vagor.js
@@ -15,14 +17,14 @@ export const BLOWS = { R: { hit: .28, all: .76, wind: .6, dmg: 2, reach: 3.7 }, 
   F: { hit: .38, all: 1, wind: .8, dmg: 3 }, I: { hit: .34, all: .94, wind: .5, dmg: 3 }, O: { hit: .4, all: 1.2, wind: 1.1, dmg: 4 }, X: { hit: .44, all: 1.15, wind: .8, dmg: 4, fast: 14, near: 3.7 }, Z: { hit: .34, all: 1, wind: .75, dmg: 2 },
   // the two great ones, that all of them know: once round with everything he has, and a leap that ends in the ground. hop: how high, fast: how quickly he may follow you
   W: { hit: .56, all: 1.4, wind: 1.05, dmg: 4, fast: 6, arc: 3.2 }, H: { hit: .62, all: 1.5, wind: 1.25, dmg: 4, fast: 12, hop: { polis: 1.9, chef: 1.3, stins: 2, vagnvakt: 1.7 } } }; // P: the policeman's truncheon, over his head and down into the ground
-export const MOVES = { ra: [['R', 'L', 'RL', 'A', 'RL'], ['RL', 'LR', 'RRL', 'RLB', 'RW', 'LA', 'RLRA']], chef: [['C', 'D', 'CK', 'CKW'], ['CK', 'CKD', 'DC', 'CKC', 'WH', 'CKW', 'CKCD']], stins: [['S', 'T', 'SU', 'W'], ['SU', 'TS', 'SUT', 'T', 'SUW', 'WH', 'SUST']], polis: [['P', 'QE', 'QP', 'W'], ['QEP', 'PQ', 'QEW', 'WH', 'QP', 'QEQP']], vagnvakt: [['F', 'FI', 'O', 'IX', 'FZ'], ['FIO', 'IFX', 'XW', 'WH', 'FIZ', 'OFI', 'FIFX']] };
+export const MOVES = { ra: [['R', 'L', 'RL', 'A', 'RL'], ['RL', 'LR', 'RRL', 'RLB', 'RA', 'LA', 'RLRA']], chef: [['C', 'CK', 'D', 'CKC'], ['CKCK', 'CKD', 'DC', 'KCK', 'CKW', 'CKCD']], stins: [['S', 'T', 'SU', 'W'], ['SU', 'TS', 'SUT', 'T', 'SUW', 'WH', 'SUST']], polis: [['P', 'QE', 'QP', 'PP'], ['QEP', 'PQ', 'PPP', 'QEQ', 'QP', 'QEQP']], vagnvakt: [['F', 'FI', 'O', 'IX', 'FZ'], ['FIO', 'IFX', 'XW', 'ZX', 'FIZ', 'OFI', 'FIFX']] };
 // Stinsen on his own, and when there is hardly anything left of him: longer rows, and every one of them ends in something
 export const WILD = [['SUM', 'TN', 'NS', 'SUT', 'WM', 'NUM', 'HU'], ['SUSTM', 'NUW', 'HTM', 'WUN', 'SUNH', 'NTM']];
 // the blow in a row that he holds on to, to catch whoever counts instead of looking. Always the same one in the same row, so that it can be learnt, and the snap comes just before it falls as ever
-export const HELD = { RLB: 2, LA: 1, RLRA: 3, CKD: 2, CKCD: 3, SUT: 2, SUST: 3, QEP: 2, QP: 1, QEQP: 3, TN: 1, WM: 1, SUSTM: 3, WUN: 2, SUNH: 3, FIO: 2, XW: 1, FIFX: 3 }, HOLD = 1.45, QUICK = .82, FLOOR = .38;
+export const HELD = { RLB: 2, LA: 1, RLRA: 3, CKD: 2, CKCD: 3, SUT: 2, SUST: 3, QEP: 2, QP: 1, QEQP: 3, TN: 1, WM: 1, SUSTM: 3, WUN: 2, SUNH: 3, FIO: 2, XW: 1, FIFX: 3, PPP: 2, CKCK: 3 }, HOLD = 1.45, QUICK = .82, FLOOR = .38;
 // hurt enough to mean it
 export const raAngry = e => !!(e.boss ? e.hurry : e.hp < e.max / 2);
-const VOICE = { ra: 'ra', chef: 'cf', stins: 'st', polis: 'po', vagnvakt: 'va' }, LOW = { ra: 50, chef: 88, stins: 38, polis: 62, vagnvakt: 56 }, HEAVY = 'TBPWHANMOXZ', AS = { C: 'R', D: 'B', Q: 'R', E: 'K', W: 'Y', stinsW: 'W', raW: 'V', stinsH: 'G', F: 'S', I: 'U', O: 'T', X: 'N', Z: 'M', vagnvaktW: 'W', vagnvaktH: 'G' }, NEXT = .74, SNAP = .26; export const JUMP = 16, JT = .6;
+const VOICE = { ra: 'ra', chef: 'cf', stins: 'st', polis: 'po', vagnvakt: 'va' }, LOW = { ra: 50, chef: 88, stins: 38, polis: 62, vagnvakt: 56 }, HEAVY = 'TBPWHANMOXZ', AS = { Y: 'B', C: 'R', D: 'B', Q: 'R', E: 'K', W: 'Y', stinsW: 'W', raW: 'V', stinsH: 'G', F: 'S', I: 'U', O: 'T', X: 'N', Z: 'M', vagnvaktW: 'W', vagnvaktH: 'G' }, NEXT = .74, SNAP = .26; export const JUMP = 16, JT = .6;
 // the wind-up is short and the blow takes its time: the arm is seen all the way, and while it is coming is when you block it. A blow is hit seconds on its way and all seconds long, so that you see it come, pass and end. raStep: he puts his weight behind it and comes to where the arm really reaches you
 export const raHit = e => BLOWS[blow(e)].hit, raAll = e => BLOWS[blow(e)].all, raStep = (e, d) => { const n = BLOWS[blow(e)].near || (e.kind === 'ra' ? 2 : e.rng * (e.boss ? .72 : .62)); return e.t < raHit(e) && d > n ? Math.min(BLOWS[blow(e)].fast || (e.kind === 'ra' ? 8 : e.kind === 'chef' ? 5 : 4), (d - n) / Math.max(.03, raHit(e) - e.t)) : 0; }, raGround = e => 'BPTHMOZ'.includes(blow(e)), raHeavy = e => HEAVY.includes(blow(e));
 // how far round it reaches, whether he still aims at you on the way, and whether he comes through the air
