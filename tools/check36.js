@@ -1,6 +1,6 @@
 // In-page check of how Skogsrået fights: each blow is told in time and with its own sound, slow and quick differ, a step aside is enough, the perfect dodge works on every blow and the next one counts again.
 (() => {
-  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.films = false; const X = 153, Z = -215, was = Math.random;
+  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.films = false; const X = 128, Z = -195, was = Math.random;
   const set = (mv, d = 3, hp = 1) => { G.begin(false); G.keys = {}; G.S.q.met = 1; P.p.set(X, 0, Z); P.v.set(0, 0, 0); P.inv = P.evc = 0; P.beat = null; G.stream(true); for (const q of G.enemies) q.p.set(9000, 0, 9000); const e = G.spawn('ra', X + d, Z, { raw: 1 }); e.hp = e.max * hp; e.st = 'chase'; e.see = true; e.last = P.p.clone(); e.lost = 0; e.a = -Math.PI / 2; e.cd = 0; e.force = mv; return e; };
   const step = e => { P.hp = 12; for (const q of G.enemies) if (q !== e && q.st !== 'dead') q.p.set(9000, 0, 9000); G.step(1 / 60); };
   // standing still: what lands, when, and how long it was told beforehand

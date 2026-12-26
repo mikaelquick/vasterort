@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { G, P, enemies, scene, burst, noise, sfx_ as sfx, ray, hurtE, hear } from './game.js';
 import { weapon } from './characters.js';
 import { hold } from './hands.js';
+import { inside } from './stangsel.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.random, S = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t), flying = [], stuck = [];
 export const DRAW = .75, SLOW = 24, FAST = 52, FALL = 7, FULL = 3.4, LINE = .035, MANY = 8; const LEAST = .2;
 let hand, quiver, twang = 0;
@@ -24,16 +25,16 @@ const NOSE = .86, look = V();
 function fly(dt) {
   for (let i = flying.length - 1; i >= 0; i--) { const a = flying[i]; a.t -= dt; a.v.y -= FALL * dt; const L = a.v.length() * dt, d = a.v.clone().normalize(), h = ray(a.p, d, L, 0, true, a.p.y); a.p.addScaledVector(d, h.best); a.m.position.copy(a.p).addScaledVector(d, -NOSE * .7); a.m.lookAt(look.copy(a.m.position).add(d));
     if (!h.hit && h.best >= L) { if (a.t < 0) { a.m.removeFromParent(); flying.splice(i, 1); } continue; } flying.splice(i, 1); land(a, d, h); }
-  for (let i = stuck.length - 1; i >= 0; i--) { const a = stuck[i]; a.t += dt; if (a.shake > 0) { a.shake -= dt * 3; a.m.rotation.z += Math.sin(a.t * 90) * a.shake * .04; } if (a.e && !enemies.includes(a.e)) { a.m.removeFromParent(); stuck.splice(i, 1); continue; }
-    if (a.t < .4 || P.dead || G.S.pilar >= MANY || (a.e && a.e.st !== 'dead')) continue; const p = a.m.getWorldPosition(look); if (Math.hypot(p.x - P.p.x, p.z - P.p.z) < 1.5 && Math.abs(p.y - P.p.y - 1) < 2.6) { G.S.pilar++; sfx('pick'); a.m.removeFromParent(); stuck.splice(i, 1); } }
+  for (let i = stuck.length - 1; i >= 0; i--) { const a = stuck[i]; a.t += dt; if (a.shake > 0) { a.shake -= dt * 3; a.m.rotation.z += Math.sin(a.t * 90) * a.shake * .04; } if (a.e) { const dead = a.e.st === 'dead'; if (dead && (a.down = (a.down || 0) + dt) > .6 || !enemies.includes(a.e)) { if (dead) G.drop('pil', a.e.p); a.m.removeFromParent(); stuck.splice(i, 1); } continue; } // as many as he had in him lie by him when he is dead
+    if (a.t < .4 || P.dead || G.S.pilar >= MANY) continue; const p = a.m.getWorldPosition(look); if (Math.hypot(p.x - P.p.x, p.z - P.p.z) < 1.5 && Math.abs(p.y - P.p.y - 1) < 2.6) { G.S.pilar++; sfx('pick'); a.m.removeFromParent(); stuck.splice(i, 1); } }
 }
 function land(a, d, h) {
   const e = h.hit, far = a.p.distanceTo(P.p) * .4; if (e?.hit) { e.hit(); return rest(a, d); }
   if (!e) { if (h.living) { a.m.removeFromParent(); G.drop('pil', a.p); return; } burst(a.p, 6, '#8a8c94', 2, .05, 1, .4, 5); sfx('traff', far); hear(a.p, 7, .35); return rest(a, d); } // it is heard where it lands: a way to make somebody look the other way
-  const calm = e.st === 'idle' && e.det < 1 && !e.boss; sfx('traff', far); hurtE(e, FULL * (.35 + .65 * a.d) * (h.head ? 2.4 : calm ? 1.5 : 1), P.p, h.head, 'gun'); if (R() < .2) { a.m.removeFromParent(); burst(a.p, 5, '#e0c48c', 3, .04, 2, .5, 9); return; } /* now and then one breaks */
+  const calm = e.st === 'idle' && e.det < 1 && !e.boss; sfx('traff', far); hurtE(e, FULL * (.35 + .65 * a.d) * (h.head ? 2.4 : calm ? 1.5 : 1), P.p, h.head, 'gun');
   if (e.r?.root && enemies.includes(e)) { const at = (h.head && e.r.head) || e.r.torso || e.r.body || e.r.root; e.r.root.updateWorldMatrix(true, true); a.m.position.addScaledVector(d, .12); at.attach(a.m); e.r.dirty = true; stuck.push({ m: a.m, e, t: 0, shake: 1 }); } else { a.m.removeFromParent(); G.drop('pil', a.p); }
 }
-function rest(a, d) { a.m.position.addScaledVector(d, .06); stuck.push({ m: a.m, t: 0, shake: 1 }); if (stuck.length > 14) stuck.shift().m.removeFromParent(); }
+function rest(a, d) { if (!inside(a.p.x, a.p.z)) { a.m.removeFromParent(); G.drop('pil', a.p); return; } a.m.position.addScaledVector(d, .06); stuck.push({ m: a.m, t: 0, shake: 1 }); if (stuck.length > 14) stuck.shift().m.removeFromParent(); }
 // ---- how he holds it. w: how far the bow has come over to the left hand
 const pivot = V(-.13, .62, .02), dir = V(), grip = V(), nock = V(), back = V(-.24, .86, -.2);
 export function stance() {

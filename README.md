@@ -25,11 +25,12 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/chef.js` | Butikschefen i mörkret på Coop, som stänger gallret bakom dig när du gått in (testas av `/check69.js`) |
 | `src/stinsen.js` | Slutstridens andra halva på torget: Stinsen parerar dina slag och svarar, och pareras han tre gånger går han ner på knä (testas av `/check76.js`). Han står aldrig och väntar på marken, stampet ger två vågor mot slutet och bilden backar vid vissa parader (testas av `/check80.js`) |
 | `src/vagor.js` | Vad Stinsen gör med marken: stampets våg som man hoppar över, och sprickan som glöder innan den brister. Provet `/check78.js` täcker också hans långa slagserier, första slaget när han är på knä, orken, ammunitionen från tjejerna och att bossarnas saker kommer till en själv |
-| `src/bage.js` | Pilbågen man har från början: sikta, håll in och släpp. Pilen flyger på riktigt, sjunker lite på långt håll, sitter kvar där den träffar och går att hämta. Pilarna delas med armborstet (testas av `/check81.js`) |
-| `src/vagnvakt.js` | Vagnvakten vid Willys, den enda bossen man inte måste slå: vagnraden han skjuter framför sig och svingar, vagnarna han sparkar iväg, hur han följer efter och vad som händer när halva livet är borta. Han har spikpistolen (testas av `/check79.js`) |
+| `src/bage.js` | Pilbågen man har från början: sikta, håll in och släpp. Pilen flyger på riktigt, sjunker lite på långt håll, sitter kvar där den träffar och går att hämta, och den man dödar lämnar lika många pilar som han fick i sig. Pilarna delas med armborstet (testas av `/check81.js`) |
+| `src/vagnvakt.js` | Vagnvakten vid Willys, den enda bossen man inte måste slå: vagnraden han drar efter sig och svingar, och bara har framför sig när han kör på en, vagnarna han sparkar iväg, hur han följer efter och vad som händer när halva livet är borta. Han har spikpistolen (testas av `/check79.js`) |
 | `src/steg.js` | Hur varje boss rör sig: Skogsrået cirklar och försvinner i löv, Butikschefen hoppar undan och kastar knivar, polisen går rakt på och rusar, Vagnvakten backar för att få fart, Stinsen går runt dig (testas av `/check82.js`) |
 | `src/hallen.js` | Lidl, Willys och apoteket vid parkeringen, som man kan gå in i. Det man ser byggs bit för bit när man kommer nära och kastas när man gått (testas av `/check83.js`) |
-| `src/skamt.js` | Skyltarna och de egna sakerna i småbutikerna, och lapparna i trapphusen |
+| `src/gatunamn.js` | Namnet på gatan man står på, uppe till höger. Av från början, slås på i pausmenyn (testas av `/check23.js`) |
+| `src/skamt.js` | Texterna målade direkt på väggarna i småbutikerna och trapphusen, och butikernas egna saker |
 | `src/willys.js` | Parkeringen vid Willys och Clas Ohlson efter verkligheten: bilarna, vagnhusen, skyltarna, fönstren och entrén (testas av `/check79.js`) |
 | `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, olika för varje boss: hopp åt sidan, volt bakåt, rulle över staven, limbo under yxan, snurr förbi och glid under Skogsråets hopp (testas av `/check75.js`) |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
@@ -68,7 +69,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/solgrand.js` | Solursgränd bakom det långa huset: mörk bottenvåning, trapphus, skärmtak, plattor, gatstensränder och ränna, spjälstaket och pergola. Även glasväggen på andra sidan Ångermannagatan (testas av `/check77.js`) |
 | `src/mobil.js` | På mobil och surfplatta laddas inte spelet. Det här ligger först på sidan: en bild på hjälten i fem lägen (`src/mobil.webp`), så att han skakar på huvudet och säger åt en att skaffa en dator. Sedan avbryts resten av nedladdningen. Prova med `?mobil` (testas av `/check77.js`) |
 | `src/arkaden.js` | Hörnet vid Solursgången: övervåningen på granitpelare och de stängda butikerna under (Cubus, Nordea, Forex, foto) |
-| `src/park.js` | Solursparken med Soluret, dammen, allén, häckarna och lekplatsen, i verkliga mått |
+| `src/park.js` | Solursparken med Soluret, dammen, allén, häckarna, lekplatsen och de stora träden, i verkliga mått. Vid Soluret strålar det: man ser det genom stängslet men kommer inte in (testas av `/check34.js`) |
 | `src/kolgrillen.js` | Runt Grekiska Kolgrillsbaren: uteservering, parkering, stentrappan och nerfarten under Vittangigatan |
 | `src/kortunnel.js` | Trappan vid tunnelbanehusets kortsida och gångtunneln under Kirunaplan, som mynnar på Bräckegatan |
 | `src/oster.js` | Vällingbyvägen ner för backen förbi Västerortskyrkan, avspärrad av en fallen ek (testas av `/check65.js`) |
