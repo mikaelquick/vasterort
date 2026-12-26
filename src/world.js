@@ -27,6 +27,7 @@ import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { KONTOR, HILL, backY, backHole, backGround, onHill, kontorFacade, buildBacken } from './backen.js';
 import { inside } from './stangsel.js';
 import { plan, level, raise, feet, hillY } from './hojd.js';
+import { addRoof, roofCorners } from './rorelse.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { HALLEN, TEGEL, GLAS, areY, areHole, areGround, onAre, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
@@ -62,7 +63,7 @@ export function collide(p, r, wallsOnly, doors = 0, air = 0) { // air: how high 
       const ex = p.x - s.ax - dx * t, ez = p.z - s.az - dz * t, d = Math.hypot(ex, ez);
       if (d < r && d > 1e-5) { p.x += ex / d * (r - d); p.z += ez / d * (r - d); hit = true; }
     }
-    if (!wallsOnly) for (const c of circGrid.get(key(i, j)) || []) { if (c.lo !== p.y < -2 || (air && air + .3 >= c.h)) continue; const ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez), R = r + c.r; if (d < R && d > 1e-5) { p.x += ex / d * (R - d); p.z += ez / d * (R - d); hit = true; } }
+    if (!wallsOnly) for (const c of circGrid.get(key(i, j)) || []) { if (c.lo !== p.y < -2 || ((air || p.high) && air + (p.high || 0) + .3 >= c.h)) continue; const ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez), R = r + c.r; if (d < R && d > 1e-5) { p.x += ex / d * (R - d); p.z += ez / d * (R - d); hit = true; } }
   }
   return hit;
 }
@@ -164,7 +165,7 @@ export function buildWorld(scene) {
       if (blind) { r(); face('churchbrick', a, q, 0, b.h, 0, 0, len / 3, b.h / 3, [n[0], 0, n[1]]); }
       if (shop && !blind) {
         const c = Math.max(1, Math.round(len / 4)), o = (r() * 8 | 0) / 8; if (!gap && !(b.id === COOP && i === 2)) (W.fronts ||= []).push({ id: b.id, i, a, q, n, c, o, gaps, segs });
-        const under = b.id === COOP ? coopRoof(i, len) : [0, len]; if ((len > 7 || b.s === 'tbana') && under) { const [A, Z] = [at(under[0]), at(under[1])], R = roofOf(b.id, i), d = b.s === 'tbana' ? 4 : R.d, m = b.s === 'tbana' ? 'metal' : R.m; for (const up of [1, -1]) flat(m, [A, Z, [Z[0] + n[0] * d, Z[1] + n[1] * d], [A[0] + n[0] * d, A[1] + n[1] * d]], 3.75 + up * .06, .25, [1, 1, 1], up);
+        const under = b.id === COOP ? coopRoof(i, len) : [0, len]; if ((len > 7 || b.s === 'tbana') && under) { const [A, Z] = [at(under[0]), at(under[1])], R = roofOf(b.id, i), d = b.s === 'tbana' ? 4 : R.d, m = b.s === 'tbana' ? 'metal' : R.m; addRoof(b.id, i, A, Z, n, d); for (const up of [1, -1]) flat(m, [A, Z, [Z[0] + n[0] * d, Z[1] + n[1] * d], [A[0] + n[0] * d, A[1] + n[1] * d]], 3.75 + up * .06, .25, [1, 1, 1], up);
           if (b.s !== 'tbana') roofEdge(B, R, A, Z, n, under[1] - under[0]); else B('concrete').box((a[0] + q[0]) / 2 + n[0] * d, 3.75, (a[1] + q[1]) / 2 + n[1] * d, len, .22, .12, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.35, .3, .28]); }
       }
       if (b.s === 'church') { const c = len / 3; B('churchbrick').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, c, b.h / 3, [n[0], 0, n[1]]); }
@@ -187,6 +188,7 @@ export function buildWorld(scene) {
   }
   // the grey house of five floors that rises out of the back of the shops along Vännäsgången, with its name on the gable
   { const p = byId[SB].p, d = [(p[3][0] - p[1][0]), (p[3][1] - p[1][1])], Q = [p[0], p[1], p[3], [p[0][0] + d[0], p[0][1] + d[1]]], y1 = 17.5, ang = -Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]), cx = (Q[0][0] + Q[2][0]) / 2, cz = (Q[0][1] + Q[2][1]) / 2; gaps = []; Q.forEach((a, i) => { const b = Q[(i + 1) % 4], n = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]); face('f_sb', a, b, i === 2 ? 9.5 : 3.8, y1, 0, 0, Math.round(l / 2.9) / 4, (i === 2 ? 2 : 4) / 4, [n[0], 0, n[1]]); B('concrete').box((a[0] + b[0]) / 2, y1, (a[1] + b[1]) / 2, l + .3, .35, .4, -Math.atan2(b[1] - a[1], b[0] - a[0]), [.5, .48, .46]); }); flat('rooftar', Q, y1 - .1, .2); B('concrete').box(cx, y1 + 1.4, cz, 44, 2.8, 5, ang, [.95, .94, .92]); for (const k of [-9, 4, 15]) B('metal').box(cx + Math.cos(ang) * k, y1 + 3.2, cz - Math.sin(ang) * k, 2.4, 1, 2, ang, [.8, .8, .84]); B('dark').box(cx, y1 + 5.6, cz, .1, 6, .1, 0); for (const y of [6.6, 7.6, 8.4]) B('dark').box(cx, y1 + y - .2, cz, 1.8, .05, .05, ang + y); }
+  roofCorners((p, R) => { const m = byId[R.id].s === 'tbana' ? 'metal' : roofOf(R.id, R.i).m; for (const up of [1, -1]) flat(m, p, 3.75 + up * .06, .25, [1, 1, 1], up); for (const [a, q] of [[p[1], p[2]], [p[2], p[3]]]) B('concrete').box((a[0] + q[0]) / 2, 3.8, (a[1] + q[1]) / 2, Math.hypot(q[0] - a[0], q[1] - a[1]) + .1, .26, .12, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.2, .2, .24]); });
   gaps = []; buildCoop(byId[COOP].p, { B, face, flat, nrm, addSeg });
   // tower block on top of the bank building beside Fontänen
   { const c = [-60, 47], q = [[-10, 0], [0, -10], [9, 0], [0, 10]].map(p => [c[0] + p[0], c[1] + p[1]]); let a = q; const s = a.reduce((v, p, i) => { const n = a[(i + 1) % 4]; return v + p[0] * n[1] - n[0] * p[1]; }, 0); if (s < 0) a = a.reverse(); const u = planRuin(a, 7.6, 37, RUINS.square); plans.push({ ...u, style: 'f_tower' }); a.forEach((p, i) => wall('f_tower', p, a[(i + 1) % 4], 7.6, u.low, 3.4, 3.1)); }

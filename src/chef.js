@@ -4,6 +4,7 @@ import { addSeg, rayWalls, isFree, Batch } from './world.js';
 import { storeWorld, storeLocal, DEEP } from './store.js';
 import { sfx } from './audio.js';
 import { announce } from './film.js';
+import { coopScene } from './scener.js';
 import { G, scene, P, W, enemies, spawn, burst, drop, drop_, ui } from './game.js';
 const US = [61, 65, 69, 73, 77], VS = [14.5, 27.2, 40.5], N = US.flatMap(u => VS.map(v => [u, v])), Y = DEEP + .6; let e = null, seg, grille, cone, light, stage = 0;
 export const chef = () => e;
@@ -27,7 +28,7 @@ function start() { sfx('pa'); blackout(true); seg.on = grille.visible = true; st
 export function endChef() { if (e && enemies.includes(e) && e.st !== 'dead') drop_(e); e = null; if (seg) seg.on = grille.visible = cone.visible = false; blackout(false); }
 // each time he has lost a third of his health he disappears into the dark
 export function chefHurt() { if (!e) return; const n = e.hp < e.max / 3 ? 2 : e.hp < e.max * 2 / 3 ? 1 : 0; if (n <= stage) return; stage = n; if (!shop(e.p)) { burst(e.p.clone().setY(e.p.y + 1), 40, '#50545c', 5, .22, 3, 1.4, 1); sfx('roar'); for (let i = 0; i < 60; i++) { const a = Math.random() * 6.283, d = 9 + Math.random() * 6, x = P.p.x + Math.sin(a) * d, z = P.p.z + Math.cos(a) * d; if (!isFree(x, z, .8) || rayWalls(P.p.x, 1.6, P.p.z, x, 1.6, z) < 1) continue; e.p.x = x; e.p.z = z; break; } e.st = 'idle'; e.det = 0; e.go = null; e.sus = P.p.clone(); e.srch = 9; e.sp += .5; e.see = false; return; } burst(e.p.clone().setY(e.p.y + 1), 40, '#50545c', 5, .22, 3, 1.4, 1); sfx('roar'); const l = storeLocal(P.p.x, P.p.z), far = [...N].sort((a, b) => man(b, l) - man(a, l))[Math.random() * 3 | 0], [x, z] = storeWorld(...far); e.p.x = x; e.p.z = z; e.st = 'idle'; e.det = e.srch = 0; e.go = null; e.last = null; e.t = .4; e.sp += .5; e.see = false; }
-export function chefDead() { if (G.hunt) { e = null; cone.visible = false; return; } G.S.q.chef = 1; const p = e.p.clone(); e = null; seg.on = grille.visible = cone.visible = false; blackout(false); sfx('secret'); for (let i = 0; i < 40; i++) drop('kr', p); G.S.hpMax += 2; P.hp = G.S.hpMax; ui.title('kr kr kr heart +1', '', 3); G.save(); }
+export function chefDead() { if (G.hunt) { e = null; cone.visible = false; return; } G.S.q.chef = 1; const p = e.p.clone(); e = null; seg.on = grille.visible = cone.visible = false; blackout(false); sfx('secret'); coopScene(); for (let i = 0; i < 40; i++) drop('kr', p); G.S.hpMax += 2; P.hp = G.S.hpMax; ui.title('kr kr kr heart +1', '', 3); G.save(); }
 // patrol: from crossing to crossing, leaning towards where you are
 export function patrol(e) { if (!shop(e.p)) return new THREE.Vector3(e.home.x + (Math.random() - .5) * 14, 0, e.home.z + (Math.random() - .5) * 14); const a = storeLocal(e.p.x, e.p.z), l = storeLocal(P.p.x, P.p.z), i = N.reduce((b, n, j) => man(n, a) < man(N[b], a) ? j : b, 0), [u, v] = [i / 3 | 0, i % 3], c = [[u + 1, v], [u - 1, v], [u, v + 1], [u, v - 1]].filter(q => q[0] >= 0 && q[0] < 5 && q[1] >= 0 && q[1] < 3).map(q => q[0] * 3 + q[1]).filter(j => j !== e.prev); c.sort((a, b) => man(N[a], l) - man(N[b], l)); e.prev = i; const [x, z] = storeWorld(...N[Math.random() < .55 ? c[0] : c[Math.random() * c.length | 0]]); return new THREE.Vector3(x, 0, z); }
 // a way around the shelves and the tills: shortest path over crossings that see each other with room to spare

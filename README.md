@@ -39,6 +39,11 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/windows.js`, `dwellers.js` | Skyltfönster med gardiner, plank och jalusier, och de krossade med en död där inne |
 | `src/mark.js` | Marken gata för gata: släta plattor, gatsten i bågar och ljusa band |
 | `src/pajala.js` | Pajalagatan och Åhléns efter Street View: skärmtakens färger och lampor, bänkar, blomlådor, stenklot och Åhléns skyltfönster (testas av `/check56.js`) |
+| `src/rorelse.js` | Skärmtaken man kan klättra upp på (håll F vid kanten) och räckena man kan åka nerför: var de är och när de går att nå |
+| `src/scener.js` | Händelser som verkar slumpade men är planerade: när Butikschefen är död samlas tio där uppe och kommer nerför rulltrappan när du är på väg ut |
+| `src/taget.js` | Tåget som inte är i trafik: är man ensam på perrongen en stund rullar det in, dörrarna öppnas och tolv kliver av |
+| `src/dockor.js` | Skyltdockorna vid Åhléns: de rör sig bara när man inte tittar på dem |
+| `src/mobil.js` | Telefonen som ringer i fickan på någon man just har slagit ihjäl på torget och lockar dit alla |
 | `src/coophuset.js` | Huset med Coop, Hemköp och SATS efter Street View: två låga våningar, betongväggen mot Ångermannagatan, glaslådan och sexvåningsdelen där Polisen sitter |
 | `src/grillen.js` | V-Grillen efter foton 2021 och 2024: hus med sju sidor och Korv-Göte i luckan, barstolar, glasskylt och parasoller (testas av `/check57.js`) |
 | `src/paving.js` | Uppdragna stenar, ogräs, pölar, brunnslock, löv och krita på marken |

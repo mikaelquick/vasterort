@@ -35,6 +35,7 @@ export const hillY = (x, z) => up ? flight(x, z) ?? field(x, z) : 0;
 // how high each house stands: at the level of its door, or on the lowest ground it touches
 const LIFT = new Map(), inside = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const wallAt = (P, x, z) => { let m = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], u = b[0] - a[0], v = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1))); m = Math.min(m, Math.hypot(a[0] + u * t - x, a[1] + v * t - z)); } return m; };
+export const roofLift = id => LIFT.get(id)?.y || 0;
 export function level(MAP, ROOMS) {
   for (const f of FLIGHTS) f.low = field(...f.a);
   for (const b of MAP.buildings) { const [x0, z0, x1, z1] = b.bb; if (x1 < X0 || x0 > 40 || z1 < Z0 || z0 > 270) continue; const g = b.p.flatMap((p, i) => { const q = b.p[(i + 1) % b.p.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3); return Array.from({ length: n }, (_, k) => field(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n)); }); if (Math.max(...g) < .05) continue;
