@@ -5,7 +5,7 @@ import { raHit, raHeavy, raGround, raRow, raMark, longArm } from './skogsra.js';
 import { G, P, enemies, burst, quake } from './game.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), N = 22, DUST = '#8a7a68', R = Math.random;
 // the weapon in the hand: from here to there. Skogsrået has nothing but his claws, and both of them count
-const EDGE = { polis: [[0, -.3, .12], [0, -.73, .28]], chef: [[0, -.2, .08], [0, -.6, .24]], stins: [[0, -.55, .44], [0, -1.24, .98]], ra: [[0, .12, 0], [0, -.2, .06]] };
+const EDGE = { polis: [[0, -.3, .12], [0, -.73, .28]], chef: [[0, -.2, .08], [0, -.6, .24]], stins: [[0, -.55, .44], [0, -1.24, .98]], ra: [[0, .12, 0], [0, -.2, .06]], vagnvakt: [[0, -.45, .17], [0, -1.4, .54]] };
 const ribbons = [], cracks = []; let next = 0;
 function crackArt() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round'; let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647, go = (x, y, a, l, w) => { g.beginPath(); g.moveTo(x, y); for (let k = 0; k < l && w > .5; k++) { a += (r() - .5) * .9; const n = 7 + r() * 9; x += Math.cos(a) * n; y += Math.sin(a) * n; g.lineTo(x, y); if (r() < .3) { const p = g; p.lineWidth = w; p.stroke(); go(x, y, a + (r() < .5 ? .8 : -.8), l - k - 2, w * .6); g.beginPath(); g.moveTo(x, y); } } g.lineWidth = w; g.stroke(); };
@@ -17,7 +17,7 @@ export function buildSvep(scene) {
 }
 // it has come all the way. Into the ground, or past you: then only the wind of it
 export function impact(e, d) {
-  if (e.blk) return; const s = Math.sin(e.a), c = Math.cos(e.a), l = e.rad + (e.kind === 'stins' ? 2.2 : 1.3), x = e.p.x + s * l, z = e.p.z + c * l, y = groundY(x, z, e.p.y), far = 1 / (1 + d * .05);
+  if (e.blk) return; const s = Math.sin(e.a), c = Math.cos(e.a), l = e.rad + (e.kind === 'stins' ? 2.2 : e.kind === 'vagnvakt' ? 1.9 : 1.3), x = e.p.x + s * l, z = e.p.z + c * l, y = groundY(x, z, e.p.y), far = 1 / (1 + d * .05);
   if (!raGround(e)) { quake((raHeavy(e) ? .28 : .13) * far); burst(V(e.p.x + s, y + .15, e.p.z + c), raHeavy(e) ? 14 : 6, DUST, 6, .09, 1, .5, 2); return; }
   e.slam = true; raMark(e, d); quake((e.kind === 'stins' ? .75 : .55) * far); const q = cracks[next = (next + 1) % cracks.length], w = e.kind === 'stins' ? 6.5 : 4.4; q.t = 9; q.m.position.set(x, y + .03, z); q.m.rotation.y = R() * 6.28; q.w = w; q.m.visible = true;
   for (let i = 0; i < 10; i++) { const a = i * .628; burst(V(x + Math.sin(a) * 1.1, y + .1, z + Math.cos(a) * 1.1), 4, DUST, 7, .17, 1.4, .8, 3); } burst(V(x, y + .1, z), 16, '#6a6670', 7, .13, 9, 1, 17);

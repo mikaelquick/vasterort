@@ -23,8 +23,10 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/metro.js` | Tunnelbanestationen: ingångarna från torget, bussarna och husets kortsidor, spärrarna, trapporna och perrongerna |
 | `src/lures.js` | Smällare och billarmen som lockar till sig zombies |
 | `src/chef.js` | Butikschefen i mörkret på Coop, som stänger gallret bakom dig när du gått in (testas av `/check69.js`) |
-| `src/stinsen.js` | Slutstridens andra halva på torget: Stinsen parerar dina slag och svarar, och pareras han tre gånger går han ner på knä (testas av `/check76.js`) |
+| `src/stinsen.js` | Slutstridens andra halva på torget: Stinsen parerar dina slag och svarar, och pareras han tre gånger går han ner på knä (testas av `/check76.js`). Han står aldrig och väntar på marken, stampet ger två vågor mot slutet och bilden backar vid vissa parader (testas av `/check80.js`) |
 | `src/vagor.js` | Vad Stinsen gör med marken: stampets våg som man hoppar över, och sprickan som glöder innan den brister. Provet `/check78.js` täcker också hans långa slagserier, första slaget när han är på knä, orken, ammunitionen från tjejerna och att bossarnas saker kommer till en själv |
+| `src/vagnvakt.js` | Vagnvakten vid Willys, den enda bossen man inte måste slå: vagnraden han skjuter framför sig och svingar, vagnarna han sparkar iväg, hur han följer efter och vad som händer när halva livet är borta. Han har spikpistolen (testas av `/check79.js`) |
+| `src/willys.js` | Parkeringen vid Willys och Clas Ohlson efter verkligheten: bilarna, vagnhusen, skyltarna, fönstren och entrén (testas av `/check79.js`) |
 | `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, olika för varje boss: hopp åt sidan, volt bakåt, rulle över staven, limbo under yxan, snurr förbi och glid under Skogsråets hopp (testas av `/check75.js`) |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |

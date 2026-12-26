@@ -9,7 +9,7 @@ import { wave, crack } from './vagor.js';
 const R = Math.random, DOWN = 3.2, RING = .3, STEEL = [2.2, 2.8, 3.6]; // seconds on his knees, seconds from his guard until the answer begins
 export const need = e => e.hp < e.max * .25 ? 4 : 3;
 export function rise(e, B, first) {
-  Object.assign(B, { stage: 2, act: null, intro: 2.2, cd: .8, sum: 2, due: 0, thrown: 0 }); e.kneel = e.tired = e.open = e.miss = e.ex = 0; e.need = 3; e.hurry = 1; P.strike = P.tire = null; e.lvl = 1; if (!first) return; tell(B, 'Då kör jag väl själv.'); wave(e.p.x, e.p.y, e.p.z, 12, 0); G.cam.fov += 9;
+  Object.assign(B, { stage: 2, act: null, twice: 0, intro: 2.2, cd: .8, sum: 2, due: 0, thrown: 0 }); e.kneel = e.tired = e.open = e.miss = e.ex = 0; e.need = 3; e.hurry = 1; P.strike = P.tire = null; e.lvl = 1; if (!first) return; tell(B, 'Då kör jag väl själv.'); wave(e.p.x, e.p.y, e.p.z, 12, 0); G.cam.fov += 9;
   for (const x of enemies) if (x.st !== 'dead' && !x.boss) { x.st = 'dead'; x.t = 0; } const at = k => e.p.clone().setY(e.p.y + k); burst(at(2), 60, '#30323a', 7, .3, 4, 1.6, 1); burst(at(2), 40, '#ff5020', 7, .1, 6, 1, 6); burst(at(.2), 40, '#8a8c94', 9, .16, 1.5, .9, 3); sfx('roar'); sfx('bell'); G.quake(1); for (const k of ['korv', 'korv', 'ammo', 'ammo', 'ammo', 'ammo']) drop(k, e.p);
 }
 // what is left of a hit on him, or nothing at all: then he has met it
@@ -23,10 +23,10 @@ export function meets(e, B, by) {
 const spot = e => { const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); return P.p.clone().set(e.p.x + Math.sin(a) * 1.1, e.p.y + 1.75, e.p.z + Math.cos(a) * 1.1); }, glance = e => { burst(spot(e), 5, STEEL, 6, .025, 2, .25, 7); return .25; };
 // you met one of his. Enough of them and he has nothing left to hold it up with
 export function met(e, B) {
-  e.need = Math.max(e.need, need(e)); ++e.ex; { const s = spot(e), k = e.ex; burst(s, 16 + k * 14, STEEL, 7 + k * 2, .035, 3, .5, 7); burst(s, 8 * k, [4, 1.6, .3], 5 + k, .05, 3, .8, 6); wave(e.p.x, e.p.y, e.p.z, 2 + k * 1.3, 0); sfx('klang'); G.quake(.2 + k * .14); G.cam.fov -= 2 + k * 2; } /* louder and brighter for every one */ if (e.ex < e.need) return; B.crit = 0; if (!B.sore) { B.sore = 1; tell(B, 'Aj. Det där anmäler jag.'); } e.ex = e.open = 0; e.need = need(e); e.kneel = DOWN; B.act = null; B.cd = .6; B.due = 1; const s = spot(e); burst(s, 50, [4, 2.8, .8], 11, .045, 4, .8, 6); burst(e.p.clone().setY(e.p.y + .1), 26, '#8a8c94', 6, .13, 2, .9, 3); sfx('klang'); sfx('thud'); sfx('growl'); G.quake(.8); hold_(.16);
+  e.need = Math.max(e.need, need(e)); ++e.ex; { const s = spot(e), k = e.ex; burst(s, 16 + k * 14, STEEL, 7 + k * 2, .035, 3, .5, 7); burst(s, 8 * k, [4, 1.6, .3], 5 + k, .05, 3, .8, 6); wave(e.p.x, e.p.y, e.p.z, 2 + k * 1.3, 0); sfx('klang'); G.quake(.2 + k * .14); if (k === 2 || k >= e.need) G.wide = 1; else G.cam.fov -= 2 + k * 2; } /* louder and brighter for every one, and at the second and the last you get to see the whole of it from further off */ if (e.ex < e.need) return; B.crit = 0; if (!B.sore) { B.sore = 1; tell(B, 'Aj. Det där anmäler jag.'); } e.ex = e.open = 0; e.need = need(e); e.kneel = DOWN; B.act = null; B.cd = .6; B.due = 1; const s = spot(e); burst(s, 50, [4, 2.8, .8], 11, .045, 4, .8, 6); burst(e.p.clone().setY(e.p.y + .1), 26, '#8a8c94', 6, .13, 2, .9, 3); sfx('klang'); sfx('thud'); sfx('growl'); G.quake(.8); hold_(.16);
 }
 export const struck = e => { e.ex = Math.max(0, (e.ex || 0) - 1); };
-// between his blows. cast: the ground or the train
+// between his blows. cast: the stamp or the train
 export function duelStep(e, dt, d, to, B, cast) {
   const last = need(e) > 3, turn = k => { let q = (to - e.a) % 6.2832; q = q > Math.PI ? q - 6.2832 : q < -Math.PI ? q + 6.2832 : q; e.a += (q + (e.stuck > 0 ? e.side : 0)) * Math.min(1, dt * k); return Math.abs(q); };
   if (last && !B.wild && B.act !== 'guard') { B.wild = 1; B.act = 'roar'; e.t = 0; e.lvl = 2; e.done = false; e.open = 0; tell(B, 'Sista tåget. Och du ska med.'); sfx('growl'); return [0, .3, 0]; }
@@ -40,12 +40,12 @@ export function duelStep(e, dt, d, to, B, cast) {
 }
 // what his blow does to the ground: a stamp sends a wave out from him, and when he is on his own the staff opens a crack and a leap ends in a small wave
 export function ground(e, B) {
-  const k = e.mv?.[e.n]; if (e.blk) return; if (k === 'M') return wave(e.p.x, e.p.y, e.p.z, B.stage === 2 ? 14 : 10, 2, P.beat === e); if (B.stage !== 2) return;
+  const k = e.mv?.[e.n]; if (e.blk) return; if (k === 'M' && B.wild && P.beat !== e) B.twice = .75; /* towards the end there are two of them, one after the other */ if (k === 'M') return wave(e.p.x, e.p.y, e.p.z, B.stage === 2 ? 14 : 10, 2, P.beat === e); if (B.stage !== 2) return;
   if (k === 'T') crack(e.p.x + Math.sin(e.a) * 2.4, e.p.y, e.p.z + Math.cos(e.a) * 2.4, e.a); if (k === 'H' && B.wild) wave(e.p.x, e.p.y, e.p.z, 7, 2, P.beat === e);
 }
 // a few words in the middle of it, one at a time, while the fight goes on
 const tell = (B, l) => { if (!G.manual || G.films) B.say = { l, t: 0, w: -1 }; };
-export function talk(e, B, dt) { const q = B.say; if (!q) return; if (G.mode !== 'play' || P.dead) return hush(B); q.t += dt; const n = q.l.split(' ').length, i = Math.floor(q.t * 2.9); ui.bubble(q.l, i + 1); if (i < n && i !== q.w) { q.w = i; sfx('stins' + (q.l.charCodeAt(i * 3 % q.l.length) & 3)); } if (q.t > n / 2.9 + 1.3) hush(B); }
+export function talk(e, B, dt) { const q = B.say; if (!q) return; if (G.mode !== 'play' || P.dead) return hush(B); q.t += dt; const n = q.l.split(' ').length, i = Math.floor(q.t * 2.9); ui.bubble(q.l, i + 1); if (i < n && i !== q.w) { q.w = i; sfx(e.kind + (q.l.charCodeAt(i * 3 % q.l.length) & 3)); } if (q.t > n / 2.9 + 1.3) hush(B); }
 export const hush = B => { if (B.say) { B.say = null; ui.bubble(null); } };
 // the staff shows how it goes for him: cold at first, hotter for each blow you meet, white just before the guard breaks, and at the end it never cools
 export function hot(e, B, dt) {

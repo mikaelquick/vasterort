@@ -5,10 +5,10 @@ import { isFree, rayWalls } from './world.js';
 import { chefHunt } from './chef.js';
 import { announce } from './film.js';
 import { sfx } from './audio.js';
-export const BOSSES = ['polis', 'ra', 'chef', 'stins'], REST = 4; const R = Math.random, seen = {};
+export const BOSSES = ['polis', 'ra', 'chef', 'vagnvakt', 'stins'], REST = 4; const R = Math.random, seen = {};
 const MID = [-36, 10], pickFive = () => { const l = []; while (l.length < 5) { const bag = [...BOSSES].sort(() => R() - .5); if (bag[0] === l.at(-1)) bag.reverse(); l.push(...bag); } return l.slice(0, 5); }; // everybody once before anybody comes back, and never the same twice running
 export function startHunt(kind, safe = false) {
-  G.hunt = { list: kind ? [kind] : pickFive(), loop: !!kind, i: 0, won: 0, wait: 1.5, e: null, safe, over: false }; G.begin(false); const S = G.S; Object.assign(S.q, { met: 1, smg: 1, kotte: 1, sur: 1, armborst: 1 }); fill(); G.ui.toast(kind ? 'bat f.' + kind : 'boss ×5', 3);
+  G.hunt = { list: kind ? [kind] : pickFive(), loop: !!kind, i: 0, won: 0, wait: 1.5, e: null, safe, over: false }; G.begin(false); const S = G.S; Object.assign(S.q, { met: 1, smg: 1, kotte: 1, sur: 1, armborst: 1, spikpistol: 1 }); fill(); G.ui.toast(kind ? 'bat f.' + kind : 'boss ×5', 3);
 }
 function fill() { const S = G.S; for (const k of [...BOSSES, 'ready', 'st2', 'boss', 'win']) delete S.q[k]; P.hp = S.hpMax; P.st = 100; for (const g in G.GUN) { const u = G.GUN[g]; S[u.clip] = u.max(); S[u.ammo] = Math.max(S[u.ammo], g === 'shotgun' ? 20 : g === 'armborst' ? 7 : 90); } for (const [k, n] of [['korv', 4], ['cans', 3], ['bangs', 4], ['kotteN', 3], ['surN', 3]]) S[k] = Math.max(S[k], n); }
 // open ground, a good throw away, in sight and rather in front of you than behind
