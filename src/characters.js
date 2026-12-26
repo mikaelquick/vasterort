@@ -3,7 +3,7 @@ import { Batch } from './world.js';
 import { WOMEN } from './women.js';
 import { addFace, moveFace } from './faces.js';
 import { sketch } from './textures.js';
-import { deadHead, deerSnout, liveHead, mooseHorns } from './drawn.js';
+import { HINGE, deadHead, deerSnout, liveHead, mooseHorns } from './drawn.js';
 import { ANGRY } from './baronen.js';
 
 const c = h => new THREE.Color(h).toArray();
@@ -65,8 +65,8 @@ export function human(o) {
     if (o.buttons) for (let i = 0; i < 4; i++) for (const s of [-1, 1]) b.box(s * .1, .12 + i * .13, .245, .045, .045, .03, 0, C.metal);
   });
   const tails = part(body, 0, 0, 0, o.tails ? b => { for (const s of [-1, 1]) b.box(s * .14 * thin, -.3, -.13, .27, .68, .05, 0, C.coat, 1, .14, s * .07); for (const s of [-1, 1]) b.box(s * .25 * thin, -.26, .0, .05, .6, .24, 0, C.coat, 1, 0, s * .1); } : null);
-  const head = part(torso, 0, .72, 0, b => {
-    if (o.skull) deadHead(b, o, C);
+  const chin = o.talar && new Batch(), head = part(torso, 0, .72, 0, b => {
+    if (o.skull) deadHead(b, o, C, chin);
     else if (o.rund) { // the same round face as the women: nose, ears, brows and lips
       const sph = (x, y, z, rx, ry, rz, c, n = 2) => b.geom(new THREE.IcosahedronGeometry(1, n).scale(rx, ry, rz).translate(x, y, z), null, c); sph(0, .12, .012, .128, .158, .135, C.skin); sph(0, .045, .02, .112, .085, .118, C.skin); sph(0, .1, .15, .024, .027, .027, C.skin, 1); sph(0, .175, -.035, .143, .13, .137, C.hair);
       for (const s of [-1, 1]) { b.box(s * .052, .161, .134, .05, .009, .014, 0, [.06, .04, .04], 1, 0, -s * .12); b.box(s * .052, .187, .128, .054, .014, .012, 0, C.hair, 1, 0, -s * .1); sph(s * .128, .11, -.005, .02, .034, .024, C.skin, 1); } if (o.snacka) { sph(.142, .112, .004, .017, .02, .018, [.95, .95, .93], 1); b.box(.146, .085, .022, .012, .04, .014, 0, [.95, .95, .93], 1, -.5); } // the thing in his left ear
@@ -91,12 +91,12 @@ export function human(o) {
     if (o.hat === 'beanie') b.cyl(0, .3, 0, .08, .15, .16, 7, C.hat);
     if (o.moose) mooseHorns(b, C);
     if (o.antlers) { deerSnout(b, C); for (const s of [-1, 1]) { b.cyl(s * .3, .5, -.05, .02, .045, .75, 5, C.horn, 0, 0, -s * .75); for (let i = 0; i < 3; i++) b.cyl(s * (.22 + i * .18), .56 + i * .16, -.02, .01, .028, .36, 4, C.horn, .3, 0, s * .25); } }
-  }, o.eyes ? [[-.06, .158, .137, .036, o.eyes, 3], [.06, .158, .137, .036, o.eyes, 3]] : null);
+  }, o.eyes ? [[-.06, .158, .137, .036, o.eyes, 3], [.06, .158, .137, .036, o.eyes, 3]] : null), jaw = chin && part(head, ...HINGE, b => { for (const k in b) if (Array.isArray(b[k])) b[k] = chin[k]; });
   // three stripes down the outside of sleeves and trouser legs
   const bars = (b, s, r, y, h) => { if (o.track) for (let i = -1; i < 2; i++) b.box(s * r * .92, y, i * .044, .03, h, .024, 0, C.stripe); };
   const L = o.long || 1, arm = s => { const u = part(torso, s * .35 * thin, .54, 0, b => { b.cyl(0, -.17 * L, 0, .09 * thin, .075 * thin, .38 * L, 6, o.bare ? C.skin : C.coat); bars(b, s, .085 * thin, -.17 * L, .37 * L); }); const f = part(u, 0, -.36 * L, 0, b => { b.cyl(0, -.14 * L, 0, .075 * thin, .06 * thin, .32 * L, 6, o.bare ? C.skin : C.coat); bars(b, s, .07 * thin, -.14 * L, .3 * L); if (fingers) { hand(b, s, L, C.skin); } else b.box(0, -.34 * L, .01, .1, .13, .1, 0, C.skin); if (o.claws) for (let i = -1; i < 2; i++) b.box(i * .045, -.5 * L, .03, .02, .26, .02, 0, C.horn, 1, -.2); }); u.f = f; return u; };
   const skirt = o.kjol ? part(body, 0, 0, 0, b => b.cyl(0, -.26, 0, .2 * thin, .31 * thin, .56, 8, C.pants)) : null; const leg = s => { const u = part(body, s * .13, 0, 0, b => { b.cyl(0, -.22, 0, .115 * thin, .09 * thin, .48, 6, C.pants); bars(b, s, .105 * thin, -.22, .46); }); const f = part(u, 0, -.45, 0, b => { b.cyl(0, -.2, 0, .085 * thin, .07 * thin, .46, 6, o.track ? C.pants : C.boots); bars(b, s, .08 * thin, -.18, .38); if (o.kjol) b.cyl(0, -.12, 0, .087 * thin, .075 * thin, .3, 6, C.skin); b.box(0, -.45, .06, .15, .1, .3, 0, C.boots); if (o.track) { b.box(0, -.49, .06, .165, .03, .32, 0, [.9, .9, .9]); for (let i = 0; i < 3; i++) b.box(0, -.44, .02 + i * .05, .16, .075, .02, 0, C.lace, 1, .4); } }); u.f = f; return u; };
-  const r = { root, body, torso, head, tails, aR: arm(-1), aL: arm(1), lR: leg(-1), lL: leg(1), ph: 0, kind: 'human' };
+  const r = { root, body, torso, head, tails, aR: arm(-1), aL: arm(1), lR: leg(-1), lL: leg(1), ph: 0, kind: 'human' }; if (jaw) r.jaw = jaw;
   r.hand = part(r.aR.f, 0, -.35 * L, .02); r.handL = part(r.aL.f, 0, -.35 * L, .02); r.back = part(torso, 0, .35, -.24);
   if (o.rund) addFace(r, part, { y: .043, z: .139, ex: .05, ey: .14, ez: .127, lips: C.lips, neck: C.skin }); else if (fingers) addFace(r, part, { y: .045, z: .142, ex: .055, ey: .15, ez: .124, lips: C.skin.map((v, i) => v * [.8, .45, .45][i]), neck: C.skin });
   root.scale.setScalar(o.scale || 1); r.meshes = []; root.traverse(m => m.isMesh && m.material.vertexColors && r.meshes.push(m)); return r;
@@ -159,14 +159,14 @@ export const SKINS = {
     { col: { coat: '#23252c', pants: '#23252c', shirt: '#8a8a86', belt: '#17181c', metal: '#777', skin: '#98a07c', hair: '#222', hat: '#3c4a78', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, eyes: '#ffb030', thin: .9, hat: 'bucket' },
     ...DEAD.map((k, i) => dead(WEAR[k], ['#a39c7c', '#98a07c', '#b0a888'][i % 3]))],
   skytt: { col: { coat: '#c4202a', pants: '#17181c', shirt: '#d8d8d0', belt: '#17181c', metal: '#d0a840', skin: '#c0b490', hair: '#222', hat: '#c4202a', stripe: '#f0f0ec', boots: '#e0e0d8', lace: '#c4202a' }, skull: 1, track: 1, chain: 1, eyes: '#ff4020', hat: 'bucket', thin: .92 },
-  ra: { col: { coat: '#4d5f2e', pants: '#3b3226', shirt: '#8a3a24', belt: '#2b221b', metal: '#8a8a80', skin: '#98a07c', hair: '#3a2817', hat: '#222', stripe: '#ff7a1a', boots: '#241a12', horn: '#a88050' }, skull: 1, reflex: 1, blod: 1, moose: 1, long: 1.2, thin: 1.12, eyes: '#50ffb0', scale: 1.8 },
-  stins: { col: { coat: '#161d33', pants: '#10131f', shirt: '#b0a684', belt: '#3a0c0a', metal: '#d8a838', skin: '#cfc4a0', hair: '#222', hat: '#141a2e', boots: '#0b0a0a', scarf: '#7a1010' }, skull: 1, buttons: 1, tails: 1, scarf: 1, hat: 'cap', eyes: '#ff3010', scale: 2.35 },
+  ra: { col: { coat: '#4d5f2e', pants: '#3b3226', shirt: '#8a3a24', belt: '#2b221b', metal: '#8a8a80', skin: '#98a07c', hair: '#3a2817', hat: '#222', stripe: '#ff7a1a', boots: '#241a12', horn: '#a88050' }, skull: 1, talar: 1, reflex: 1, blod: 1, moose: 1, long: 1.2, thin: 1.12, eyes: '#50ffb0', scale: 1.8 },
+  stins: { col: { coat: '#161d33', pants: '#10131f', shirt: '#b0a684', belt: '#3a0c0a', metal: '#d8a838', skin: '#cfc4a0', hair: '#222', hat: '#141a2e', boots: '#0b0a0a', scarf: '#7a1010' }, skull: 1, talar: 1, buttons: 1, tails: 1, scarf: 1, hat: 'cap', eyes: '#ff3010', scale: 2.35 },
   lopare: { col: { coat: '#ff4f1a', pants: '#17181c', shirt: '#ff4f1a', belt: '#17181c', metal: '#777', skin: '#b8a888', hair: '#222', hat: '#e8f020', stripe: '#e8f020', boots: '#e8f020', lace: '#ff4f1a' }, skull: 1, track: 1, bare: 1, hat: 'band', eyes: '#ff5020', thin: .76, long: 1.05 },
   jatte: { col: { coat: '#343a4c', pants: '#23262f', shirt: '#343a4c', belt: '#2c2820', metal: '#c8c8c0', skin: '#8f9880', hair: '#222', hat: '#23262f', stripe: '#d8e828', boots: '#0b0b0d', badge: '#d8e828' }, skull: 1, reflex: 1, badge: 1, blod: 1, hat: 'cap', eyes: '#ff2010', thin: 1.42, long: 1.12, scale: 1.42 },
-  polis: { col: { coat: '#1d3a7a', pants: '#141c34', shirt: '#1d3a7a', belt: '#0c0e14', metal: '#ffd23a', skin: '#8f9880', hair: '#222', hat: '#142a5e', stripe: '#e4f030', boots: '#0b0b0d', badge: '#ffd23a' }, skull: 1, reflex: 1, badge: 1, blod: 1, hat: 'cap', eyes: '#30a0ff', thin: 1.5, long: 1.12, scale: 1.95 },
+  polis: { col: { coat: '#1d3a7a', pants: '#141c34', shirt: '#1d3a7a', belt: '#0c0e14', metal: '#ffd23a', skin: '#8f9880', hair: '#222', hat: '#142a5e', stripe: '#e4f030', boots: '#0b0b0d', badge: '#ffd23a' }, skull: 1, talar: 1, reflex: 1, badge: 1, blod: 1, hat: 'cap', eyes: '#30a0ff', thin: 1.5, long: 1.12, scale: 1.95 },
   skrik: { col: { coat: '#d8d4e0', pants: '#8a8698', shirt: '#b8b4c4', belt: '#8a8698', metal: '#777', skin: '#c8c4b0', hair: '#1a1620', hat: '#222', stripe: '#c43a5a', boots: '#d8d8d8', lace: '#c43a5a' }, skull: 1, track: 1, mane: 1, eyes: '#ff3060', thin: .74, scale: .96 },
   blind: { col: { coat: '#4a4238', pants: '#2c2822', shirt: '#6a6050', belt: '#1c1812', metal: '#666', skin: '#8f9078', hair: '#222', hat: '#c8bca0', stripe: '#6a6050', boots: '#1c1812' }, skull: 1, ribs: 1, blind: 1, thin: 1.1, long: 1.15, scale: 1.1 },
-  chef: { col: { coat: '#e4e4de', pants: '#17191f', shirt: '#e4e4de', belt: '#0a7a34', metal: '#e8e0b0', skin: '#b8b094', hair: '#1a1612', hat: '#0a7a34', boots: '#0c0c0e', tie: '#0a7a34' }, skull: 1, tie: 1, buttons: 0, eyes: '#ff2a18', scale: 1.24 },
+  chef: { col: { coat: '#e4e4de', pants: '#17191f', shirt: '#e4e4de', belt: '#0a7a34', metal: '#e8e0b0', skin: '#b8b094', hair: '#1a1612', hat: '#0a7a34', boots: '#0c0c0e', tie: '#0a7a34' }, skull: 1, talar: 1, tie: 1, buttons: 0, eyes: '#ff2a18', scale: 1.24 },
   korv: { col: { coat: '#cfc6b0', pants: '#39332c', shirt: '#7a1610', belt: '#e8e0cc', metal: '#999', skin: '#b39a84', hair: '#8a8a88', hat: '#e8e0cc', boots: '#1d1410' }, hat: 'beanie', hands: 1 },
   vakt: { col: { coat: '#2350a8', pants: '#1c2440', shirt: '#e8ecf2', belt: '#14161f', metal: '#e0b040', skin: '#d3a183', hair: '#5a4632', hat: '#1b3c86', boots: '#14161c' }, hat: 'cap', buttons: 1, hands: 1 }
 };
@@ -249,6 +249,7 @@ export function animate(r, s) {
   let ax = sw * amp * .9, az = -.1 - (r.wide || 0), fx = -.25 - run * .8, lx = -sw * amp * .9, lz = .1 + (r.wide || 0), lf = -.25 - run * .8;
   let fz = 0, lfz = 0, tk = s.talk || 0; if (tk > .01) { // everybody here talks with their hands, and nobody does it normally
     const g = gesture(r, s); ax = L(ax, g[0], tk); az = L(az, g[1], tk); fx = L(fx, g[2], tk); fz = g[3] * tk; lx = L(lx, g[4], tk); lz = L(lz, g[5], tk); lf = L(lf, g[6], tk); lfz = g[7] * tk; r.head.rotation.z = Math.sin(r.gt * 3.1) * .22 * tk; r.head.rotation.y = Math.sin(r.gt * 1.9) * .25 * tk; r.torso.rotation.z = Math.sin(r.gt * 2.3) * .09 * tk; }
+  if (r.jaw) r.jaw.rotation.x = L(r.jaw.rotation.x, s.dead ? .5 : s.jaw ?? (s.wind || 0) * .4, Math.min(1, s.dt * 24)); // the jaw drops before a blow, and for good when he does
   if (r.mouth) moveFace(r, s); if (s.idle) { st(r.torso, .04 + Math.sin(ph * 1.6) * .025, Math.sin(ph * .37) * .12 * s.idle, Math.sin(ph * .5) * .03 * s.idle); lz += .03 * Math.sin(ph * 1.6); az -= .03 * Math.sin(ph * 1.6); } // breathes, shifts his weight and looks around
   if (s.zombie) { ax = -1.0 + sw * .15; lx = -.8 - sw * .2; fx = lf = -.4; }
   if (s.aim) { ax = -1.5 - r.torso.rotation.x - lean + (s.pitch || 0); fx = -.02; if (s.two) { lx = -1.35 - lean - r.torso.rotation.x + (s.pitch || 0); lz = -.55; lf = -.3; } }

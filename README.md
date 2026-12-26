@@ -26,7 +26,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
 | `src/icons.js` | Bildspråket: allt som visas är bilder i stället för ord. Det folk säger är kort, otrevlig svenska |
-| `src/film.js` | Bossarnas entréer: tre korta serierutor, går att hoppa över |
+| `src/film.js` | Bossarnas entréer med en replik och deras sista ord, en gång var, går att hoppa över (testas av `/check58.js`) |
 | `src/areas.js` | Områdena: torget, affären, stationen, polisen och skogen, med egna fiender |
 | `src/drawn.js` | Tecknade detaljer i ansiktena: ärr, rynkor, tänder och hårstrån |
 | `src/faces.js` | Munnar, tänder, tungor och ögon, och grimaserna i samtalen |
@@ -39,7 +39,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/windows.js`, `dwellers.js` | Skyltfönster med gardiner, plank och jalusier, och de krossade med en död där inne |
 | `src/mark.js` | Marken gata för gata: släta plattor, gatsten i bågar och ljusa band |
 | `src/pajala.js` | Pajalagatan och Åhléns efter Street View: skärmtakens färger och lampor, bänkar, blomlådor, stenklot och Åhléns skyltfönster (testas av `/check56.js`) |
-| `src/grillen.js` | V-Grillen efter foton 2021 och 2024: sexkantigt hus med Korv-Göte i luckan, barstolar, glasskylt och parasoller (testas av `/check57.js`) |
+| `src/grillen.js` | V-Grillen efter foton 2021 och 2024: hus med sju sidor och Korv-Göte i luckan, barstolar, glasskylt och parasoller (testas av `/check57.js`) |
 | `src/paving.js` | Uppdragna stenar, ogräs, pölar, brunnslock, löv och krita på marken |
 | `src/women.js` | Kvinnorna vid sparplatserna: Gunilla, Amina, Marisol, Britt-Marie och Ebele |
 | `src/wheel.js` | Vapenhjulet (håll in Tab eller 2), med bilder tagna av spelets egna modeller |
