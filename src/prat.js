@@ -385,3 +385,60 @@ export const SLAG = talk(`Aj! Slog du mig med ett TRÄ?|Det låg nära till hand
   Känner du dig stark nu?|Lite.|Du slog en obeväpnad i keps!
   Jag har betalat skatt i fyrtio år för det här?|Tack.|Jag vill ha tillbaka den!
   Slå på de döda! De klagar inte!|Du klagar jättebra.|Jag har knappt börjat!`);
+
+// when he has died and wakes up beside the one he last saved with. They fetched him back, and they will never let him forget it.
+// By save point: Gunilla (every third part is Amina's), Marisol the runner, Britt-Marie who cleans, Ebele who has no time
+export const DOD = [talk(`Vi hämtade tillbaka dig. Igen.|Tack.|Tacka inte. Vi drog lott och förlorade.
+  Du var död. Det klädde dig.|Hur fick ni liv i mig?|Gunilla sjöng. Du vaknade i protest.
+  Välkommen tillbaka från döden.|Hur var jag?|Tyst. Vi saknar det redan.
+  Jag blåste liv i dig. Mun mot mun.|Åh nej.|Det var värre för henne.
+  Vi släpade hem dig i benen.|Därför har jag ont i huvudet?|Nej, det är tomrummet.
+  Vi röstade om att väcka dig.|Och?|Ett ja och ett nej. Hunden avgjorde.
+  Döden ringde. Den vill inte ha dig.|Vad sa ni?|Att vi inte har något kvitto.
+  Tre minuter död. Nytt rekord?|Räknar ni?|Vi har en bingobricka.
+  Amina startade ditt hjärta med startkablar.|Fungerar det?|På en Volvo, ja.
+  Du dog. Vi fick laga dig. Som vanligt.|Med vad?|Tejp och låga förväntningar.`),
+talk(`Jag sprang och hämtade din själ. Den satt på en bänk.|Vad gjorde den?|Flåsade. Efter tjugo meter.
+  Du dog långsammare än du springer. Imponerande.|Tack för att du väckte mig.|Jag behövde något att skratta åt.
+  Jag tryckte på ditt bröst i tio minuter.|Du räddade mig!|Nej, det var mitt armpass.
+  Vet du vem som drog dig ur döden?|Du?|Rätt. Första rätta svaret i dag.
+  Döden hann ikapp dig. Döden går med rullator!|Den lurade mig.|Den vinkade först!
+  Upp och hoppa, liket!|Hur länge var jag borta?|Fyra varv. Jag sprang runt dig.
+  Jag gav dig en örfil så vaknade du.|En?|Den första hjälpte. De andra var till mig.
+  Tillbaka från döden, och ändå så blek.|Jag var ju död.|Skyll inte på det. Du såg ut så förut.`),
+talk(`Jag väckte dig från de döda. Med fönsterputs.|Smakar det därför så här?|Du var smutsig inuti också.
+  Dog du med skorna på? På min nytvättade gata?|Förlåt.|Jag tog tillbaka dig för att skura.
+  Jag vände på dig. Då började du andas.|Tack, Britt-Marie.|Jag letade efter växel.
+  Du låg och dog mitt i vägen. Hur tänkte du?|Jag tänkte inte.|Nej, det syntes när jag tittade in.
+  Himlen skickade tillbaka dig.|Varför då?|Du hade inte torkat av fötterna.
+  Jag dammsög dig så hjärtat startade.|Går det?|Jag tömde påsen också. Där var ditt mod.
+  Välkommen tillbaka. Du har blod på kragen.|Jag dog!|Kallt vatten och salt. Sluta gnäll.
+  Jag bad en bön för dig.|Vad fint.|Den handlade om en annan. Men du vaknade.`),
+talk(`Jag drog dig ur döden. Det tog hela lunchen.|Tack.|Du är skyldig mig en smörgås.
+  Du är vid liv. Varsågod. Nästa!|Var jag verkligen död?|Ja. Du var bättre på det än på det här.
+  Jag sa åt döden att släppa dig.|Och den lydde?|Alla lyder mig. Utom du.
+  Upp. Jag väcker inte folk gratis.|Vad kostar det?|Din värdighet. Den räckte nästan.
+  Du dog. Jag suckade. Du vaknade.|Suckade du liv i mig?|Det var en mycket besviken suck.
+  Tredje gången gillt, brukar man säga.|Är det tredje gången?|Jag slutade räkna. Och bry mig.
+  Jag bad förfäderna om en hjälte.|Och fick mig?|De har börjat skämta med mig.
+  Du såg så fridfull ut som död.|Varför väckte du mig då?|Avund.`)];
+// what killed him, if it is something to be ashamed of
+export const DODAV = book({
+  polis: `Slagen av en polis med batong. Klassiskt.|Han är fyra meter lång!|Därför syns han på håll, geni.
+    Polisen tog dig. Vi betalade borgen.|Hur mycket?|En bulle. Vi fick tillbaka på den.`,
+  ra: `Du blev dödad av en älg.|Det var Skogsrået!|Älg med extra steg.
+    Han stångade dig ihjäl. Vi plockade barr i en timme.|Tack för det.|Du doftar i alla fall gott nu.`,
+  chef: `Ihjälslagen i mataffären. Pinsamt.|Det var mörkt!|Du låg på extrapris när vi hittade dig.
+    Butikschefen gjorde köttfärs av dig.|Och ni satte ihop mig?|Ungefär. Räkna inte tårna.`,
+  stins: `Stinsen tog dig. Du missade tåget också.|Vilket tåg?|Det till himlen. Vi drog av dig.
+    Dödad med en spade. Han hade börjat gräva.|Ni hann i tid?|Vi övervägde att låta honom bli klar.`,
+  hund: `Du dog av en hund.|Den var stor.|Den viftade på svansen när vi hämtade dig.`,
+  mas: `Dödad av en MÅS?|Den kom uppifrån.|Vi fick jaga bort den. Den ville ha pommes.
+    En fågel tog livet av dig. En fågel.|Säg det inte till någon.|Vi har redan satt upp lappar.`,
+  gast: `Den där zombien är långsammare än min mormor.|Den överraskade mig.|Mormor är också död. Hon vinner ändå.
+    Du blev biten av en som inte kan knyta skorna.|De var flera!|Tillsammans har de en halv hjärna.`,
+  blind: `Du blev tagen av en som är BLIND.|Den hörde mig.|Hela Hässelby hörde dig.`,
+  jatte: `Han är tjock som en buss. Du såg honom inte?|Han kom fort.|Bussar gör det. Man kliver åt sidan.`
+});
+// dead again almost at once: they do not even bother to be nasty at length
+export const REDAN = `Redan?|Jag hann inte ens sätta mig.|Du skämtar.|Nej. Bara nej.|Du lever för att irritera mig.|Snabbt jobbat.|Jag hade just torkat av mig.|Nästa gång får du ligga.|Ska vi skaffa dig en säng här?|Döden har bett om en paus.`.split('|');

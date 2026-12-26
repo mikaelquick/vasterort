@@ -61,7 +61,9 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/kolgrillen.js` | Runt Grekiska Kolgrillsbaren: uteservering, parkering, stentrappan och nerfarten under Vittangigatan |
 | `src/kortunnel.js` | Trappan vid tunnelbanehusets kortsida och gångtunneln under Kirunaplan, som mynnar på Bräckegatan |
 | `src/oster.js` | Vällingbyvägen ner för backen förbi Västerortskyrkan, avspärrad av en fallen ek (testas av `/check65.js`) |
-| `src/svep.js` | Bossarnas tunga slag: luften efter vapnet, stenar som lyfter, sprickor i marken och kameran som backar (testas av `/check65.js`) |
+| `src/kombo.js` | Närstrid för den som lär sig den: rytmen, lyftet, avsparket in i de andra, stöten, varvet runt och svepet efter en rullning. Står bara i pausmenyn (testas av `/check73.js`) |
+| `src/hemkomst.js` | Dör man vaknar man hos den man sparade hos senast och får höra det. Replikerna ligger i `src/prat.js` (testas av `/check74.js`) |
+| `src/svep.js` | Att varje slag från varje boss går att blockera och rulla undan testas av `/check72.js`. Bossarnas tunga slag: luften efter vapnet, stenar som lyfter, sprickor i marken och kameran som backar (testas av `/check65.js`) |
 | `src/specials.js` | Det bossarna lämnar efter sig: k-pist, kottar, surströmming och Skogsråets armborst, och polisbilen (testas av `/check10.js` och `/check67.js`) |
 | `src/bracke.js` | Parkeringsdäcket på andra sidan Kirunagatan, Bräckegatan en våning ner med utsikt mot perrongen, och Kirunagatan ner för backen i väster. Båda gatorna är avspärrade längst bort (testas av `/check64.js`) |
 | `src/gangen.js` | Solursgången: gången under Ångermannagatan mellan Hemköp och parken, med trappa och räcken |

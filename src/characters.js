@@ -235,6 +235,7 @@ export function figure(key, make) {
 export function retire(r) { if (r.key) { r.root.rotation.set(0, 0, 0); (pool[r.key] ||= []).push(r); } }
 export const flash = (r, v, gold = 0, ray = 0) => { for (const m of r.meshes) m.material.emissive.setRGB(v + gold + ray * .03, v * .15 + gold * .66 + ray * .4, v * .1 + gold * .12 + ray * .12); }; // ray: what the radiation does
 const L = (a, b, k) => a + (b - a) * k;
+const MOVES = { stot: [.2, .34], varv: [.16, .75], lag: [.2, .62] };
 // s: {speed, dt, crouch, aim, swing 0..1, combo, wind 0..1, dead 0..1, zombie, roll 0..1, kneel, hurt}
 // right arm x, z, forearm x, z, then the left arm the same way
 const hash = n => { const v = Math.sin(n * 91.7) * 4375.5; return v - Math.floor(v); };
@@ -282,7 +283,14 @@ export function animate(r, s) {
   if (s.wind) { ax = L(ax, -2.9, s.wind); fx = -.5; r.torso.rotation.y = L(0, -.5, s.wind); if (s.two) { lx = L(lx, -2.7, s.wind); lz = -.3; } }
   // which hand strikes: m turns everything round for the left one. A gun in the other hand and that arm does not help to lift, it swings back as a counterweight
   const m = s.left ? -1 : 1, [A, B, FL, BL] = s.left ? [r.aL, r.aR, r.lR, r.lL] : [r.aR, r.aL, r.lL, r.lR], gunny = s.left && s.armed, rx = ax, rz = az, rf = fx;
-  if (s.swing && s.hard > 1) { // from down by the knee and straight up, the legs do half of it
+  if (s.swing && MOVES[s.move]) { // the end of it straight out, all the way round, or low along the ground
+    const q = s.swing, S = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t), [t0, t1] = MOVES[s.move], up = S(q / t0), e = S((q - t0) / (t1 - t0)), out = 1 - S((q - .74) / .26), f = Math.min(1, s.dt * 32), k = s.move;
+    if (k === 'stot') { st(r.torso, L(-.05 * up, .32, e) * out, L(-.85 * up, .75, e) * out * m, 0, f); st(r.head, -.1 * out, L(.6 * up, -.55, e) * out * m, 0, f); st(A, L(.35 * up, -1.5, e) * out - .2 * (1 - out), 0, L(-.2 * up, .28, e) * m * out, f); st(A.f, L(-2 * up, -.02, e) * out, 0, 0, f); st(FL, L(.1 * up, -.75, e) * out, 0, 0, f); st(FL.f, .55 * e * out, 0, 0, f); st(BL, L(-.15 * up, .65, e) * out, 0, 0, f); r.body.position.y = L(r.body.position.y, .95 - .12 * e * out, f); }
+    else if (k === 'varv') { st(r.torso, .16 * out, L(-.7 * up, .5, e) * out * m, 0, f); st(r.head, -.05, .35 * up * out * m, 0, f); st(A, -1.42 * up * out, 0, L(-1.1 * up, -.35, e) * m * out, f); st(A.f, -.08, 0, 0, f); st(FL, -.3 * up * out, 0, -.12 * m * out, f); st(BL, .3 * up * out, 0, .12 * m * out, f); st(FL.f, .4 * out, 0, 0, f); st(BL.f, .35 * out, 0, 0, f); r.body.position.y = L(r.body.position.y, .95 - .1 * up * out, f); }
+    else { const low = up * out; st(r.torso, .62 * low, L(-.8 * up, .8, e) * out * m, 0, f); st(r.head, -.5 * low, L(.5 * up, -.4, e) * out * m, 0, f); st(A, -.85 * low, 0, L(-1.35 * up, 1.05, e) * out * m, f); st(A.f, -.08, 0, 0, f); st(FL, -1.45 * low, 0, 0, f); st(FL.f, 1.75 * low, 0, 0, f); st(BL, -.1 * low, 0, 0, f); st(BL.f, 1.5 * low, 0, 0, f); r.body.position.y = L(r.body.position.y, .95 - .5 * low, f); }
+    st(B, k === 'stot' ? L(-.9 * up, .5, e) * out : .35 * out, 0, m * .55 * out, f); st(B.f, -.7 * out, 0, 0, f);
+  }
+  else if (s.swing && s.hard > 1) { // from down by the knee and straight up, the legs do half of it
     const q = s.swing, S = t => t * t * (3 - 2 * t), up = S(Math.min(1, q / .32)), e = 1 - (1 - Math.min(1, Math.max(0, (q - .32) / .3))) ** 3, out = 1 - S(Math.max(0, (q - .74) / .26)), f = Math.min(1, s.dt * 28), low = up * (1 - e), ax = L(.75 * up, -2.75, e) * out - .3 * (1 - out), az = L(-.45 * up, .2, e) * out * m;
     st(r.torso, L(.55 * up, -.28, e) * out, L(-.7 * up, .45, e) * out * m, 0, f); st(r.head, L(-.4 * up, -.3, e) * out, L(.55 * up, -.3, e) * out * m, 0, f); st(A, ax, 0, az, f); st(A.f, L(-.3 * up, -.15, e), 0, 0, f); if (gunny) { st(B, L(-.7 * up, .75, e) * out, 0, m * (.15 + .4 * e * out), f); st(B.f, -.5, 0, 0, f); } else { B.rotation.set(L(B.rotation.x, L(.1 * up, -2.6, e) * out, f), 0, L(B.rotation.z, L(-.5 * up, -.3, e) * out * m, f)); st(B.f, L(-.5 * up, -.35, e), 0, 0, f); }
     st(FL, -1.05 * low - .25 * e * out, 0, 0, f); st(FL.f, 1.35 * low + .1, 0, 0, f); st(BL, -.35 * low + .35 * e * out, 0, 0, f); st(BL.f, 1.25 * low + .1, 0, 0, f); r.body.position.y = L(r.body.position.y, .95 - .27 * low + .05 * e * out, f); }

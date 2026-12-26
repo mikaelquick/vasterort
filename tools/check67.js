@@ -15,5 +15,5 @@
   { fresh(); G.S.pilar = 8; G.S.bclip = 1; const e = one('gast', X, Z - 8); aimAt(() => e.p.clone().setY(e.p.y + e.h * .5)); G.press('attack'); o.body = [e.st, +e.hp.toFixed(1)]; if (e.st === 'dead') bad.push('BAD one in the body kills'); }
   { fresh(); G.S.pilar = 0; G.S.bclip = 1; G.S.clip = 6; aimAt(() => P.p.clone().add({ x: 0, y: 1, z: -20 })); G.press('attack'); run(1.5); o.out = P.gun; if (P.gun === 'armborst') bad.push('BAD stands there with an empty one'); }
   { const u = G.GUN; o.pace = Object.entries(u).map(([k, g]) => k + ' ' + (g.max() / (g.max() * g.cd + g.rel)).toFixed(2)).join(', '); if (u.armborst.max() / (u.armborst.cd + u.armborst.rel) > .6) bad.push('BAD too quick'); }
-  G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify(o);
+  G.rmb = G.lmb = G.aimT = G.aiming = false; G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify(o);
 })()

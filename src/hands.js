@@ -17,9 +17,10 @@ export function updHands(dt) {
   h.out = go(h.out, up || busy ? 1 : 0, dt / (hit ? .07 : h.back > .5 ? .3 : .16)); h.over = hit ? 0 : Math.sin(h.out * Math.PI) * h.back;
 }
 // while he aims or loads with the other hand it rests on his shoulder like a batter's between two balls: the fist in front of the chest, the wood over the shoulder and up behind him
+const ALONG = Q(0, 0, 0).setFromUnitVectors(V(0, 0, 1), V(0, -1, .22).normalize());
 const REST = V(.12, .5, -1).normalize(), CROSS = V(-.62, .78, .12).normalize(), Z = V(0, 0, 1), rq = new THREE.Quaternion(), tw = new THREE.Quaternion();
 function lean() {
-  const b = P.w.bat, w = P.guard?.w || 0, k = Math.max(S(P.prop || 0), w); b.rotation.set(-.15, 0, 0); if (k <= 0) return; P.r.root.updateMatrixWorld(true); P.r.torso.getWorldQuaternion(tw); P.r.handL.getWorldQuaternion(q).invert(); rq.setFromUnitVectors(Z, p.copy(REST).lerp(CROSS, w).normalize()).premultiply(tw).premultiply(q); b.quaternion.slerp(rq, k);
+  const b = P.w.bat, w = P.guard?.w || 0, k = Math.max(S(P.prop || 0), w); b.rotation.set(-.15, 0, 0); if (P.move && P.move !== 'ivag' && P.swing > 0) b.quaternion.slerp(ALONG, S(P.swing * 7) * (1 - S((P.swing - .74) * 4))); /* the wrist follows, so that the wood is a longer arm */ if (k <= 0) return; P.r.root.updateMatrixWorld(true); P.r.torso.getWorldQuaternion(tw); P.r.handL.getWorldQuaternion(q).invert(); rq.setFromUnitVectors(Z, p.copy(REST).lerp(CROSS, w).normalize()).premultiply(tw).premultiply(q); b.quaternion.slerp(rq, k);
 }
 // after he is drawn: carry it there
 export function carry() {
