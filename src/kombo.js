@@ -13,7 +13,7 @@ export function early() { if (P.ask) return; if (P.hitDone && P.swing >= GOOD) P
 // was this one in time?
 export function beat() { const good = !P.mash && (P.ask || P.ct > LINK - NEAT); P.rhy = good ? Math.min(3, (P.rhy || 0) + 1) : 0; P.ask = P.mash = 0; if (P.rhy) sfx('takt', 0, P.rhy); return P.rhy; }
 export const force = () => 1 + .15 * (P.rhy || 0), haste = () => 1 + .07 * (P.rhy || 0);
-export function calm() { P.move = null; P.n = P.rhy = P.ask = P.mash = P.lift = P.rolled = 0; }
+export function calm() { P.move = P.look = null; P.n = P.rhy = P.ask = P.mash = P.lift = P.rolled = 0; }
 // somebody he has just thrown up in the air, close enough to be hit before he comes down
 export const airborne = r => enemies.find(e => (e.hop > .05 || e.hv > 0) && !(e.st === 'dead' && e.t > 1) && !e.frozen && Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z) < r + e.rad && Math.abs(e.p.y - P.p.y) < 1.5);
 export function send(e, x, z) { e.fly = { x: x * 13, z: z * 13, t: .55, met: new Set([e]) }; e.hv = Math.max(e.hv || 0, 3.2); }

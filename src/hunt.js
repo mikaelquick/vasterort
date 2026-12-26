@@ -17,12 +17,12 @@ function ground() {
 }
 function come(h) {
   if (Math.hypot(P.p.x - MID[0], P.p.z - MID[1]) > 40 || P.p.y < -.5 || P.room || !ground()) G.toTotem(); const k = h.list[h.i]; if (seen[k]) G.S.q['f_' + k] = 1; seen[k] = 1; // his entrance once, not every time
-  if (k === 'stins') { G.startBoss(); h.e = G.getBoss().e || 'below'; return; }
+  if (k === 'stins') { G.startBoss(); h.e = G.getBoss().e; return; }
   const [x, z] = ground() || [MID[0], MID[1]], e = h.e = k === 'chef' ? chefHunt(x, z) : spawn(k, x, z, { raw: 1 }); e.a = Math.atan2(P.p.x - x, P.p.z - z); e.st = 'chase'; e.det = 1; e.last = P.p.clone(); e.cd = 1; sfx('roar'); if (k === 'chef') announce(e);
 }
 export function huntWon() { const h = G.hunt; if (!h || !h.e) return; h.e = null; h.won++; for (const k of [...BOSSES, 'ready', 'st2']) delete G.S.q[k]; h.wait = REST; if (!h.loop && ++h.i >= h.list.length) { h.over = true; h.wait = 3.5; } sfx('secret'); }
 export function updHunt(dt) {
   const h = G.hunt; if (!h || G.mode !== 'play') return; if (h.safe && !P.dead) P.hp = G.S.hpMax; if (P.dead) { h.e = null; h.wait = 1.5; return; }
   if (h.e) { const st = h.list[h.i] === 'stins'; if (!st && h.e.st === 'dead') huntWon(); else if (st ? !G.getBoss() : !enemies.includes(h.e)) { h.e = null; h.wait = 1; } return; } // called off, for whatever reason: once more
-  if (h.wait <= 0 || (h.wait -= dt) > 0) return; if (h.over) { G.huntDone?.(); return; } const st2 = G.S.q.st2; fill(); if (st2 && h.list[h.i] === 'stins') G.S.q.st2 = 1; /* he fell down on the platform: he goes on from there */ come(h);
+  if (h.wait <= 0 || (h.wait -= dt) > 0) return; if (h.over) { G.huntDone?.(); return; } const st2 = G.S.q.st2; fill(); if (st2 && h.list[h.i] === 'stins') G.S.q.st2 = 1; /* he was half beaten: he goes on from there */ come(h);
 }

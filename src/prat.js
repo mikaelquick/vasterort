@@ -286,7 +286,7 @@ export const TIP = book({
   pressbyran: `Köp något eller gå.|Det är zombies där ute.|Då stänger du dörren efter dig.`,
   espresso: `Nej, vi har inte havremjölk.|Jag sa inget.|Kasta en burk så går de efter ljudet. Gå efter den du med.`,
   interflora: `Rör inte blommorna.|Något tips?|De blinda ser inget men hör allt. Så håll tyst.`,
-  olearys: `Du får inget att dricka.|Hur slår man Stinsen?|Med tåget. Ställ dig gärna bredvid.`,
+  olearys: `Du får inget att dricka.|Hur slår man Stinsen?|Parera tills han går ner på knä. Sen har du bråttom.`,
   baron: `Bry dig inte om honom.|Är han alltid så där?|Nej. Idag är han på bra humör.`,
   nostalgi: `Fingrarna bort från hyllan.|Har du något att slå med?|Det ligger skräp på stan. Ta ett, lämna ditt. Jag städar inte.`,
   clas: `Vi har rast. Alltid.|Något tips?|Slå på en bil så tjuter larmet. Då springer de dit, inte hit.`,
@@ -442,3 +442,40 @@ export const DODAV = book({
 });
 // dead again almost at once: they do not even bother to be nasty at length
 export const REDAN = `Redan?|Jag hann inte ens sätta mig.|Du skämtar.|Nej. Bara nej.|Du lever för att irritera mig.|Snabbt jobbat.|Jag hade just torkat av mig.|Nästa gång får du ligga.|Ska vi skaffa dig en säng här?|Döden har bett om en paus.`.split('|');
+
+// they keep count, boss by boss. {b} who it was, {n} how many times running ({N} first in a sentence), {h} how many blows he landed, {s} how many seconds he lived, {p} how much is left of the boss in per cent
+export const STAT = book({
+  // not one blow landed
+  noll: `Du träffade {b} noll gånger. Noll.|Jag värmde upp.|Han vet inte ens att du var där.
+    Vet du hur många gånger du träffade?|Några?|Vi räknade tillsammans. Det gick fort.
+    {b} har inte en skråma.|Inte en enda?|Han undrar vem som hejade på honom.
+    Du slog i luften hela tiden.|Luften började.|Luften vann också.
+    Inte en träff. Hade du ögonen öppna?|Ett av dem.|Fel öga.`,
+  // again, and again
+  rad: `{N} gånger i rad mot {b}.|Jag lär mig.|Det gör han också. Han lär sig fortare.
+    {n} förluster på raken. Vi har en tavla nu.|Vad står det på den?|Ditt namn och {n} streck.
+    {b} {n}, du noll.|Det är inte avgjort.|Säg det till de andra liken av dig.
+    Jag har hämtat dig hos {b} {n} gånger.|Hittar du dit?|Jag har börjat gå i sömnen.
+    {N} gånger. Vill du ha klippkort?|Vad får man?|Den tionde döden är gratis.
+    Samma boss, {n} gånger.|Nästa gång tar jag honom.|Det sa du {n} gånger också.`,
+  // five or more
+  många: `{N} gånger i rad. {b} har börjat sakna dig.|Fint av honom.|Han frågar när du kommer på fika.
+    {N} gånger. Det är inte otur längre.|Vad är det då?|En personlighet.
+    Vi slår vad om dig nu. {N} gånger i rad.|Vem vinner?|{b}. Han satsar på sig själv.
+    {b} skickade blommor. {N} buketter.|Vad stod det på kortet?|Samma tid i morgon?`,
+  // hardly there before it was over
+  kort: `Du levde i {s} sekunder.|Det kändes längre.|Inte för oss. Vi hann inte sätta oss.
+    {s} sekunder mot {b}. Jag kokar ägg längre.|Löskokta?|Råa. Som du.
+    Det tog längre tid att hämta dig än att döda dig.|Hur lång tid?|{s} sekunder. Jag tog tid.`,
+  // one or two or three
+  få: `Du fick in {h}. Sen dog du.|De satt bra!|{b} trodde att det var en mygga.
+    {b} fick {h} av dig. Du fick resten.|Det var jämnt.|Han har {p} procent kvar, geni.`,
+  // so close
+  nära: `{b} hade {p} procent kvar.|Så nära!|Nära räknas i boule. Du är inte bjuden.
+    Bara {p} procent till. Och du dog ändå.|Säg inget mer.|{P} procent. {P}. Ynka. Procent.
+    Han kunde knappt stå. Och du föll först.|Hur mycket var det kvar?|{p} procent. Jag mätte med linjal.`,
+  // anything else
+  kvar: `{b} har {p} procent kvar. Du har noll.|Jag tog en del i alla fall.|Han kallar det för ett bad.
+    Du fick in {h}. Han träffade bättre.|Hur mycket är kvar av honom?|{p} procent. Av dig fick vi leta.`
+});
+export const TAL = 'noll en två tre fyra fem sex sju åtta nio tio elva tolv'.split(' '), VEM = { polis: 'Polisen', ra: 'Skogsrået', chef: 'Chefen', stins: 'Stinsen' };

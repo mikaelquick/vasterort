@@ -1,3 +1,4 @@
+import { parad } from './parad.js';
 import * as THREE from 'three';
 import { Batch } from './world.js';
 import { WOMEN } from './women.js';
@@ -304,7 +305,8 @@ export function animate(r, s) {
   r.body.rotation.x = s.roll ? s.roll * 6.283 : lean; if (s.roll) { // tucked up like a ball
     let t = Math.min(1, s.roll * 7, (1 - s.roll) * 4); t *= t * (3 - 2 * t); r.body.position.y = L(.95, .55, t); r.torso.rotation.set(L(r.torso.rotation.x, .75, t), 0, 0); r.head.rotation.set(L(r.head.rotation.x, .6, t), 0, 0); for (const l of [r.lR, r.lL]) { l.rotation.set(L(l.rotation.x, -1.9, t), 0, 0); l.f.rotation.x = L(l.f.rotation.x, 2.1, t); } if (!s.swing) for (const [a, k] of [[r.aR, 1], [r.aL, -1]]) { a.rotation.set(L(a.rotation.x, -1.1, t), 0, L(a.rotation.z, k * .15, t)); a.f.rotation.x = L(a.f.rotation.x, -1.3, t); } }
   if (dv) { const x = Math.sin(s.to), g = Math.min(1, s.dive / .75); r.body.rotation.z = -dv * x; r.body.position.y = L(.95, .3, Math.min(1, dv) * g); st(r.lR, .1, 0, -.12, .5); st(r.lL, -.35, 0, .16, .5); r.lR.f.rotation.x = .35; r.lL.f.rotation.x = .95; r.head.rotation.z = dv * x * .4; r.head.rotation.x = -dv * Math.cos(s.to) * .45; r.dove = 1; } else if (r.dove) { r.dove = 0; r.body.rotation.z = r.head.rotation.z = 0; } // flat through the air, head first
-  if (s.ev && s.evb) { // takes the blow: braced, and the forearms crossed before the face
+  if (s.ev && s.evb && s.evb.st !== 'kors') parad(r, s.evb, reach, HELP);
+  else if (s.ev && s.evb) { // takes the blow: braced, and the forearms crossed before the face
     const { w, j } = s.evb; r.body.position.y = L(r.body.position.y, .8 - .12 * j, w); r.body.rotation.x = -.1 * j * w; r.body.rotation.z = 0; r.torso.rotation.set(L(r.torso.rotation.x, .12 - .32 * j, w), L(r.torso.rotation.y, 0, w), L(r.torso.rotation.z, 0, w)); r.head.rotation.set(L(r.head.rotation.x, .22 + .3 * j, w), L(r.head.rotation.y, 0, w), 0);
     for (const [l, a, b] of [[r.lL, -.75, .85], [r.lR, .45, .5]]) { l.rotation.x = L(l.rotation.x, a, w); l.f.rotation.x = L(l.f.rotation.x, b, w); }
     reach(r.aR, HELP.set(.17, 1.04 - .12 * j, .36 - .14 * j), -1, w); reach(r.aL, HELP.set(-.17, 1.04 - .12 * j, .23 - .1 * j), 1, w); r.dodged = 1; r.dx = -.1 * j * w; r.dz = 0;

@@ -22,7 +22,9 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/rooms.js` | Portar och små butiker att gömma sig i |
 | `src/metro.js` | Tunnelbanestationen: ingångarna från torget, bussarna och husets kortsidor, spärrarna, trapporna och perrongerna |
 | `src/lures.js` | Smällare och billarmen som lockar till sig zombies |
-| `src/chef.js`, `src/platform.js` | Bossarna: butikschefen i mörkret på Coop, som stänger gallret bakom dig när du gått in (testas av `/check69.js`), och Stinsen och tåget på perrongen |
+| `src/chef.js` | Butikschefen i mörkret på Coop, som stänger gallret bakom dig när du gått in (testas av `/check69.js`) |
+| `src/stinsen.js` | Slutstridens andra halva på torget: Stinsen parerar dina slag och svarar, och pareras han tre gånger går han ner på knä (testas av `/check76.js`) |
+| `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, och hoppet åt sidan för raka slag (testas av `/check75.js`) |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
 | `src/icons.js` | Bildspråket: allt som visas är bilder i stället för ord. Det folk säger är kort, otrevlig svenska |
@@ -62,7 +64,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/kortunnel.js` | Trappan vid tunnelbanehusets kortsida och gångtunneln under Kirunaplan, som mynnar på Bräckegatan |
 | `src/oster.js` | Vällingbyvägen ner för backen förbi Västerortskyrkan, avspärrad av en fallen ek (testas av `/check65.js`) |
 | `src/kombo.js` | Närstrid för den som lär sig den: rytmen, lyftet, avsparket in i de andra, stöten, varvet runt och svepet efter en rullning. Står bara i pausmenyn (testas av `/check73.js`) |
-| `src/hemkomst.js` | Dör man vaknar man hos den man sparade hos senast och får höra det. Replikerna ligger i `src/prat.js` (testas av `/check74.js`) |
+| `src/hemkomst.js` | Dör man vaknar man hos den man sparade hos senast och får höra det. Mot bossar håller de räkningen: hur många gånger i rad, hur många träffar och hur mycket han hade kvar. Replikerna ligger i `src/prat.js` (testas av `/check74.js`) |
 | `src/svep.js` | Att varje slag från varje boss går att blockera och rulla undan testas av `/check72.js`. Bossarnas tunga slag: luften efter vapnet, stenar som lyfter, sprickor i marken och kameran som backar (testas av `/check65.js`) |
 | `src/specials.js` | Det bossarna lämnar efter sig: k-pist, kottar, surströmming och Skogsråets armborst, och polisbilen (testas av `/check10.js` och `/check67.js`) |
 | `src/bracke.js` | Parkeringsdäcket på andra sidan Kirunagatan, Bräckegatan en våning ner med utsikt mot perrongen, och Kirunagatan ner för backen i väster. Båda gatorna är avspärrade längst bort (testas av `/check64.js`) |
