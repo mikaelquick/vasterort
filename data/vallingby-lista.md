@@ -93,6 +93,7 @@ Allt nedan är byggt i `src/pajala.js`, efter Street View maj 2016:
 - Undersidan av skärmtaken är grågrön med svarta konlampor på Åhléns hus, och krämvit med räfflad kant och runda taklampor på andra sidan Pajalagatan. Taken där når 3 m ut.
 - Åhléns har röda lösa bokstäver, egna fönster i mässing 20 m längs Pajalagatan och en ingång från torget.
 - Pajalagatan har en lång bänk med röda gavlar, två med mörka, fyra blomlådor med affischer, två stenklot och en papperskorg. De står längs östra sidan, 3 m från fönstren.
+- V-Grillen (`src/grillen.js`) har sex sidor: rostfri front mot torget med blå oval skylt, trä och blå neon på sidorna, tak som lutar upp mot kunderna. Efter foton på Google Maps 2021 och 2024 och Street View 2016.
 
 ## 5. Marken
 Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. På riktigt (Street View 2016 till 2026, rakt ner):

@@ -39,6 +39,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/windows.js`, `dwellers.js` | Skyltfönster med gardiner, plank och jalusier, och de krossade med en död där inne |
 | `src/mark.js` | Marken gata för gata: släta plattor, gatsten i bågar och ljusa band |
 | `src/pajala.js` | Pajalagatan och Åhléns efter Street View: skärmtakens färger och lampor, bänkar, blomlådor, stenklot och Åhléns skyltfönster (testas av `/check56.js`) |
+| `src/grillen.js` | V-Grillen efter foton 2021 och 2024: sexkantigt hus med Korv-Göte i luckan, barstolar, glasskylt och parasoller (testas av `/check57.js`) |
 | `src/paving.js` | Uppdragna stenar, ogräs, pölar, brunnslock, löv och krita på marken |
 | `src/women.js` | Kvinnorna vid sparplatserna: Gunilla, Amina, Marisol, Britt-Marie och Ebele |
 | `src/wheel.js` | Vapenhjulet (håll in Tab eller 2), med bilder tagna av spelets egna modeller |

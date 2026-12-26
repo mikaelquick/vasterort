@@ -5,6 +5,7 @@ import { logoTexture, SHOPS, LOGO } from './logos.js';
 import { planRooms, gapsOf, buildRooms, nearFront, ROOMS, DOOR_H } from './rooms.js';
 import { T, trenchLocal, trenchWorld, metroY, metroGaps, metroHoles, buildMetro, METRO } from './metro.js';
 import { buildKlotter } from './klotter.js';
+import { buildGrillen } from './grillen.js';
 import { roofOf, roofEdge, ahlensGaps, buildPajala } from './pajala.js';
 import { gangY, gangHoles, gangTaken, buildGang } from './gangen.js';
 import { garY, garHoles, GARAGE, FRONT, BASE, buildGarage, garSigns, garGround, garGroundAt, garIsles } from './garage.js';
@@ -335,14 +336,13 @@ export function buildWorld(scene) {
   // market stalls between the metro and Åhlénshuset
   const tent = (x, z, col, a = .78) => { [x, z] = place(x, z, 2.1); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = x + (i * Math.cos(a) + j * Math.sin(a)) * 1.5, Z = z + (-i * Math.sin(a) + j * Math.cos(a)) * 1.5; B('metal').box(X, 1.15, Z, .06, 2.3, .06, a); addCircle(X, Z, .08, 2); } B('cloth').geom(new THREE.ConeGeometry(2.45, 1.1, 4, 1, true).rotateY(Math.PI / 4), mat4(x, 2.8, z, 0, a), col); const bx = x - Math.sin(a) * .8, bz = z - Math.cos(a) * .8; B('cloth').box(bx, .5, bz, 2.6, 1, .8, a, col); for (let i = -3; i < 4; i++) { const c = [[.9, .25, .15], [.95, .65, .15], [.3, .65, .2], [.75, .15, .4]][(r() * 4) | 0]; B('cloth').box(bx + Math.cos(a) * i * .35, 1.08, bz - Math.sin(a) * i * .35, .28, .18, .6, a, c); } for (const s of [-.8, 0, .8]) addCircle(bx + Math.cos(a) * s, bz - Math.sin(a) * s, .5, 1); };
   for (const p of [[-24, -34, [1.15, 1.13, 1.08]], [-21.5, -36.5, [1.15, 1.13, 1.08]], [-12.5, -44.5, [1.15, 1.13, 1.08]], [-9.5, -47.5, [.25, .75, .65]], [-30, -28, [1.15, 1.13, 1.08]]]) tent(...p);
-  // café tables outside Pallas, Wayne's and V-Grillen
+  buildGrillen(W, scene, B, Batch, addSeg, addCircle);
+  // café tables outside Pallas and Wayne's
   const table = (x, z) => { [x, z] = place(x, z, 1.1); B('dark').cyl(x, .37, z, .04, .2, .74, 6); B('metal').box(x, .75, z, .8, .05, .8, .4, [.9, .88, .84]); addCircle(x, z, .45, .9); for (const a of [.4, 2.5, 4.6]) { const X = x + Math.cos(a) * .8, Z = z + Math.sin(a) * .8; B('planks').box(X, .44, Z, .42, .06, .42, -a, [1.5, 1.2, .8]); B('planks').box(X + Math.cos(a) * .2, .7, Z + Math.sin(a) * .2, .05, .5, .42, -a, [1.5, 1.2, .8]); B('dark').box(X, .22, Z, .32, .44, .32, -a, [.5, .5, .5]); } };
-  for (const p of [[-8, 42], [-5, 45], [-2, 48], [-11, 39], [6, -66], [9, -62], [-2, -74]]) table(...p);
+  for (const p of [[-8, 42], [-5, 45], [-2, 48], [-11, 39], [9.5, -64], [-2, -74]]) table(...p);
   // red SL buses on Kirunaplan
   const bus = (x, z, a, no) => { [x, z] = place(x, z, 3.4); const q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)], bx = (dx, y, dz, w, h, d, c, k = 'cloth') => { const [X, Z] = q(dx, dz); B(k).box(X, y, Z, w, h, d, a, c); }; bx(0, 1.65, 0, 2.5, 2.6, 11.8, [.78, .07, .1]); bx(0, 2.98, 0, 2.3, .12, 11.4, [.85, .85, .85]); for (const s of [-1, 1]) { bx(s * 1.24, 2.05, .3, .06, 1, 10.4, [.5, .55, .6], 'dark'); bx(s * 1.24, 1.05, 0, .05, .1, 11.8, [1.1, 1.1, 1.1]); for (const d of [-3.6, 3.7]) { const [X, Z] = q(s * 1.1, d); B('dark').geom(new THREE.CylinderGeometry(.5, .5, .35, 12).rotateZ(Math.PI / 2), mat4(X, .5, Z, 0, a)); } } bx(0, 1.95, 5.9, 2.3, 1.4, .06, [.5, .55, .6], 'dark'); for (let i = -5; i <= 5; i += 1.25) addCircle(...q(0, i), 1.3, 3); for (const e of [1, -1]) { const [X, Z] = q(0, 5.96 * e); sign(X, 2.78, Z, a + (e < 0 ? Math.PI : 0), 1.7, no, { bg: '#0c0c0c', fg: '#ffb020', font: 'bold 44px Arial', em: 1 }); } };
   BUSES.forEach(([t, s, no]) => bus(...kirWorld(t, s), Math.PI * .75, no));
-  // korv wagon
-  { const [x, z] = place(.5, -63.5, 3); B('planks').box(x, 1.5, z, 3.4, 2.4, 2, .78, [1.7, 1.05, .6]); B('canvas').box(x, 2.8, z, 4.4, .16, 3.4, .78, [.3, .32, .32]); B('dark').box(x + .72, 1.7, z + .72, 2.4, .8, .1, .78, [.9, .5, .2]); sign(x + .83 * 1.5, 3.2, z + .83 * 1.5, .78, 3.4, '', { logo: 'vgrillen', bg: 1, em: .8 }); for (const s of [-1, 0, 1]) addCircle(x + s * .8, z - s * .8, 1.15, 2.5); sign(x - .83 * 1.25, 3.2, z - .83 * 1.25, .78 + Math.PI, 3.4, '', { logo: 'vgrillen', bg: 1, em: .7 }); W.korv = [x, z]; W.lamps.push({ x: x + 2, y: 2.4, z: z + 2, c: 0xffa040, i: 20, f: 0 }); }
 
   // ---- grass
   { const list = []; for (let i = 0; i < 60000 && list.length < 11000; i++) { const x = BOUNDS.x0 - 20 + r() * 520, z = BOUNDS.z0 - 20 + r() * 534, q = g.getImageData(px(x), px(z), 1, 1).data; if (q[0] > 200 && q[2] < 40 && !inBuilding(x, z)) list.push([x, z]); }
