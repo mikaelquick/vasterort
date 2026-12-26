@@ -2,7 +2,6 @@ import { G, init, press, look, resize, pace } from './game.js';
 import { ui } from './ui.js';
 import { wordy } from './icons.js';
 import { endWheel, pickWheel } from './wheel.js';
-import { phone, phonePage } from './mobil.js';
 import { start as startAudio, setVolume, sfx } from './audio.js';
 const $ = s => document.querySelector(s), cv = $('#view');
 const lock = () => { try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { }); } catch { } };
@@ -40,4 +39,4 @@ async function boot() {
   ui.init(); try { init(cv); } catch (err) { console.error(err); $('#load').textContent = document.createElement('canvas').getContext('webgl2') ? 'Spelet kunde inte starta. Ladda om sidan.' : 'Spelet kunde inte starta. Det behöver WebGL 2: prova en aktuell version av Chrome, Safari eller Firefox.'; return; } ui.pictures(); $('#load').remove(); performance.mark('ready'); if (G.hasSave()) { $('#cont').hidden = false; } $('#title').classList.add('on');
   let last = performance.now(); const loop = t => { requestAnimationFrame(loop); const real = (t - last) / 1000, dt = Math.min(.05, real); last = t; count(real); if (G.manual) return; if (G.mode === 'play') pace(real); if (G.mode !== 'pause') G.step(dt); G.render(dt); ui.draw(dt); G.fps = G.fps ? G.fps * .95 + .05 / Math.max(.001, dt) : 60; }; requestAnimationFrame(loop); window.__blod = G; G.ui = ui; G.wordy = wordy;
 }
-if (phone()) phonePage(); else boot();
+if (!window.PHONE) boot(); // a phone has got its picture already, see mobil.js

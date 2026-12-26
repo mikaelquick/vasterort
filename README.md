@@ -24,6 +24,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/lures.js` | Smällare och billarmen som lockar till sig zombies |
 | `src/chef.js` | Butikschefen i mörkret på Coop, som stänger gallret bakom dig när du gått in (testas av `/check69.js`) |
 | `src/stinsen.js` | Slutstridens andra halva på torget: Stinsen parerar dina slag och svarar, och pareras han tre gånger går han ner på knä (testas av `/check76.js`) |
+| `src/vagor.js` | Vad Stinsen gör med marken: stampets våg som man hoppar över, och sprickan som glöder innan den brister. Provet `/check78.js` täcker också hans långa slagserier, första slaget när han är på knä, orken, ammunitionen från tjejerna och att bossarnas saker kommer till en själv |
 | `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, olika för varje boss: hopp åt sidan, volt bakåt, rulle över staven, limbo under yxan, snurr förbi och glid under Skogsråets hopp (testas av `/check75.js`) |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
@@ -59,7 +60,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/wave.js` | Små vågor av döda som ibland kommer in från strålningsområdet, alltid utom synhåll |
 | `src/skogsra.js` | Skogsråets slag: snabb höger, seg vänster, båda händerna och hopp, med rytm, poser och ljud. Här finns också polisens batongslag, Butikschefens köttyxa och Stinsens spade (testas av `/check37.js` och `/check55.js`) |
 | `src/solgrand.js` | Solursgränd bakom det långa huset: mörk bottenvåning, trapphus, skärmtak, plattor, gatstensränder och ränna, spjälstaket och pergola. Även glasväggen på andra sidan Ångermannagatan (testas av `/check77.js`) |
-| `src/mobil.js` | På mobil och surfplatta startar inte spelet. I stället står hjälten där, skakar på huvudet och säger åt en att skaffa en dator. Prova med `?mobil` (testas av `/check77.js`) |
+| `src/mobil.js` | På mobil och surfplatta laddas inte spelet. Det här ligger först på sidan: en bild på hjälten i fem lägen (`src/mobil.webp`), så att han skakar på huvudet och säger åt en att skaffa en dator. Sedan avbryts resten av nedladdningen. Prova med `?mobil` (testas av `/check77.js`) |
 | `src/arkaden.js` | Hörnet vid Solursgången: övervåningen på granitpelare och de stängda butikerna under (Cubus, Nordea, Forex, foto) |
 | `src/park.js` | Solursparken med Soluret, dammen, allén, häckarna och lekplatsen, i verkliga mått |
 | `src/kolgrillen.js` | Runt Grekiska Kolgrillsbaren: uteservering, parkering, stentrappan och nerfarten under Vittangigatan |
