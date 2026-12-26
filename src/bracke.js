@@ -9,7 +9,7 @@ const F = -4, T0 = 62, DK = 104, T1 = 150, SHUT = 126, IN = -37, EAST = -10.75, 
 const WEST = [[T0, -50.4], [92, -50.4], [106, -48.1], [116, -48.1], [T1, -46.3]], west = t => { for (let i = 1; i < WEST.length; i++) if (t <= WEST[i][0]) { const [a, p] = WEST[i - 1], [b, q] = WEST[i]; return p + (q - p) * Math.max(0, t - a) / (b - a); } return WEST.at(-1)[1]; };
 export const PIT = { floor: F, t0: T0, t1: T1, deck: DK, shut: SHUT, mid: -43.5 };
 export const onPit = (x, z, m = 0) => { if (x < -205 || x > -88 || z < -185 || z > -62) return false; const [t, s] = trenchLocal(x, z); return t > T0 - m && t < T1 + m && s > west(t) - m && s < (t < DK - m ? IN : EAST) + m; };
-const onDeck = (x, z, m = 0) => { const [t, s] = trenchLocal(x, z); return t > T0 - 1.4 - m && t < DK + 4 + m && s > IN - m && s < 11.5 + m; };
+export const onDeck = (x, z, m = 0) => { const [t, s] = trenchLocal(x, z); return t > T0 - 1.4 - m && t < DK + 4 + m && s > IN - m && s < 11.5 + m; };
 
 // ---- the hill: s along Kirunagatan from the crossing with Vittangigatan, n across it
 const LINE = [[-181.3, -70.7], [-221.3, -87.1], [-236.2, -92.2], [-260.8, -97.3], [-281.6, -101.7], [-297.8, -106.5], [-308, -110.6], [-319.5, -116.1], [-328.7, -123.1]], SEG = []; { let l0 = 0; for (let i = 0; i + 1 < LINE.length; i++) { const [a, b] = [LINE[i], LINE[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); SEG.push({ a, l, l0, d: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }); l0 += l; } }

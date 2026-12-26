@@ -12,3 +12,9 @@ export function themes(spots, polis) {
     s.skin = s.zone === 'hemkop' ? no('hemkop') : q === 'shop' ? no(i % 2 ? 'coop' : 'coop2') : q === 'metro' ? no('sl') : q === 'police' ? no('snut') : q === 'forest' ? no('skog') : s.id[0] === 'a' || shops.some(p => Math.hypot(s.x - p.x, s.z - p.z) < 16) ? no(i % 2 ? 'apotek' : 'apotek2') : i % 5 < 2 ? s.skin : other;
   });
 }
+
+// small packs in the streets that used to be empty, each with one in it who changes how you take them: a runner, a screamer, a rifleman, a blind one who hears, a bull. Never by the hosts, the shops or the bosses, so there is always somewhere to breathe.
+// x, z, how many ordinary ones, and who else
+export const FLOCKS = [
+  [170, 136, 5, 'lopare'], [-60, -206, 5, 'skrik'], [0, -226, 4, 'hund', 'hund'], [-184, -60, 5, 'lopare'], [-118, -152, 4, 'blind'], [134, -8, 6, 'skrik'], [-22, -96, 5, 'lopare', 'lopare'], [184, -186, 3, 'hund', 'hund'], [126, 154, 5, 'skytt'],
+  [96, -54, 6, 'lopare'], [-28, 56, 4, 'blind'], [188, 94, 4, 'jatte'], [74, 266, 5, 'lopare'], [-122, 66, 5, 'skrik'], [26, -196, 4, 'hund'], [-86, 52, 4, 'lopare'], [-62, -92, 5, 'skytt'], [-76, 128, 5, 'lopare'], [174, 218, 5, 'skrik'], [182, -58, 4, 'lopare', 'blind'], [124, 42, 6, 'lopare'], [-92, -126, 4, 'jatte']];

@@ -7,8 +7,9 @@ import { isFree, rayWalls, groundY } from './world.js';
 import { DEAD } from './characters.js';
 import { sfx } from './audio.js';
 const R = Math.random, PLAIN = ['tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung'].map(k => DEAD.indexOf(k) + 3), F = new THREE.Vector3();
-export const wave = { list: [], left: 0, wait: 0, from: null, tick: 0 }; const pause = () => 240 + R() * 210; // four to seven and a half minutes
-export function clearWave() { wave.list.length = 0; wave.left = 0; wave.from = null; wave.wait = pause(); map = null; }
+export const callsNow = () => calls.length;
+export const wave = { list: [], left: 0, wait: 0, from: null, tick: 0 }; const calls = []; const pause = () => 240 + R() * 210; // four to seven and a half minutes
+export function clearWave() { wave.list.length = 0; wave.left = 0; wave.from = null; wave.wait = pause(); map = null; calls.length = 0; wave.heat = 0; wave.rest = 60; }
 // could you see somebody standing there? The camera counts, not only his eyes
 export function hidden(x, z) {
   const c = G.cam.position, d = Math.hypot(x - P.p.x, z - P.p.z); if (d < 34) return false; G.cam.getWorldDirection(F); const l = Math.hypot(x - c.x, z - c.z), ahead = ((x - c.x) * F.x + (z - c.z) * F.z) / (l * (Math.hypot(F.x, F.z) || 1)); if (ahead < .25) return true; // well outside the picture, or behind you
@@ -33,9 +34,23 @@ function place() {
 }
 const calm = () => !G.hunt && G.mode === 'play' && !P.dead && !P.room && !P.hid && P.p.y > -.5 && !G.boss && !(G.hot > .35) && P.hp > 3 && G.zoneOf(P.p) === 'out' && !G.W.totems.some(t => Math.hypot(t.sx - P.p.x, t.sz - P.p.z) < 16) && !enemies.some(e => e.mini && e.st !== 'dead' && e.p.distanceTo(P.p) < 45) && enemies.filter(e => e.st !== 'dead' && e.st !== 'idle').length < 3;
 export function startWave() { if (!map?.done) { draw(); solve(1e9); } const at = place(); if (!at) return false; wave.from = at; wave.left = 4 + (R() * 3 | 0) + (G.day > .5 ? 0 : 2); wave.gap = 0; wave.lead = false; sfx('groan', 14); return true; }
+// A shot wakes those close by at once. Those further off, also in the side streets, set out for the place where it was heard, one after the other, so they come in turns and you can be gone before they are there.
+// Keep on shooting in the same quarter and a handful more come from outside; never when you are badly hurt, near the hosts or with a boss, and not again for two minutes.
+export function shotHeard(r) {
+  if (G.hunt || G.boss || P.p.y < -.5) return; if (!(G.t - wave.at < .3 && G.t >= wave.at)) { wave.at = G.t; wave.heat = (wave.heat || 0) + r / 42; } const far_ = Math.min(80, r * 1.65);
+  let room = 12 - calls.length; for (const e of [...enemies].sort((a, b) => a.p.distanceToSquared(P.p) - b.p.distanceToSquared(P.p))) { /* the nearest first, never more than a dozen on their way */ if (e.st !== 'idle' || e.own || e.frozen || e.boss || e.mini || e.kind === 'mas' || e.zone || e.p.y < -.5) continue; const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z); if (d > far_) continue; const at = calls.find(c => c.e === e); if (at) { at.t = Math.max(at.t, 10 + d * .7); at.x = P.p.x; at.z = P.p.z; } else if (room-- > 0) calls.push({ e, x: P.p.x, z: P.p.z, wait: .5 + d * .05 + R() * 3.5, t: 10 + d * .7, ask: 0 }); }
+}
+function updCalls(dt) {
+  if (!calls.length) return; if (!map || (map.done && G.t - map.t > 9 && Math.hypot(calls[0].x - map.x, calls[0].z - map.z) > 12 && P.p.y > -.5 && !P.room)) draw(); if (!map.done) solve(90);
+  for (let i = calls.length - 1; i >= 0; i--) { const c = calls[i], e = c.e; if (e.st !== 'idle' || e.own || (c.t -= dt) < 0 || !enemies.includes(e)) { calls.splice(i, 1); continue; } if ((c.wait -= dt) > 0 || !map.done || (c.ask -= dt) > 0) continue; c.ask = .4;
+    const l = far(e.p.x, e.p.z); if (Math.hypot(c.x - e.p.x, c.z - e.p.z) < 7 || (l >= 0 && l < 7)) { e.sus = new THREE.Vector3(c.x, 0, c.z); e.go = null; e.srch = 9; calls.splice(i, 1); continue; } /* there: now he looks about by himself */ const to = next(e.p.x, e.p.z); if (to) { e.sus = new THREE.Vector3(c.x, 0, c.z); e.go = new THREE.Vector3(to[0], 0, to[1]); e.srch = 6; } }
+  if (!calls.length && !wave.left && !wave.list.length) map = null; // an old map would send the next ones to the wrong place
+}
+const more = () => !G.hunt && !P.dead && !P.room && !P.hid && P.p.y > -.5 && !G.boss && P.hp > 3 && G.zoneOf(P.p) === 'out' && !G.W.totems.some(t => Math.hypot(t.sx - P.p.x, t.sz - P.p.z) < 34) && !enemies.some(e => e.mini && e.st !== 'dead' && e.p.distanceTo(P.p) < 60) && enemies.filter(e => e.st !== 'dead' && e.st !== 'idle').length < 7;
 export function updWave(dt) {
-  if (G.manual && !G.waves) return; const w = wave; if (G.mode !== 'play') return;
-  if (!w.left && !w.list.length) { if ((w.wait -= dt) > 0) return; if (!calm()) { w.wait = 8; map = null; return; } if (!map) draw(); if (!map.done) { solve(90); return; } if (!startWave()) w.wait = 8; if (!w.left) map = null; return; }
+  if (G.mode !== 'play') return; updCalls(dt); if (G.manual && !G.waves) return; const w = wave; w.heat = Math.max(0, (w.heat || 0) - dt * .12); w.rest = (w.rest || 0) - dt;
+  if (!w.left && !w.list.length && w.heat > 9 && w.rest < 0 && more()) { if (!map) draw(); if (!map.done) { if (!calls.length) solve(90); return; } w.heat = 0; if (startWave()) { w.rest = 120; w.wait = Math.max(w.wait, pause()); } return; }
+  if (!w.left && !w.list.length) { if ((w.wait -= dt) > 0) return; if (!calm()) { w.wait = 8; if (!calls.length) map = null; return; } if (!map) draw(); if (!map.done) { solve(90); return; } if (!startWave()) w.wait = 8; if (!w.left && !calls.length) map = null; return; }
   if (map.done && G.t - map.t > 9 && Math.hypot(P.p.x - map.x, P.p.z - map.z) > 8 && !P.room && P.p.y > -.5) draw(); if (!map.done) solve(90); // you have moved on: a new map now and then, so they are always a little behind
   // one at a time, so that nothing stutters
   if (w.left && (w.gap -= dt) <= 0) { w.gap = .35; let ok = null; for (let i = 0; i < 14 && !ok; i++) { const x = w.from[0] + (R() - .5) * 9, z = w.from[1] + (R() - .5) * 9; if (far(x, z) > 0 && isFree(x, z, .6) && hidden(x, z) && !enemies.some(e => Math.hypot(e.p.x - x, e.p.z - z) < 1.1)) ok = [x, z]; }
@@ -44,5 +59,5 @@ export function updWave(dt) {
   let near = 99; for (let i = w.list.length - 1; i >= 0; i--) { const e = w.list[i]; if (e.st === 'dead' || !enemies.includes(e)) { w.list.splice(i, 1); continue; } const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z); near = Math.min(near, d); e.age += dt; if ((d > 80 || (e.age > 150 && e.st === 'idle')) && hidden(e.p.x, e.p.z)) { drop_(e); w.list.splice(i, 1); continue; }
     if (e.st === 'idle' && e.age < 110 && map.done && (e.ask -= dt) <= 0) { e.ask = .4; const l = far(e.p.x, e.p.z), to = l < 0 || l > 9 ? next(e.p.x, e.p.z) : null; if (to) { e.sus = new THREE.Vector3(map.x, 0, map.z); e.go = new THREE.Vector3(to[0], 0, to[1]); e.srch = 10; } } }
   if (near < 34 && (w.tick -= dt) <= 0) { w.tick = (.05 + near * .012) * (.4 + R() * 1.6); sfx('geiger', near * .5); }
-  if (!w.left && !w.list.length) { w.wait = pause(); map = null; }
+  if (!w.left && !w.list.length) { w.wait = pause(); if (!calls.length) map = null; }
 }

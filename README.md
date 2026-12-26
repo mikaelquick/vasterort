@@ -59,6 +59,8 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/park.js` | Solursparken med Soluret, dammen, allén, häckarna och lekplatsen, i verkliga mått |
 | `src/kolgrillen.js` | Runt Grekiska Kolgrillsbaren: uteservering, parkering, stentrappan och nerfarten under Vittangigatan |
 | `src/kortunnel.js` | Trappan vid tunnelbanehusets kortsida och gångtunneln under Kirunaplan, som mynnar på Bräckegatan |
+| `src/oster.js` | Vällingbyvägen ner för backen förbi Västerortskyrkan, avspärrad av en fallen ek (testas av `/check65.js`) |
+| `src/svep.js` | Bossarnas tunga slag: luften efter vapnet, stenar som lyfter, sprickor i marken och kameran som backar (testas av `/check65.js`) |
 | `src/bracke.js` | Parkeringsdäcket på andra sidan Kirunagatan, Bräckegatan en våning ner med utsikt mot perrongen, och Kirunagatan ner för backen i väster. Båda gatorna är avspärrade längst bort (testas av `/check64.js`) |
 | `src/gangen.js` | Solursgången: gången under Ångermannagatan mellan Hemköp och parken, med trappa och räcken |
 | `src/garage.js` | Ångermannagatan med refug och övergångsställe, huset med butikerna och Solursgaraget. Garaget är stängt och insidan laddas inte; öppna sidan med `?garage` (eller sätt `OPEN` till true) för att komma in |

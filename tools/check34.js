@@ -6,7 +6,7 @@
   const walk = (name, ...pts) => { put(...pts[0]); G.stream(true); let l = 0; for (const p of pts.slice(1)) { if (!go(...p)) { bad.push('BAD stuck: ' + name + ' ' + [P.p.x.toFixed(1), P.p.z.toFixed(1)]); break; } l += o.l; } return +l.toFixed(0); };
   o.metres = walk('to Soluret', [104, -136.5], [117, -152], [124.6, -157.6], [140, -166], [150, -200], [157, -227]); if (Math.hypot(P.p.x - SX, P.p.z - SZ) > 6) bad.push('BAD not there');
   o.alley = walk('between the lindens', [139.8, -165.6], [168, -190.8], [192, -212.8]); walk('round the back', [192, -214], [170, -231.8], [157, -238.6], [133.5, -239], [133.5, -249], [160, -251]); if (P.p.z > -250) bad.push('BAD the way out is shut');
-  walk('west side', [97, -166], [94.4, -183], [85.8, -201], [83.6, -213]); walk('east side', [196, -213], [212.6, -194], [211.6, -170.6]);
+  walk('west side', [97, -166], [94.4, -183], [85.8, -201], [83.6, -213]); walk('east side', [189, -210], [189, -197], [175, -168]);
   put(157, -238.6); if (go(157, -229, 200)) bad.push('BAD through Soluret'); put(110, -238.4); if (go(110, -247, 200)) bad.push('BAD through the hedge');
   const R = G.spots.find(s => s.id === 'ra'); o.boss = [R.x.toFixed(0), R.z.toFixed(0)]; if (Math.hypot(R.x - SX, R.z - SZ) > 16) bad.push('BAD the boss is somewhere else');
   const HUNT = [[[153, -221], [118, -158]], [[153, -221], [157, -249]], [[118, -158], [157, -231]], [[212, -180], [230, -180]], [[70, -215], [95, -205]], [[153, -221], [110, -175]]];
