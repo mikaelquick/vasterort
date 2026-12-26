@@ -33,6 +33,8 @@ const SET = 'vasterort-val', keep = () => { try { localStorage.setItem(SET, JSON
 try { const d = JSON.parse(localStorage.getItem(SET)); for (const k in d) if (k in G.set && Number.isFinite(d[k])) G.set[k] = d[k]; } catch { } show();
 for (const q of document.querySelectorAll('.lum')) q.oninput = e => { G.set.lum = +e.target.value; show(); keep(); };
 $('#vol').oninput = e => { G.set.vol = +e.target.value; setVolume(G.set.vol); keep(); }; $('#sens').oninput = e => { G.set.sens = +e.target.value; keep(); }; $('#pix').onchange = e => { G.set.px = +e.target.value; G.cap = 0; resize(); keep(); }; $('#gfx').onchange = e => { G.set.gfx = +e.target.value; G.set.auto = 3; G.cap = 0; G.setLevel(); resize(); keep(); }; $('#fpsb').onclick = () => { G.set.fps = G.set.fps ? 0 : 1; show(); keep(); }; $('#gatab').onclick = () => { G.set.gata = G.set.gata ? 0 : 1; show(); keep(); }; G.keep = keep;
+// the manual in the pause menu: one kind of move at a time
+const tabs = [...document.querySelectorAll('#pause .tabs button')], pages = document.querySelectorAll('#pause .keys'); tabs.forEach((b, i) => b.onclick = () => tabs.forEach((q, j) => { q.setAttribute('aria-pressed', i === j); pages[j].classList.toggle('on', i === j); }));
 // pictures in the last half second, and the slowest one of them
 let fN = 0, fT = 0, fW = 0; const count = dt => { fN++; fT += dt; fW = Math.max(fW, dt); if (fT < .5) return; if (G.set.gata) $('#gata').textContent = where(); if (G.set.fps) { const n = Math.round(fN / fT), e = $('#fps'); e.textContent = `${n} fps · långsammast ${Math.round(fW * 1000)} ms · grafik ${['', 'låg', 'mellan', 'hög'][G.level]} ${G.ren.domElement.height}p`; e.classList.toggle('bad', n < 50); } fN = fT = fW = 0; };
 async function boot() {
