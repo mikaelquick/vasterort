@@ -1,13 +1,21 @@
 // How he meets a blow from one of the great ones: it depends on where it comes from, so that you see that he has seen it.
 // sida: straight down or a charge, a hop and a low slide out of the way, and it goes into the ground beside him. bort: from the side, knocked on past him. under: all the way round, down below it.
-// ner: from underneath, pressed down. kors: everything else, on crossed forearms.
-const WAY = { P: 'sida', T: 'sida', H: 'sida', W: 'under', A: 'ner', R: 'bort', C: 'bort', Q: 'bort', S: 'bort', K: 'bort', U: 'bort', E: 'bort' }, FROM = { K: -1, U: -1, E: -1 };
-export const wayOf = e => e.leap ? 'kors' : WAY[e.mv?.[e.n]] || 'kors', fromOf = e => FROM[e.mv?.[e.n]] || 1; // 1: from his own left
-export const SLID = 2.2; // how much ground it takes
-export const glide = t => 8.2 * Math.exp(-t * 3.1), skip = t => t < .24 ? Math.sin(t / .24 * Math.PI) * .34 : 0; // the speed of the slide and the hop it begins with
+// ner: from underneath, pressed down. kors: on crossed forearms, also when there is no room for anything else.
+// lut: bent over backwards while it goes past his nose. over: rolled in the air over a low sweep. volt: a somersault backwards, away from what comes down with both hands. snurr: round on his heel, past him. genom: he leaps, and you slide through under him.
+const WAY = { polis: { P: 'sida', H: 'sida', Q: 'bort', E: 'bort', W: 'under' }, ra: { R: 'bort', L: 'snurr', B: 'volt', A: 'ner', W: 'under', J: 'genom' }, chef: { C: 'lut', K: 'bort', D: 'snurr', H: 'volt', W: 'under' }, stins: { S: 'over', U: 'bort', T: 'sida', H: 'volt', W: 'under' } }, FROM = { K: -1, U: -1, E: -1 };
+export const wayOf = e => e.leap ? 'genom' : WAY[e.kind]?.[e.mv?.[e.n]] || 'kors', fromOf = e => FROM[e.mv?.[e.n]] || 1; // 1: from his own left
+// those that take him somewhere: which ways out, from straight away from him, and how much ground it needs. d: how far off he is
+export const PATH = { sida: { o: [1.4, -1.4], d: () => 2.2 }, snurr: { o: [1.75, -1.75], d: () => 2 }, volt: { o: [0, .45, -.45], d: () => 2.4 }, over: { o: [1.5, -1.5], d: () => .8 }, genom: { o: [Math.PI], d: d => d + 1.8 } }, MISS = new Set(['sida', 'under', 'lut', 'over', 'volt', 'snurr', 'genom']); // it never touches him
+const FLIP = .46, arc = (t, T) => t < T ? Math.sin(t / T * Math.PI) : 0, ease = q => (q = Math.max(0, Math.min(1, q))) * q * (3 - 2 * q);
+// speed and height on the way. by: seconds since he got past, for the one under him
+export const pace = (k, t, by) => k === 'sida' ? 8.2 * Math.exp(-t * 3.1) : k === 'snurr' ? 6.8 * Math.exp(-t * 2.6) : k === 'volt' ? t < FLIP ? 5.6 : 5.6 * Math.exp(-(t - FLIP) * 12) : k === 'over' ? 1.8 : 13 * Math.exp(-by * 7);
+export const lift = (k, t) => k === 'sida' ? arc(t, .24) * .34 : k === 'volt' ? arc(t, FLIP) * 1.05 : k === 'over' ? arc(t, FLIP) * 1.3 : 0, landed = (k, t) => (k === 'volt' || k === 'over') && t >= FLIP;
+export const whirl = g => g?.k === 'snurr' ? -g.x * ease(g.t / .44) * Math.PI * 2 : 0;
 // the blow he gives back follows from where he is: from down there at the knees, up under the chin, round with the turn he already has
-export const BACK_ = { sida: 'lag', under: 'haka', ner: 'haka', bort: 'varv' };
+export const BACK_ = { sida: 'lag', under: 'haka', ner: 'haka', bort: 'varv', lut: 'haka', snurr: 'varv', genom: 'lag' };
 const L = (a, b, t) => a + (b - a) * t;
+// both arms out from him
+const wide = (r, w, u, o, e) => { for (const [a, m] of [[r.aR, -1], [r.aL, 1]]) { a.rotation.set(L(a.rotation.x, u, w), 0, L(a.rotation.z, m * o, w)); a.f.rotation.x = L(a.f.rotation.x, e, w); } };
 // g: w how far in it he is, j the jolt, v how far he has followed the blow, x which side, t how long. reach and V come from characters.js
 export function parad(r, g, reach, V) {
   const { w, j, st, x, v, t } = g, set = (o, a, b, c) => o.rotation.set(L(o.rotation.x, a, w), L(o.rotation.y, b, w), L(o.rotation.z, c, w)), leg = (l, a, b, c = 0) => { l.rotation.x = L(l.rotation.x, a, w); l.rotation.z = L(l.rotation.z, c, w); l.f.rotation.x = L(l.f.rotation.x, b, w); }, y = h => r.body.position.y = L(r.body.position.y, h, w), [near, far] = x > 0 ? [r.lL, r.lR] : [r.lR, r.lL]; let bx = 0, bz = 0;
@@ -15,6 +23,11 @@ export function parad(r, g, reach, V) {
     const [a, b, m] = x > 0 ? [r.aL, r.aR, 1] : [r.aR, r.aL, -1]; if (!g.gun) { a.rotation.set(L(a.rotation.x, -.75, w), 0, L(a.rotation.z, m * 1.15, w)); a.f.rotation.x = L(a.f.rotation.x, -.5, w); b.rotation.set(L(b.rotation.x, .35, w), 0, L(b.rotation.z, -m * L(.8, 1.25, low), w)); b.f.rotation.x = L(b.f.rotation.x, -.25, w); } }
   else if (st === 'bort') { y(.82 - .08 * j); bz = -x * .1 * v; set(r.torso, .16 - .1 * j, x * L(.5, -.75, v), 0); set(r.head, .05, x * L(.1, .45, v), 0); leg(near, L(-.6, -.2, v), L(.8, .6, v), x * .1); leg(far, L(.4, -.45, v), L(.4, .85, v), -x * .1); reach(r.aR, V.set(-.1 + x * L(.16, -.24, v), L(1.06, .86, v), L(.42, .38, v)), -1, w); reach(r.aL, V.set(.1 + x * L(.16, -.24, v), L(1.2, .98, v), L(.4, .4, v)), 1, w); }
   else if (st === 'under') { y(.44); bx = .1; bz = -x * .1; set(r.torso, .82, x * .35, 0); set(r.head, -.75, -x * .2, 0); leg(near, -1.5, 2.15, x * .16); leg(far, -.35, 1.95, -x * .3); reach(r.aR, V.set(-.34, .18, .3), -1, w); r.aL.rotation.set(L(r.aL.rotation.x, .75, w), 0, L(r.aL.rotation.z, .75, w)); r.aL.f.rotation.x = L(r.aL.f.rotation.x, -.3, w); }
+  else if (st === 'lut') { y(.62); bx = -.95; set(r.torso, -.42, x * .2, 0); set(r.head, .35, x * .15, 0); leg(r.lL, -.05, 1.35, .22); leg(r.lR, .1, 1.2, -.22); if (!g.gun) wide(r, w, .5, 1.25, -.25); }
+  else if (st === 'volt') { const q = ease(t / FLIP), c = arc(t, FLIP); y(.92); bx = q < 1 ? -6.2832 * q : 0; set(r.torso, .55 * c, 0, 0); set(r.head, -.5 + .7 * c, 0, 0); leg(r.lL, -1.5 * c - .15, 1.7 * c + .25, .06); leg(r.lR, -1.25 * c - .1, 1.5 * c + .2, -.06); if (!g.gun) wide(r, w, -.7, .35 + .7 * (1 - c), -.7); }
+  else if (st === 'over') { const q = ease(t / FLIP), c = arc(t, FLIP); y(.92); bz = q < 1 ? -x * 6.2832 * q : 0; set(r.torso, .35 * c, -x * .3 * c, 0); set(r.head, -.2, x * .3, 0); leg(near, -1.35 * c - .1, 1.6 * c + .2, .05 * x); leg(far, -.5 * c, 1.1 * c + .2, -.25 * x * c); if (!g.gun) wide(r, w, -.4, .5 + .8 * (1 - c), -.6); }
+  else if (st === 'snurr') { const c = arc(t, .5); y(.86); bz = x * .16 * c; set(r.torso, .16, -x * .55 * c, 0); set(r.head, 0, x * .5 * c, 0); leg(near, -.35, .5, x * .12); leg(far, .3, .75, -x * .18); if (!g.gun) wide(r, w, -.55, .55 + .75 * c, -.45); }
+  else if (st === 'genom') { y(.34); bx = -1.02; set(r.torso, .12, x * .2, 0); set(r.head, .6, 0, 0); leg(near, -.62, .12, x * .08); leg(far, -.95, 1.35, -x * .16); if (!g.gun) wide(r, w, .7, .95, -.2); }
   else { y(.76 + .1 * j); bx = .06 - .14 * j; set(r.torso, .5 - .3 * j, 0, 0); set(r.head, -.25, 0, 0); leg(r.lL, -.8, 1); leg(r.lR, .5, .5); reach(r.aR, V.set(.1, .6 + .1 * j, .44), -1, w); reach(r.aL, V.set(-.1, .6 + .1 * j, .36), 1, w); }
-  r.body.rotation.x = bx * w; r.body.rotation.z = bz * w; r.dodged = 1; r.dx = bx * w; r.dz = bz * w;
+  const full = st === 'volt' || st === 'over' ? 1 : w; r.body.rotation.x = bx * full; r.body.rotation.z = bz * full; r.dodged = 1; r.dx = st === 'volt' ? 0 : bx * w; r.dz = st === 'over' ? 0 : bz * w; // a whole turn is finished, not faded out
 }

@@ -24,7 +24,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/lures.js` | Smällare och billarmen som lockar till sig zombies |
 | `src/chef.js` | Butikschefen i mörkret på Coop, som stänger gallret bakom dig när du gått in (testas av `/check69.js`) |
 | `src/stinsen.js` | Slutstridens andra halva på torget: Stinsen parerar dina slag och svarar, och pareras han tre gånger går han ner på knä (testas av `/check76.js`) |
-| `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, och hoppet åt sidan för raka slag (testas av `/check75.js`) |
+| `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, olika för varje boss: hopp åt sidan, volt bakåt, rulle över staven, limbo under yxan, snurr förbi och glid under Skogsråets hopp (testas av `/check75.js`) |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
 | `src/icons.js` | Bildspråket: allt som visas är bilder i stället för ord. Det folk säger är kort, otrevlig svenska |
