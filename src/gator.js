@@ -7,6 +7,7 @@ import { hill as hill2, onHill, backLocal, HILL } from './backen.js';
 import { areY, areCut, areEdge } from './arevagen.js';
 import { kirY } from './bracke.js';
 import { ostY } from './oster.js';
+import { yardRoad } from './solgrand.js';
 import { setts, slabTex, kindOf } from './mark.js';
 const hill = (x, z) => hill2(x, z) + areY(x, z) + kirY(x, z) + ostY(x, z);
 const CELL = .5, N = 1200, H = .12, WALK = 2.3, at = (x, z) => { const i = Math.floor(x / CELL) + N / 2, j = Math.floor(z / CELL) + N / 2; return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
@@ -27,7 +28,7 @@ const LINED = /Ångermanna|Årev|Bergslags|Vällingbyv/;
 
 // ways that meet end to end become one long street, so that the pavement follows round the bends
 function chains(skip) {
-  const key = p => p.join(), W = MAP.roads.filter(q => q.k === 'road' && !q.c && !skip(q)).map(q => ({ w: q.w, n: q.n || '', p: q.p.slice() })), ends = new Map(); for (const q of W) q.p.forEach(p => ends.set(key(p), (ends.get(key(p)) || 0) + 1));
+  const key = p => p.join(), W = MAP.roads.filter(q => q.k === 'road' && !q.c && !skip(q)).map(q => ({ w: q.w, n: q.n || '', p: yardRoad(q).slice() })).filter(q => q.p.length > 1), ends = new Map(); for (const q of W) q.p.forEach(p => ends.set(key(p), (ends.get(key(p)) || 0) + 1));
   for (let i = 0; i < W.length; i++) for (let again = true; again;) { again = false; const a = W[i]; for (let j = i + 1; j < W.length; j++) { const b = W[j]; if (b.w !== a.w) continue; const A0 = key(a.p[0]), A1 = key(a.p.at(-1)), B0 = key(b.p[0]), B1 = key(b.p.at(-1)), one = k => ends.get(k) === 2; if (A1 === B0 && one(A1)) a.p.push(...b.p.slice(1)); else if (A1 === B1 && one(A1)) a.p.push(...b.p.reverse().slice(1)); else if (A0 === B1 && one(A0)) a.p.unshift(...b.p.slice(0, -1)); else if (A0 === B0 && one(A0)) a.p.unshift(...b.p.reverse().slice(0, -1)); else continue; a.n ||= b.n; W.splice(j, 1); again = true; break; } }
   return W;
 }

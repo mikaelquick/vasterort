@@ -58,6 +58,8 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/hunt.js` | Bosshunt: samma stad utan andra fiender, bossarna kommer till torget. Inget sparas |
 | `src/wave.js` | Små vågor av döda som ibland kommer in från strålningsområdet, alltid utom synhåll |
 | `src/skogsra.js` | Skogsråets slag: snabb höger, seg vänster, båda händerna och hopp, med rytm, poser och ljud. Här finns också polisens batongslag, Butikschefens köttyxa och Stinsens spade (testas av `/check37.js` och `/check55.js`) |
+| `src/solgrand.js` | Solursgränd bakom det långa huset: mörk bottenvåning, trapphus, skärmtak, plattor, gatstensränder och ränna, spjälstaket och pergola. Även glasväggen på andra sidan Ångermannagatan (testas av `/check77.js`) |
+| `src/mobil.js` | På mobil och surfplatta startar inte spelet. I stället står hjälten där, skakar på huvudet och säger åt en att skaffa en dator. Prova med `?mobil` (testas av `/check77.js`) |
 | `src/arkaden.js` | Hörnet vid Solursgången: övervåningen på granitpelare och de stängda butikerna under (Cubus, Nordea, Forex, foto) |
 | `src/park.js` | Solursparken med Soluret, dammen, allén, häckarna och lekplatsen, i verkliga mått |
 | `src/kolgrillen.js` | Runt Grekiska Kolgrillsbaren: uteservering, parkering, stentrappan och nerfarten under Vittangigatan |

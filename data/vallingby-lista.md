@@ -102,6 +102,14 @@ Allt nedan är byggt i `src/pajala.js`, efter Street View maj 2016:
 
 **Jämfört plats för plats 2026-12-26, från samma punkt i Street View och i spelet, och stämmer:** torget, Fontänen, Vällingbygången, Ångermannagatan vid McDonald's, Solursgången, bussplatsen och Kirunaplan.
 
+**Solursgränd och Solursgaraget, jämfört och rättat 2026-12-26 (Street View juni 2022 och juli 2026), `src/solgrand.js`:**
+- Det långa huset och de tre höga: vita väggar med grå plåt mellan fönstren, vita balkonger och mörkgrå bottenvåning. Grågröna trapphus med plåttak och ekdörr på gårdssidan.
+- Marken på gården: grå plattor längs husen, asfalt mellan två gatstensränder och en rostig ränna. Ingen mittlinje. Kartans gata runt gården slutar nu där gården börjar.
+- Spjälstaket med buskar och träd vid bilarna, svart pergola mellan två av de höga husen, stora buskar i hörnet mot kyrkan.
+- In- och utfarten är asfalt, inte plattor.
+- Butikerna på garagets framsida, från utfarten: Smarteyes, Arken Zoo, Specsavers, port 146, fönster med bilder från 1954, Solarium, Sefina pantbank.
+- Andra sidan: glas från stolpe till stolpe på övervåningen, Nordic Wellness lodrätt, Fuji Foto i rött.
+
 ## 5. Marken
 Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. På riktigt (Street View 2016 till 2026, rakt ner):
 
