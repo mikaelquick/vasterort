@@ -19,7 +19,7 @@ export function owed(make) {
   const S = G.S, at = { smg: S.dead.polis, kotte: S.dead.ra, sur: S.q.chef && [...storeWorld(52.6, 39.6), 0, DEEP] }; for (const k in at) { const a = at[k]; if (!a || S.q[k]) continue; const y = a[3] ?? 0; dropSpecial(k, V(a[0], y, a[1]), () => make(k)); }
 }
 // pictures for the map: what is still out there, and where; held: a boss still has it
-export function arms() { const S = G.S, c = G.chests.find(c => c.id === 'gun'), s = G.spots.find(s => s.id === 'polis'), [cx, cz] = storeWorld(15, 0), l = []; if (!S.q.shotgun) l.push({ k: 'shotgun', x: c.x, z: c.z }); if (!S.q.smg) l.push({ k: 'smg', x: s.x, z: s.z }); if (!S.q.kotte) l.push({ k: 'kotte', x: 112, z: -195 }); if (!S.q.sur) l.push({ k: 'sur', x: cx, z: cz }); for (const a of l) { const q = picks.find(q => q.k === a.k); a.held = a.k !== 'shotgun' && !q; if (q) { a.x = q.m.position.x; a.z = q.m.position.z; } } return l; }
+export function arms() { const S = G.S, c = G.chests.find(c => c.id === 'gun'), s = G.spots.find(s => s.id === 'polis'), [cx, cz] = storeWorld(5.8, 0), l = []; if (!S.q.shotgun) l.push({ k: 'shotgun', x: c.x, z: c.z }); if (!S.q.smg) l.push({ k: 'smg', x: s.x, z: s.z }); if (!S.q.kotte) l.push({ k: 'kotte', x: 112, z: -195 }); if (!S.q.sur) l.push({ k: 'sur', x: cx, z: cz }); for (const a of l) { const q = picks.find(q => q.k === a.k); a.held = a.k !== 'shotgun' && !q; if (q) { a.x = q.m.position.x; a.z = q.m.position.z; } } return l; }
 // ---- thrown
 const zones = []; let rootG;
 export function burstSpecial(k, p) {

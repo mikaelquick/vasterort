@@ -9,7 +9,7 @@ import { shelfTex, candyTex, picTex, PICS } from './varor.js';
 const O = [17, -62.9], U = [-.719, -.695], V = [.695, -.719]; export const DEEP = -4.5;
 export const storeLocal = (x, z) => { const dx = x - O[0], dz = z - O[1]; return [dx * U[0] + dz * U[1], dx * V[0] + dz * V[1]]; };
 export const storeWorld = (u, v) => [O[0] + U[0] * u + V[0] * v, O[1] + U[1] * u + V[1] * v];
-export const DOORS = { 5: [12, 18], 3: [79.2, 82.2] }; // wall index of building 77704 -> opening along that wall
+export const WAY = 5.8, DOORS = { 5: [WAY - 3, WAY + 3], 3: [79.2, 82.2] }; // wall index of building 77704 -> opening along that wall
 const WELL = [11.5, 9, 18.5, 34], LOW = 25, FRONT = 24, TALL = 2.3, UNDER = -.24; // the open well (the escalators end at v 25), Coop's front, the roof of its tall hall and the roof of all that lies under the street floor
 const below = (u, v) => (v > LOW && v < 41 && u > 2 && u < FRONT && (u > 7.5 || v < 36)) || (u >= WELL[2] && u < FRONT && v > 9 && v <= LOW) || (u > 9 && u < 17 && v >= 41 && v < 46);
 export function storeZone(x, z, y = 0) {
@@ -81,9 +81,9 @@ export function storeCollision(W) {
   for (const [a, b] of GLASS) addSeg(...storeWorld(23, a), ...storeWorld(23, b), -.3, H); for (const [u, v] of PILLARS) { const P = [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]].map(p => storeWorld(u + p[0], v + p[1])); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], -.3, H)); }
   for (const [u, v, y] of LOCKERS) { const P = [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].map(q => storeWorld(u + q[0], v + q[1])); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], y - .3, y + 2.1, false)); }
   // sliding doors stop only enemies that have not seen you go in
-  W.doors = [[12, 18, .15], [10, 13, 50.35]].map(([a, b, v]) => { const s = addSeg(...storeWorld(a, v), ...storeWorld(b, v), -.3, 3.1, false); s.door = true; const [x, z] = storeWorld((a + b) / 2, v); return { a, b, v, x, z, open: 0 }; });
+  W.doors = [[...DOORS[5], .15], [10, 13, 50.35]].map(([a, b, v]) => { const s = addSeg(...storeWorld(a, v), ...storeWorld(b, v), -.3, 3.1, false); s.door = true; const [x, z] = storeWorld((a + b) / 2, v); return { a, b, v, x, z, open: 0 }; });
   const lamp = (u, v, y, c, i, o = {}) => { const [x, z] = storeWorld(u, v); W.lamps.push({ x, y: y + 2.5, z, c, i: i * .42, lum: i / 20, f: u + v, in: u > 23 || y < 0 || (v > 9 && v < 44) ? 1 : 0, ...o }); };
-  lamp(15, 4, 0, 0xffe6c0, 22); lamp(20.8, 13, 0, 0xffe6c0, 20); lamp(7, 20, 0, 0xffe0c0, 12, { flick: true }); lamp(15, 38, 0, 0xffe6c0, 16); lamp(11.5, 48, 0, 0x50ff90, 12); lamp(26, 7, 0, 0xfff0d8, 22); lamp(32, 12, 0, 0xfff0d8, 20); lamp(26, 27, 0, 0xffe6c0, 18); lamp(36.5, 30, 0, 0xffe6c0, 14); lamp(40, 20, 0, 0xbfe0ff, 14); lamp(34, 47, 0, 0xbfe0ff, 12, { flick: true });
+  lamp(8, 4, 0, 0xffe6c0, 22); lamp(20.8, 13, 0, 0xffe6c0, 20); lamp(7, 20, 0, 0xffe0c0, 12, { flick: true }); lamp(15, 38, 0, 0xffe6c0, 16); lamp(11.5, 48, 0, 0x50ff90, 12); lamp(26, 7, 0, 0xfff0d8, 22); lamp(32, 12, 0, 0xfff0d8, 20); lamp(26, 27, 0, 0xffe6c0, 18); lamp(36.5, 30, 0, 0xffe6c0, 14); lamp(40, 20, 0, 0xbfe0ff, 14); lamp(34, 47, 0, 0xbfe0ff, 12, { flick: true });
   lamp(15, 17, -2.2, 0xd8ecff, 14); lamp(15, 31, C0, 0xfff4e0, 22); lamp(21.4, 19, C0, 0xfff4e0, 18); lamp(21, 37.5, C0, 0xd8ffe4, 16); lamp(5, 30.5, C0, 0xffdca8, 20); lamp(13, 43.4, C0, 0xf0f4ff, 18);
   lamp(28, 14, C0, 0xfff4e0, 22); lamp(30, 32, C0, 0xfff4e0, 24); lamp(40, 36.5, C0, 0xfff4e0, 24); lamp(40, 9.5, C0, 0xffe2b8, 22); lamp(40.5, 21.5, C0, 0xffeaf4, 18);
   const top = (u, v, c, i, o) => lamp(u, v, C0 + 1.3, c, i * 1.7, o); top(49, 9, 0xfff4e0, 24); top(48, 30, 0xfff4e0, 24); top(53, 22, 0xfff4e0, 18); top(58, 8, 0xfff4e0, 24); top(65, 15, 0xfff4e0, 22); top(65, 27.2, 0xfff4e0, 22); top(73, 27.2, 0xfff4e0, 22); top(73, 14, 0xe8f4ff, 20); top(81.5, 14, 0xcfe8ff, 20); top(81.5, 32, 0xcfe8ff, 18, { flick: true }); top(69, 40.8, 0xffe4d4, 22); top(53, 39.6, 0xfff4e0, 18);
@@ -114,7 +114,7 @@ export function buildStore(W) { // the visible part: created when you come near,
   { const a = P(11.5, 9), b = P(18.5, 9), c = P(18.5, 25), d = P(11.5, 25); quad('solid', [a[0], 0, a[1]], [b[0], 0, b[1]], [c[0], C0, c[1]], [d[0], C0, d[1]], 0, 0, 1, 1, [.3, .31, .33]); }
   flat('ceil', 2, 0, 43, 50.4, H, 4.8); for (const q of [[7.5, 34, 24, 41], [7.5, 25, 11.5, 34], [18.5, 9, 24, 34]]) flat('solid', ...q, C1, 3, [.16, .15, .19]); flat('grid', 2, 25, 7.5, 36, C1 - .02, 2.4); flat('ceil', 9, 41, 17, 46, C1 - .02, 4.8); flat('solid', 24, 2, 43, 44, C1, 3, [.3, .31, .34]); flat('solid', 43, 2, 85, 44, TALL, 3, [.2, .21, .25]);
   for (const [a, b, c, d, y0, y1] of WALLS) { const l = Math.hypot(c - a, d - b); if (y0 === C0 && b >= 25 && a <= 24 && c <= 24 && !(a === 24 && c === 24)) { side('brick', a, b, c, d, y0, y1, 1.7, [1.2, 1.19, 1.14], (y1 - y0) / 1.7); continue; } if (a === c) bx('solid', a, (y0 + y1) / 2, (b + d) / 2, .16, y1 - y0, l, white); else bx('solid', (a + c) / 2, (y0 + y1) / 2, b, l, y1 - y0, .16, white); }
-  bx('solid', 7, 1.9, .35, 10, 3.8, .1, [.3, .3, .32]); bx('solid', 22.5, 1.9, .35, 9, 3.8, .1, [.3, .3, .32]); bx('solid', 15, 3.45, .1, 6.2, .7, .5, dark); sign(13.5, 3.45, -.2, FV, 1.8, '', { logo: 'coop' }); sign(16.4, 3.45, -.2, FV, 2, '', { logo: 'hemkop', bg: 1 });
+  for (const [a, b] of [[2, WAY - 3], [WAY + 3, 27]]) bx('solid', (a + b) / 2, 1.9, .35, b - a, 3.8, .1, [.3, .3, .32]); bx('solid', WAY, 3.45, .1, 6.2, .7, .5, dark); sign(WAY - 1.5, 3.45, -.2, FV, 1.8, '', { logo: 'coop' }); sign(WAY + 1.4, 3.45, -.2, FV, 2, '', { logo: 'hemkop', bg: 1 });
   for (const [u, v] of PILLARS) { bx('solid', u, H / 2, v, .8, H, .8, [1.1, 1.08, 1.04]); for (let y = .3; y < H; y += .3) bx('solid', u, y, v, .82, .02, .82, [.8, .78, .75]); }
   // ceiling: beams and fluorescent tubes, some of them dead
   const tube = (u, v, y, on) => bx(on ? 'glow' : 'solid', u, y - .12, v, .16, .06, 1.6, on ? [1.5, 1.45, 1.3] : [.4, .4, .4]);

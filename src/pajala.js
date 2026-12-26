@@ -5,7 +5,7 @@ import { rng, tex, penOf, shade } from './textures.js';
 import { xzOf } from './mark.js';
 const HUS = 63795, E = 77712, INK = '#17131f', ROT = -Math.PI / 4, TAU = Math.PI * 2;
 // ---- the canopy over the shop windows of a house: how far out, which colour below, and how its edge looks
-export const roofOf = (id, i) => id === E ? { d: i === 9 ? 3 : 2.3, m: 'cream', rib: 1 } : { d: id === HUS && i === 7 ? 3 : 2.3, m: 'teal' };
+export const roofOf = (id, i) => id === E ? { d: i === 9 ? 3 : 2.3, m: 'cream', rib: 1 } : id === 77704 ? { d: 2.3, m: 'cream' } : { d: id === HUS && i === 7 ? 3 : 2.3, m: 'teal' };
 export function roofEdge(B, R, a, q, n, len) {
   const x = (a[0] + q[0]) / 2, z = (a[1] + q[1]) / 2, A = -Math.atan2(q[1] - a[1], q[0] - a[0]), box = (o, y, h, w, c) => B('concrete').box(x + n[0] * (R.d + o), y, z + n[1] * (R.d + o), len, h, w, A, c);
   if (R.rib) { box(-.02, 3.98, .62, .1, [.98, .92, .8]); for (let k = 0; k < 5; k++) box(.045, 3.76 + k * .1, .045, .05, [1.2, 1.13, .98]); box(.03, 4.33, .1, .2, [.5, .33, .28]); } else { box(0, 3.78, .26, .12, [.2, .2, .24]); box(.03, 3.94, .05, .2, [.8, .84, .84]); }

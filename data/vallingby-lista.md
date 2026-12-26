@@ -95,6 +95,12 @@ Allt nedan är byggt i `src/pajala.js`, efter Street View maj 2016:
 - Pajalagatan har en lång bänk med röda gavlar, två med mörka, fyra blomlådor med affischer, två stenklot och en papperskorg. De står längs östra sidan, 3 m från fönstren.
 - V-Grillen (`src/grillen.js`) har sju sidor: rostfri front rakt åt söder med blå oval skylt, trä och blå neon på sidorna och på de två väggar som möts i ett hörn mot norr, dörrarna mot Coop, tak som lutar upp mot kunderna. Efter foton på Google Maps 2021 och 2024 och Street View 2016.
 
+- Huset med Coop, Hemköp och SATS (`src/coophuset.js`) är lågt, två våningar, med ljus sten och glasband. Mot Ångermannagatan och gaveln är bottenvåningen brun betong i relief. Bara 47 m längst bort på Pajalagatan har sex våningar, med vita band och orange markiser (Polisen). Glaslådan sitter över ingången till SATS. Efter Street View 2016, 2023 och juli 2026.
+- Ingången till Coop och Hemköp ligger i hörnet mot Solursgången (`WAY` i `src/store.js`), inte mitt för V-Grillen. Grillen står kvar enligt kartan; mitt emot den ligger Wayne's Coffee.
+- Den mörka lådan i hörnet av Solursgången har räfflor och tre smala fönster även på sidan mot backen.
+
+**Jämfört plats för plats 2026-12-26, från samma punkt i Street View och i spelet, och stämmer:** torget, Fontänen, Vällingbygången, Ångermannagatan vid McDonald's, Solursgången, bussplatsen och Kirunaplan.
+
 ## 5. Marken
 Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. På riktigt (Street View 2016 till 2026, rakt ner):
 
