@@ -89,9 +89,10 @@ Rättat efter kartan från april 2026: Partyland (H17) och Sushi Yama (G16) finn
 - Finns i dag men saknas i spelet: Barnbolaget, Panduro, Godishuset, Khazzoum Guldsmedja, FS Guld, Jarméus, In & Finn, Mat Ceylon, Munchie Chicken, Babas Burgers, Vällingby Spel & Tobak, Hårstudio Sthlm, Shades, Matmissionen.
 
 ## 4. Utseende
-- Undersidan av skärmtaken är ljust grågrön, i spelet mörk.
-- Åhléns har röda skyltar och egna fönster 20 m längs Pajalagatan och en ingång från torget.
-- Pajalagatan har långa röda bänkar och blomlådor mitt i gången.
+Allt nedan är byggt i `src/pajala.js`, efter Street View maj 2016:
+- Undersidan av skärmtaken är grågrön med svarta konlampor på Åhléns hus, och krämvit med räfflad kant och runda taklampor på andra sidan Pajalagatan. Taken där når 3 m ut.
+- Åhléns har röda lösa bokstäver, egna fönster i mässing 20 m längs Pajalagatan och en ingång från torget.
+- Pajalagatan har en lång bänk med röda gavlar, två med mörka, fyra blomlådor med affischer, två stenklot och en papperskorg. De står längs östra sidan, 3 m från fönstren.
 
 ## 5. Marken
 Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. På riktigt (Street View 2016 till 2026, rakt ner):

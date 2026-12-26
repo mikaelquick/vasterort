@@ -1,0 +1,20 @@
+// In-page check of Pajalagatan: benches, flower boxes, balls and the bin stand where they should, there is room to walk on both sides, nothing blocks a door or a spot, zombies find their way round, and Åhléns has its front to itself.
+(() => {
+  const G = __blod, P = G.P, W = G.W, o = {}, bad = o.bad = [], C = Math.SQRT1_2, xz = (p, q) => [(p + q) * C, (p - q) * C]; G.manual = true; G.films = false; G.begin(false); G.S.q.met = 1; G.days = 0;
+  const free = (p, q, r = .4) => G.isFree(...xz(p, q), r);
+  const E = p => 57.42 + (p + 14) * .0246, D = { 'red bench': [-7.1, 2.5, 3.3], bench: [15.3, 2.5, 3.3], 'bench 3': [40.1, 2.5, 3.3], box: [9.6, 2.6, .8], 'box 2': [-13, 2.6, .8], 'box 3': [33.8, 2.6, .8], 'box 4': [55, 2.6, .8], ball: [51.6, 3.4, .5], 'ball 2': [58.6, 3.4, .5], bin: [-2.7, 2.4, .4] };
+  // solid things, walked straight at from the middle of the street, and room on both sides of each
+  for (const [n, [p, d, l]] of Object.entries(D)) { const q = E(p) - d; G.begin(false); G.S.q.met = 1; G.keys = {}; const [x, z] = xz(p, q - 1.6); P.p.set(x, 0, z); P.v.set(0, 0, 0); P.yaw = -Math.PI / 4 * 1; G.stream(true); G.keys = { KeyW: 1 }; for (let i = 0; i < 70; i++) { for (const e of G.enemies) e.p.set(9000, 0, 9000); P.yaw = -Math.PI / 4; P.inv = 9; G.step(1 / 60); } G.keys = {}; const pp = (P.p.x + P.p.z) * C, qq = (P.p.x - P.p.z) * C; (o.stop ||= {})[n] = +(qq - q).toFixed(2); if (qq > q - .1 && Math.abs(pp - p) < l && P.p.y < .3) bad.push('BAD you walk through ' + n);
+    for (let u = -l; u <= l; u += .4) for (const [w, L] of [['wall', [.7, .9, 1.1, 1.3]], ['street', [4.3, 4.6, 5]]]) if (!L.some(v => free(p + u, E(p + u) - v))) bad.push(`BAD too narrow by ${n} ${w} ${u.toFixed(1)}`); }
+  // and always a way along the street
+  for (let p = -16; p < 62; p += .5) { let ok = 0; for (let q = 50; q < 58.6; q += .3) ok += free(p, q); if (ok < 3) bad.push('BAD street shut at ' + p); }
+  // things to press still have room in front of them
+  for (const s of G.spots) { const p = (s.x + s.z) * C, q = (s.x - s.z) * C; if (p < -20 || p > 64 || q < 49 || q > 60 || (s.y || 0) < -1) continue; let ok = 0; for (let a = 0; a < 6.3; a += .5) ok += G.isFree(s.x + Math.cos(a) * 1.1, s.z + Math.sin(a) * 1.1, .4); if (!ok) bad.push('BAD no way to ' + s.id); }
+  // from one side of each thing to the other
+  o.hunts = [[-7.1, 1, 4], [-7.1, 4, 1], [15.3, 1, 4], [40.1, 4, 1], [9.6, 1, 4], [-13, 4, 1]].map(([p, a, b]) => [p, E(p) - a, E(p) - b]).map(([p, a, b]) => { G.begin(false); G.S.q.met = 1; const [X, Z] = xz(p, b); P.p.set(X, 0, Z); P.v.set(0, 0, 0); G.stream(true); for (const e of G.enemies) e.p.set(9000, 0, 9000); const e = G.spawn('gast', ...xz(p, a), { raw: 1 }); let t = 0; while (t++ < 1500 && Math.hypot(e.p.x - X, e.p.z - Z) > 1.9) { for (const q of G.enemies) if (q !== e) q.p.set(9000, 0, 9000); P.p.set(X, 0, Z); P.v.set(0, 0, 0); P.inv = 9; P.hp = 12; e.st = 'chase'; e.see = true; e.last = P.p.clone(); e.lost = 0; G.step(1 / 60); } if (t >= 1500) bad.push(`BAD stuck at ${p}, ${a.toFixed(1)} to ${b.toFixed(1)}`); return +(t / 60).toFixed(1); });
+  // Åhléns: no old window, curtain, shadow, sign or room on top of the new front
+  const F = W.fronts.filter(f => f.id === 63795), on = (x, z, m) => [[7, 5.1, 24.9], [3, 2.3, 12.5]].some(([i, a, b]) => { const f = F.find(f => f.i === i), l = Math.hypot(f.q[0] - f.a[0], f.q[1] - f.a[1]), d = [(f.q[0] - f.a[0]) / l, (f.q[1] - f.a[1]) / l], t = (x - f.a[0]) * d[0] + (z - f.a[1]) * d[1], v = Math.abs((x - f.a[0]) * d[1] - (z - f.a[1]) * d[0]); return v < 1 && t > a + m && t < b - m; });
+  for (const v of W.vitrines) if (on(v.wx, v.wz, -v.w / 2)) bad.push('BAD a shadow in front of Åhléns'); for (const d of W.dens) if (on(d.x, d.z, -1)) bad.push('BAD a smashed window in Åhléns'); for (const s of W.signs) if (on(s.x, s.z, -s.w / 2 + .3)) bad.push('BAD sign on Åhléns: ' + s.k);
+  for (const n of ['ahlens', 'posters']) { let m = 0; W.out.traverse(q => { if (q.name === n) m++; }); if (m !== 1) bad.push('BAD ' + n + ' ' + m); }
+  return JSON.stringify(o);
+})();
