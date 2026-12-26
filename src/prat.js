@@ -1,0 +1,353 @@
+// What people say. One conversation is one line: them | him | them, and so on. At most 62 characters between the bars, and each part ends with . ? or !
+// OWN belongs to one single person (shop and place in CAST in people.js), and each of them has something they cannot let go of. The rest is shared by everybody of the same kind.
+const talk = s => s.trim().split('\n').map(l => l.trim()).filter(Boolean).map(l => l.split('|').map((q, i) => i % 2 ? ['DU', q.trim()] : q.trim()));
+const book = o => Object.fromEntries(Object.entries(o).map(([k, s]) => [k, talk(s)]));
+export const OWN = book({
+  // Apoteket: diagnoses everybody / counts her pills / has eaten something from the shelf
+  'hjartat:1': `Du har tre dagar kvar.|Att leva?|Att hämta ut receptet.
+    Öppna munnen.|Aaa.|Stäng. Fy fan.
+    Har du ont någonstans?|Överallt.|Bra. Då är du inte död.
+    Jag har googlat dina symtom.|Och?|Jag har slutat äta lunch.
+    Biverkningen är döden.|Och verkningen?|Lite torr i munnen.`,
+  'hjartat:2': `Jag tar nio tabletter om dagen.|Mot vad?|Mot min dotter.
+    Den gula är för hjärtat.|Och den blå?|Den hittade jag på golvet.
+    Min doktor sa att jag skulle dö först.|Och?|Han står där ute och dreglar.
+    Vill du ha en halstablett?|Gärna.|Den är använd.`,
+  'hjartat:3': `Jag åt något från nedersta hyllan.|Vad då?|Det var till hundar. Pälsen glänser.
+    Jag spikade mig i foten.|När?|Varje dag. Man får rutin.
+    Får man sy själv?|Nej.|Då glömmer du det du ser.
+    Plåster är för mesar.|Du blöder ju.|Det är rost.`,
+  // Pressbyrån: the hot dogs / steals and is proud of it
+  'pressbyran:0': `Korven har snurrat sedan i mars.|Är den god?|Den har fått ett namn.
+    Två för tjugo.|Två vad?|Fråga inte innan du ätit.
+    Kaffet är från i går.|Det går bra.|Koppen också.
+    En zombie köpte snus i morse.|Betalade han?|Jämna pengar. Du kan lära dig.
+    Lotten vann tre miljoner.|Grattis!|Banken är uppäten.`,
+  'pressbyran:1': `Jag snor inget.|Det prasslar i byxorna.|Det är personligt.
+    Jag har ätit godis i elva dagar.|Hur mår du?|Jag kan höra färger.
+    Kollar du kassan åt mig?|Varför?|Bara titta åt andra hållet.
+    Min mamma sa var hemma till åtta.|Klockan är tolv.|Mamma är också ute. Utan huvud.`,
+  // Espresso House: hates every order / writes a review / endless meeting
+  'espresso:0': `Namn till koppen?|Jag beställde inget.|Då skriver jag Fegis.
+    Jag gjorde ett hjärta i skummet.|Fint.|Det var ett riktigt.
+    Mjölken har blivit ost.|Då tar jag den.|Osten har blivit något annat.
+    Stor eller liten?|Liten.|Allt är litet hos dig.
+    Wifi kostar extra.|Finns det wifi?|Nej. Men det kostar extra.`,
+  'espresso:1': `Jag ger stället en stjärna.|Varför?|Ingen dog vid mitt bord. Tråkigt.
+    Jag beställde i tisdags.|Vad då?|Jag har glömt. Men jag är arg.
+    Du får sitta här.|Snällt.|När jag har gått. Och det gör jag inte.
+    Kanelbullen rörde sig.|Åt du den?|Den började.`,
+  'espresso:2': `Kan du ta det i chatten?|Vi står bredvid varandra.|Jag är inte närvarande.
+    Chefen har ätit upp avdelningen.|Hemskt.|Vi fick äntligen budget.
+    Jag jobbar hemifrån.|Det här är ett kafé.|Hemma ligger min fru. I tre rum.
+    Vi måste synka.|Om vad?|Vem som blir uppäten först. Du leder.`,
+  // Kjell & Company: cables / tests batteries with his tongue
+  'kjell:0': `Du behöver en adapter.|Till vad?|Till din personlighet.
+    Har du provat att starta om?|Vad då?|Dig själv.
+    Vi har kabeln du söker.|Jag söker ingen kabel.|Alla söker en kabel.
+    Garantin gäller inte zombier.|Vad gäller den?|Inget. Läs baksidan.
+    Kvitto?|Jag köpte inget.|Då får du inte lämna tillbaka något.`,
+  'kjell:1': `Jag provar batterier med tungan.|Känns det?|Vad heter jag nu igen?
+    Min radio säger att vi ska dö.|Vilken kanal?|Den är inte på.
+    Jag söker en propp.|Till vad?|Till frun. Hon låter.
+    Förr lagade man saker.|Med vad?|Hat.`,
+  // Gina Tricot: judges his body / looks for her child
+  'gina:0': `Den overallen är från i fjol.|Från nittiofyra.|Det var ett dåligt år.
+    Vi har inte din storlek.|Vilken är det?|Ledsen.
+    Allt är femtio procent.|Vad är fel på det?|Halva är uppätet.
+    Den där färgen gör dig blek.|Jag är trött.|Nej. Du är ful i den.
+    Zombien provade tre toppar.|Köpte han?|Han hade i alla fall stil.`,
+  'gina:1': `Har du sett min son?|Hur ser han ut?|Grå. Äter folk. Fin pojke.
+    Han fick ett A i matte.|Kul.|Sedan åt han läraren.
+    Jag ska ha en klänning.|Till vad?|Min egen begravning. Den är i kväll.
+    Barn är en gåva.|Vackert sagt.|Kvittot är borta.`,
+  // Hemtex: the curtains / sleeps among the cushions
+  'hemtex:0': `Den gardinen är ful.|Den är ju ny.|Fula saker är också nya. Se på dig.
+    Jag köpte lakan till maken.|Fint av dig.|Han ligger still nu.
+    Känn på tyget.|Mjukt.|Det var min arm.
+    Fyrtio kuddar har jag hemma.|Varför?|Någon måste kväva katten.|Va?|I kärlek, din idiot.`,
+  'hemtex:1': `Jag sover i påslakanet.|Är det skönt?|Ingen hittar en där. Förrän nu.
+    Den mattan döljer allt.|Fläckar?|Per och Anita.
+    Ljuset doftar vanilj.|Det luktar bränt.|Per rökte.
+    Kudden är hård.|Vad är den fylld med?|Hyresgäster.`,
+  // Interflora: hates love / buys flowers for people who are not dead yet
+  'interflora:0': `Rosor är för folk som ljugit.|Inte alltid.|Då köper du två buketter.
+    Den växten äter kött.|Vad heter den?|Kent. Det var min man.
+    Vill du skriva ett kort?|Vad ska det stå?|Förlåt, som alla andra.
+    Kransar går bäst nu.|Förstår det.|Du kan få förboka.
+    Jag pratar med blommorna.|Svarar de?|De ber mig sluta.`,
+  'interflora:1': `En krans, tack.|Till vem?|Till dig. Jag väntar.
+    Min fru älskade tulpaner.|Beklagar.|Hon lever. Hon har slutat tycka om saker.
+    Jag är allergisk mot allt här.|Varför är du här?|Hemma är jag allergisk mot henne.
+    Femtio år har vi varit gifta.|Grattis.|Du var inte där.`,
+  // Synsam: does not see anything / wants to look clever
+  'synsam:0': `Läs nedersta raden.|Jag ser ingen tavla.|Då behöver du glasögon. Och en tavla.
+    Du har fina ögon.|Tack.|Synd på resten.
+    Bättre nu, eller nu?|Samma.|Fel svar.
+    Jag är själv blind på ena ögat.|Vilket?|Det jag tittar på dig med.
+    Zombier köper aldrig bågar.|De ser väl bra?|De ser igenom dig. Det gör jag med.`,
+  'synsam:1': `Ser jag smart ut i de här?|Nej.|Då tar jag två par.
+    Jag ser sämre med dem.|Varför har du dem?|För att slippa se dig.
+    Pupillerna är olika stora.|Är det farligt?|Bara för den andra.`,
+  // Lindex: whispers secrets / measures everybody
+  'lindex:0': `Hon i kassan är en zombie.|Säkert?|Nej, men hon är från Hässelby.
+    Säg inget till någon.|Om vad?|Bra. Precis så.
+    Jag har bytt hylla på allt.|Varför?|Någon måste lida mer än jag.
+    De lyssnar på oss.|Vilka?|Strumporna.`,
+  'lindex:1': `Åttio centimeter.|Vad då?|Kistan du behöver.
+    Underkläderna är slut.|Det är okej.|Det säger du. Det luktar något annat.
+    Jag mäter folk med ögonen.|Hur går det?|Du är kortare än du tror. Överallt.
+    Tre för två.|Tre vad?|Fingrar. Jag tappade två.
+    Har du medlemskort?|Nej.|Ingen tycker om dig alltså.`,
+  // Stadium: personal trainer from hell / runs away from everything
+  'stadium:0': `Tio armhävningar. Nu.|Här?|Zombierna gjorde tolv.
+    Smärta är svaghet som lämnar kroppen.|Det är blod.|Svagt blod.
+    Vad tar du i bänk?|Jag sitter på bänkar.|Det syns bakifrån.
+    Skorna gör dig snabbare.|På riktigt?|Nej. Det gör rädslan.
+    Jag dricker sex ägg om dagen.|Råa?|Med skal. För ilskan.`,
+  'stadium:1': `Jag behöver inte vara snabbast.|Inte?|Bara snabbare än du.
+    Coachen sa att jag har talang.|För vad?|Att gå hem.
+    Jag tränar inför maran.|Den är inställd.|Då vann jag.
+    Känn på vaden.|Helst inte.|Zombien ville.`,
+  // Normal: nothing is normal here / collects samples
+  'normal:0': `Det här är en normal butik.|Du har blod på näsan.|Det är normalt.
+    Tandkräm, femton spänn.|Billigt.|Tänderna följer med.
+    Vi har bara ena vägen genom butiken.|Varför?|Ingen kommer tillbaka ändå.
+    Jag ler hela dagen.|Trevligt.|Jag kan inte sluta. Hjälp mig.
+    Schampot luktar kokos.|Gott.|Kokosen luktar Bengt.`,
+  'normal:1': `Jag köpte sextio tvålar.|Varför?|Minnen går inte bort med en.
+    Smaka på den här.|Vad är det?|Jag vågade inte själv.
+    Mina barn är så lugna i dag.|Skönt.|Jag har inte kollat varför.
+    Min yngste bits.|Så är det med små barn.|Han är trettiofyra.`,
+  // KICKS: honest about faces / paints the dead
+  'kicks:0': `Jag kan dölja allt det där.|Vad då?|Pekar inte. Vill inte ta i det.
+    Vilken hudtyp har du?|Normal.|Nej, gullet.
+    Parfymen heter Natt.|Vad luktar den?|Tunnelbana.
+    Jag sminkade en zombie.|Varför?|Han fick ett jobb. Du då?
+    Mascaran är vattenfast.|Bra om man gråter.|Du får två.`,
+  'kicks:1': `Jag provar alla läppstift.|De är ju använda.|Äntligen har jag kysst någon.
+    Jag ser tio år yngre ut.|Än vad då?|Än dig, din fan.
+    Ögonbrynen är målade.|Fina.|De är målade på fel sida.
+    Skönhet kommer inifrån.|Fint sagt.|Jag har sett inifrån. Det ljög.`,
+  // O'Learys: bartender / the wall / bets on everything / waits for the match / birthday party
+  'olearys:0': `Matchen är inställd.|Vilken match?|Alla. Målvakten åt domaren.
+    Happy hour är slut.|När var den?|Nittiosju.
+    Vingarna är heta.|Vad är det för fågel?|Den hade skor.
+    Dricks är frivilligt.|Då avstår jag.|Att spotta i glaset är också frivilligt.
+    Jag lyssnar gärna på folks problem.|Jag har ett...|Folks, sa jag.`,
+  'olearys:1': `Jag byggde baren.|Den lutar.|Det är du som är nykter.
+    Jag bowlade med ett huvud.|Hur gick det?|Strike. Han blev glad.
+    Tre öl till lunch.|Och till middag?|Vad är middag?
+    Den balken bär hela huset.|Den är av.|Säg det inte till huset.`,
+  'olearys:2': `Jag satsar hundra på dig.|Att jag vinner?|Var tror du att du är?
+    Oddset på dig är fyrtio.|Är det bra?|För mig.
+    Jag slog rekordet i flipper.|Snyggt.|Alla andra är döda. Det räknas.
+    Får jag dina skor?|Nej.|Sen, menar jag.`,
+  'olearys:3': `Snart börjar matchen.|Tv:n är trasig.|Snart, sa jag.
+    Domaren är köpt.|Vilken domare?|Han i skogen med hornen.
+    Jag har suttit här sedan i torsdags.|Behöver du hjälp?|En öl och en ny stjärt.
+    Femtioåtta, det var fotboll.|Var du där?|Nej. Jag var full.`,
+  'olearys:4': `Det är barnkalas här.|Jag ser inga barn.|De gömmer sig. Sedan i maj.
+    Clownen bet någon.|Var han smittad?|Nej, han var från Råcksta.
+    Tårtan är slut.|Synd.|Födelsedagsbarnet också.
+    Vill du leka?|Leka vad?|Tysta leken. Du förlorade.`,
+  // Nostalgipalatset: collector / looks for herself in old things
+  'nostalgi:0': `Den serietidningen kostar tusen.|Den är trasig.|Det är du med. Du är gratis.
+    Allt var bättre på åttiotalet.|Vad då?|Folk dog en gång.
+    Jag har alla kassetter.|Har du en bandspelare?|Ut.
+    Rör den inte.|Jag andades bara.|På en originalkartong!
+    Min samling är mitt barn.|Har du barn?|De såldes i förpackning.`,
+  'nostalgi:1': `Den dockan hade jag som liten.|Söt.|Hon berättade saker.
+    Det där är min farmor.|Det är en lampa.|Hon har blivit bättre.
+    Jag säljer min ungdom.|För hur mycket?|Fyrtio spänn. Pruta inte.
+    Minnen har inget pris.|Vackert.|Jo, tolv kronor. Det står där.`,
+  // Clas Ohlson: a tool for everything / builds something nobody may ask about
+  'clas:0': `Vi har skruv.|Jag behöver ett vapen.|Vi har stor skruv.
+    Den borren går genom allt.|Provat?|Kollegan hette Tomas.
+    Katalogen är min bibel.|Vad står det i den?|Kom inte in fem i sex.
+    En hammare löser allt.|Inte kärlek.|Du slår för löst.
+    Behöver du en stege?|Till vad?|För att nå upp till andra.`,
+  'clas:1': `Jag bygger en grej.|Vad då?|Den har plats för en. Hur lång är du?
+    Sågen är slö.|Köp en ny.|Den har varit med om för mycket.
+    Fyra kilo spik, tack.|Vad ska du bygga?|Ett förhållande.
+    Silvertejp håller ihop allt.|Allt?|Känn inte på min hals.`,
+  // Flying Tiger: buys things nobody needs
+  'tiger:0': `Jag köpte en ananas som lyser.|Varför?|Jag har ingen att prata med.
+    Allt kostar tio kronor.|Vad gör den där?|Tio kronor. Lyssnar du?
+    Den här håller en vecka.|Bara?|Det räcker. Se dig omkring.
+    Suddgummit ser ut som en kiwi.|Och?|Jag har ätit fyra.
+    Jag hatar mitt liv.|Oj.|Men titta, en liten hatt till ägget!`,
+  // Baronen: bartender and the builder by the window (the old man has his own)
+  'baron:0': `Han har skrikit sedan nittiotvå.|Om vad?|Först om räkor.
+    Vi har en öl kvar.|Då tar jag den.|Den är hans. Prova, om du vågar.
+    Jag är egentligen skådis.|Vad har du spelat?|Nöjd.
+    Toaletten är trasig.|Vad gör ni då?|Baronen är inte bara ett namn.
+    Köket är stängt.|Varför?|Kocken är på menyn.`,
+  'baron:2': `Jag sitter här för tystnaden.|Han skriker ju.|Du har inte träffat min fru.
+    En öl till sedan går jag.|När sa du det först?|Två tusen elva.
+    Han där är min bästa vän.|Vad heter han?|Vet inte. Vågar inte fråga.
+    Jag har spytt i fönstret.|När?|Du står i det.`
+});
+// ---- by the clothes they wear
+export const KINDS = book({
+  staff: `Kan jag hjälpa dig? Nej, det tror jag inte.|Jag tittar bara.|Titta någon annanstans.
+    Vi stänger om en minut.|Du är ju inlåst.|Just därför.
+    Provrummet är upptaget.|Av vem?|Fråga inte. Och öppna inte.
+    Kunden har alltid rätt.|Tack.|Du är ingen kund.
+    Jag är inte ens anställd här.|Va?|Jag kom in för att gömma mig.
+    Påse?|Jag har inget.|Till huvudet, menar jag.
+    Min chef är en zombie.|Sedan när?|Han fick aldrig någon riktig förändring.
+    Du är nummer åttiofyra.|Det är tomt här.|Sjuttio. Vänta på din tur.`,
+  tant: `Så där gick man inte klädd förr.|Det är en overall.|Det är en pyjamas.
+    Du står i vägen.|För vad?|För allt.
+    Jag överlevde kriget.|Vilket krig?|Bostadsrättsföreningen.
+    Mina knän känner regn.|Regnar det snart?|Blod, säger vänster.
+    Du liknar min första man.|Var han snygg?|Han drunknade i en skål.
+    Jag har begravt fyra katter.|Beklagar.|En av dem ångrar jag.`,
+  gubbe: `Det var bättre förr.|Före zombierna?|Före dig.
+    Har du inget jobb?|Jag räddar Vällingby.|Det är inget jobb.
+    Jag hör dåligt.|Ska jag tala högre?|Nej. Mindre.
+    Min granne blev zombie.|Märktes det?|Han började hälsa.
+    Jag har testamenterat allt.|Till vem?|Till duvorna. De ringer åtminstone.
+    Ryggen är slut.|Vad har hänt?|Åttio år av folk som du.`,
+  bygg: `Jag har rast.|Hur länge då?|Sedan nittiotre.
+    Det där taket har jag byggt.|Det läcker.|Det är du som läcker.
+    Det blir klart till fredag.|Vilken fredag?|Fråga inte så dumt.
+    Hjälmen räddade mitt liv.|Vad hände?|Frun kastade en gryta.
+    Vi hittade ett skelett i grunden.|Ringde ni någon?|Vi gjuter fort, vi.
+    Det är inte mitt fel.|Vad då?|Vi börjar där.`,
+  ung: `Fula skor.|De är nya.|Ännu värre.
+    Spring fortare nästa gång.|Såg du mig?|Alla såg dig. Vi skrattade.
+    Du luktar pappa.|Din pappa?|Allas pappa.
+    Min lärare blev uppäten.|Sorgligt.|Provet blev inställt. Tack Gud.
+    Vad är du, femtio?|Trettiotvå.|Samma sak.
+    Jag har filmat när du dog.|När då?|Alla gångerna.`,
+  sjal: `Jag var före dig i kön.|Det finns ingen kö.|Inte med den attityden.
+    Du luktar surströmming.|Det är ett vapen.|Det märks.
+    Jag har sett dig springa.|Imponerad?|Jag har sett kylskåp springa bättre.
+    Min syster gifte sig med en tandläkare.|Bra för henne.|Han åt upp henne. Fina tänder.
+    Hjälp mig med påsen.|Vad är i den?|Då bär jag själv.
+    Jag drömde om dig.|Vad gjorde jag?|Rann.`,
+  kontor: `Jag sitter i möte.|Du står i en affär.|Mejla mig.
+    Har du bokat tid?|För vad?|För att störa mig.
+    Jag har utmattning.|Vila då.|Jag har inte tid förrän i juni.
+    Vi får ta det efter apokalypsen.|När är den slut?|Q tre.
+    Min kollega åt en kollega.|Vad sa chefen?|Bra initiativ.
+    Slipsen håller ihop mig.|Hur då?|Bokstavligen. Dra inte.`,
+  mamma: `Tyst, barnen sover.|Vilka barn?|De som du väckte.
+    Torka av fötterna.|Det är blod.|Jag frågade inte.
+    Har du ätit i dag?|En korv.|Ingen vill ha dig, förstår jag.
+    Jag har inte sovit sedan nittio.|Barnen?|Nej, ilskan.
+    Vet din mamma var du är?|Nej.|Hon låter smart.
+    Jag räknar till tre.|Och sedan?|Ingen har överlevt till tre.`,
+  arg: `VAD VILL DU?|Bara säga hej.|HEJ? HEJ? VAD ÄR DET FÖR BRA MED DET?
+    DU SITTER I MIN SOL!|Vi är inomhus.|JUST DET! VEMS FEL ÄR DET?
+    ÖLEN KOSTAR FEMTIOFEM SPÄNN!|Det är ju en pub.|NITTIOTRE KOSTADE DEN TJUGO! TJUGO!
+    HELA LIVET! HELA JÄVLA LIVET!|Vad är det med livet?|DET TAR ALDRIG SLUT!
+    BUSSEN! ETTHUNDRANITTON! ALDRIG I TID!|Det finns inga förare. De är zombies.|DET VAR DE FÖRUT OCKSÅ!
+    UNGDOMAR! OVERALLER! MUSIK!|Du är alldeles röd i ansiktet.|JAG ÄR INTE RÖD! DU ÄR RÖD!
+    TA AV DIG MÖSSAN INOMHUS!|Du har ju mössa.|MIN ÄR ARG!
+    VET DU VAD SOM ÄR FEL MED VÄLLINGBY?|Zombierna?|NEJ! ALLT ANNAT!
+    DUVORNA! DE VET NÅGOT!|Vad vet de?|DE SVARAR INTE! DET ÄR DET SOM ÄR FEL!
+    JAG FYLLDE ÅR I TISDAGS!|Grattis!|INGEN KOM! JAG HADE LÅST DÖRREN!
+    LÄKAREN SA ATT JAG SKA TA DET LUGNT!|Gör det då.|JAG ÄR LUGN! DET HÄR ÄR LUGN!
+    SOMMARTID! VEM BAD OM DEN?|Bönderna?|VILKA BÖNDER? NÄMN EN!
+    JAG HAR SKRIVIT TILL KUNGEN!|Vad svarade han?|HAN TACKADE! FEGT!
+    EN ZOMBIE SATT PÅ MIN STOL!|Vad gjorde du?|JAG SKREK! HAN FLYTTADE TILL HÄSSELBY!`,
+  out: `Jag tar luft. Du förstör den.|Är det inte farligt här?|Bara sedan du kom.
+    Gå inte in. Det är fullt.|Det är ju tomt.|Fullt av folk som slipper dig.
+    Ser jag en zombie så springer jag in.|Och jag då?|Du blir kvar. Det är planen.
+    Himlen är lila i dag.|Det är strålningen.|Den gör dig smalare. Stå kvar.
+    Jag röker inte.|Det ryker ju.|Det är jag.
+    Fin kväll.|Folk äter varandra.|De har i alla fall någon.
+    Stå inte så nära.|Smittar du?|Nej. Jag skäms.
+    Han där nere vinkade.|Vilken?|Armen. Den låg för sig själv.
+    Jag väntar på bussen.|Den går inte.|Bra. Jag vill ingenstans.`,
+  // everybody has a bit of this
+  all: `Har du en tia?|Till vad?|Jag samlar på besvikelser.
+    Du har något på kinden.|Var?|Resten av ansiktet.
+    Jag gillar dig.|Tack!|Jag övade på en lögn.
+    Såg du månen?|Ja.|Den såg dig. Den vände sig om.
+    Jag har gett upp hoppet.|När?|När du kom in.
+    Får jag säga en sak?|Visst.|Nej, jag orkar inte.
+    Allt ordnar sig.|Tror du det?|Nej, jag läste det på en mugg.
+    Min terapeut blev zombie.|Vad sa han?|Samma sak som förut.
+    De döda är trevligare.|De äter folk.|De lyssnar först.
+    Hur mår du?|Bra, tack.|Det var ingen riktig fråga.
+    Jag bet en zombie.|Va?|Han blev som jag. Stackarn.
+    Tror du på livet efter döden?|De går ju där ute.|Det var det jag var rädd för.
+    Jag har slutat räkna dagarna.|Varför?|De räknade tillbaka.
+    Du är vår enda chans.|Jag vet.|Det är därför jag gråter.
+    Jag hör röster.|Vad säger de?|De frågar när du går.
+    Lukta på min hand.|Nej.|Klokt. Jag vet inte heller vems den är.`
+});
+// ---- the first time at the counter: a real piece of advice
+export const TIP = book({
+  pressbyran: `Köp något eller gå.|Det är zombies där ute.|Då stänger du dörren efter dig.`,
+  espresso: `Nej, vi har inte havremjölk.|Jag sa inget.|Kasta en burk så går de efter ljudet. Gå efter den du med.`,
+  interflora: `Rör inte blommorna.|Något tips?|De blinda ser inget men hör allt. Så håll tyst.`,
+  olearys: `Du får inget att dricka.|Hur slår man Stinsen?|Med tåget. Ställ dig gärna bredvid.`,
+  baron: `Bry dig inte om honom.|Är han alltid så där?|Nej. Idag är han på bra humör.`,
+  nostalgi: `Fingrarna bort från hyllan.|Har du något att slå med?|Det ligger skräp på stan. Ta ett, lämna ditt. Jag städar inte.`,
+  clas: `Vi har rast. Alltid.|Något tips?|Slå på en bil så tjuter larmet. Då springer de dit, inte hit.`,
+  kjell: `Du har säkert tappat kvittot.|Något tips?|Håll dig i mörkret så syns du inte. Skönt för alla.`,
+  stadium: `Du ser otränad ut.|Jag springer ju jämt.|Spring och tryck k:C så glider du. Snyggare än så blir det inte.`
+});
+// ---- the armed ones, by name
+export const ARMED = book({
+  'JÄGAREN': `Jag jagar älg.|I Vällingby?|Den jagade mig först.
+    Du trampar som en ko.|Tack.|Kor är tystare.
+    Har du licens på det där?|Har du?|Den åt de upp.
+    Jag har en älg på väggen.|Fint.|Den blinkade i morse.
+    Min hund blev zombie.|Vad gjorde du?|Han går fint i koppel nu.
+    Jag äter det jag skjuter.|Även zombier?|Man får koka länge.
+    Skogen talar till mig.|Vad säger den?|Hyran är försenad.
+    Ligg i ett dike i nio timmar.|Varför?|Du behöver tänka på vem du är.`,
+  'MORMODERN': `Stå rak när jag pratar.|Är den laddad?|Det märker du.
+    Jag ska bara köpa garn.|Med hagelgevär?|Det är dyrt garn.
+    Du är för mager.|Jag springer mycket.|Fega gör det.
+    Jag stickade en tröja till en zombie.|Passade den?|Efter att jag tagit armen.
+    Vill du ha en karamell?|Ja, tack.|Den är från morfar. Ur fickan. Ur kistan.
+    Jag har åtta barnbarn.|Så trevligt.|Sju. Jag råkade ladda om.
+    Kom och hälsa på någon gång.|Vad bjuds det på?|Kaffe. Sedan gräver du.
+    Pussa mormor på kinden.|Nej tack.|Klick, sa det i geväret.`,
+  'VÄKTAREN': `Legitimation.|Jag räddar staden.|Så ser du inte ut på bilden.
+    Ingen springer här.|De döda springer.|De har tillstånd.
+    Jag får tolv spänn i timmen.|För det här?|Före skatt.
+    Jag har sett allt på kamerorna.|Allt?|Du petar dig i näsan bakom Coop.
+    Jag ville bli polis.|Vad hände?|Jag kunde stava.
+    Ställ dig mot väggen.|Varför?|Du är i vägen för min utsikt.
+    Tre personer har rymt i natt.|Varifrån?|Bårhuset. Jag skrev ut dem.
+    Jag bär vapen men inget ansvar.|Är det lagligt?|Fråga mitt ansvar.`,
+  'BUDET': `En pizza till Baronen.|Är den varm?|Den var det i tisdags.
+    Dörrkoden, tack.|Jag bor inte här.|Det syns på skorna.
+    Dricks?|Nej.|Då såg jag inga zombies bakom dig.
+    Någon beställde ett finger.|En fingerbiff?|Jag sa vad jag sa.
+    Jag har fått en stjärna.|För vad?|Kunden levde. Han var besviken.
+    Appen säger att du är död.|Det är jag inte.|Appen har aldrig fel.
+    Jag åt en bit av pizzan.|Bara en?|En bit var kvar.
+    Kunden åt upp min cykel.|Var han hungrig?|Han gav fem stjärnor.`,
+  'JÄGARENS BROR': `Har du sett min bror?|Ja.|Säg inget mer.
+    Han sköt sämre än jag.|Säkert?|Han är ju död.
+    Jag ärvde stugan.|Fin?|Det bor en älg i den. Vi delar säng.
+    Mamma tyckte bäst om honom.|Usch.|Nu har hon inget val.
+    Vi var tvillingar.|Ni är inte lika.|Inte längre.`,
+  'FARMODERN': `Mormor sköt alltid snett.|Beklagar.|Jag fick geväret.
+    Nu är det jag som köper garn.|Samma garn?|Hennes var fult.
+    Hon och jag delade på en karl.|Vem fick honom?|Hon tog överdelen.
+    Jag bakar i morgon.|Vad då?|Beror på vem som kommer.
+    Jag är snällare än mormor.|Skönt.|Jag varnar först. Det var det.`,
+  'VIKARIEN': `Jag hoppar in i dag.|Var är den ordinarie?|Sjuk. Väldigt.
+    Elva spänn i timmen.|Den förra fick tolv.|Den förra fick mer än så.
+    Jag har ingen utbildning.|Det syns.|Pistolen är också vikarie.
+    Uniformen var varm när jag fick den.|Varm?|Och lite blöt.
+    Vad gör den här knappen?|Rör den inte!|För sent. Hej då, Råcksta.`,
+  'NYA BUDET': `Den förra blev sen.|Hur sen?|Kommer inte.
+    Jag tog över rutten.|Går det bra?|Den slutar i en mage.
+    Jag har hans telefon.|Ringer någon?|Hans mamma. Jag låtsas vara han.
+    Sushi till Solursgången.|Den luktar.|Den levde när jag fick den.
+    Jag cyklar mot rött.|Finns det något annat?|Inte på handtagen.`
+});
+// everyone's own first, then what is common, a little of each, from a different place in the list for every person
+export function planTalk(own, kind, i) { const a = [...own || []], b = [...KINDS[kind] || KINDS.staff], c = KINDS.all, out = []; const turn = (l, k) => l.slice(k % l.length).concat(l.slice(0, k % l.length)), B = turn(b, i * 3), C = turn(c, i * 5); while (a.length || B.length) { out.push(...a.splice(0, 2)); if (B.length) out.push(B.shift()); if (C.length) out.push(C.shift()); } return out.concat(C); }
+export const all = () => [OWN, KINDS, TIP, ARMED].flatMap(o => Object.values(o)).flat();

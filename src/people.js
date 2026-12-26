@@ -4,6 +4,7 @@
 import { human, figure, retire, animate, SKINS } from './characters.js';
 import { ROOMS, roomWorld } from './rooms.js';
 import { addCircle, collide } from './world.js';
+import { OWN, KINDS, TIP, planTalk, all } from './prat.js';
 import { seat } from './baronen.js';
 import { G, scene, inter, enemies, P, ui, manner } from './game.js';
 // u along the wall, v into the shop, facing (0 = out towards the window), type; a second point makes them walk
@@ -13,47 +14,11 @@ const CAST = {
   interflora: [[BEHIND, 'florist'], [RIGHT, 'gubbe']], synsam: [[BEHIND, 'apotek2'], [LEFT, 'kontor']], lindex: [[WALK, 'sjal'], [BEHIND, 'butik']], stadium: [[BEHIND, 'kjell'], [RIGHT, 'ung']], normal: [[BEHIND, 'butik'], [LEFT, 'mamma']], kicks: [[BEHIND, 'butik'], [RIGHT, 'sjal']], olearys: [[BEHIND, 'barista'], [LEFT, 'bygg'], [RIGHT, 'ung'], [[-13.1, 7.9, 1.2], 'gubbe', { pin: 1 }], [[-6.4, 8.9, 2.6], 'mamma', { pin: 1 }]], nostalgi: [[BEHIND, 'gubbe'], [DESK, 'tant']], clas: [[BEHIND, 'kjell'], [WALK, 'bygg']], tiger: [[RIGHT, 'mamma']],
   baron: [[[3.1, 6.4, 0], 'barista', { staff: 1, pin: 1, desk: [3.1, 4.6] }], [[4.3, 2.4, 1.4], 'arg', { sit: 1, pin: 1, rant: 1 }], [[-2.62, 3.55, -1.45], 'bygg', { sit: 1, pin: 1 }]]
 };
-const SAY = {
-  pressbyran: ['BUTIKSBITRÄDET', 'Köp något eller gå.', ['DU', 'Det är zombies där ute.'], 'Då stänger du dörren efter dig.'],
-  espresso: ['BARISTAN', 'Nej, vi har inte havremjölk.', ['DU', 'Jag sa inget.'], 'Kasta en burk så går de efter ljudet. Gå efter den du med.'],
-  interflora: ['FLORISTEN', 'Rör inte blommorna.', ['DU', 'Något tips?'], 'De blinda ser inget men hör allt. Så håll tyst.'],
-  olearys: ['BARTENDERN', 'Du får inget att dricka.', ['DU', 'Hur slår man Stinsen?'], 'Med tåget. Ställ dig gärna bredvid.'],
-  baron: ['BARTENDERN', 'Bry dig inte om honom.', ['DU', 'Är han alltid så där?'], 'Nej. Idag är han på bra humör.'],
-  nostalgi: ['SAMLAREN', 'Fingrarna bort från hyllan.', ['DU', 'Har du något att slå med?'], 'Det ligger skräp på stan. Ta ett, lämna ditt. Jag städar inte.'],
-  clas: ['SÄLJAREN', 'Vi har rast. Alltid.', ['DU', 'Något tips?'], 'Slå på en bil så tjuter larmet. Då springer de dit, inte hit.'],
-  kjell: ['SÄLJAREN', 'Du har säkert tappat kvittot.', ['DU', 'Något tips?'], 'Håll dig i mörkret så syns du inte. Skönt för alla.'],
-  stadium: ['SÄLJAREN', 'Du ser otränad ut.', ['DU', 'Jag springer ju jämt.'], 'Spring och tryck k:C så glider du. Snyggare än så blir det inte.']
-};
-const D = q => ['DU', q];
-// the old man at Baronen, who is always shouting
-const ANGRY_TALK = [
-  ['VAD VILL DU?', ['DU', 'Bara säga hej.'], 'HEJ? HEJ? VAD ÄR DET FÖR BRA MED DET?'],
-  ['DU SITTER I MIN SOL!', ['DU', 'Vi är inomhus.'], 'JUST DET! VEMS FEL ÄR DET?'],
-  ['ÖLEN KOSTAR FEMTIOFEM SPÄNN!', ['DU', 'Det är ju en pub.'], 'NITTIOTRE KOSTADE DEN TJUGO! TJUGO!'],
-  ['HELA LIVET! HELA JÄVLA LIVET!', ['DU', 'Vad är det med livet?'], 'DET TAR ALDRIG SLUT!'],
-  ['BUSSEN! ETTHUNDRANITTON! ALDRIG I TID!', ['DU', 'Det finns inga förare. De är zombies.'], 'DET VAR DE FÖRUT OCKSÅ!'],
-  ['UNGDOMAR! OVERALLER! MUSIK!', ['DU', 'Du är alldeles röd i ansiktet.'], 'JAG ÄR INTE RÖD! DU ÄR RÖD!'],
-  ['TA AV DIG MÖSSAN INOMHUS!', ['DU', 'Du har ju mössa.'], 'MIN ÄR ARG!'],
-  ['VET DU VAD SOM ÄR FEL MED VÄLLINGBY?', ['DU', 'Zombierna?'], 'NEJ! ALLT ANNAT!']
-];
-// what the rest have to say, by the clothes they wear; everybody takes the next one each time you ask
-const STAFF = [['Kan jag hjälpa dig? Nej, det tror jag inte.', D('Jag tittar bara.'), 'Titta någon annanstans.'], ['Vi stänger om en minut.', D('Du är ju inlåst.'), 'Just därför.'], ['Provrummet är upptaget.', D('Av vem?'), 'Fråga inte. Och öppna inte.']];
-const TALK = {
-  staff: STAFF,
-  tant: [['Så där gick man inte klädd förr.', D('Det är en overall.'), 'Det är en pyjamas.'], ['Du står i vägen.', D('För vad?'), 'För allt.']],
-  gubbe: [['Det var bättre förr.', D('Före zombierna?'), 'Före dig.'], ['Har du inget jobb?', D('Jag räddar Vällingby.'), 'Det är inget jobb.']],
-  bygg: [['Jag har rast.', D('Hur länge då?'), 'Sedan nittiotre.'], ['Det där taket har jag byggt.', D('Det läcker.'), 'Det är du som läcker.']],
-  ung: [['Fula skor.', D('De är nya.'), 'Ännu värre.'], ['Spring fortare nästa gång.', D('Såg du mig?'), 'Alla såg dig. Vi skrattade.']],
-  sjal: [['Jag var före dig i kön.', D('Det finns ingen kö.'), 'Inte med den attityden.'], ['Du luktar surströmming.', D('Det är ett vapen.'), 'Det märks.']],
-  kontor: [['Jag sitter i möte.', D('Du står i en affär.'), 'Mejla mig.'], ['Har du bokat tid?', D('För vad?'), 'För att störa mig.']],
-  mamma: [['Tyst, barnen sover.', D('Vilka barn?'), 'De som du väckte.'], ['Torka av fötterna.', D('Det är blod.'), 'Jag frågade inte.']],
-  arg: ANGRY_TALK,
-  out: [['Jag tar luft. Du förstör den.', D('Är det inte farligt här?'), 'Bara sedan du kom.'], ['Gå inte in. Det är fullt.', D('Det är ju tomt.'), 'Fullt av folk som slipper dig.'], ['Ser jag en zombie så springer jag in.', D('Och jag då?'), 'Du blir kvar. Det är planen.']]
-};
-export const folkLines = [...Object.values(SAY).map(s => s.slice(1)), ...Object.values(TALK).flat()].flat().map(l => Array.isArray(l) ? l[1] : l);
+export const folkLines = all().flat().map(l => Array.isArray(l) ? l[1] : l);
 export const folk = [];
 let n = 0;
-function chat(f) { const s = SAY[f.R.logo], own = f.at === 'out' ? TALK.out : f.staff ? s ? [s.slice(1), ...STAFF] : STAFF : TALK[f.skin] || STAFF; G.with = f; const l = own[(f.said = (f.said ?? -1) + 1) % own.length]; ui.talk(f.staff && s ? s[0] : 'FOLK', l); }
+// each of them has things only they say, and nothing comes twice until everything has been said. Outside the door it is about being outside every other time
+function chat(f) { const L = f.talk ||= f.skin === 'arg' ? KINDS.arg : [...(f.staff && TIP[f.R.logo] || []), ...planTalk(OWN[f.R.logo + ':' + f.k], f.staff ? 'staff' : f.skin, f.i)], out = f.at === 'out' && (f.outs = (f.outs || 0) + 1) % 2; G.with = f; const l = out ? KINDS.out[(f.i * 2 + (f.outs >> 1)) % KINDS.out.length] : L[(f.said = (f.said ?? -1) + 1) % L.length]; ui.talk(f.staff ? 'BITRÄDET' : 'FOLK', l); }
 // in and out: round the counter and the shelves, through the door. now: is there at once, for when nobody was looking
 const way = f => { const R = f.R, v = f.home[1]; return [[0, 1.2], ...(f.staff ? [[.1, 4], [.1, 5.35]] : v > 3 ? [[0, 3.6]] : [])].map(p => roomWorld(R, ...p)); };
 export function stroll(f, out, now) {
@@ -62,7 +27,7 @@ export function stroll(f, out, now) {
   if (now) { f.path = null; [f.x, f.z] = end; } else { const w = way(f); f.path = out ? [...w.reverse(), door, end] : [door, ...w, end]; } if (f.c) f.c.lo = out || !!f.path; return true;
 }
 export function buildPeople(pharmacy) {
-  for (const R of ROOMS) for (const [[u, v, a, u2, v2], skin, o] of CAST[R.logo] || []) { const [x, z] = roomWorld(R, u, v), out = Math.atan2(R.nx, R.nz); folk.push({ R, i: folk.length, home: [u, v], turn: a, a0: out + a, at: 'in', pharm: skin === 'apotek', staff: u === BEHIND[0], skin, x, z, a: out + a, to: u2 === undefined ? null : [[x, z], roomWorld(R, u2, v2)], leg: 1, wait: 0, r: null, ph: folk.length * 1.7, ...o }); if (u2 === undefined) folk.at(-1).c = addCircle(x, z, .3, 1.8); }
+  for (const R of ROOMS) for (const [k, [[u, v, a, u2, v2], skin, o]] of (CAST[R.logo] || []).entries()) { const [x, z] = roomWorld(R, u, v), out = Math.atan2(R.nx, R.nz); folk.push({ R, k, i: folk.length, home: [u, v], turn: a, a0: out + a, at: 'in', pharm: skin === 'apotek', staff: u === BEHIND[0], skin, x, z, a: out + a, to: u2 === undefined ? null : [[x, z], roomWorld(R, u2, v2)], leg: 1, wait: 0, r: null, ph: folk.length * 1.7, ...o }); if (u2 === undefined) folk.at(-1).c = addCircle(x, z, .3, 1.8); }
   for (const f of folk) { f.use = { x: f.x, z: f.z, r: 1.9, folk: f, label: f.pharm ? 'Tala med apotekaren' : 'Prata', if: () => !f.path && (f.pharm || (!!f.r && !f.fear)), fn: () => { if (f.pharm) { G.with = f; pharmacy(); } else chat(f); } }; inter.push(f.use); reach(f); }
 }
 // the staff are talked to across the counter

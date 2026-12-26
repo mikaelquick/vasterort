@@ -1,0 +1,17 @@
+// In-page check of the deck across Kirunagatan, Bräckegatan under it and the hill to the west: nobody walks through a railing, who falls in lands on the street and can get out, the shut ends hold, and those who hunt you come after.
+(() => {
+  const G = __blod, P = G.P, o = {}, bad = o.bad = [], TW = G.trenchWorld, KA = G.kirAt, { shut, mid } = G.PIT; G.manual = true; G.begin(false); G.S.q.met = 1;
+  const clear = () => { for (const e of G.enemies) e.p.set(9000, 0, 9000); }, at = ([x, z], y = 0) => { P.p.set(x, y, z); P.v.set(0, 0, 0); for (let i = 0; i < 5; i++) { P.inv = 9; clear(); G.step(1 / 60); } };
+  const go = ([x, z], max = 900) => { let n = 0; while (Math.hypot(P.p.x - x, P.p.z - z) > .6 && n++ < max) { P.inv = 9; P.hp = 20; clear(); P.yaw = Math.atan2(P.p.x - x, P.p.z - z); G.keys.KeyW = true; G.step(1 / 60); } G.keys.KeyW = false; return n < max; };
+  // the deck: in through the gap and the entrance, not over the edge
+  at(TW(56, -29.2)); if (!go(TW(66, -29.2))) bad.push('BAD not in through the gap'); at(TW(56, 8)); if (!go(TW(70, 8))) bad.push('BAD not in by the entrance'); if (Math.abs(P.p.y) > .05) bad.push('BAD the deck is not flat ' + P.p.y);
+  for (const [a, b] of [[[86, -31], [86, -43]], [[102, -20], [110, -20]], [[108, -7], [108, -16]], [[58, -43], [68, -43]], [[58, -20], [66, -20]]]) { at(TW(...a)); if (go(TW(...b), 260)) bad.push('BAD through the railing ' + a); if (P.p.y < -.3) bad.push('BAD fell in ' + a); }
+  // whoever does come over lands on the street, and walks up through the tunnel
+  at(TW(86, -43), 1); for (let i = 0; i < 90; i++) { P.inv = 9; clear(); G.step(1 / 60); } o.land = [P.p.y.toFixed(2), G.zoneOf(P.p)].join(); if (Math.abs(P.p.y + 4) > .15) bad.push('BAD does not land ' + P.p.y); P.hp = 20; if (!go(TW(50, mid)) || !go(TW(-9, -41.5))) bad.push('BAD not out through the walk'); if (P.p.y < -.05) bad.push('BAD not up ' + P.p.y);
+  at(TW(110, mid), -4); if (go(TW(shut + 4, mid), 500)) bad.push('BAD past the lorry'); at(TW(110, -40), -4); if (go(TW(110, -30), 300)) bad.push('BAD through the wall');
+  // the hill
+  at(KA(2, 0)); let low = 0, step = 0, y = P.p.y; for (let s = 6; s < 58; s += 4) { if (!go(KA(s, 0), 200)) { bad.push('BAD stuck on the hill ' + s); break; } step = Math.max(step, Math.abs(P.p.y - y)); y = P.p.y; low = Math.min(low, y); } o.hill = [low.toFixed(2), step.toFixed(2)].join(); if (low > -3 || step > .9) bad.push('BAD hill'); if (go(KA(70, 0), 400)) bad.push('BAD past the bus'); for (const n of [-7.5, 7.5]) { at(KA(30, 0), G.groundY?.(...KA(30, 0)) ?? -1.5); if (!go(KA(30, n), 200)) bad.push('BAD bank ' + n); } if (!go(KA(2, 0))) bad.push('BAD not up the hill');
+  // those who hunt you (further off than 90 metres they stand still, as everywhere): down to Bräckegatan, up from it, down the hill
+  o.hunt = [[TW(56, -30), 0, TW(70, -41), -4], [TW(70, -41), -4, TW(56, -43), 0], [KA(0, 0), 0, KA(44, 0), -3]].map(([a, ay, b, by], i) => { at(b, by); G.stream(true); clear(); const e = G.spawn('gast', ...a, { raw: 1, y: ay }); let n = 0; for (; n < 3600 && e.p.distanceTo(P.p) > 3; n++) { P.inv = 9; P.hp = 20; P.p.set(b[0], P.p.y, b[1]); e.st = 'chase'; e.see = true; e.lost = 0; e.last = P.p.clone(); G.step(1 / 60); } if (n >= 3600) bad.push('BAD he does not come ' + [i, ...G.trenchLocal(e.p.x, e.p.z).map(v => v.toFixed(1)), e.p.y.toFixed(1)]); return (n / 60).toFixed(1); }).join();
+  G.begin(false); G.manual = false; localStorage.clear(); return JSON.stringify(o);
+})()

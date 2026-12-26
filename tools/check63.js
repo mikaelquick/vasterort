@@ -1,0 +1,8 @@
+// What people say: everybody in the shops has things of their own, nobody repeats themselves in the first twenty talks, every line fits in the bubble and ends properly
+(() => {
+  const G = __blod, bad = [], o = {}; localStorage.clear(); G.manual = true; G.films = false; G.begin(false); const talk = G.ui.talk; let got = null; G.ui.talk = (w, l) => { got = l; }; const flat = l => l.map(q => Array.isArray(q) ? q[1] : q), first = new Map(); let n = 0, own = 0, twins = 0;
+  for (const f of G.folk) { if (f.pharm) continue; n++; const at = f.at, said = []; f.at = 'in'; for (let i = 0; i < 20; i++) { got = null; f.use.fn(); if (!got) { bad.push('BAD silent ' + f.skin); break; } said.push(flat(got).join('|')); } f.at = 'out'; const L = f.said; f.use.fn(); f.at = at; if (f.skin !== 'arg' && new Set(said).size < 20) bad.push('BAD repeats ' + f.R.logo + ' ' + f.skin); first.set(f, said); }
+  const all = [...first.entries()]; for (const [f, s] of all) { const mine = s.slice(0, 5).filter(l => !all.some(([g, t]) => g !== f && t.includes(l))).length; if (mine < 2) { twins++; bad.push('BAD nothing of his own ' + f.R.logo + ' ' + f.skin + ' ' + mine); } else own++; }
+  for (const w of G.walkers) if (!w.say || w.say.length < 5) bad.push('BAD ' + w.name); const lines = [...new Set(G.folkLines)]; for (const l of lines) if (l.length > 64 || !/[.?!]$/.test(l) || /undefined/.test(l)) bad.push('BAD line ' + l);
+  o.people = n; o.own = own; o.lines = lines.length; G.ui.talk = talk; for (const f of G.folk) { f.said = f.outs = undefined; } for (const w of G.walkers) w.said = undefined; G.with = null; G.begin(false); G.manual = false; localStorage.clear(); return JSON.stringify({ bad, ...o });
+})()

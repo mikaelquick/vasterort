@@ -5,23 +5,25 @@ import { ROOMS, roomWorld } from './rooms.js';
 import { collide, isFree, groundY } from './world.js';
 import { inCar } from './lures.js';
 import { folk } from './people.js';
+import { ARMED } from './prat.js';
 import { gabbing } from './gab.js';
 import { duel, duelStep, updDuel, endDuel, fresh } from './duell.js';
 import { G, P, scene, inter, enemies, ui, manner } from './game.js';
 const R = Math.random, D = q => ['DU', q], col = (coat, pants, skin, hair, o = {}) => ({ coat, pants, shirt: coat, belt: '#1c1a18', metal: '#8a8a80', skin, hair, boots: '#1c1814', ...o });
 export const WHO = [
-  { name: 'JÄGAREN', gun: 'rifle', skin: { col: col('#7a4a2a', '#3f4632', '#dcb298', '#8a7a64', { hat: '#ff7a1a' }), hat: 'skärm', beard: 1, face: 1 }, say: [['Jag jagar älg.', D('I Vällingby?'), 'Den jagade mig först.'], ['Du trampar som en ko.', D('Tack.'), 'Kor är tystare.'], ['Har du licens på det där?', D('Har du?'), 'Den åt de upp.']] },
-  { name: 'MORMODERN', gun: 'shotgun', skin: { col: col('#5a6f9a', '#4a4250', '#e6c4ac', '#dcd8d2', { scarf: '#c84a5a' }), bun: 1, kjol: 1, glas: 1, scarf: 1, scale: .93, face: 1 }, say: [['Stå rak när jag pratar.', D('Är den laddad?'), 'Det märker du.'], ['Jag ska bara köpa garn.', D('Med hagelgevär?'), 'Det är dyrt garn.'], ['Du är för mager.', D('Jag springer mycket.'), 'Fega gör det.']] },
-  { name: 'VÄKTAREN', gun: 'revolver', skin: { col: col('#23262e', '#23262e', '#8a5a3c', '#17100c', { stripe: '#e4f030', hat: '#17181c', badge: '#e8e8e0' }), reflex: 1, badge: 1, lang: 1, hat: 'keps', face: 1, thin: .94 }, say: [['Legitimation.', D('Jag räddar staden.'), 'Så ser du inte ut på bilden.'], ['Ingen springer här.', D('De döda springer.'), 'De har tillstånd.'], ['Jag får tolv spänn i timmen.', D('För det här?'), 'Före skatt.']] },
-  { name: 'BUDET', gun: 'revolver', skin: { col: col('#18a8a0', '#23252c', '#c98a68', '#2a1a10', { stripe: '#f0f0ea', hat: '#e8e8e0', lace: '#18a8a0', boots: '#f0f0ea' }), track: 1, hat: 'hjälm', face: 1, thin: .9 }, say: [['En pizza till Baronen.', D('Är den varm?'), 'Den var det i tisdags.'], ['Dörrkoden, tack.', D('Jag bor inte här.'), 'Det syns på skorna.'], ['Dricks?', D('Nej.'), 'Då såg jag inga zombies bakom dig.']] }
+  { name: 'JÄGAREN', gun: 'rifle', skin: { col: col('#7a4a2a', '#3f4632', '#dcb298', '#8a7a64', { hat: '#ff7a1a' }), hat: 'skärm', beard: 1, face: 1 } },
+  { name: 'MORMODERN', gun: 'shotgun', skin: { col: col('#5a6f9a', '#4a4250', '#e6c4ac', '#dcd8d2', { scarf: '#c84a5a' }), bun: 1, kjol: 1, glas: 1, scarf: 1, scale: .93, face: 1 } },
+  { name: 'VÄKTAREN', gun: 'revolver', skin: { col: col('#23262e', '#23262e', '#8a5a3c', '#17100c', { stripe: '#e4f030', hat: '#17181c', badge: '#e8e8e0' }), reflex: 1, badge: 1, lang: 1, hat: 'keps', face: 1, thin: .94 } },
+  { name: 'BUDET', gun: 'revolver', skin: { col: col('#18a8a0', '#23252c', '#c98a68', '#2a1a10', { stripe: '#f0f0ea', hat: '#e8e8e0', lace: '#18a8a0', boots: '#f0f0ea' }), track: 1, hat: 'hjälm', face: 1, thin: .9 } }
 ];
 // what they say the first time after you have helped them out, and who comes when one of them is dead: after a long while, and never while you look
 const THANKS = [['Jag hade läget under kontroll.', D('Du sprang.'), 'Taktiskt.'], ['Den där var min.', D('Den höll på att äta dig.'), 'Vi umgicks.'], ['Ska du ha dricks?', D('Gärna.'), 'Ät inte gul snö.'], ['Det där skriver vi inte upp.', D('Att jag räddade dig?'), 'Att jag skrek.']];
 const HEIR = [
-  { name: 'JÄGARENS BROR', skin: { col: col('#4a5a3a', '#4a3a2c', '#dcb298', '#5a4030', { hat: '#c8d020' }), hat: 'skärm', beard: 1, face: 1 }, say: [['Har du sett min bror?', D('Ja.'), 'Säg inget mer.'], ['Han sköt sämre än jag.', D('Säkert?'), 'Han är ju död.']] },
-  { name: 'FARMODERN', skin: { col: col('#8a4a5c', '#3a3f4a', '#e6c4ac', '#b8b4b0', { scarf: '#4a8a6a' }), bun: 1, kjol: 1, glas: 1, scarf: 1, scale: .95, face: 1 }, say: [['Mormor sköt alltid snett.', D('Beklagar.'), 'Jag fick geväret.'], ['Nu är det jag som köper garn.', D('Samma garn?'), 'Hennes var fult.']] },
-  { name: 'VIKARIEN', skin: { col: col('#2c3a30', '#23262e', '#e0b89a', '#c89a4a', { stripe: '#e4f030', hat: '#17181c', badge: '#e8e8e0' }), reflex: 1, badge: 1, hat: 'keps', face: 1 }, say: [['Jag hoppar in i dag.', D('Var är den ordinarie?'), 'Sjuk. Väldigt.'], ['Elva spänn i timmen.', D('Den förra fick tolv.'), 'Den förra fick mer än så.']] },
-  { name: 'NYA BUDET', skin: { col: col('#d8547a', '#23252c', '#f0c8a8', '#1a1210', { stripe: '#f0f0ea', hat: '#e8e8e0', lace: '#d8547a', boots: '#f0f0ea' }), track: 1, hat: 'hjälm', face: 1, thin: .92 }, say: [['Den förra blev sen.', D('Hur sen?'), 'Kommer inte.'], ['Jag tog över rutten.', D('Går det bra?'), 'Den slutar i en mage.']] } ];
+  { name: 'JÄGARENS BROR', skin: { col: col('#4a5a3a', '#4a3a2c', '#dcb298', '#5a4030', { hat: '#c8d020' }), hat: 'skärm', beard: 1, face: 1 } },
+  { name: 'FARMODERN', skin: { col: col('#8a4a5c', '#3a3f4a', '#e6c4ac', '#b8b4b0', { scarf: '#4a8a6a' }), bun: 1, kjol: 1, glas: 1, scarf: 1, scale: .95, face: 1 } },
+  { name: 'VIKARIEN', skin: { col: col('#2c3a30', '#23262e', '#e0b89a', '#c89a4a', { stripe: '#e4f030', hat: '#17181c', badge: '#e8e8e0' }), reflex: 1, badge: 1, hat: 'keps', face: 1 } },
+  { name: 'NYA BUDET', skin: { col: col('#d8547a', '#23252c', '#f0c8a8', '#1a1210', { stripe: '#f0f0ea', hat: '#e8e8e0', lace: '#d8547a', boots: '#f0f0ea' }), track: 1, hat: 'hjälm', face: 1, thin: .92 } } ];
+for (const w of [...WHO, ...HEIR]) w.say = ARMED[w.name];
 export const walkLines = [...WHO, ...HEIR, { say: THANKS }].flatMap(w => w.say.flat().map(l => Array.isArray(l) ? l[1] : l));
 export const walkers = [];
 // ---- the ways between the shops: a grid of one metre that is only looked at where somebody needs it

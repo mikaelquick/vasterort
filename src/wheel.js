@@ -1,4 +1,4 @@
-// The weapon wheel: hold Tab or 2, point with the mouse, let go. Nothing but pictures, taken of the real models.
+// The weapon wheel: hold Tab, point with the mouse, let go. Nothing but pictures, taken of the real models.
 import { dry } from './hands.js';
 import * as THREE from 'three';
 import { G, P, pickMesh } from './game.js';
@@ -52,7 +52,7 @@ export const warmWheel = () => [...SLOTS, ...GOODS, 'boss', ...Object.keys(MELEE
 // ---- input
 export const wheel = () => w;
 export function updWheel(dt) { // real time in. True while it is up: then everything else stands still
-  const ok = G.mode === 'play' && !P.dead && !P.hid && !P.grab; if (!ok || !(G.keys.Tab || G.keys.Digit2)) { hold = 0; w = null; } else if ((hold += dt) > .045 && !w) { w = { x: 0, y: 0, i: SLOTS.indexOf(P.eq) }; sfx('swing'); }
+  const ok = G.mode === 'play' && !P.dead && !P.hid && !P.grab; if (!ok || !G.keys.Tab) { hold = 0; w = null; } else if ((hold += dt) > .045 && !w) { w = { x: 0, y: 0, i: SLOTS.indexOf(P.eq) }; sfx('swing'); }
   k = Math.max(0, Math.min(1, k + (w ? dt : -dt) * 20)); return !!w;
 }
 export function aimWheel(dx, dy) { if (!w) return false; w.x += dx; w.y += dy; const l = Math.hypot(w.x, w.y); if (l > 90) { w.x *= 90 / l; w.y *= 90 / l; } if (l > 28) { const i = Math.round((Math.atan2(w.y, w.x) + Math.PI / 2 + TAU) / TAU * N) % N; if (i !== w.i) { w.i = i; sfx('tick'); } } return true; }

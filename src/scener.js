@@ -5,15 +5,13 @@ import { storeWorld, storeLocal } from './store.js';
 import { DEAD } from './characters.js';
 import { sfx } from './audio.js';
 import { clearTrain, updTrain } from './taget.js';
-import { clearDolls, updDolls } from './dockor.js';
-import { clearPhone, updPhone } from './mobil.js';
 const R = Math.random, STAFF = ['coop2', 'hemkop', 'tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung', 'coop'], TOP = [[12.6, 7.4], [17.2, 7], [14.6, 6.4], [13.2, 5], [16.6, 5], [11, 6], [19, 5.4], [14.8, 3.6], [12, 3.4], [17.8, 3.2]];
 let S = null; // the scene that is going on: step 0 they gather, 1 they come
 export const scene_ = () => S;
-export function clearScene() { S = null; clearTrain(); clearDolls(); clearPhone(); }
+export function clearScene() { S = null; clearTrain(); }
 export function coopScene() { if (!G.hunt) S = { k: 'coop', step: 0, t: 0, list: [], n: 0 }; }
 export function updScene(dt) {
-  if (G.mode === 'play') { updTrain(dt); updDolls(dt); updPhone(dt); }
+  if (G.mode === 'play') updTrain(dt);
   if (!S || G.mode !== 'play') return; if (P.dead) { S = null; return; } const s = S; s.t += dt;
   // one at a time, so that nothing stutters: he is far below and cannot see them come
   if (s.n < TOP.length && s.t > 1.6 + s.n * .22) { const i = s.n++, [x, z] = storeWorld(...TOP[i]), k = DEAD.indexOf(STAFF[i]), e = spawn('gast', x, z, { raw: 1, y: 0, ...(k < 0 ? {} : { skin: k + 3 }) }), [a, b] = storeWorld(15, 9); e.a = Math.atan2(a - x, b - z); e.t = 99; e.sp = 3.1 + i % 3 * .35; e.waits = 1; s.list.push(e); if (i % 3 === 0) sfx('groan', 9); }

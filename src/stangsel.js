@@ -2,6 +2,7 @@
 // Clockwise from the hill in the north; a point inside a house is one where the wall takes over.
 import { onHill } from './backen.js';
 import { onAre } from './arevagen.js';
+import { onKir } from './bracke.js';
 export const FENCE = [
   [-58, -242], [-53, -256], [-25, -256], [-23, -243], [-6, -243], [38, -248], [165, -253], [200, -234], [232, -180], [245, -153], [222, -114.5], // north, and the whole park
   [203, -70], [200, -17], [192, 8], [212, 14], [212, 66], [207, 75], [205, 88], [206, 106], [196, 122], [151, 159], // east: the last houses on Vittangigatan
@@ -12,6 +13,6 @@ const E = FENCE.map((a, i) => { const b = FENCE[(i + 1) % FENCE.length], l = Mat
 const within = (x, z) => { let c = false; for (const { a, b } of E) if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; return c; };
 // the nearest point of the fence, how far off it is and which way is out
 export function edge(x, z) { let m = 1e9, r = null; for (const e of E) { const t = Math.min(e.l, Math.max(0, (x - e.a[0]) * e.d[0] + (z - e.a[1]) * e.d[1])), X = e.a[0] + e.d[0] * t, Z = e.a[1] + e.d[1] * t, d = Math.hypot(x - X, z - Z); if (d < m) { m = d; r = { x: X, z: Z, d, n: e.n }; } } return r; }
-export const inside = (x, z, m = 0) => (onHill(x, z) && z > -300) || onAre(x, z) || (within(x, z) && (!m || edge(x, z).d > m));
+export const inside = (x, z, m = 0) => (onHill(x, z) && z > -300) || onAre(x, z) || onKir(x, z) || (within(x, z) && (!m || edge(x, z).d > m));
 export function hold(p) { if (inside(p.x, p.z)) return false; const e = edge(p.x, p.z); p.x = e.x - e.n[0] * .02; p.z = e.z - e.n[1] * .02; return true; }
 export const sides = f => E.forEach(e => f(...e.a, ...e.b, ...e.n));

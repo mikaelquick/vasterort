@@ -5,8 +5,9 @@ import { rng, tex, shade } from './textures.js';
 import { quadOn } from './gangen.js';
 import { hill as hill2, onHill, backLocal, HILL } from './backen.js';
 import { areY, areCut, areEdge } from './arevagen.js';
+import { kirY } from './bracke.js';
 import { setts } from './mark.js';
-const hill = (x, z) => hill2(x, z) + areY(x, z);
+const hill = (x, z) => hill2(x, z) + areY(x, z) + kirY(x, z);
 const CELL = .5, N = 1200, H = .12, WALK = 2.3, at = (x, z) => { const i = Math.floor(x / CELL) + N / 2, j = Math.floor(z / CELL) + N / 2; return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
 const walk = new Uint8Array(N * N), road = new Uint16Array(N * N);
 // how high the pavement is here, and whether this is a street
