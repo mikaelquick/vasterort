@@ -1,7 +1,7 @@
 // In-page check of the faster dead: gaits, runner, the bull in uniform, gulls, and bullets that hit their own.
 (() => {
   const G = __blod, P = G.P, o = {}; G.manual = true; const run = (s, f) => { for (let i = 0; i < s * 60; i++) { if (f && f(i / 60) === false) return i / 60; G.step(1 / 60); } return s; }, god = () => { P.inv = 9; P.hp = 12; };
-  const fresh = (x, z) => { G.begin(false); P.p.set(x, 0, z); P.v.set(0, 0, 0); P.dead = 0; P.crouch = false; G.keys = {}; G.stream(true); for (const e of G.enemies) if (e.st !== 'dead') e.p.set(9000 + Math.random() * 99, 0, 9000); }, one = (k, x, z, q = {}) => { const e = G.spawn(k, x, z, { raw: 1, ...q }); e.a = Math.atan2(P.p.x - x, P.p.z - z); return e; }, X = -190, Z = 150; // open grass
+  const fresh = (x, z) => { G.begin(false); P.p.set(x, 0, z); P.v.set(0, 0, 0); P.dead = 0; P.crouch = false; G.keys = {}; G.stream(true); for (const e of G.enemies) if (e.st !== 'dead') e.p.set(9000 + Math.random() * 99, 0, 9000); }, one = (k, x, z, q = {}) => { const e = G.spawn(k, x, z, { raw: 1, ...q }); e.a = Math.atan2(P.p.x - x, P.p.z - z); return e; }, X = 128, Z = -206; // open grass
   G.begin(false); const c = {}; for (const s of G.spots) c[s.kind] = (c[s.kind] || 0) + 1; o.spots = c;
   fresh(X, Z); o.gait = [...Array(16).keys()].map(n => { let s = 0; for (let i = 0; i < 30; i++) { const e = one('gast', 9000, 9000, { skin: n }); s += e.sp; G.enemies.pop(); G.scene.remove(e.r.root); } return +(s / 30).toFixed(1); });
   // walking away: who catches up?

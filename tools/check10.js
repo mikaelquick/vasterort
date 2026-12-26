@@ -1,6 +1,6 @@
 // In-page check of the police boss, the submachine gun, the cones, surströmming and the weapons on the map.
 (() => {
-  const G = __blod, P = G.P, o = {}; G.manual = true; while (G.mode === 'talk') G.ui.key('Escape'); const run = (s, f) => { for (let i = 0; i < s * 60; i++) { if (f && f(i / 60) === false) return i / 60; G.step(1 / 60); } return s; }, X = -190, Z = 150;
+  const G = __blod, P = G.P, o = {}; G.manual = true; while (G.mode === 'talk') G.ui.key('Escape'); const run = (s, f) => { for (let i = 0; i < s * 60; i++) { if (f && f(i / 60) === false) return i / 60; G.step(1 / 60); } return s; }, X = 128, Z = -206;
   const fresh = () => { G.begin(false); P.p.set(X, 0, Z); P.v.set(0, 0, 0); P.yaw = 0; P.pitch = -.05; P.eq = 'bat'; P.gun = 'revolver'; G.keys = {}; G.rmb = G.lmb = false; G.stream(true); for (const e of G.enemies) if (e.st !== 'dead') e.p.set(9000 + Math.random() * 99, 0, 9000); }, one = (k, x, z, q = {}) => { const e = G.spawn(k, x, z, { raw: 1, ...q }); e.a = Math.atan2(P.p.x - x, P.p.z - z); return e; };
   const [px, pz] = G.polisAt, s = G.spots.find(s => s.id === 'polis');
   o.spot = [[s.x, s.z].map(v => +v.toFixed(1)).join(), 'free ' + G.walk(s.x, s.z), 'to saves ' + G.W.totems.map(t => Math.hypot(t.x - s.x, t.z - s.z) | 0).join()];

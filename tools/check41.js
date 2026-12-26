@@ -1,6 +1,6 @@
 // In-page check of the block: a perfect dodge against a boss is taken on crossed arms. It rings when the blow lands and not before, he slides back unhurt, strikes back, and it always ends; zombies and a boss that charges are still dodged.
 (() => {
-  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.films = false; const X = -190, Z = 150, V = P.p.constructor;
+  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.films = false; const X = 128, Z = -206, V = P.p.constructor;
   const go = (k, d = 2.4, w = 'bat') => { G.begin(false); G.keys = {}; G.rmb = false; G.S.q.met = 1; G.S.clip = w === 'bat' ? 6 : 0; G.S.ammo = 0; P.p.set(X, 0, Z); P.v.set(0, 0, 0); P.yaw = 0; P.a = Math.PI; P.inv = P.evc = 0; G.stream(true); P.eq = w; P.gun = 'revolver'; const e = G.spawn(k, X, Z - d, { raw: 1 }); e.st = 'chase'; e.see = true; e.last = P.p.clone(); e.a = 0; e.cd = 0; return e; };
   const step = e => { for (const q of G.enemies) if (q !== e) q.p.set(9000, 0, 9000); G.step(1 / 60); }, B = () => G.getBoss();
   const due = e => { const st = e.boss ? B()?.act : e.st; return !e.rush && (st === 'swing' || st === 'wind' && e.wind - e.t < .06 && !['ra', 'polis'].includes(e.kind) && !e.boss); };

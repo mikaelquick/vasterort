@@ -16,7 +16,6 @@ export const hill = (x, z) => onHill(x, z, .02) ? fall(backLocal(x, z)[0]) : 0;
 const M = { x: -51.5, z: -229.6, a: 7, b: 6, h: 1.7 }; export const bump = (x, z) => { const d = Math.hypot((x - M.x) / M.a, (z - M.z) / M.b); return d >= 1 ? 0 : M.h * (d < .3 ? 1 : (1 + Math.cos((d - .3) / .7 * Math.PI)) / 2); };
 export const backY = (x, z) => onHill(x, z) ? hill(x, z) : bump(x, z);
 export const backHole = () => { const S = [HILL.top, 10, L0 - 5, L0, L0 + 5, HILL.end]; return [...S.map(s => at(s, HILL.left)), ...S.reverse().map(s => at(s, HILL.right))]; };
-export const northAt = (x, z, north) => onHill(x, z) ? -300 : north;
 export function backGround(fill) { const l = []; for (let i = 0; i < 20; i++) l.push([M.x + Math.cos(i * .314) * M.a, M.z + Math.sin(i * .314) * M.b]); fill('#ff0000', l); for (const [a, b] of [[HILL.left - .5, -5.6], [5.6, HILL.right + .5]]) fill('#ff0000', [at(1, a), at(L0, a), at(60, a), at(60, b), at(L0, b), at(1, b)]); }
 const paint = (w, h, f, o = { repeat: false }) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const g = k.getContext('2d'); f(g, w, h); return tex(k, o); };
 // the brown house: eight bays, three floors on a grey foot. Panels of brown gravel between red ribbons

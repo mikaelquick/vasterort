@@ -1,6 +1,6 @@
 // In-page check of the waves from the radiation: nobody sees them appear, they find their way to you, they do not come at the wrong moment, and nothing is left behind.
 (() => {
-  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.waves = true; const PL = [[-30, 5], [60, 40], [150, -190], [20, 110], [-190, 60], [120, 200], [-100, -120], [90, -40]];
+  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.waves = true; const PL = [[-30, 5], [60, 40], [150, -190], [20, 110], [42, -210], [120, 200], [-100, -120], [90, -40]];
   const set = (x, z, yaw) => { G.begin(false); G.keys = {}; G.S.q.met = 1; P.p.set(x, 0, z); P.v.set(0, 0, 0); P.yaw = yaw; G.stream(true); for (const e of [...G.enemies]) e.p.set(9000, 0, 9000); for (let i = 0; i < 30; i++) step(); };
   const step = () => { P.inv = 9; P.hp = 12; for (const e of G.enemies) if (e.spot) e.p.set(9000, 0, 9000); G.step(1 / 60); };
   let born = 0, seen = 0, came = 0, waves = 0, none = 0; const times = [], sizes = [];

@@ -22,13 +22,15 @@ import { buildWindows } from './windows.js';
 import { buildPaving } from './paving.js';
 import { buildMark, buildBands, buildCurb, slabbed, arcTex, LAT } from './mark.js';
 import { RUINS, planRuin, buildRuins } from './ruins.js';
-import { KONTOR, HILL, backY, backHole, backGround, onHill, northAt, kontorFacade, buildBacken } from './backen.js';
-import { HALLEN, TEGEL, GLAS, areY, areHole, areGround, onAre, southAt, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
+import { KONTOR, HILL, backY, backHole, backGround, onHill, kontorFacade, buildBacken } from './backen.js';
+import { inside } from './stangsel.js';
+import { HALLEN, TEGEL, GLAS, areY, areHole, areGround, onAre, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
 // the map has drawn the edge of Kfem's roof. The wall along Vittangigatan stands nine metres further in, with a broad pavement under the roof
 { const b = MAP.buildings.find(b => b.id === 63968); b.p.splice(7, 3, [120.8, 154.7], [72, 105.9]); }
-export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262, north: -256 }; // north: as far as you can walk; z0 is what the older parts of the town were sown by
+// the piece of the map that the town is sown and drawn on. How far you can walk is decided in stangsel.js
+export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262, north: -256 };
 export { trenchLocal, trenchWorld };
 export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + walkY(x, z); }
 let dug = false; // the walk under the street is dug when all else has its place, so that nothing in the town moves
@@ -76,7 +78,7 @@ export function inPoly(x, z, P) { let c = false; for (let i = 0, j = P.length - 
 for (const b of MAP.buildings) { if (b.id === 77711) b.s = 'grek'; if (b.id === TEGEL) b.s = 'redbrick'; if (b.id === KAPPA) setBack(b); b.bb = [Math.min(...b.p.map(p => p[0])), Math.min(...b.p.map(p => p[1])), Math.max(...b.p.map(p => p[0])), Math.max(...b.p.map(p => p[1]))]; }
 export const inBuilding = (x, z, m = 0) => MAP.buildings.some(b => x > b.bb[0] - m && x < b.bb[2] + m && z > b.bb[1] - m && z < b.bb[3] + m && inPoly(x, z, b.p));
 export function isFree(x, z, r) {
-  if (x < BOUNDS.x0 + 3 || x > BOUNDS.x1 - 3 || z < (dug ? northAt(x, z, BOUNDS.north) : BOUNDS.z0) + 3 || z > (dug ? southAt(x, z, BOUNDS.z1) : BOUNDS.z1) - 3 || inBuilding(x, z) || nearFront(x, z) || stairTaken(x, z) || (dug && (gangTaken(x, z) || korTaken(x, z) || kolTaken(x, z)))) return false; const [mt, ms] = trenchLocal(x, z); if (Math.abs(ms) < 10.5 && mt > T.open - 2 && mt < T.len + 2) return false; if (Math.abs(ms) < 4 && mt > T.a - 5 && mt < T.b + 5) return false;
+  if ((dug ? !inside(x, z, 3) : x < BOUNDS.x0 + 3 || x > BOUNDS.x1 - 3 || z < BOUNDS.z0 + 3 || z > BOUNDS.z1 - 3) || inBuilding(x, z) || nearFront(x, z) || stairTaken(x, z) || (dug && (gangTaken(x, z) || korTaken(x, z) || kolTaken(x, z)))) return false; const [mt, ms] = trenchLocal(x, z); if (Math.abs(ms) < 10.5 && mt > T.open - 2 && mt < T.len + 2) return false; if (Math.abs(ms) < 4 && mt > T.a - 5 && mt < T.b + 5) return false;
   const p = { x, y: groundY(x, z), z }; collide(p, r); return Math.hypot(p.x - x, p.z - z) < .02;
 }
 export function place(x, z, r = 1) { // nearest free spot

@@ -1,6 +1,6 @@
 // In-page check of both hands: the club in the left and the gun in the right, it is always seen in exactly one place and never jumps, and it rests on his shoulder while he aims.
 (() => {
-  const G = __blod, P = G.P, o = {}, bad = o.bad = [], X = -190, Z = 150; G.manual = true; const at = P.p.clone(), tip = P.p.clone(); let out = false, was = null, jump = 0, where = '';
+  const G = __blod, P = G.P, o = {}, bad = o.bad = [], X = 128, Z = -206; G.manual = true; const at = P.p.clone(), tip = P.p.clone(); let out = false, was = null, jump = 0, where = '';
   const step = (n, tag = '') => { for (let i = 0; i < n; i++) { P.inv = 9; P.hp = Math.max(P.hp, 6); P.p.set(X, 0, Z); P.v.set(0, 0, 0); for (const e of G.enemies) if (e.spot) e.p.set(9000, 0, 9000); G.step(1 / 60); const a = P.w.bat.visible, b = P.back.visible; if (a === b) bad.push(`BAD club ${a ? 'twice' : 'gone'} ${tag}`); P.r.root.updateMatrixWorld(true); (a ? P.w.bat : P.back).getWorldPosition(at); if (was && (G.hold.out > 0 || out)) { const d = at.distanceTo(was); if (d > jump) { jump = d; where = tag; } } was = at.clone(); out = G.hold.out > 0; } };
   const fresh = gun => { G.begin(false); G.keys = {}; G.rmb = false; Object.assign(G.S.q, { met: 1, revolver: 1, shotgun: 1, smg: 1 }); for (const g in G.GUN) { G.S[G.GUN[g].clip] = G.GUN[g].max(); G.S[G.GUN[g].ammo] = 20; } /* two of them share their rounds */ P.eq = P.gun = gun; P.yaw = 0; P.a = Math.PI; was = null; G.stream(true); step(40, 'rest'); };
   const inHand = () => P.w.bat.visible && G.hold.out === 0;

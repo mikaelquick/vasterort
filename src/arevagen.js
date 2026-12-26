@@ -14,7 +14,6 @@ const fall = q => { const t = Math.min(1, Math.max(0, (q - 176) / 86)), e = .2; 
 const deep = (x, z) => { let k = 1; if (z > 284.5) k = 1 + (sm((x - line(WEST, z)) / 5.5) - 1) * sm((z - 284.5) / 7); return -fall(x * D[0] + z * D[1]) * k * sm((Z1 - z) / 6); };
 export const areY = (x, z) => onAre(x, z, .02) ? deep(x, z) : 0;
 export const areHole = () => [...WEST.map(([z, x]) => [x, z]), ...EAST.slice().reverse().map(([z, x]) => [x, z])];
-export const southAt = (x, z, south) => onAre(x, z) ? Z1 : south;
 const SIGNALS = [[.695, -.719, 7, 13.6], [-.698, .716, 7, 10], [-.714, -.7, 7, 16.2], [.701, .713, 4.5, 12]].flatMap(([dx, dz, w, s]) => [-1, 1].map(k => [120.4 + dx * s - dz * k * (w / 2 + .85), 169 + dz * s + dx * k * (w / 2 + .85), Math.atan2(dx, dz)])).concat([[115.2, 174.3, Math.atan2(-.698, .716), 2.37], [125.2, 164.1, Math.atan2(.695, -.719), 2.37]]); // one on each side of every street, by the kerb where the cars stop and turned towards them; the last two stand on islands
 // where the streets of the map end, since something else is built there
 export const areCut = (x, z) => (z > 303 && x > 20 && x < 112) || (z > 254 && x > 92 && x < 200) || (z > 274 && z < 304 && x > 20 && x < 49);

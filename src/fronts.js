@@ -3,13 +3,14 @@
 import * as THREE from 'three';
 import { rng, tex, penOf, shade } from './textures.js';
 import { LOGO, SHOPS } from './logos.js';
+import { unitAt } from './butiker.js';
 const INK = '#17131f', TAU = Math.PI * 2;
 // ---- kinds: 0 clothes, 1 food and coffee, 2 electronics, 3 beauty and pharmacy, 4 glasses and jewels, 5 books, toys and things for the home, 6 bank and dentist, 7 shoes and sport
-const KIND = { 1: 'mirella baron pressbyran taco espresso waynes yama scoops kolgrill mangal umi jmtobak direkten coop hemkop lidl willys pallas', 2: 'kjell telia tele2 elgiganten svfoto clas', 3: 'hjartat headspot kicks rituals normal haratel apoteket', 4: 'backmans synsam hallbergs synoptik specsavers smarteyes guldfynd urpenn glitter', 5: 'lekia klackenbergs tiger lagerhaus hemtex interflora partyland arken nostalgi flugger oob mission', 6: 'swedbank handelsbanken folktand tandvard folkets bvc ticket forex polisen avis', 7: 'nilson skopunkten dinsko stadium hakans' };
-const kindOf = {}; for (const k in KIND) for (const l of KIND[k].split(' ')) kindOf[l] = +k;
+const KIND = { 1: 'mirella baron pressbyran taco espresso waynes yama scoops kolgrill mangal umi jmtobak direkten coop hemkop lidl willys pallas munchie mez esuki godis bamian spel babas hedlunds', 2: 'kjell telia tele2 elgiganten svfoto clas fixmix', 3: 'hjartat headspot kicks rituals normal haratel apoteket glamour harstudio elite shades soderlings', 4: 'backmans synsam hallbergs synoptik specsavers smarteyes guldfynd urpenn glitter fsguld khazz', 5: 'lekia klackenbergs tiger lagerhaus hemtex interflora partyland arken nostalgi flugger oob mission infinn', 6: 'swedbank handelsbanken folktand tandvard folkets bvc ticket forex polisen avis', 7: 'nilson skopunkten dinsko stadium hakans jarmeus nordic' };
+export const kindOf = {}; for (const k in KIND) for (const l of KIND[k].split(' ')) kindOf[l] = +k;
 export const ROWS = 8, FOOD = 1; const LIT = [...'01111110'].map(v => v === '1');
 // the shop that a window belongs to: the nearest on the map
-export const kindAt = (x, z, n, i) => { let best = 11, k = -1; for (const [l, X, Z] of SHOPS) { const d = Math.hypot(X - x, Z - z); if (d < best) { best = d; k = kindOf[l] || 0; } } return k < 0 ? [0, 5, 6, 0, 7][(i + Math.abs(n | 0)) % 5] : k; };
+export const kindAt = (x, z, n, i) => { const u = unitAt(x, z); if (u?.k) return kindOf[u.k] || 0; let best = 11, k = -1; for (const [l, X, Z] of SHOPS) { const d = Math.hypot(X - x, Z - z); if (d < best) { best = d; k = kindOf[l] || 0; } } return k < 0 ? [0, 5, 6, 0, 7][(i + Math.abs(n | 0)) % 5] : k; };
 export const rowV = k => [(ROWS - 1 - k) / ROWS, (ROWS - k) / ROWS];
 export function paintFronts() {
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }, W = 2048, H = 320, r = rng(77), [c, g] = mk(W, H * ROWS), [e, q] = mk(W / 2, H * ROWS / 2), p = penOf(g, r, 1.3); q.scale(.5, .5); q.fillStyle = '#000'; q.fillRect(0, 0, W, H * ROWS);

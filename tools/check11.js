@@ -1,6 +1,6 @@
 // In-page check of the leap: space and a direction when somebody strikes and the gun is loaded.
 (() => {
-  const G = __blod, P = G.P, o = {}; G.manual = true; while (G.mode === 'talk') G.ui.key('Escape'); const run = (s, f) => { for (let i = 0; i < s * 60; i++) { if (f && f(i / 60) === false) return i / 60; G.step(1 / 60); } return s; }, X = -190, Z = 150;
+  const G = __blod, P = G.P, o = {}; G.manual = true; while (G.mode === 'talk') G.ui.key('Escape'); const run = (s, f) => { for (let i = 0; i < s * 60; i++) { if (f && f(i / 60) === false) return i / 60; G.step(1 / 60); } return s; }, X = 128, Z = -206;
   const go = (kind, d, q = {}) => { G.begin(false); P.p.set(X, 0, Z); P.v.set(0, 0, 0); P.inv = 0; P.yaw = 0; P.pitch = 0; P.a = Math.PI; G.keys = {}; G.rmb = G.lmb = G.aimT = false; G.S.q.shotgun = G.S.q.smg = 1; G.S.clip = 6; G.S.ammo = 0; G.equip('revolver'); G.stream(true); for (const e of G.enemies) if (e.st !== 'dead') e.p.set(9000, 0, 9000); const e = G.spawn(kind, X, Z - d, { raw: 1 }); e.a = 0; e.last = P.p.clone(); e.lost = 0; e.st = 'chase'; e.see = true; e.cd = 0; Object.assign(G.S, q); return e; };
   const until = (e, st) => run(4, () => { e.see = true; return e.st !== st; }), space = (k = 'KeyS') => { if (k) G.keys[k] = true; G.press('roll'); G.keys = {}; return P.leap > 0 ? 'leap' : P.roll > 0 ? 'roll' : 'none'; };
   // the real thing: jump, shoot in the air, land unhurt

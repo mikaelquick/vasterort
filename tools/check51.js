@@ -1,0 +1,13 @@
+// In-page check of the shops: as wide as on the map of the centre, inside their house, clear of each other, and you can walk from the door to both ends and out again.
+(() => {
+  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.films = false; G.begin(false); G.S.q.met = 1;
+  const L = G.ROOMS.filter(R => R.wide), at = (R, u, v) => G.roomWorld(R, u, v); o.wide = L.map(R => R.logo + ' ' + (R.hi - R.lo).toFixed(1)); if (L.length < 9) bad.push('BAD only ' + L.length + ' wide shops'); for (const [k, w] of [['hjartat', 27], ['hemtex', 16], ['stadium', 16], ['normal', 15], ['lindex', 13]]) { const R = L.find(R => R.logo === k); if (!R || R.hi - R.lo < w) bad.push('BAD narrow ' + k); }
+  const calm = () => { for (const e of G.enemies) e.p.set(9000, 0, 9000); P.inv = 9; P.hp = 12; }, step = () => { calm(); G.step(1 / 60); };
+  for (const R of L) { const [x, z] = at(R, 0, -2.4); P.p.set(x, 0, z); P.v.set(0, 0, 0); G.stream(true); for (let i = 0; i < 20; i++) step(); if (P.room) bad.push('BAD outside counts as in ' + R.logo);
+    for (const [u, v] of [[-R.w / 2 - 1, 3], [(R.lo - 3.1) / 2, 3], [R.lo + .6, 3], [(R.hi + 3.1) / 2, 3], [R.hi - .6, 3]]) { if (u < R.lo + .4 || u > R.hi - .4) continue; const [a, b] = at(R, u, v); if (G.ROOMS.some(q => q !== R && G.roomAt?.(a, b) === q)) bad.push('BAD two shops in one place ' + R.logo); }
+    // along the windows, where nothing may stand in the way
+    const go = (u, v, secs = 9) => { const [a, b] = at(R, u, v); for (let i = 0; i < secs * 60; i++) { const dx = a - P.p.x, dz = b - P.p.z; if (Math.hypot(dx, dz) < .5) { G.keys = {}; return true; } P.yaw = Math.atan2(-dx, -dz); G.keys = { KeyW: true }; step(); } G.keys = {}; return false; };
+    const miss = [[0, -1], [0, .8], [R.lo + .55, .8], ...(R.lo < -4.8 ? [[R.lo + .55, R.d - 1.1], [R.lo + .55, .8]] : []), [0, .8], [R.hi - .55, .8], ...(R.hi > 4.8 ? [[R.hi - .55, R.d - 1.1], [R.hi - .55, .8]] : []), [0, .8], [0, -1.6]].filter(q => !go(...q)); if (miss.length) bad.push('BAD stuck in ' + R.logo + ' ' + miss.map(q => q.map(v => v.toFixed(1)).join(',')).join(' ')); if (P.room) bad.push('BAD never came out of ' + R.logo); }
+  const names = new Set(G.W?.signs?.map(s => s.k)); if (names.size) { o.signs = names.size; for (const k of ['barnbol', 'infinn', 'munchie', 'glamour', 'fsguld', 'khazz', 'mez', 'jarmeus', 'godis', 'elite', 'spel', 'babas', 'partyland', 'yama', 'rituals', 'twilfit']) if (!names.has(k)) bad.push('BAD no sign ' + k); for (const k of ['bikbok', 'backmans', 'nilson', 'direkten']) if (names.has(k)) bad.push('BAD still here ' + k); } else bad.push('BAD no signs');
+  return JSON.stringify(o);
+})();

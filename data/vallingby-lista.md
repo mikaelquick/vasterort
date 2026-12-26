@@ -80,7 +80,11 @@ Bredderna är avlästa ur en ritad karta: räkna med någon meters fel. x = öst
 Lägena för Glitter, Ur & Penn, Forex, Twilfit och Wayne's skiljer sig mellan centrumets karta och OpenStreetMap och ska kontrolleras i Street View innan de flyttas.
 O'Learys: kartan ritar 32 x 37 m, spelet har 23 x 11 m efter foton. Kontrollera innan den byggs om.
 
+**Byggt (`src/butiker.js`):** bredder, lägen och dagens butiker i tabellen, efter centrumets nyare karta från april 2026.
+
 ## 3. Butiker som bytts ut
+Rättat efter kartan från april 2026: Partyland (H17) och Sushi Yama (G16) finns kvar. BikBok, Nilson, Backmans och Direkten är borta. Twilfit ligger på I10 och Rituals på H3. Panduro finns inte på kartan.
+
 - Finns i spelet men inte i centrumets lista i dag: BikBok, Partyland, Nilson, Backmans, Sushi Yama, Direkten.
 - Finns i dag men saknas i spelet: Barnbolaget, Panduro, Godishuset, Khazzoum Guldsmedja, FS Guld, Jarméus, In & Finn, Mat Ceylon, Munchie Chicken, Babas Burgers, Vällingby Spel & Tobak, Hårstudio Sthlm, Shades, Matmissionen.
 
@@ -104,3 +108,16 @@ Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. P
 | Ångermannagatan | ljusgrå asfalt, mittremsa av ljus sten med låg kant |
 
 **Byggt (`src/mark.js`, refugen i `src/gator.js`):** allt i tabellen, även refugen av ljus gatsten på Ångermannagatan med luckor vid övergångsställena, granitkanten längs butikerna på Vällingbyplan, ljusa bågar på Solursgången och trottoaren vid bussplatsen, och de tre runda stenarna på Vännäsgången.
+
+## 6. Hallen nedanför rulltrappan och Coop
+Efter foton på Google Maps 2019 till december 2026.
+
+| Plats | På riktigt |
+|---|---|
+| Coops framsida | glas från golv till tak, svart band med grön logga och "Öppet 8–22", kassorna syns direkt bredvid rulltrappan |
+| Till höger om ingången | två svarta pantmaskiner med gröna rutor |
+| Mitt emot Coop | Hälsokosten: ljusblå lysande skylt, trägolv, tak av trärutor |
+| Samma plan | Kilimanjaro: gul skylt med svart text, mörkt golv, hyllor med hår |
+| Hallen | stora grå stenplattor, vitt tegel, vinröd kant med vit ljuslinje runt hålet |
+
+**Byggt (`src/store.js`):** allt i tabellen. Exakt var Kilimanjaro, bankomaten, fotobåset och toaletterna sitter är en gissning. Coops insida är påhittad med flit, med svenska varor.

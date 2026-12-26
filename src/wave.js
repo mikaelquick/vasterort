@@ -2,7 +2,8 @@
 // They shine faintly green, and before you see them you can hear the ticking. They only know roughly where you are, so you can hide, slip away or wait for them.
 import * as THREE from 'three';
 import { G, P, enemies, spawn, drop_ } from './game.js';
-import { BOUNDS, isFree, rayWalls, groundY } from './world.js';
+import { edge } from './stangsel.js';
+import { isFree, rayWalls, groundY } from './world.js';
 import { DEAD } from './characters.js';
 import { sfx } from './audio.js';
 const R = Math.random, PLAIN = ['tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung'].map(k => DEAD.indexOf(k) + 3), F = new THREE.Vector3();
@@ -27,7 +28,7 @@ const far = (x, z) => { const c = sq(x, z); return c < 0 || dist[c] < 0 ? -1 : d
 function next(x, z) { let c = sq(x, z); if (c < 0) return null; if (dist[c] < 0) { let b = -1; for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) { const o = c + j * N + i; if (dist[o] >= 0 && (b < 0 || dist[o] < dist[b])) b = o; } return b < 0 ? null : at(b); } for (let k = 0; k < 2; k++) for (const s of [1, -1, N, -N]) if (dist[c + s] >= 0 && dist[c + s] < dist[c]) { c += s; break; } return at(c); }
 // towards the fence: the side it is nearest on, then a little to each side of it
 function place() {
-  const p = P.p, E = [[p.x - BOUNDS.x0, -1, 0], [BOUNDS.x1 - p.x, 1, 0], [p.z - BOUNDS.north, 0, -1], [BOUNDS.z1 - p.z, 0, 1]].sort((a, b) => a[0] - b[0]), [, ex, ez] = E[R() < .75 ? 0 : 1], a0 = Math.atan2(ex, ez);
+  const p = P.p, e = edge(p.x, p.z), a0 = Math.atan2(e.x - p.x, e.z - p.z) + (R() < .75 ? 0 : (R() < .5 ? 1 : -1) * Math.PI / 2);
   for (let i = 0; i < 90; i++) { const a = a0 + (R() - .5) * (1 + i * .06), d = 40 + R() * 16, x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; const l = far(x, z); if (l > 0 && l < 120 && isFree(x, z, .8) && hidden(x, z)) return [x, z]; } return null;
 }
 const calm = () => !G.hunt && G.mode === 'play' && !P.dead && !P.room && !P.hid && P.p.y > -.5 && !G.boss && !(G.hot > .35) && P.hp > 3 && G.zoneOf(P.p) === 'out' && !G.W.totems.some(t => Math.hypot(t.sx - P.p.x, t.sz - P.p.z) < 16) && !enemies.some(e => e.mini && e.st !== 'dead' && e.p.distanceTo(P.p) < 45) && enemies.filter(e => e.st !== 'dead' && e.st !== 'idle').length < 3;
