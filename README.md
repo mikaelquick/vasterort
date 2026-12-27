@@ -77,6 +77,8 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/kombo.js` | Närstrid för den som lär sig den: rytmen, lyftet, avsparket in i de andra, stöten, varvet runt och svepet efter en rullning. Står bara i pausmenyn (testas av `/check73.js`) |
 | `src/hemkomst.js` | Dör man vaknar man hos den man sparade hos senast och får höra det. Mot bossar håller de räkningen: hur många gånger i rad, hur många träffar och hur mycket han hade kvar. Replikerna ligger i `src/prat.js` (testas av `/check74.js`) |
 | `src/svep.js` | Att varje slag från varje boss går att blockera och rulla undan testas av `/check72.js`. Bossarnas tunga slag: luften efter vapnet, stenar som lyfter, sprickor i marken och kameran som backar (testas av `/check65.js`). Glimten på vapnet kommer alltid lika långt före träffen, och från den går det att parera |
+| `src/minigun.js` | Minigunen man får av Stinsen när allt är över: piporna måste varva upp, den tar aldrig slut men blir för het, och oväsendet lockar in nya utifrån (testas av `/check87.js`) |
+| `src/vittangi.js` | Vittangigatan vid biblioteket efter Street View: långa huset, tegelhusen, gatstenen, muren och kastanjen |
 | `src/specials.js` | Det bossarna lämnar efter sig: k-pist, kottar, surströmming och Skogsråets armborst, och polisbilen (testas av `/check10.js` och `/check67.js`) |
 | `src/bracke.js` | Parkeringsdäcket på andra sidan Kirunagatan, Bräckegatan en våning ner med utsikt mot perrongen, och Kirunagatan ner för backen i väster. Båda gatorna är avspärrade längst bort (testas av `/check64.js`) |
 | `src/gangen.js` | Solursgången: gången under Ångermannagatan mellan Hemköp och parken, med trappa och räcken |

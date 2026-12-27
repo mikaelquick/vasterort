@@ -1,5 +1,6 @@
 // Now and then a handful of the dead wander in from the radiation behind the fence. They are never seen to appear: always far off and behind a house or behind your back, on the side where the fence is nearest.
 // They shine faintly green, and before you see them you can hear the ticking. They only know roughly where you are, so you can hide, slip away or wait for them.
+import { mine } from './minigun.js';
 import * as THREE from 'three';
 import { G, P, enemies, spawn, drop_ } from './game.js';
 import { edge } from './stangsel.js';
@@ -46,10 +47,10 @@ function updCalls(dt) {
     const l = far(e.p.x, e.p.z); if (l >= 0 && l < c.best - 1) { c.best = l; c.late = 0; } else if ((c.late += .4) > 4) { e.srch = 0; e.go = e.home.clone(); e.t = 25; calls.splice(i, 1); continue; } /* stands and treads against something, or there is no way: he gives up and goes home */ if (Math.hypot(c.x - e.p.x, c.z - e.p.z) < 7 || (l >= 0 && l < 7)) { e.sus = new THREE.Vector3(c.x, 0, c.z); e.go = null; e.srch = 9; calls.splice(i, 1); continue; } /* there: now he looks about by himself */ const to = next(e.p.x, e.p.z); if (to) { e.sus = new THREE.Vector3(c.x, 0, c.z); e.go = new THREE.Vector3(to[0], 0, to[1]); e.srch = 6; } }
   if (!calls.length && !wave.left && !wave.list.length) map = null; // an old map would send the next ones to the wrong place
 }
-const more = () => !G.hunt && !P.dead && !P.room && !P.hid && P.p.y > -.5 && !G.boss && P.hp > 3 && G.zoneOf(P.p) === 'out' && !G.W.totems.some(t => Math.hypot(t.sx - P.p.x, t.sz - P.p.z) < 34) && !enemies.some(e => e.mini && e.st !== 'dead' && e.p.distanceTo(P.p) < 60) && enemies.filter(e => e.st !== 'dead' && e.st !== 'idle').length < 7;
+const more = () => !G.hunt && !P.dead && !P.room && !P.hid && P.p.y > -.5 && !G.boss && P.hp > 3 && G.zoneOf(P.p) === 'out' && !G.W.totems.some(t => Math.hypot(t.sx - P.p.x, t.sz - P.p.z) < 34) && !enemies.some(e => e.mini && e.st !== 'dead' && e.p.distanceTo(P.p) < 50) && enemies.filter(e => e.st !== 'dead' && e.st !== 'idle').length < 7;
 export function updWave(dt) {
   if (G.mode !== 'play') return; updCalls(dt); if (G.manual && !G.waves) return; const w = wave; w.heat = Math.max(0, (w.heat || 0) - dt * .12); w.rest = (w.rest || 0) - dt;
-  if (!w.left && !w.list.length && w.heat > 9 && w.rest < 0 && more()) { if (!map) draw(); if (!map.done) { if (!calls.length) solve(90); return; } w.heat = 0; if (startWave()) { w.rest = 120; w.wait = Math.max(w.wait, pause()); } return; }
+  if (!w.left && !w.list.length && w.heat > 9 && w.rest < 0 && more()) { if (!map) draw(); if (!map.done) { if (!calls.length) solve(90); return; } w.heat = 0; const big = G.S.q.win && mine(); if (startWave()) { w.rest = big ? 16 : 120; if (big) w.left += 6; /* he asked for it */ w.wait = Math.max(w.wait, pause()); } return; }
   if (!w.left && !w.list.length) { if ((w.wait -= dt) > 0) return; if (!calm()) { w.wait = 8; if (!calls.length) map = null; return; } if (!map) draw(); if (!map.done) { solve(90); return; } if (!startWave()) w.wait = 8; if (!w.left && !calls.length) map = null; return; }
   if (map.done && G.t - map.t > 9 && Math.hypot(P.p.x - map.x, P.p.z - map.z) > 8 && !P.room && P.p.y > -.5) draw(); if (!map.done) solve(90); // you have moved on: a new map now and then, so they are always a little behind
   // one at a time, so that nothing stutters

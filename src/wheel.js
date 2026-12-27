@@ -8,7 +8,7 @@ import { kotteMesh, surMesh } from './specials.js';
 import { sfx } from './audio.js';
 import { MELEE, meleeKind } from './melee.js';
 import { Batch } from './world.js';
-export const SLOTS = ['revolver', 'shotgun', 'smg', 'bang', 'bat', 'can', 'kotte', 'sur', 'armborst', 'spikpistol', 'pilbage'], GUNS = ['revolver', 'shotgun', 'smg', 'armborst', 'spikpistol', 'pilbage'];
+export const SLOTS = ['revolver', 'shotgun', 'smg', 'bang', 'bat', 'can', 'kotte', 'sur', 'armborst', 'spikpistol', 'pilbage', 'minigun'], GUNS = ['revolver', 'shotgun', 'smg', 'armborst', 'spikpistol', 'pilbage', 'minigun'];
 const N = SLOTS.length, TAU = Math.PI * 2, pics = {}; let w = null, hold = 0, k = 0;
 export const owned = s => s === 'bat' || (s === 'can' ? G.S.cans > 0 : s === 'bang' ? G.S.bangs > 0 : s === 'kotte' || s === 'sur' ? !!G.S.q[s] && G.S[s + 'N'] > 0 : !!G.S.q[s]);
 export const thrown = s => s === 'can' || s === 'bang' || s === 'kotte' || s === 'sur';
@@ -64,6 +64,6 @@ export function drawWheel(cx, W, H) {
   if (k <= 0) return; if (w) last = w.i; const e = 1 - (1 - k) ** 3, R1 = Math.min(275, H * .37) * (.82 + .18 * e), R0 = R1 * .36, x = W / 2, y = H / 2; cx.save(); cx.globalAlpha = e; cx.fillStyle = 'rgba(8,10,18,.45)'; cx.fillRect(0, 0, W, H);
   for (let i = 0; i < N; i++) { const a = i / N * TAU - Math.PI / 2, on = i === last, have = owned(SLOTS[i]), s = Math.PI / N, g = 5, r1 = R1 + (on ? 10 : 0); cx.beginPath(); cx.arc(x, y, r1, a - s + g / r1, a + s - g / r1); cx.arc(x, y, R0, a + s - g / R0, a - s + g / R0, true); cx.closePath(); cx.fillStyle = on && have ? 'rgba(36,80,216,.94)' : on ? 'rgba(60,66,84,.9)' : 'rgba(10,14,26,.84)'; cx.fill();
     if (on && have) for (let j = 0; j < 3; j++) { cx.beginPath(); cx.arc(x, y, r1 + 5 + j * 8, a - s + g / r1, a + s - g / r1); cx.lineWidth = 4; cx.strokeStyle = '#ffffff'; cx.stroke(); }
-    const p = pic(SLOTS[i]), rr = (R0 + r1) / 2 + R1 * .02, big = ['bat', 'shotgun', 'revolver', 'smg', 'armborst', 'spikpistol', 'pilbage'].includes(SLOTS[i]) ? .6 : .42, pw = R1 * big * (on ? 1.12 : 1), ph = pw * PH / PW; cx.save(); cx.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); if (big > .5) cx.rotate(-.42); if (!have) { cx.globalAlpha = e * .6; } if (have && GUNS.includes(SLOTS[i]) && dry(SLOTS[i])) { cx.shadowColor = '#ff2a1a'; cx.shadowBlur = 26; cx.drawImage(p.img, -pw / 2, -ph / 2, pw, ph); cx.shadowBlur = 12; } /* empty: red all round */ cx.drawImage(have ? p.img : p.dark, -pw / 2, -ph / 2, pw, ph); cx.restore(); }
+    const p = pic(SLOTS[i]), rr = (R0 + r1) / 2 + R1 * .02, big = ['bat', 'shotgun', 'revolver', 'smg', 'armborst', 'spikpistol', 'pilbage', 'minigun'].includes(SLOTS[i]) ? .6 : .42, pw = R1 * big * (on ? 1.12 : 1), ph = pw * PH / PW; cx.save(); cx.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); if (big > .5) cx.rotate(-.42); if (!have) { cx.globalAlpha = e * .6; } if (have && GUNS.includes(SLOTS[i]) && dry(SLOTS[i])) { cx.shadowColor = '#ff2a1a'; cx.shadowBlur = 26; cx.drawImage(p.img, -pw / 2, -ph / 2, pw, ph); cx.shadowBlur = 12; } /* empty: red all round */ cx.drawImage(have ? p.img : p.dark, -pw / 2, -ph / 2, pw, ph); cx.restore(); }
   if (w) { cx.fillStyle = '#ffffff'; cx.beginPath(); cx.arc(x + w.x / 90 * R0 * .7, y + w.y / 90 * R0 * .7, 6, 0, 7); cx.fill(); } cx.restore();
 }
