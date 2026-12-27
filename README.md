@@ -36,6 +36,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/hugg.js` | Hur spelarens egna slag ser ut: sju slag i sex olika rader, aldrig samma rad två gånger i följd. Bara utseende, skada och takt är desamma (testas av `/check94.js`) |
 | `src/latt.js` | Gör stan lättare att bära: varje hörn skickas en gång i stället för två, och bilder och hus släpps ur minnet när grafikkortet har dem, runt 580 MB. En bild som ritas om i spelet måste ha `keep` på sin textur (testas av `/check95.js`). Med `?koll` i adressen behålls alla former, det behöver `/check97.js`, som går igenom hela området: att allt går att nå, att inget hänger i luften eller sticker upp ur vägen |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
+| `src/aronsson.js` | Albert Aronssons torg bakom Trappan: gräset vid trappan, klippta lindar och bänkar längs kyrkan, kyrkans fönsterband, två träd och ingången till dansskolan |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
 | `src/jmtobak.js` | J.M. Tobak & Godis på Pajalagatan efter foton, som man kan gå in i: kylskåp, lösgodis, disk, fyrverkerier. Coops tak är sänkt under butiken (testas av `/check89.js`) |
 | `src/sorter.js` | Fem zombiesorter som hör hemma på var sitt ställe: plankaren i tunnelbanan hoppar över spärrar och bilar, kassörskan i Coop kastar varor, en ligger under parkerade bilar och tar tag i benet, svampplockaren i skogen ser ut som en buske, ordningsvakten vid torget har sköld |

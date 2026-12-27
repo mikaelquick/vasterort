@@ -16,7 +16,8 @@ import { KOL, kolY, kolTaken, kolHole, buildKol } from './kolgrillen.js';
 import { KAPPA, setBack, arkFront, arkSigns, arkGround, buildArkaden } from './arkaden.js';
 import { parkTaken, parkPaved, parkGround, buildPark, planParkWays } from './park.js';
 import { korY, korTaken, korHole, buildKor } from './kortunnel.js';
-import { buildTorget, onStair, stairY, stairTaken, TRAPPAN, FONTANEN } from './torget.js';
+import { buildTorget, onStair, stairY, stairTaken, TRAPPAN, FONTANEN, TRAPP_Y, trappWall } from './torget.js';
+import { aronssonGround, buildAronsson } from './aronsson.js';
 import { kirWorld, kirGround, BUSES, buildKirunaplan, buildLakarhus } from './kirunaplan.js';
 import { kindAt, rowV, FOOD, buildSigns } from './fronts.js';
 import { MCD, shutFront, mcdSigns, buildMcd } from './mcdonalds.js';
@@ -151,7 +152,7 @@ export function buildWorld(scene) {
   for (const R of ROOMS) if (!R.gone && R.kind === 'port' && inside(R.x + R.nx * 1.4, R.z + R.nz * 1.4) && !inside(R.x - R.nx * (R.d - .3), R.z - R.nz * (R.d - .3))) HALLS.push(R);
   // one face of a wall from a to b, leaving out the doorways
   let gaps = [], cuts = [];
-  const face = (k, a, b, y0, y1, u0, v0, u1, v1, n) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y, Y = y1) => { if (t1 - t0 < .01 || y >= Y) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], Y, p[1]], [q[0], Y, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v0 + (v1 - v0) * (Y - y0) / (y1 - y0), n); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1, lo, hi] of cuts.length ? [...gaps, ...cuts].sort((a, b) => a[0] - b[0]) : gaps) { put(t, g0, y0); if (lo) put(g0, g1, y0, lo); put(g0, g1, hi || DOOR_H); t = g1; } put(t, l, y0); };
+  const face = (k, a, b, y0, y1, u0, v0, u1, v1, n, col) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y, Y = y1) => { if (t1 - t0 < .01 || y >= Y) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], Y, p[1]], [q[0], Y, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v0 + (v1 - v0) * (Y - y0) / (y1 - y0), n, col); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1, lo, hi] of cuts.length ? [...gaps, ...cuts].sort((a, b) => a[0] - b[0]) : gaps) { put(t, g0, y0); if (lo) put(g0, g1, y0, lo); put(g0, g1, hi || DOOR_H); t = g1; } put(t, l, y0); };
   const wall = (k, a, b, y0, y1, bay, fh, style) => {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, 0, -(b[0] - a[0]) / len], f = Math.max(1, Math.round((y1 - y0) / fh)), c = Math.max(1, Math.round(len / bay));
     const o = style === 'kfem' ? 0 : (r() * 4 | 0) / 4, ov = style === 'kfem' ? 0 : (r() * 4 | 0) / 4;
@@ -199,14 +200,14 @@ export function buildWorld(scene) {
       else if (b.id === HALLEN) { r(); r(); face('f_hallen', a, q, 0, b.h, 0, 0, len / 32, 1, [n[0], 0, n[1]]); }
       else if (b.id === 77712 && (i === 4 || i === 5)) { r(); r(); face('f_klar', a, q, y0, b.h, 0, 0, Math.round(len / 2) / 6, 1, [n[0], 0, n[1]]); }
       else if (b.id === GLAS) { r(); r(); face('f_glas', a, q, 0, b.h, 0, 0, len / 12, 1, [n[0], 0, n[1]]); }
-      else if (b.id === TRAPPAN) { r(); r(); face('f_trappan', a, q, 0, b.h, 0, 0, Math.max(1, Math.round(len / 1.75)) / 8, 1, [n[0], 0, n[1]]); }
+      else if (b.id === TRAPPAN) { r(); r(); const [m, vs, us, c] = trappWall(i); face(m, a, q, 0, TRAPP_Y, 0, 0, c ? len / us : Math.max(1, Math.round(len / 1.75)) / 8, TRAPP_Y / vs, [n[0], 0, n[1]], c); }
       else if (b.id === FONTANEN) { r(); r(); if (!blind) { B('mosaic').quad([q[0], y0, q[1]], [a[0], y0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2, 2.6, [n[0], 0, n[1]]); B('dark').box((a[0] + q[0]) / 2 + n[0] * .3, b.h - .35, (a[1] + q[1]) / 2 + n[1] * .3, len + .5, 1.3, .8, -Math.atan2(q[1] - a[1], q[0] - a[0]), [1.2, 1.1, 1.1], 1); } }
       else if (HIGH[b.id]) { r(); r(); vittFace(face, b, i, a, q, n, len); }
       else wall('f_' + (b.s === 'shopflats' ? 'white' : b.s), a, q, y0, ruin ? ruin.low : b.h, 3.4, ['shop', 'cream', 'grek', 'bronze', 'tbana', 'cinema'].includes(b.s) ? 5.2 : 3.1);
     });
     if (ruin) continue;
     if (b.tile) hip(P, b.h, Math.min(5, 2 * area / per * .46), b.s === 'log' ? 1.9 : 2.8, b.s === 'log' ? 'planks' : 'rooftile');
-    else { flat('rooftar', P, b.h - .3, .2, b.id === 63795 ? [2, 1.95, 1.8] : [1, 1, 1]); P.forEach((a, i) => { const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]); if (len > .8) B('concrete').box((a[0] + q[0]) / 2, b.h, (a[1] + q[1]) / 2, len + .3, .35, .4, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.42, .38, .35]); }); }
+    else if (b.id !== TRAPPAN) { flat('rooftar', P, b.h - .3, .2, b.id === 63795 ? [2, 1.95, 1.8] : [1, 1, 1]); P.forEach((a, i) => { const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]); if (len > .8) B('concrete').box((a[0] + q[0]) / 2, b.h, (a[1] + q[1]) / 2, len + .3, .35, .4, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.42, .38, .35]); }); }
     if (b.s.startsWith('tower') && b.h > 25) { const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length; B('concrete').box(cx, b.h + 1.4, cz, 6, 3, 5, .78, [.6, .55, .5]); B('concrete').box(cx + 1, b.h + 5, cz, .12, 6, .12, 0, [.2, .2, .2]); }
   }
   // the grey house of five floors that rises out of the back of the shops along Vännäsgången, with its name on the gable
@@ -250,7 +251,7 @@ export function buildWorld(scene) {
   // torget and Kirunaplan are always cobbled
   g.fillStyle = '#0000ff'; path([[-95, -45], [-60, -85], [-20, -40], [45, 60], [60, 108], [30, 102], [-45, 34], [-52, 14], [-78, -12]]); g.fill();
   for (const ground of [kirGround, garGround, backGround, areGround, bracGround, ostGround]) ground((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); });
-  if (real) { grandGround(area); solGround((c, P) => area(c, P)); over(area); area('#0000ff', KOL.lot); /* the parking on Vällingbyplan is small stones, not grass */ driveGround(area); corners(g, px, G / S); } }
+  if (real) { aronssonGround(area); grandGround(area); solGround((c, P) => area(c, P)); over(area); area('#0000ff', KOL.lot); /* the parking on Vällingbyplan is small stones, not grass */ driveGround(area); corners(g, px, G / S); } }
   const splat = new THREE.CanvasTexture(top); splat.flipY = false; splat.minFilter = splat.magFilter = THREE.LinearFilter; splat.generateMipmaps = false;
   const gm = new THREE.MeshLambertMaterial({ map: TX.asphalt });
   gm.onBeforeCompile = s => {
@@ -406,7 +407,7 @@ export function buildWorld(scene) {
     for (let i = 0; i < c; i++) { const t = i * bay, [x, z] = at(t + bay / 2), [v0, v1] = rowV(kindAt(x, z, x, i)); gaps = clip(F.gaps, t); cuts = clip(holes, t); face('shopfront', at(t), at(t + bay), 0, 3.8, o + (c - 1 - i) / 8, v0, o + (c - i) / 8, v1, [n[0], 0, n[1]]); } gaps = cuts = []; }, { addSeg, isFree, inBuilding, inPoly, BOUNDS, ROOMS, byId, METRO });
   buildPajala(W, scene, B, Batch, addSeg, addCircle); buildSolgard(B, addSeg, addCircle); buildSolgrand(W, scene, B, addSeg, addCircle);
   buildPaving(W, scene, reader(g2), { isFree: (x, z, q) => !onAre(x, z, 1) && !onKir(x, z, 1) && !onOst(x, z, 1) && isFree(x, z, q), BOUNDS });
-  buildVittangi(B, byId, addSeg, addCircle, sign);
+  buildVittangi(B, byId, addSeg, addCircle, sign); buildAronsson(B, addCircle, sign);
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), teal: L(TX.concrete, { color: 0x9ad0c4, emissive: 0x1c3430, side: 2 }), cream: L(TX.concrete, { color: 0xffeccc, emissive: 0x4a4234, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), concrete: L(TX.concrete), solbase: L(TX.concrete, { color: 0x7a7c82 }), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
   const whole = ['leaves', 'needles', 'bark', 'awning', 'shopfront', 'rooftile', 'rooftar']; for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)], cut = f || whole.includes(k) || b.p.length < 45000 ? (m, s) => b.tiles(m, s) : (m, s) => b.near(m, s, W.small); for (const m of cut(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }

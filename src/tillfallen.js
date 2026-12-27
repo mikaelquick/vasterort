@@ -6,6 +6,7 @@ import { G, P, scene, enemies } from './game.js';
 import { collide, groundY, rayWalls, isFree, inPoly } from './world.js';
 import { spanare, vagn, animate } from './characters.js';
 import { roofLift } from './hojd.js';
+import { TRAPPAN } from './torget.js';
 import { lane } from './around.js';
 import { sfx } from './audio.js';
 const R = Math.random, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), V = new THREE.Vector3(), HOME = 1.5, IN = 7;
@@ -15,7 +16,7 @@ export function clearOdd() { if (odd.man) gone(odd.man); if (odd.cart) gone(odd.
 // flat roofs with an edge long enough to walk along: [house, height, where the walk starts, which way, length, which way is in]
 let edges = null; function roofEdges() {
   const L = [], B = G.W.map.buildings; for (const b of B) {
-    if (b.h < 5 || b.h > 22 || b.tile || ['log', 'church', 'pink'].includes(b.s)) continue; const Q = b.p, y = b.h + roofLift(b.id), over = B.filter(o => o !== b && o.h > b.h - 1);
+    if (b.h < 5 || b.h > 22 || b.tile || b.id === TRAPPAN || ['log', 'church', 'pink'].includes(b.s)) continue; const Q = b.p, y = b.h + roofLift(b.id), over = B.filter(o => o !== b && o.h > b.h - 1);
     Q.forEach((a, i) => { const q = Q[(i + 1) % Q.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 13) return; const u = [(q[0] - a[0]) / l, (q[1] - a[1]) / l]; let n = [-u[1], u[0]]; if (!inPoly((a[0] + q[0]) / 2 + n[0], (a[1] + q[1]) / 2 + n[1], Q)) n = [-n[0], -n[1]];
       const at = (t, k) => [a[0] + u[0] * t + n[0] * k, a[1] + u[1] * t + n[1] * k]; for (let t = 1.5; t < l - 1; t += 1.5) for (const k of [HOME, IN / 2, IN]) { const [x, z] = at(t, k); if (!inPoly(x, z, Q) || over.some(o => inPoly(x, z, o.p))) return; } L.push({ id: b.id, y: y - .28, l, at, n }); });
   } return edges = L;
