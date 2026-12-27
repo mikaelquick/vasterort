@@ -14,7 +14,8 @@ export const odd = { man: null, cart: null, wait: 150, last: '' };
 const gone = o => { scene.remove(o.r.root); o.r.root.traverse(m => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } }); };
 export function clearOdd() { if (odd.man) gone(odd.man); if (odd.cart) gone(odd.cart); odd.man = odd.cart = null; odd.wait = 120 + R() * 200; }
 // flat roofs with an edge long enough to walk along: [house, height, where the walk starts, which way, length, which way is in]
-let edges = null; function roofEdges() {
+let edges = null; export function roofEdges() {
+  if (edges) return edges;
   const L = [], B = G.W.map.buildings; for (const b of B) {
     if (b.h < 5 || b.h > 22 || b.tile || b.id === TRAPPAN || ['log', 'church', 'pink'].includes(b.s)) continue; const Q = b.p, y = b.h + roofLift(b.id), over = B.filter(o => o !== b && o.h > b.h - 1);
     Q.forEach((a, i) => { const q = Q[(i + 1) % Q.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l < 13) return; const u = [(q[0] - a[0]) / l, (q[1] - a[1]) / l]; let n = [-u[1], u[0]]; if (!inPoly((a[0] + q[0]) / 2 + n[0], (a[1] + q[1]) / 2 + n[1], Q)) n = [-n[0], -n[1]];

@@ -14,7 +14,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/game.js` | Spelare, fiender, boss, uppdrag, kamera |
 | `src/textures.js` | Allt tecknat: väggar, fönster, stenar och löv ritas med penna när spelet startar |
 | `src/characters.js`, `sky.js`, `audio.js`, `ui.js` | Figurer, texturer, himmel, ljud, gränssnitt |
-| `src/store.js` | Huset med Hemköp och Coop: rulltrappan ner till en öppen hall med Coops kassor bredvid, Hälsokosten mitt emot och Kilimanjaro längst in. Coop har lågt tak vid kassorna och en hög hall där bossen är (testas av `/check53.js`) |
+| `src/store.js` | Huset med Hemköp och Coop: rulltrappan ner till en öppen hall med Coops kassor bredvid, Hälsokosten mitt emot och Kilimanjaro längst in. Coop har lågt tak vid kassorna och en hög hall där bossen är (testas av `/check53.js`). Av de två grindarna in till Coop står den vänstra öppen och den högra är stängd, och zombierna går runt till den öppna (testas av `/check101.js`) |
 | `src/hojd.js` | Marken i väster i riktiga höjder (`data/hojd.json`, mätta i Lantmäteriets karta): backen bakom torget, Vittangigatan och fyra trappor upp. Allt som står där lyfts när staden byggs (testas av `/check54.js`) |
 | `src/varor.js` | Varorna i hyllorna, lösgodiset och de runda bilderna över gångarna, ritade i kod |
 | `src/butiker.js` | Butikernas riktiga bredd, plats och dagens namn (testas av `/check51.js`) |
@@ -32,11 +32,12 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/gatunamn.js` | Namnet på gatan man står på, uppe till höger. Av från början, slås på i pausmenyn (testas av `/check23.js`) |
 | `src/skamt.js` | Texterna målade direkt på väggarna i småbutikerna och trapphusen, och butikernas egna saker |
 | `src/willys.js` | Parkeringen vid Willys och Clas Ohlson efter verkligheten: bilarna, vagnhusen, skyltarna, fönstren och entrén (testas av `/check79.js`) |
-| `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, olika för varje boss: hopp åt sidan, volt bakåt, rulle över staven, limbo under yxan, snurr förbi och glid under Skogsråets hopp. Fem av slagen besvaras i stället: batongen slås undan, man svingar sig runt Skogsråets arm, yxan fastnar i slagträet, staven grips och vagnraden får en spark. De tunga slagen har två sätt var som turas om (hjulning, knäglid, skruv, kullerbytta, avspark med foten), och samma rörelser kommer ibland mot vanliga zombies (testas av `/check75.js` och `/check94.js`) |
+| `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, olika för varje boss: hopp åt sidan, volt bakåt, rulle över staven, limbo under yxan, snurr förbi och glid under Skogsråets hopp. Fem av slagen besvaras i stället: batongen slås undan, man svingar sig runt Skogsråets arm, yxan fastnar i slagträet, staven grips och vagnraden får en spark. De tunga slagen har två sätt var som turas om (hjulning, knäglid, skruv, kullerbytta, avspark med foten), och samma rörelser kommer ibland mot vanliga zombies (testas av `/check75.js` och `/check94.js`) Kommer Vagnvakten rakt fram med vagnraden avgör bössan: finns det skott hoppar man över honom och tömmer den av sig själv, annars hakar man slagträet i första vagnen så att han flyger (testas av `/check104.js`) |
 | `src/hugg.js` | Hur spelarens egna slag ser ut: sju slag i sex olika rader, aldrig samma rad två gånger i följd. Bara utseende, skada och takt är desamma (testas av `/check94.js`) |
 | `src/latt.js` | Gör stan lättare att bära: varje hörn skickas en gång i stället för två, och bilder och hus släpps ur minnet när grafikkortet har dem, runt 580 MB. En bild som ritas om i spelet måste ha `keep` på sin textur (testas av `/check95.js`). Med `?koll` i adressen behålls alla former, det behöver `/check97.js`, som går igenom hela området: att allt går att nå, att inget hänger i luften eller sticker upp ur vägen |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/aronsson.js` | Albert Aronssons torg bakom Trappan: gräset vid trappan, klippta lindar och bänkar längs kyrkan, kyrkans fönsterband, två träd och ingången till dansskolan |
+| `src/vittplan.js` | Vittangiplan: den plana gården, granitmuren med röda portar och räcke som håller upp parkeringen, och husets baksida i samma sten |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
 | `src/jmtobak.js` | J.M. Tobak & Godis på Pajalagatan efter foton, som man kan gå in i: kylskåp, lösgodis, disk, fyrverkerier. Coops tak är sänkt under butiken (testas av `/check89.js`) |
 | `src/sorter.js` | Fem zombiesorter som hör hemma på var sitt ställe: plankaren i tunnelbanan hoppar över spärrar och bilar, kassörskan i Coop kastar varor, en ligger under parkerade bilar och tar tag i benet, svampplockaren i skogen ser ut som en buske, ordningsvakten vid torget har sköld |
@@ -44,7 +45,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/looks.js` | Sju utseenden till för de vanliga zombierna (sjukhusrock, brevbärare, hårdrockare, student, bagare, morgonrock, fotbollsfan) och sex sätt att gå |
 | `src/igen.js` | När allt är klart kan tanterna väcka zombierna igen, och bossarna om man vill. Minigun, vapen och dagsljus finns kvar, festen väntar tills de somnar om (testas av `/check99.js`) |
 | `src/icons.js` | Bildspråket: allt som visas är bilder i stället för ord. Det folk säger är kort, otrevlig svenska |
-| `src/film.js` | Bossarnas entréer med en replik och deras sista ord, en gång var, går att hoppa över. Entrén kommer också direkt om man träffar bossen på långt håll (testas av `/check58.js` och `/check100.js`) |
+| `src/film.js` | Bossarnas entréer med en replik och deras sista ord, en gång var, går att hoppa över. Stinsen kommer över taket på närmaste hus, talar från kanten och hoppar ner (testas av `/check102.js`). Entrén kommer också direkt om man träffar bossen på långt håll (testas av `/check58.js` och `/check100.js`) |
 | `src/areas.js` | Områdena: torget, affären, stationen, polisen och skogen, med egna fiender |
 | `src/drawn.js` | Tecknade detaljer i ansiktena: ärr, rynkor, tänder och hårstrån |
 | `src/faces.js` | Munnar, tänder, tungor och ögon, och grimaserna i samtalen |

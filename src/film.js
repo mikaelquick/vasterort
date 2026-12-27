@@ -2,7 +2,9 @@
 // When he is beaten he sinks to his knees and gets his last words. Space skips both.
 import * as THREE from 'three';
 import { G, scene, P, W, enemies, burst, hurtE } from './game.js';
-import { groundY, rayWalls } from './world.js';
+import { groundY, rayWalls, isFree } from './world.js';
+import { roofEdges } from './tillfallen.js';
+import { TRAPPAN } from './torget.js';
 import { animate } from './characters.js';
 import { sfx } from './audio.js';
 import { ui } from './ui.js';
@@ -19,9 +21,10 @@ export function lastWords(e) { if ((G.manual && !G.films) || !WORDS[e.kind] || e
 export const forget = () => { cue = F = end = null; ui.bubble(null); if (G.mode === 'film') G.mode = 'play'; };
 export function filmDue() { if (end && G.mode === 'play') { if (P.dead || !enemies.includes(end)) end = null; else { P.inv = Math.max(P.inv, .3); if (!P.grab && !(P.leap > 0)) return fall(end); } } const e = cue; if (!e || G.mode !== 'play') return; if (e.st === 'dead' || !enemies.includes(e) || P.dead) { cue = null; return; } if (P.grab || P.hid || P.room || P.leap > 0 || P.roll > 0) return; cue = null; if (!sure && WILD.includes(e.kind) && (e.st === 'idle' || Math.hypot(P.p.x - e.p.x, P.p.z - e.p.z) > 24 || rayWalls(P.p.x, P.p.y + 1.6, P.p.z, e.p.x, e.p.y + e.h * .8, e.p.z) < 1)) return; start(e); } // too far off or behind a house: it comes when you meet
 function start(e) {
-  G.S.q[met(e.kind)] = 2; const to = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), y = e.p.y + 1; let back = 0; for (let d = 1; d <= 7; d++) { const x = e.p.x - Math.sin(to) * d, z = e.p.z - Math.cos(to) * d; if (rayWalls(e.p.x, y, e.p.z, x, y, z) < 1 || Math.abs(groundY(x, z, e.p.y) - e.p.y) > .4) break; back = d; }
+  const D = e.boss ? roofFor(e) : null; if (D) e.p.copy(D.end); G.S.q[met(e.kind)] = 2; const to = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), y = e.p.y + 1; let back = 0; for (let d = 1; d <= 7; d++) { const x = e.p.x - Math.sin(to) * d, z = e.p.z - Math.cos(to) * d; if (rayWalls(e.p.x, y, e.p.z, x, y, z) < 1 || Math.abs(groundY(x, z, e.p.y) - e.p.y) > .4) break; back = d; }
   F = { e, t: 0, to, end: e.p.clone(), from: V(e.p.x - Math.sin(to) * back, e.p.y, e.p.z - Math.cos(to) * back), back, far: Math.hypot(P.p.x - e.p.x, P.p.z - e.p.z), n: -1, step: 0, line: WORDS[e.kind][0], cut: [0, 2, 2.7 + count(WORDS[e.kind][0]) / PACE, 4.4 + count(WORDS[e.kind][0]) / PACE], side: R() < .5 ? 1 : -1, yaw: to };
   F.near = F.far < 26 && rayWalls(P.p.x, P.p.y + 1.6, P.p.z, e.p.x, e.p.y + 1.6, e.p.z) === 1; // otherwise he is seen in the dark, wherever he is
+  if (D) { F.D = D; F.from.copy(D.top); }
   G.mode = 'film'; G.keys = {}; G.rmb = G.lmb = false; P.v.set(0, 0, 0); P.lock = null; P.swing = 0; if (F.near) { P.a = to + Math.PI; P.yaw = to; P.pitch = -.05; }
 }
 export function skipFilm() { if (F && F.t > (F.last ? 1.3 : .4)) (F.last ? fallen : finish)(); } // whoever is still hammering the button gets to hear him all the same
@@ -36,11 +39,36 @@ function updLast(dt) {
   for (const q of enemies) if (q !== e) q.r.root.visible = false; P.r.root.visible = false; e.a = F.to; e.r.root.visible = true; e.r.root.position.copy(e.p); e.r.root.rotation.y = e.a; animate(e.r, { speed: 0, dt, kneel: true, jaw: speak(e, t - .9), hurt: .25 * (1 - k) }); e.r.head.rotation.x = L(e.r.head.rotation.x, -.12 + Math.sin(t * 1.7) * .06, k); e.r.head.rotation.z = F.side * .16 * k; e.r.dirty = true; e.r.root.updateMatrixWorld(true); e.r.head.getWorldPosition(face);
   const d = L(h * .7 + 1.2, h * .22 + 1.45, sm(t / 1.6)), a = F.to + F.side * .32, c = V(face.x + Math.sin(a) * d, face.y - h * .02, face.z + Math.cos(a) * d), m = face.clone(); m.y -= h * .035; F.shake = Math.max(0, (F.shake || 0) - dt * 1.3); const p = clear(m, c); if (!F.turn && k > .5 && p.distanceTo(m) < d * .85) { F.turn = 1; F.side *= -1; } /* a shelf in the way: from the other side */ if (!F.dim) { F.dim = 1; scene.traverse(l => { if (l.isPointLight && l.intensity && l.position.distanceTo(face) < 4) l.intensity *= .2; }); } /* his own torch would burn the face out */ p.y = Math.max(p.y + (R() - .5) * F.shake * .3, groundY(p.x, p.z, e.p.y) + .2); look(p, m, F.side * .07); lens(42);
 }
-function finish() { const e = F.e; ui.bubble(null); e.p.copy(F.end); e.a = F.to; e.cd = 1.2; e.st = e.boss ? 'chase' : e.st === 'idle' ? 'chase' : e.st; e.last ||= P.p.clone(); e.rush = e.leap = false; if (['wind', 'swing', 'rush'].includes(e.st)) e.st = 'chase'; const b = G.getBoss(); if (e.boss && b) { b.intro = .3; b.cd = 1.4; } P.inv = Math.max(P.inv, 1); F = null; G.mode = 'play'; G.cam.fov = 62; G.cam.updateProjectionMatrix(); }
+function finish() { const e = F.e; F.D = null; ui.bubble(null); e.p.copy(F.end); e.a = F.to; e.cd = 1.2; e.st = e.boss ? 'chase' : e.st === 'idle' ? 'chase' : e.st; e.last ||= P.p.clone(); e.rush = e.leap = false; if (['wind', 'swing', 'rush'].includes(e.st)) e.st = 'chase'; const b = G.getBoss(); if (e.boss && b) { b.intro = .3; b.cd = 1.4; } P.inv = Math.max(P.inv, 1); F = null; G.mode = 'play'; G.cam.fov = 62; G.cam.updateProjectionMatrix(); }
 const look = (from, at, roll = 0) => { o.position.copy(from); o.quaternion.setFromRotationMatrix(M.lookAt(from, at, THREE.Object3D.DEFAULT_UP)); o.rotateZ(roll); G.cam.position.copy(from); G.cam.quaternion.copy(o.quaternion); };
 const clear = (a, b) => { const k = rayWalls(a.x, a.y, a.z, b.x, b.y, b.z, true); return k < 1 ? a.clone().lerp(b, Math.max(.15, k - .08)) : b; };
+// The last one comes over the roof: he walks out to the edge of the nearest house, says what he has to say up there, jumps and lands in front of you with his staff in the ground. Then he roars like the others.
+// The edge must be close enough to jump from, with nothing in the air between, and he must land where there is room for a fight. Without such a roof he comes walking
+// Åhlénshuset has a box of teak on its roof, towards the square and the fountains, with a top that slopes (world.js)
+const TO = [-31.6, 2.3], TU = [.714, .7], TV = [.698, -.717], teak = (u, v) => [TO[0] + TU[0] * u + TV[0] * v, TO[1] + TU[1] * u + TV[1] * v], teakY = (u, v) => { const a = (u + 2.2) / 19.2, b = (v + 2.2) / 21.2; return L(L(11.2, 10.4, a), L(9.7, 9.5, a), b) + .12; };
+const TEAK = [{ l: 19.2, n: TV, at: (t, k) => teak(t - 2.2, k - 2.2), h: (t, k) => teakY(t - 2.2, k - 2.2) }, { l: 21.2, n: TU, at: (t, k) => teak(k - 2.2, t - 2.2), h: (t, k) => teakY(k - 2.2, t - 2.2) }], onTeak = ([x, z]) => { const p = x - TO[0], q = z - TO[1], u = p * TU[0] + q * TU[1], v = p * TV[0] + q * TV[1]; return u > -6 && u < 46 && v > -6 && v < 23; };
+function roofFor(e, any = false) {
+  const clear = (a, b) => rayWalls(...a, ...b) === 1, roomy = (x, z) => isFree(x, z, any ? 1.8 : 2.8) && (any || [.2, .4, .6, .8].every(k => isFree(L(x, P.p.x, k), L(z, P.p.z, k), .9))); /* no tree between you either */ let best = null, m = 1e9;
+  for (const E of [...TEAK, ...roofEdges().filter(E => E.id !== TRAPPAN && E.y > 4 && E.y < 17 && !onTeak(E.at(E.l / 2, 2)))]) { for (let t = 3; t <= E.l - 3; t += 2) { const [ax, az] = E.at(t, .9), Y = E.h ? E.h(t, .9) : E.y, YB = E.h ? E.h(t, 5) : E.y, dp = Math.hypot(ax - P.p.x, az - P.p.z); if (dp > 34) continue;
+    for (const [x, z] of [[e.p.x, e.p.z], E.at(t, -6), E.at(t, -8), E.at(t, -10)]) { const j = Math.hypot(x - ax, z - az), d = Math.hypot(x - P.p.x, z - P.p.z), out = (ax - x) * E.n[0] + (az - z) * E.n[1]; if (j < 5 || j > 14 || d < 7.5 || d > 19 || out < j * .75) continue; const y = groundY(x, z, 0), score = j * .5 + d + Math.abs(dp - d - j) * 1.5 + Y * .3; if (score >= m || Math.abs(y - P.p.y) > 1.2 || !roomy(x, z)) continue;
+      const [bx, bz] = E.at(t, 5), [ex, ez] = E.at(t, -1.2); if (!clear([bx, YB + 1.4, bz], [ax, Y + 1.4, az]) || !clear([ax, Y + 1.6, az], [ex, Y + 2, ez]) || !clear([ex, Y + 2, ez], [x, y + 3.4, z]) || !clear([P.p.x, P.p.y + 1.6, P.p.z], [x, y + 1.6, z]) || !clear([P.p.x, P.p.y + 1.6, P.p.z], [ex, Y + 2.4, ez])) continue; m = score; best = { back: V(bx, YB, bz), top: V(ax, Y, az), end: V(x, y, z), out: Math.atan2(-E.n[0], -E.n[1]) }; } } }
+  return best || (any ? null : roofFor(e, true)); // rather with something in the way than not at all
+}
+const AIR = 1.05, LAND = .75;
+function updDrop(dt) {
+  const e = F.e, D = F.D, h = e.h, t = F.t += dt, A = 1.9, B = A + .55 + count(F.line) / PACE, C = B + .3 + AIR, n = t < A ? 0 : t < B ? 1 : t < C ? 2 : 3, first = n !== F.d; F.d = n; let speed = 0, wind = 0, swing = 0, jaw = 0, c, l, fov = 50, roll = 0;
+  if (t >= C + LAND) { F.D = null; F.t = F.cut[2]; return updFilm(0); } // from here on he does as the others do
+  animate(P.r, { speed: 0, dt, idle: 1 }); P.r.root.visible = true; const jump = Math.atan2(D.end.x - D.top.x, D.end.z - D.top.z), s = Math.sin(jump), k = Math.cos(jump), from = (p, f, r, u) => V(p.x + s * f + k * r, p.y + u, p.z + k * f - s * r);
+  e.a = jump; if (n === 0) { const q = Math.min(1, t / 1.75); e.p.lerpVectors(D.back, D.top, q); speed = D.back.distanceTo(D.top) / 1.75; if ((F.step -= dt) < 0 && q < 1) { F.step = .44; F.shake = .14; sfx('thud'); burst(from(D.top, .5, (R() - .5) * 2, .1), 5, '#8a8c94', 1.5, .1, .4, 1.1, 5); } c = from(D.top, L(8.5, 6.5, sm(q)), F.side * 3.2, -1.7); l = V(e.p.x, D.top.y + h * .55, e.p.z); fov = 50; roll = F.side * .05; }
+  else if (n === 1) { e.p.copy(D.top); if (first) sfx('growl'); jaw = speak(e, t - A - .15); const q = (t - A) / (B - A), d = L(h * .5 + 1.2, h * .4 + .9, q); c = from(D.top, d, F.side * d * .4, h * .72); l = from(D.top, 0, 0, h * .9); fov = 42; roll = -F.side * .08; }
+  else if (n === 2) { if (first) { ui.bubble(null); sfx('roar'); } const q = Math.max(0, (t - B - .3) / AIR), y = L(D.top.y, D.end.y, q) + 4 * 2.4 * q * (1 - q); e.p.lerpVectors(D.top, D.end, q); e.p.y = y; wind = sm((t - B) / .5); if (q > 0 && !F.off) { F.off = 1; sfx('swing'); burst(from(D.top, .3, 0, .1), 26, '#8a8c94', 4, .14, 1.5, 1.1, 5); } }
+  else { const q = t - C; e.p.copy(D.end); swing = Math.min(1, .55 + q * 1.1); if (first) { F.shake = 1.1; sfx('thud'); sfx('burst'); sfx('bell'); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; burst(V(D.end.x + Math.sin(a) * 1.6, D.end.y + .1, D.end.z + Math.cos(a) * 1.6), 3, i % 4 ? '#8a8c94' : [4, 1.4, .3], 6, .15, 1.6, 1.1, 3); } burst(from(D.end, 1.4, 0, .2), 40, [4, 2, .5], 9, .05, 5, .8, 6); } }
+  if (n > 1) { const g = Math.atan2(P.p.x - D.end.x, P.p.z - D.end.z), q = n === 2 ? sm((t - B) / (C - B)) : 1; c = V(D.end.x + Math.sin(g + F.side * .5) * 5.6, D.end.y + .55, D.end.z + Math.cos(g + F.side * .5) * 5.6); e.a = jump + Math.atan2(Math.sin(g - jump), Math.cos(g - jump)) * q; l = V(e.p.x, e.p.y + h * L(.6, .45, q), e.p.z); fov = L(44, 58, q); roll = F.side * .06 * (1 - q); }
+  e.r.root.visible = true; e.r.root.position.copy(e.p); e.r.root.rotation.y = e.a; animate(e.r, { speed, dt, wind: n === 3 ? 0 : wind, swing, jaw, two: true, combo: n > 1 ? 'G' : 3, crouch: n === 3 && t - C < .45 }); if (n === 1) { e.r.head.rotation.x = .3; e.r.head.rotation.z = Math.sin(t * 2.2) * .2; }
+  c = clear(n > 1 ? V(D.end.x, D.end.y + h * .6, D.end.z) : V(D.top.x, D.top.y + h * .6, D.top.z), c); F.shake = Math.max(0, (F.shake || 0) - dt * 1.4); c.x += (R() - .5) * F.shake * .3; c.y = Math.max(c.y + (R() - .5) * F.shake * .3, groundY(c.x, c.z, D.end.y) + .2); look(c, l, roll); lens(fov);
+}
 export function updFilm(dt) {
-  if (F.last) return updLast(dt); const CUT = F.cut, e = F.e, t = F.t += dt, n = t < CUT[1] ? 0 : t < CUT[2] ? 1 : 2, q = Math.min(1, (t - CUT[n]) / (CUT[n + 1] - CUT[n])), h = e.h, first = n !== F.n; F.n = n; if (t >= CUT[3]) return finish();
+  if (F.last) return updLast(dt); if (F.D) return updDrop(dt); const CUT = F.cut, e = F.e, t = F.t += dt, n = t < CUT[1] ? 0 : t < CUT[2] ? 1 : 2, q = Math.min(1, (t - CUT[n]) / (CUT[n + 1] - CUT[n])), h = e.h, first = n !== F.n; F.n = n; if (t >= CUT[3]) return finish();
   animate(P.r, { speed: 0, dt, idle: 1 }); P.r.root.visible = true; P.r.root.rotation.y = P.a;
   let speed = 0, wind = 0, jaw = 0; if (n === 1) jaw = speak(e, t - CUT[1] - .15); else if (n === 2) { if (first) ui.bubble(null); jaw = .75 * sm(q * 5) * (1 - sm(q * 5 - 3.6)); } const ra = e.kind === 'ra';
   if (n === 0) { // he comes, step by heavy step

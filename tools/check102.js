@@ -1,0 +1,13 @@
+// In-page check of how the last boss arrives: over a roof, down in front of you, in under ten seconds. He lands where there is room, stays in the picture, and may be skipped in the middle of the jump.
+(() => {
+  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.films = true;
+  const go = (x, z) => { G.begin(false); G.S.q.met = 1; P.p.set(x, G.groundY(x, z, 0), z); P.v.set(0, 0, 0); G.stream(true); for (let i = 0; i < 5; i++) G.step(1 / 60); G.startBoss(); G.step(1 / 60); return G.getBoss().e; }, landed = (e, n) => { const y = G.groundY(e.p.x, e.p.z, e.p.y), d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z); if (Math.abs(e.p.y - y) > .1 || !G.isFree(e.p.x, e.p.z, .9) || G.inBuilding(e.p.x, e.p.z)) bad.push(`BAD ${n} lands badly ${e.p.x.toFixed(1)},${e.p.y.toFixed(1)},${e.p.z.toFixed(1)}`); if (d < 5 || d > 20) bad.push(`BAD ${n} lands ${d.toFixed(1)} m off`); return d.toFixed(1); };
+  const V = P.p.clone(); let roofs = 0, all = 0; o.from = [];
+  for (const [x, z] of [[-37, 27], [-40, 20], [-46, 10], [-38, -12], [-54, 21], [-22, 32], [-40, 40], [-54, -1], [-30, -1]]) { if (!G.isFree(x, z, .5)) continue; all++; const n = x + ',' + z, e = go(x, z), up = e.p.y; if (G.mode !== 'film') { bad.push('BAD no film at ' + n); continue; } if (up > 4) roofs++; let t = 0, seen = 0, far = 0, q = e.p.clone(); const hp = P.hp;
+    for (; t < 720 && G.mode === 'film'; t++) { G.step(1 / 60); const c = G.cam; c.updateMatrixWorld(true); V.copy(e.p); V.y += e.h * .8; V.project(c); if (V.z < 1 && Math.abs(V.x) < 1 && Math.abs(V.y) < 1.2) seen++; if (t > 5) far = Math.max(far, e.p.distanceTo(q)); q.copy(e.p); }
+    if (t > 600) bad.push(`BAD ${n} takes ${(t / 60).toFixed(1)} s`); if (seen / t < .9) bad.push(`BAD ${n} out of the picture ${(seen / t).toFixed(2)}`); if (far > .8) bad.push(`BAD ${n} jumps ${far.toFixed(1)} m in one picture`); if (P.hp < hp) bad.push('BAD hurts you ' + n); o.from.push([n, 'roof ' + up.toFixed(1), (t / 60).toFixed(1) + ' s', landed(e, n) + ' m', (seen / t).toFixed(2)].join(' ')); }
+  if (roofs < all - 1) bad.push(`BAD only ${roofs} of ${all} from a roof`);
+  // skipped at the edge and in the air: he stands on the ground all the same, and the fight begins
+  o.skip = [60, 290].map(k => { const e = go(-37, 27); for (let i = 0; i < k; i++) G.step(1 / 60); const y = e.p.y; G.ui.key('Space'); if (G.mode !== 'play') bad.push('BAD cannot be skipped'); landed(e, 'skipped ' + k); for (let i = 0; i < 60; i++) { P.inv = 9; G.step(1 / 60); } if (G.getBoss()?.e !== e || e.p.y > .6) bad.push('BAD hangs in the air'); return y.toFixed(1); });
+  G.films = undefined; G.begin(false); G.manual = false; localStorage.clear(); return JSON.stringify(o);
+})()

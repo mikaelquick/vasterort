@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import DATA from '../data/hojd.json';
 import { stairLocal, high as stairHigh, TRAPPAN, FONTANEN } from './torget.js';
+import { yard, shelf } from './vittplan.js';
 import { WALLS, KOL, high as kolHigh } from './kolgrillen.js';
 const X0 = -320, Z0 = -70, S = 2, NX = 196, NZ = 186, F = new Float32Array(NX * NZ), LONG = 21567, BANK = 21556, SEA = 29.6;
 const sm = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
@@ -24,11 +25,11 @@ const make = (x, z) => {
 export function plan() {
   const G = (i, j) => F[Math.min(NZ - 1, Math.max(0, j)) * NX + Math.min(NX - 1, Math.max(0, i))]; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) F[j * NX + i] = make(X0 + i * S, Z0 + j * S);
   for (let k = 0; k < 3; k++) { const N = new Float32Array(F.length); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) N[j * NX + i] = (G(i, j) * 4 + (G(i - 1, j) + G(i + 1, j) + G(i, j - 1) + G(i, j + 1)) * 2 + G(i - 1, j - 1) + G(i + 1, j - 1) + G(i - 1, j + 1) + G(i + 1, j + 1)) / 16; F.set(N); }
-  each((x, z, h) => { const [g, e] = off(GARDEN, x, z); if (z > 78 && x > -64) h *= g < -.1 ? sm((e - 2) / 16) : 1; return h; }); // the garden wall holds the hill back
+  each((x, z, h) => { const [g, e] = off(GARDEN, x, z); if (z > 78 && x > -64) h *= g < -.1 ? sm((e - 2) / 16) : 1; return h; }); each(yard); // the garden wall holds the hill back, and so does the one at Vittangiplan
 }
 const each = f => { for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = X0 + i * S, z = Z0 + j * S, h = f(x, z, F[j * NX + i]); F[j * NX + i] = h < .02 ? 0 : h; } };
 let up = false; // nothing is raised until the whole town stands
-const field = (x, z) => { const u = (x - X0) / S, v = (z - Z0) / S; if (u < 0 || v < 0 || u >= NX - 1 || v >= NZ - 1) return 0; const i = u | 0, j = v | 0, k = j * NX + i, a = F[k], b = F[k + 1], c = F[k + NX], d = F[k + NX + 1]; if (!a && !b && !c && !d) return 0; const p = u - i, q = v - j; return p > q ? a + (b - a) * p + (d - b) * q : a + (d - c) * p + (c - a) * q; }; // the same two triangles as are drawn
+const field = (x, z) => { const s = shelf(x, z); if (s !== null) return s; const u = (x - X0) / S, v = (z - Z0) / S; if (u < 0 || v < 0 || u >= NX - 1 || v >= NZ - 1) return 0; const i = u | 0, j = v | 0, k = j * NX + i, a = F[k], b = F[k + 1], c = F[k + NX], d = F[k + NX + 1]; if (!a && !b && !c && !d) return 0; const p = u - i, q = v - j; return p > q ? a + (b - a) * p + (d - b) * q : a + (d - c) * p + (c - a) * q; }; // the same two triangles as are drawn
 const flight = (x, z) => { if (x > -56 || x < -122 || z < -30 || z > 42) return null; for (const f of FLIGHTS) { const [s, n] = f.loc(x, z); if (s >= 0 && s <= f.l && Math.abs(n) <= f.w / 2) return f.at(s / f.l); } return null; };
 export const hillY = (x, z) => up ? flight(x, z) ?? field(x, z) : 0;
 
@@ -42,6 +43,7 @@ export function level(MAP, ROOMS) {
     const R = ROOMS.filter(R => R.b === b.id), at = R.map(R => field(R.x + R.nx * 2, R.z + R.nz * 2)), zero = [TRAPPAN, FONTANEN, BANK].includes(b.id); LIFT.set(b.id, { b, y: zero ? 0 : at.length ? at.reduce((a, c) => a + c) / at.length : Math.min(...g), type: ['shop', 'shopflats', 'cinema', 'cream'].includes(b.s) }); R.forEach((R, i) => { if (zero && at[i] > 1) R.gone = true; /* the hill covers this door */ else R.y0 = b.id === LONG ? at[i] : LIFT.get(b.id).y; }); }
   // level ground in front of every door and under the room behind it
   for (const R of ROOMS) if (R.y0 !== undefined) each((x, z, h) => { const X = x - R.x, Z = z - R.z; if (X * X + Z * Z > 520) return h; const u = Math.abs(X * R.ux + Z * R.uz), v = X * R.nx + Z * R.nz, o = Math.hypot(Math.max(0, u - 4), Math.max(0, v - 4, -v - 7.5)); return mix(R.y0, h, sm(o / 10)); });
+  each(yard);
   // under the long stairs by Fontänen, and where they come up
   each((x, z, h) => { if (x > -62 || x < -112 || z < -12 || z > 40) return h; const [u, n] = stairLocal(x, z); if (u < -1 || u > 48 || n < -3 || n > 9) return h; const o = Math.max(0, -.6 - n, n - 6.8, u - 41.5); return mix(stairHigh(Math.min(41, Math.max(3, u))) - (u < 40.5 ? .3 : 0), h, sm(o / 3)); });
   each((x, z, h) => { if (x > -14 || x < -46 || z < 106 || z > 132) return h; const [u, n] = KOL.S.from(x, z), o = Math.max(0, Math.abs(n) - 2.8, u - KOL.Z); return u < 0 ? h : mix(kolHigh(Math.min(u, KOL.Z)) - (u < KOL.Z - .5 ? .3 : 0), h, sm(o / 2.5)); });

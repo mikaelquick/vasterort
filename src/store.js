@@ -64,8 +64,14 @@ export function aisleWay(p, g) {
   const a = storeLocal(p.x, p.z), b = storeLocal(g.x, g.z), cut = ROWS.some(u => [[14, 28.5], [31.5, 45.5]].some(([v0, v1]) => { let t0 = 0, t1 = 1; for (const [i, lo, hi] of [[0, u - .8, u + .8], [1, v0 - .3, v1 + .3]]) { const d = b[i] - a[i]; if (Math.abs(d) < 1e-6) { if (a[i] <= lo || a[i] >= hi) return false; continue; } const x = (lo - a[i]) / d, y = (hi - a[i]) / d; t0 = Math.max(t0, Math.min(x, y)); t1 = Math.min(t1, Math.max(x, y)); } return t0 < t1; })); if (!cut) return g;
   const near = (l, x) => l.reduce((m, q) => Math.abs(q - x) < Math.abs(m - x) ? q : m), v = GAPS.reduce((m, q) => Math.abs(q - a[1]) + Math.abs(q - b[1]) < Math.abs(m - a[1]) + Math.abs(m - b[1]) ? q : m), [x, z] = storeWorld(near(AISLES, Math.abs(a[1] - v) > .6 ? a[0] : b[0]), v); return { x, z };
 }
+// the two gates into Coop: the left one stands open, the right one is shut. Who hunts you goes round by the open one: to its middle on this side, then through
+const GRIND = 25.6, SHUT_V = [31.4, 33.8], OPEN_V = 29.9;
+export function gateWay(p, g) {
+  const a = storeLocal(p.x, p.z), b = storeLocal(g.x, g.z), s = Math.sign(GRIND - a[0]) || 1; if (a[0] < 18 || a[0] > 60 || a[1] < 28.4 || a[1] > 44 || (GRIND - b[0]) * s >= 0) return g; const c = a[1] + (b[1] - a[1]) * (GRIND - a[0]) / (b[0] - a[0]); if (c < SHUT_V[0] - .5) return g;
+  const [x, z] = storeWorld(GRIND + (a[1] > SHUT_V[0] - .5 ? -.8 : .9) * s, OPEN_V); return { x, z };
+}
 // Hemköp's glass front stands along the hall, from v to v; between the panes are the way in and the way out
-const GLASS = [[2, 4], [10.6, 24.6], [29.4, 50.3]], PILLARS = [[22.4, 12], [22.4, 38]], FENCE = [[11.5, 9, 11.5, 34, 0], [18.5, 9, 18.5, 34, 0], [11.5, 34, 18.5, 34, 0], [25, 28.4, 33.6, 28.4, C0], [33.6, 24.6, 33.6, 28.4, C0]];
+const GLASS = [[2, 4], [10.6, 24.6], [29.4, 50.3]], PILLARS = [[22.4, 12], [22.4, 38]], FENCE = [[11.5, 9, 11.5, 34, 0], [18.5, 9, 18.5, 34, 0], [11.5, 34, 18.5, 34, 0], [25, 28.4, 33.6, 28.4, C0], [33.6, 24.6, 33.6, 28.4, C0], [GRIND, 33.8, GRIND, 34.9, C0]];
 // panes from floor to roof in the hall below: u, v, u, v
 const PANES = [[24, 9, 24, 26], [7.5, 25, 7.5, 27], [7.5, 32.4, 7.5, 36], [9, 41, 10.4, 41], [14, 41, 17, 41]], TILED = [[24, 26, .6], [24, 35.2, .6], [7.5, 25.3, .5], [7.5, 36, .6], [8.7, 41, .5], [17.3, 41, .5], [18.9, 34.4, .55]];
 // lockers to hide in: u, v, floor
@@ -81,6 +87,7 @@ export function storeCollision(W) {
   for (const [u, v, s] of TILED) { const P = [[-s / 2, -s / 2], [s / 2, -s / 2], [s / 2, s / 2], [-s / 2, s / 2]].map(p => storeWorld(u + p[0], v + p[1])); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], C0 - .3, C1)); }
   for (const [a, b] of GLASS) addSeg(...storeWorld(23, a), ...storeWorld(23, b), -.3, H); for (const [u, v] of PILLARS) { const P = [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]].map(p => storeWorld(u + p[0], v + p[1])); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], -.3, H)); }
   for (const [u, v, y] of LOCKERS) { const P = [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].map(q => storeWorld(u + q[0], v + q[1])); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], y - .3, y + 2.1, false)); }
+  addSeg(...storeWorld(GRIND, SHUT_V[0]), ...storeWorld(GRIND, SHUT_V[1]), C0 - .3, C0 + 1.1, false); // the gate that is shut
   // sliding doors stop only enemies that have not seen you go in
   W.doors = [[...DOORS[5], .15], [10, 13, 50.35]].map(([a, b, v]) => { const s = addSeg(...storeWorld(a, v), ...storeWorld(b, v), -.3, 3.1, false); s.door = true; const [x, z] = storeWorld((a + b) / 2, v); return { a, b, v, x, z, open: 0 }; });
   const lamp = (u, v, y, c, i, o = {}) => { const [x, z] = storeWorld(u, v); W.lamps.push({ x, y: y + 2.5, z, c, i: i * .42, lum: i / 20, f: u + v, in: u > 23 || y < 0 || (v > 9 && v < 44) ? 1 : 0, ...o }); };
@@ -175,8 +182,11 @@ function below3d({ bx, quad, flat, side, sign, B, P, FU, FV, open, white, green,
   bx('solid', 23.95, C1 - .52, 22.4, .34, 1.02, 26.6, black); bx('glow', 23.76, C1 - 1.05, 22.4, .05, .04, 26.6, led);
   for (const [v, w] of [[12.6, 2.5], [20.6, 2.5], [29.2, 2.9]]) sign(23.74, C1 - .5, v, FU, w, '', { logo: 'coop', k: 0xffffff }); for (const [v, w] of [[15.4, 2], [23.4, 2], [32.6, 2.5]]) sign(23.74, C1 - .5, v, FU, w, 'Öppet 8–22', open);
   // the way in: black posts with gates of glass, mats, the bin
-  for (const v of [28.6, 31, 31.4, 33.8]) { bx('solid', 25.2, C0 + .62, v, .16, 1.24, .16, black); bx('glow', 25.2, C0 + 1.25, v, .1, .03, .1, [.2, 1.3, .5]); } for (const [v, w] of [[29.5, 1.5], [32.6, 1.9]]) { bx('glass', 25.6, C0 + .75, v, .04, .5, w); sign(25.56, C0 + .76, v, FU, .75, '', { logo: 'coop', k: 0xffffff }); bx('solid', 25.6, C0 + 1.02, v, .05, .04, w, steel); }
-  for (const v of [29.8, 32.6]) flat('solid', 21.6, v - .85, 24.6, v + .85, C0 + .025, 1, [.12, .12, .13]); bx('solid', 23.3, C0 + .45, 24.9, .5, .9, .5, steel); bx('solid', 23.3, C0 + .93, 24.9, .54, .08, .54, black);
+  for (const v of [28.6, 31, 31.4, 33.8]) { const go = v < 31.2; bx('solid', GRIND, C0 + .62, v, .16, 1.24, .16, black); bx('glow', GRIND, C0 + 1.25, v, .12, .05, .12, go ? [.2, 1.3, .5] : [1.5, .16, .1]); }
+  { const leaf = (u, v, w, turn) => { const W = turn ? w : .04, D = turn ? .04 : w; bx('glass', u, C0 + .68, v, W, .8, D); for (const y of [.26, 1.1]) bx('solid', u, C0 + y, v, W + .01, .05, D + .01, steel); for (const k of [-1, 1]) bx('solid', u + (turn ? k * w / 2 : 0), C0 + .68, v + (turn ? 0 : k * w / 2), .06, .88, .06, steel); };
+    leaf(GRIND + .62, 28.7, 1.08, 1); leaf(GRIND + .62, 30.9, 1.08, 1); // swung in, one to each side
+    for (const v of [32.02, 33.18]) { leaf(GRIND, v, 1.06); for (const k of [-1, 1]) { bx('glow', GRIND + k * .04, C0 + .72, v, .02, .36, .36, [1.1, .08, .07]); bx('glow', GRIND + k * .055, C0 + .72, v, .02, .08, .26, [1.4, 1.4, 1.35]); } } }
+  for (const v of [OPEN_V, 32.6]) flat('solid', 21.6, v - .85, 24.6, v + .85, C0 + .025, 1, [.12, .12, .13]); bx('solid', 23.3, C0 + .45, 24.9, .5, .9, .5, steel); bx('solid', 23.3, C0 + .93, 24.9, .54, .08, .54, black);
   for (const [v, t] of [[21.6, 'Självscanning'], [12, 'Kassor']]) { bx('solid', 30.4, C1 - .75, v, 3.4, .55, .1, coopG); for (const s of [-1, 1]) sign(30.4, C1 - .75, v + s * .07, s < 0 ? FV : FV + Math.PI, 2.6, t, { fg: '#ffffff', font: '800 60px "Avenir Next",Arial', pad: 6 }); }
   // the low roof: beams, tubes and pipes in the open
   const tube = (u, v, y, l = 1.6, on = 1) => bx(on ? 'glow' : 'solid', u, y, v, .16, .07, l, on ? [1.5, 1.46, 1.34] : [.4, .4, .4]);
