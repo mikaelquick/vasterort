@@ -12,7 +12,7 @@ import { garY, garHoles, GARAGE, FRONT, BASE, buildGarage, garSigns, garGround, 
 import { walkY, onRoad, buildGator, corners } from './gator.js';
 import { solGround, buildSolgard } from './solgard.js';
 import { SOL, SOLBASE, klarFacade, grandGround, driveGround, buildSolgrand } from './solgrand.js';
-import { kolY, kolTaken, kolHole, buildKol } from './kolgrillen.js';
+import { KOL, kolY, kolTaken, kolHole, buildKol } from './kolgrillen.js';
 import { KAPPA, setBack, arkFront, arkSigns, arkGround, buildArkaden } from './arkaden.js';
 import { parkTaken, parkPaved, parkGround, buildPark, planParkWays } from './park.js';
 import { korY, korTaken, korHole, buildKor } from './kortunnel.js';
@@ -28,7 +28,7 @@ import { HIGH, RUST, vittFacades, vittFace, buildVittangi } from './vittangi.js'
 import { buildMark, buildBands, buildCurb, slabbed, inSlabs, arcTex, slabTex, under, over, LAT } from './mark.js';
 import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { KONTOR, HILL, backY, backHole, backGround, onHill, kontorFacade, buildBacken } from './backen.js';
-import { inside, FENCE } from './stangsel.js';
+import { inside, FENCE, HALLS } from './stangsel.js';
 import { onOst, ostY, ostHole, ostGround, ostCut, ostSink, buildOster } from './oster.js';
 import { onPit, onKir, onDeck, bracY, bracHoles, bracGround, bracCut, bracSink, buildBracke } from './bracke.js';
 import { plan, level, raise, feet, hillY } from './hojd.js';
@@ -147,7 +147,8 @@ export function buildWorld(scene) {
   // ---- buildings
   const SHOPWALLS = [63795, 63800, 77704, 77712, 77713, 77711, 21556, 63794, 68190, 63968, 14349, 77715, GARAGE];
   planRooms(MAP, SHOPWALLS, inPoly, inBuilding, (x, z) => { const [t, s] = trenchLocal(x, z); return !stairTaken(x, z) && x > BOUNDS.x0 + 6 && x < BOUNDS.x1 - 6 && z > BOUNDS.z0 + 6 && z < BOUNDS.z1 - 6 && !(t > T.open - 5 && t < T.len + 5 && Math.abs(s) < 11.7) && !(t > T.a - 6 && t < T.b + 6 && Math.abs(s) < 13.5); });
-  plan(); level(MAP, ROOMS);
+  plan(); level(MAP, ROOMS); for (const R of ROOMS) if (onPit(R.x + R.nx * 1.4, R.z + R.nz * 1.4)) R.gone = true; // the street is dug away under this door, it would hang a storey up
+  for (const R of ROOMS) if (!R.gone && R.kind === 'port' && inside(R.x + R.nx * 1.4, R.z + R.nz * 1.4) && !inside(R.x - R.nx * (R.d - .3), R.z - R.nz * (R.d - .3))) HALLS.push(R);
   // one face of a wall from a to b, leaving out the doorways
   let gaps = [], cuts = [];
   const face = (k, a, b, y0, y1, u0, v0, u1, v1, n) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y, Y = y1) => { if (t1 - t0 < .01 || y >= Y) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], Y, p[1]], [q[0], Y, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v0 + (v1 - v0) * (Y - y0) / (y1 - y0), n); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1, lo, hi] of cuts.length ? [...gaps, ...cuts].sort((a, b) => a[0] - b[0]) : gaps) { put(t, g0, y0); if (lo) put(g0, g1, y0, lo); put(g0, g1, hi || DOOR_H); t = g1; } put(t, l, y0); };
@@ -187,6 +188,10 @@ export function buildWorld(scene) {
       if (b.s === 'church') { const c = len / 3; B('churchbrick').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, c, b.h / 3, [n[0], 0, n[1]]); }
       else if (b.s === 'pink') B('pinkwall').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h + (i % 2 ? 0 : 3), a[1]], [q[0], b.h + (i % 2 ? 3 : 0), q[1]], 0, 0, len / 3, 4, [n[0], 0, n[1]]);
       else if (b.s === 'log') B('planks').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2.4, b.h / 2.4, [n[0], 0, n[1]]);
+      else if (b.s === 'kfem' && i === 6) { // towards Årevägen it is shut, white glass from the pavement up with one steel door, and shop windows only in the last corner (Street View 2019 and July 2026)
+        const N = [n[0], 0, n[1]], g = len - 18, C = at(g), w = g / 14, v = .336, ry = -Math.atan2(q[1] - a[1], q[0] - a[0]), out = (t, d) => { const [x, z] = at(t); return [x + n[0] * d, z + n[1] * d]; }, box = (k, t, y, d, W, H, D, c) => { const [x, z] = out(t, d); B(k).box(x, y, z, W, H, D, ry, c); };
+        face('f_kfem', C, q, 0, b.h, 0, 0, 1.2, 1, N); face('f_kfem', a, C, 0, b.h * v, 0, v, w, .58, N); face('f_kfem', a, C, b.h * v, b.h, 0, v, w, 1, N); box('dark', g / 2, .16, .02, g, .32, .06, [.5, .5, .6]);
+        box('dark', 22, 1.3, .03, 3, 2.6, .08, [.5, .52, .6]); for (const s of [-.62, .62]) { box('metal', 22 + s, 1.2, .07, 1.16, 2.3, .06, [.62, .64, .7]); box('dark', 22 + s * .25, 1.1, .12, .05, .26, .05, [.4, .4, .45]); } }
       else if (b.s === 'kfem') face(i > 0 && i < 6 ? 'f_kfemdark' : 'f_kfem', a, q, 0, b.h, 0, 0, len > 7 ? Math.max(1, Math.round(len / 2.8)) / 5 : len / 14, 1, [n[0], 0, n[1]]);
       else if (b.id === COOP) { r(); r(); } // coophuset.js
       else if (b.id === SB && i < 3) { r(); r(); } // the tall house stands here
@@ -245,7 +250,7 @@ export function buildWorld(scene) {
   // torget and Kirunaplan are always cobbled
   g.fillStyle = '#0000ff'; path([[-95, -45], [-60, -85], [-20, -40], [45, 60], [60, 108], [30, 102], [-45, 34], [-52, 14], [-78, -12]]); g.fill();
   for (const ground of [kirGround, garGround, backGround, areGround, bracGround, ostGround]) ground((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); });
-  if (real) { grandGround(area); solGround((c, P) => area(c, P)); over(area); driveGround(area); corners(g, px, G / S); } }
+  if (real) { grandGround(area); solGround((c, P) => area(c, P)); over(area); area('#0000ff', KOL.lot); /* the parking on Vällingbyplan is small stones, not grass */ driveGround(area); corners(g, px, G / S); } }
   const splat = new THREE.CanvasTexture(top); splat.flipY = false; splat.minFilter = splat.magFilter = THREE.LinearFilter; splat.generateMipmaps = false;
   const gm = new THREE.MeshLambertMaterial({ map: TX.asphalt });
   gm.onBeforeCompile = s => {
@@ -344,7 +349,7 @@ export function buildWorld(scene) {
   // rusty Volvos (240-ish boxes)
   const cols = [[.55, .2, .14], [.6, .55, .45], [.25, .32, .36], [.5, .42, .2], [.3, .36, .28]];
   const volvo = (x, z, a) => { [x, z] = place(x, z, 1.7); const c = cols[r() * 5 | 0], cs = Math.cos(a), sn = Math.sin(a), q = (dx, dz) => [x + dx * cs + dz * sn, z - dx * sn + dz * cs], bx = (dx, y, dz, w, h, d, col, k = 'rust', rx = 0) => { const [X, Z] = q(dx, dz); B(k).box(X, y, Z, w, h, d, a, col, 1, rx); }; bx(0, .68, 0, 1.75, .55, 4.7, c); bx(0, 1.15, -.35, 1.5, .5, 2.5, [.09, .1, .1]); bx(0, 1.43, -.35, 1.45, .1, 2.1, c); for (const s of [-.72, .72]) for (const d of [-1.45, -.35, .75]) bx(s, 1.16, d, .07, .52, .1, c); bx(0, .5, 2.4, 1.8, .2, .12, [.1, .1, .1]); bx(0, .5, -2.4, 1.8, .2, .12, [.1, .1, .1]); bx(0, .78, 2.37, 1, .26, .06, [.12, .12, .12]); bx(0, .78, 2.41, .07, .36, .03, [.7, .7, .7], 'rust'); for (const s of [-.68, .68]) { bx(s, .78, 2.37, .34, .22, .06, [.8, .75, .6]); for (const d of [-1.45, 1.45]) if (r() < .85) { const [X, Z] = q(s * 1.15, d); B('dark').geom(new THREE.CylinderGeometry(.32, .32, .22, 9).rotateZ(Math.PI / 2), mat4(X, .32, Z, 0, a)); } } for (const d of [-1.5, 0, 1.5]) addCircle(...q(0, d), .95, 1.5); };
-  for (const p of [[110, 205, .8], [116, 211, .8], [128, 222, 2.36], [104, 232, .8], [140, 238, 2.36], [118, 245, .8], [98, 214, 2.4], [-10, 104, .7], [-22, 88, .8], [24, 112, 2.3], [130, -110, .8], [165, -86, .75], [112, -112.5, .8], [175, -45, .8], [-108, -115, 2.2], RUST[0], RUST[1], [-175, -80, 1.6], [-28, 60, .7], [40, 170, .4], [200, 40, 1.2], [-55, 105, .8], [-215, 40, 0]]) volvo(...p);
+  for (const p of [[110, 205, .8], [116, 211, .8], [128, 222, 2.36], [104, 232, .8], [140, 238, 2.36], [118, 245, .8], [98, 214, 2.4], [-10, 104, .7], [-22, 88, .8], [27, 105.5, .78], [130, -110, .8], [165, -86, .75], [112, -112.5, .8], [175, -45, .8], [-108, -115, 2.2], RUST[0], RUST[1], [-175, -80, 1.6], [-28, 60, .7], [40, 170, .4], [200, 40, 1.2], [-55, 105, .8], [-215, 40, 0]]) volvo(...p);
   // 90s suburb clutter: concrete ping-pong tables
   const pingpong = (x, z, a) => { [x, z] = place(x, z, 2.2); const c = Math.cos(a), s = Math.sin(a), q = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c]; B('concrete').box(x, .82, z, 1.7, .12, 3.2, a, [.5, .8, .68]); for (const d of [-1, 1]) { const [X, Z] = q(0, d); B('concrete').box(X, .38, Z, 1.1, .76, .25, a, [.85, .85, .85]); } B('canvas').box(x, .885, z, .05, .015, 3.2, a, [1.2, 1.2, 1.2]); B('metal').box(x, .97, z, 1.8, .18, .04, a, [1, 1, 1.05]); for (const d of [-1, .9]) addCircle(...q(0, d), 1.1, 2); };
   for (const p of [[-150, 62, .8], [62, 178, 1.2], [118, -128, 2.4], [-112, 28, .5], [40, 225, 2]]) pingpong(...p);
@@ -352,7 +357,7 @@ export function buildWorld(scene) {
   const barrel = (x, z) => { [x, z] = place(x, z, .5); const y = groundY(x, z); B('green').cyl(x, y + .45, z, .32, .26, .9, 9, [.1, .38, .26]); B('dark').cyl(x, y + .91, z, .27, .27, .04, 9); B('green').cyl(x, y + .72, z, .325, .315, .07, 9, [.9, .9, .9]); addCircle(x, z, .32, 1); };
   const boombox = (x, y, z, a) => { const q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)]; B('green').box(x, y + .19, z, .84, .38, .2, a, [.16, .17, .2]); for (const s of [-.27, .27]) { const [X, Z] = q(s, .1); B('green').geom(new THREE.CylinderGeometry(.13, .13, .03, 10).rotateX(Math.PI / 2), mat4(X, y + .17, Z, 0, a), [.75, .77, .82]); B('dark').geom(new THREE.CylinderGeometry(.08, .08, .05, 8).rotateX(Math.PI / 2), mat4(X, y + .17, Z, 0, a)); } const [X, Z] = q(0, .1); B('green').box(X, y + .17, Z, .2, .14, .03, a, [.7, .12, .12]); B('green').box(x, y + .5, z, .7, .035, .05, a, [.7, .72, .76]); for (const s of [-.34, .34]) { const [U, V] = q(s, 0); B('green').box(U, y + .44, V, .035, .15, .05, a, [.7, .72, .76]); } };
   const crate = (x, z) => { [x, z] = place(x, z, .7); const a = r() * 3, s = .7 + r() * .4, y = groundY(x, z), col = r() < .5 ? [.14, .27, .72] : [.7, .13, .13]; B('green').box(x, y + s / 2, z, s, s, s, a, col); for (const k of [.3, .5, .7]) B('dark').box(x, y + s * k, z, s + .02, s * .07, s + .02, a); if (r() < .6) boombox(x, y + s, z, a); addCircle(x, z, s * .6, 1.4); };
-  for (const p of [[-30, 3], [-26, 2], [10, 38], [36, 66], [-60, 24], [-88, -44], [-66, -48], [22, -42], [50, -16], [84, 14], [102, 200], [92, 220], [136, 204], [-150, 8], [-166, -10], [64, -121], [150, -40], [32, 232], [-94, 40], [112, 176], [-120, -90], [16, 100]]) { barrel(...p); if (r() < .7) barrel(p[0] + 1, p[1] + .6); if (r() < .6) crate(p[0] - 1.3, p[1] + 1); }
+  for (const p of [[-30, 3], [-26, 2], [10, 38], [36, 66], [-60, 24], [-88, -44], [-66, -48], [22, -42], [50, -16], [84, 14], [102, 200], [92, 220], [136, 204], [-150, 8], [-166, -10], [64, -121], [150, -40], [32, 232], [-94, 40], [106, 172], [-120, -90], [16, 100]]) { barrel(...p); if (r() < .7) barrel(p[0] + 1, p[1] + .6); if (r() < .6) crate(p[0] - 1.3, p[1] + 1); }
   // a pair of sneakers thrown over a post
   const kicks = (x, z) => { [x, z] = place(x, z, .4); B('metal').cyl(x, 1.7, z, .05, .06, 3.4, 6, [.7, .72, .76]); B('metal').box(x + .3, 3.35, z, .7, .05, .05, 0, [.7, .72, .76]); for (const s of [0, 1]) { const X = x + .42 + s * .16, y = 2.55 - s * .16; B('canvas').box(X, (3.35 + y) / 2, z, .015, 3.35 - y, .015, 0, [1, 1, 1]); B('canvas').box(X, y - .08, z + .05, .12, .11, .34, 0, [1.2, 1.2, 1.2], 1, .5); B('canvas').box(X, y, z - .05, .11, .14, .15, 0, [1.2, 1.2, 1.2], 1, .5); for (let i = -1; i < 2; i++) B('dark').box(X, y - .07 - i * .02, z + .04 + i * .05, .13, .1, .02, 0, [1, 1, 1], 1, .9); } addCircle(x, z, .12, 1.8); };
   for (const p of [[-88, -110], [-98, -100], [75, -126], [92, 176], [84, 192], [-40, 40], [178, 26], [-156, 0], [20, 226], [130, -170], [94, -216]]) kicks(...p);

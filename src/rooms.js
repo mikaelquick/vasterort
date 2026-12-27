@@ -35,7 +35,7 @@ export function planRooms(MAP, ids, inPoly, inBuilding, ok) {
   planBaron(byId[METRO], SHOPS.findIndex(s => s[0] === 'baron')); planJm(byId[COOP], SHOPS.findIndex(s => s[0] === 'jmtobak')); widen(ROOMS, byId, inPoly, roomWorld, roomLocal, (R, t) => R.b !== GARAGE || doorOk(R.i, t, false)); return ROOMS; // last, so that the others keep their numbers
 }
 // door openings along one wall, as [from, to]
-export const gapsOf = (id, i, glass) => ROOMS.filter(R => R.b === id && (R.i === i || (glass && R.also?.[0] === i))).map(R => { if (glass && R.also) return R.i === i ? [R.t - 2.95, R.t + 2.95] : R.also.slice(1); if (glass && R.lo) return [R.t + R.lo, R.t + R.hi]; const w = (glass && R.logo && R.b !== METRO ? R.w - .3 : R.dw) / 2; return [R.t - w, R.t + w]; }).sort((a, b) => a[0] - b[0]);
+export const gapsOf = (id, i, glass) => ROOMS.filter(R => R.b === id && !R.gone && (R.i === i || (glass && R.also?.[0] === i))).map(R => { if (glass && R.also) return R.i === i ? [R.t - 2.95, R.t + 2.95] : R.also.slice(1); if (glass && R.lo) return [R.t + R.lo, R.t + R.hi]; const w = (glass && R.logo && R.b !== METRO ? R.w - .3 : R.dw) / 2; return [R.t - w, R.t + w]; }).sort((a, b) => a[0] - b[0]);
 
 // what fills the shop on both sides of the counter: rails of clothes and tables with folded piles, or shelves with goods, and shelves along the wall at the back
 function furnish(R, { bx, solid, goods, G, look }) {

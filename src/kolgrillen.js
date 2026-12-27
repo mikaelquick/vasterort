@@ -17,7 +17,8 @@ export const kolZone = (x, z) => inRamp(x, z) ? 'are' : null;
 export const kolTaken = (x, z, m = .5) => onSteps(x, z, m + .5) || onDeck(x, z, m) || inRamp(x, z, m + .4);
 export const kolHole = () => [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]];
 export const kolWays = [['out', 'are', (X0 + X1) / 2, Z0, 0, -1]];
-export const KOL = { S, top: 16, Z, ramp: [(X0 + X1) / 2, Z0, Z1], deck: D };
+const LOT = turned([18.8, 93.3], [.7056, .7086]);
+export const KOL = { lot: [[-7, 4], [47, 4], [47, -15], [-7, -15]].map(p => LOT.to(...p)), S, top: 16, Z, ramp: [(X0 + X1) / 2, Z0, Z1], deck: D };
 addRing([[X0 - 1.6, Z0 + 2.2], [X1 + 1.6, Z0 + 2.2], [X1 + 1.4, Z1 - 1.4], [X0 - 1.4, Z1 - 1.4]], [[X0 + .4, Z0 - .5], [X1 - .4, Z0 - .5], [X1 - .4, Z1 + .4], [X0 + .4, Z1 + .4]]);
 // the garden walls start at the foot of the stairs, one on each side: together they are one thing to go round
 export const WALLS = [[S.to(.6, 2.45), [-43.5, 94.6]], [S.to(.6, -2.45), [1.5, 140]]];
@@ -50,7 +51,10 @@ export function buildKol(W, scene, B, Batch, addSeg, addCircle) {
   for (const u of [DU0 + .45, DU1 - .45]) { const [x, z] = D.to(u, -.5); B('dark').box(x, DY + .25, z, .5, .5, .5, D.ang, [.4, .4, .45]); for (let i = 0; i < 4; i++) B('leaves').geom(new THREE.IcosahedronGeometry(.3 - i * .04, 1), new THREE.Matrix4().setPosition(x + (r() - .5) * .15, DY + .65 + i * .24, z + (r() - .5) * .15), [.6, 1, .5]); addCircle(x, z, .34, 1.4); }
   { const [x, z] = D.to(11, -1.2); W.lamps.push({ x, y: 2.8, z, c: 0xffc070, i: 16, f: 57 }); }
   // ---- the parking on the square: white lines, two rows
-  { const F = turned([18.8, 93.3], [.7056, .7086]); for (let u = 0; u <= 33; u += 2.75) for (const [a, b] of [[0, -4.8], [-7.6, -12.4]]) bx(F, 'canvas', u, .017, (a + b) / 2, .1, .012, a - b, [.92, .92, .88]); for (const n of [-4.8, -7.6]) bx(F, 'canvas', 16.5, .017, n, 33, .012, .1, [.92, .92, .88]); }
+  // and between the rows a strip with a kerb and seven limes, as in Street View 2022
+  { const F = LOT, q = rng(1922); bx(F, 'stone', 16.5, .03, -6.2, 33, .06, 1.5, [.8, .79, .8]); for (const s of [-1, 1]) bx(F, 'stone', 16.5, .045, -6.2 + s * .8, 33, .09, .14, [1.1, 1.08, 1.06]);
+    for (let i = 0; i < 7; i++) { const [x, z] = F.to(2.2 + i * 4.75, -6.2); const h = .92 + q() * .16; B('dark').box(x, .08, z, .9, .04, .9, F.ang, [.6, .5, .45]); B('bark').cyl(x, 1.3 * h, z, .09, .15, 2.6 * h, 6, [.62, .5, .42]); addCircle(x, z, .22, 5); for (const [dy, R] of [[2.75, 1.02], [3.6, 1.22], [4.5, .98], [5.2, .6]]) { const c = .8 + q() * .35; B('leaves').geom(new THREE.IcosahedronGeometry(R * h, 1), new THREE.Matrix4().makeRotationY(q() * 6).setPosition(x + (q() - .5) * .35, dy * h, z + (q() - .5) * .35), [c, c * 1.08, c * .7]); } } }
+  { const F = LOT; for (let u = 0; u <= 33; u += 2.75) for (const [a, b] of [[0, -4.8], [-7.6, -12.4]]) bx(F, 'canvas', u, .017, (a + b) / 2, .1, .012, a - b, [.92, .92, .88]); for (const n of [-4.8, -7.6]) bx(F, 'canvas', 16.5, .017, n, 33, .012, .1, [.92, .92, .88]); }
   // ---- two big stones that came from Älvkvarn
   for (const [x, z, a, b, c] of [[61.1, 132.8, 1.9, 1.25, 1.4], [64.6, 135.4, 1.5, 1.05, 1.2]]) { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, q = new THREE.Vector3(); for (let i = 0; i < p.count; i++) { q.fromBufferAttribute(p, i); const f = 1 + .13 * Math.sin(q.x * 5 + x) * Math.cos(q.z * 4 + z) + .08 * Math.sin(q.y * 7); p.setXYZ(i, q.x * f, q.y * f, q.z * f); } g.computeVertexNormals(); B('stone').geom(g, new THREE.Matrix4().makeRotationY(x).multiply(new THREE.Matrix4().makeScale(a, b, c)).setPosition(x, b * .55, z), [1.05, 1.02, 1.04]); addCircle(x, z, Math.min(a, c) + .1, b * 1.4); }
   // ---- down under Vittangigatan: concrete on both sides, a fence on top and doors that nobody opens

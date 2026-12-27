@@ -144,3 +144,11 @@ Efter foton på Google Maps 2019 till december 2026.
 | Hallen | stora grå stenplattor, vitt tegel, vinröd kant med vit ljuslinje runt hålet |
 
 **Byggt (`src/store.js`):** allt i tabellen. Exakt var Kilimanjaro, bankomaten, fotobåset och toaletterna sitter är en gissning. Coops insida är påhittad med flit, med svenska varor.
+
+## Genomgång 27 december 2026
+
+Jämfört med Street View (Vällingbyplan juni 2022, Kfem maj 2019 och juli 2026).
+
+**Rättat:** på Vällingbyplan står sju träd på en stenremsa mellan parkeringens två rader, och parkeringen är gatsten i stället för gräs. Kfem är sluten med vita glasskivor mot Årevägen, med en ståldörr och skyltfönster bara i hörnet mot Vällingbyplan. Porten på Bräckegatan som hängde en våning upp är borta. Tre portar vid gränsen (192, 74), (-141, -85) och (-169, -75) går att gå in i hela vägen.
+
+**Skiljer sig fortfarande:** Kfems tak lutar och sticker ut långt över hörnet, och entrén i andra änden ligger indragen under huset. O'Learys är 23 x 11 m i spelet, 32 x 37 m på kartan. Skyltarna är inte jämförda med kartan från april 2026 den här gången.
