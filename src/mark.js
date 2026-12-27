@@ -13,12 +13,12 @@ export const markAt = (x, z) => { const [p, q] = pq(x, z), s = STRIPS.find(s => 
 const hit = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 export const SLABS = [[[31, -116], [113, -27], [103, -16], [125, 8], [140, 35], [160, 90], [108, 143], [118, 155], [150, 128], [183, 98], [172, 55], [162, 19], [148, -10], [106, -60], [51, -116], [40, -127]], [xzOf(-40, 117), xzOf(-40, 131), xzOf(62, 131), xzOf(70, 117)]];
 const YARDS = [[[-72, 62], [-30, 45], [-28, 60], [6, 92], [-10, 108], [26, 146], [8, 148], [-34, 102], [-60, 92]], [[-120, 28], [-100, 22], [-64, 62], [-72, 92], [-92, 74], [-116, 50]], [[-137, -56], [-112, -43], [-92, -42], [-98, -20], [-112, 0], [-118, 0], [-112, -38], [-150, -46]]];
-const VIT = [[-47, 91], [-36, 84], [16, 136], [8, 150]];
-export const inSlabs = (x, z) => SLABS.some(P => hit(x, z, P)), kindOf = (x, z) => inSlabs(x, z) ? 1 : hit(x, z, VIT) ? 2 : 0;
+const VIT = [[-47, 91], [-36, 84], [16, 136], [8, 150]], LANE = [[-152, 29], [-133.1, 41.9], [-106.4, 66.1], [-104, 63], [-120.4, 49.6], [-106.5, 34.6], [-112.6, 29.2], [-123.5, 43.4], [-147.8, 24.9]]; // LANE: between the library and Tegelhögen, and the pavement in front of them
+export const inSlabs = (x, z) => SLABS.some(P => hit(x, z, P)), kindOf = (x, z) => inSlabs(x, z) ? 1 : hit(x, z, VIT) || hit(x, z, LANE) ? 2 : 0;
 export const slabbed = (x, z) => ['paj', 'van'].includes(markAt(x, z)) || inSlabs(x, z);
 // the picture that tells the ground what to be: red grass, green asphalt, blue small stones, green and blue together slabs. before: the lawns and the foot of every house. after: over the streets
 export const under = (fill, line, houses, town) => { fill('#ff0000', town); for (const P of houses) line('#00ff00', P, 5); for (const P of YARDS) fill('#00ff00', P); };
-export const over = fill => { for (const P of SLABS) fill('#00ffff', P); fill('#0000ff', VIT); };
+export const over = fill => { for (const P of SLABS) fill('#00ffff', P); fill('#0000ff', VIT); fill('#0000ff', LANE); };
 const page = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 // ---- small stones in circles round the given points. One period in y, and in x too if wrap; pale(R) says where the light band goes
 function arcs(at, w, h, k, seed, wrap, pale) {

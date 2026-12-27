@@ -28,7 +28,7 @@ export function penOf(g, r, k = 1) {
 // thin washes of colour that make a flat wall look painted by hand
 function wash(g, w, h, r, base, n = 14, a = .09) { g.fillStyle = base; g.fillRect(0, 0, w, h); g.globalAlpha = a; for (let i = 0; i < n; i++) { g.fillStyle = shade(base, r() < .5 ? .72 : 1.3); const x = r() * w, y = r() * h, R = w * (.06 + r() * .16); for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { if (x + ox + R < 0 || x + ox - R > w || y + oy + R < 0 || y + oy - R > h) continue; g.beginPath(); g.ellipse(x + ox, y + oy, R, R * (.4 + r() * .4), r() * 3, 0, TAU); g.fill(); } } g.globalAlpha = 1; }
 // brick by brick: each with its own tone, some with ink around them, and a few hatched
-function bricks(g, w, h, r, base, bh, ink = .3) {
+export function bricks(g, w, h, r, base, bh, ink = .3) {
   const p = penOf(g, r, bh / 18), bw = bh * 2; g.fillStyle = shade(base, .5); g.fillRect(0, 0, w, h);
   for (let y = 0, k = 0; y < h; y += bh, k++) for (let x = k % 2 ? -bh : 0; x < w; x += bw) { g.fillStyle = shade(base, .86 + r() * .34); g.fillRect(x + 1, y + 1, bw - 2, bh - 2); const q = r(); if (q < ink) p.box(x + 1, y + 1, bw - 2, bh - 2, 1, INK, 0); else if (q < ink + .06) p.hatch(x + 1, y + 1, bw - 2, bh - 2, 4, .8, INK, .6); else if (q < ink + .12) p.line(x + 4, y + bh * .5, x + bw * .6, y + bh * .5, .7); }
 }

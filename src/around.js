@@ -1,7 +1,7 @@
 // The way round cars, benches and fires for those too big to squeeze past them. Works on squares of one metre and only when the straight way is blocked.
 import { collide, groundY } from './world.js';
 const known = new Map(), p = { x: 0, y: 0, z: 0 }, STEPS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]];
-const blocked = (x, z, y, r) => { p.x = x; p.z = z; p.y = y; return collide(p, r, false, 1) && Math.hypot(p.x - x, p.z - z) > .04; };
+export const blocked = (x, z, y, r) => { p.x = x; p.z = z; p.y = y; return collide(p, r, false, 1) && Math.hypot(p.x - x, p.z - z) > .04; };
 // what stands there does not move, so every square is only looked at once for each size
 const solid = (i, j, y, r) => { const k = `${i},${j},${r},${y < -2 ? 1 : 0}`; let v = known.get(k); if (v === undefined) known.set(k, v = blocked(i, j, y, r)); return v; };
 export const forgetWays = () => known.clear();

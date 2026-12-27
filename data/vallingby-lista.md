@@ -130,6 +130,8 @@ Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. P
 
 **Runt om centrum (Street View 2016 till juli 2026), byggt i `src/mark.js` (`SLABS`, `YARDS`, `VIT`):** släta plattor i rödbrunt med grå band längs butikerna på Ångermannagatan och runt hörnet mot Vittangigatan, mörk smågatsten med ljusa bågar längs muren vid Vittangiplan, asfalt med kantsten bakom Fontänen, vid Kirunaplan och runt husen, gräsmattor med ren kant i övrigt. Trottoarerna utanför centrum är asfalt med granitkant.
 
+**Vittangigatan vid biblioteket (Street View juli 2026), byggt i `src/vittangi.js`:** det långa huset har brun grov puts, tre våningar, vita fönsterfoder och ekdörrar med vita omfattningar. Biblioteket och Tegelhögen är av rött tegel med höga vita fönster och vita galler nertill. Smågatsten mellan dem och på trottoaren framför, rhododendron längs biblioteket, granitmur och kastanj söder om övergångsstället. Bilarna står i rad på det långa husets sida.
+
 ## 6. Hallen nedanför rulltrappan och Coop
 Efter foton på Google Maps 2019 till december 2026.
 
