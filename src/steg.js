@@ -10,6 +10,7 @@ const turn = (e, a, b) => { if ((e.sw = (e.sw || 0) - G.dtE) < 0 || e.stuck > 0)
 // gives how fast he goes forward, and puts in e.lat how fast he goes sideways. free(x, z, y): is there room for him
 export function steg(e, d, to, speed, dt, free) {
   G.dtE = dt; e.lat = 0; const k = e.kind, wild = raAngry(e), behind = Math.abs(ang(to - e.a)) > 1.9;
+  if (e.only) return e.only === 'rush' ? d < 9 ? -4.5 : 0 : speed;
   if (k === 'ra') {
     if (e.gone > 0) { if ((e.gone -= dt) <= 0) { e.r.root.visible = true; leaves(e.p, 26, 6); e.a = to; e.lj = 0; raBegin(e, d, d > 4 && d < 12 ? true : undefined); } return 0; }
     if (wild && (e.hide = (e.hide ?? 3) - dt) < 0 && d < 12 && e.cd > .2) { const a = P.yaw + Math.PI, o = [1.5, -1.5, 2.2, -2.2, .9, -.9].sort(() => R() - .5).find(o => [2, 4.5, 7].every(l => free(P.p.x + Math.sin(a + o) * l, P.p.z + Math.cos(a + o) * l, P.p.y))); e.hide = 8 + R() * 4; if (o !== undefined) { leaves(e.p, 34, 6); sfx('raJ'); e.gone = .85; e.r.root.visible = false; e.p.set(P.p.x + Math.sin(a + o) * 7, P.p.y, P.p.z + Math.cos(a + o) * 7); setTimeout(() => sfx('raSnap', 3), 350); return 0; } }

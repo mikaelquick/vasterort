@@ -63,6 +63,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/tillfallen.js` | Det sällsynta: mannen i uniform som smyger på taken och försvinner när man ser honom, och kundvagnen som kommer rullande (testas av `/check71.js`) |
 | `src/solgard.js` | Gården på Solursgaraget: gräs, klätterpyramid, vinröda buskar, kärl och bilar i rader, efter Street View och satellitbilden |
 | `src/flag.js` | Skjuter man mot folk ger de upp och viftar med vit flagga medan de pratar. Den du skjutit på eller slagit går alltid att prata med och skäller ut dig, 32 samtal som delas ut som kort (testas av `/check68.js`) |
+| `src/traning.js` | Träning från startsidan: Gunilla och Amina i ninjakläder lär ut pareringarna i nio kapitel mot en motståndare som slår på riktigt. Första gångerna stannar tiden vid glimten. Bara vilka kapitel som är klara sparas (testas av `/check84.js`) |
 | `src/hunt.js` | Bosshunt: samma stad utan andra fiender, bossarna kommer till torget. Inget sparas |
 | `src/wave.js` | Små vågor av döda som ibland kommer in från strålningsområdet, alltid utom synhåll |
 | `src/skogsra.js` | Skogsråets slag: snabb höger, seg vänster, båda händerna och hopp, med rytm, poser och ljud. Här finns också polisens batongslag, Butikschefens köttyxa och Stinsens spade (testas av `/check37.js` och `/check55.js`) |

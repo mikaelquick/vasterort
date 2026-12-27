@@ -10,6 +10,7 @@ const stop = () => { if (cur) for (const q of cur.all) q.gab = null; cur = null;
 export const hush = q => { if (cur?.all.includes(q)) stop(); };
 export const gabbing = () => cur;
 export function updGab(dt) {
+  if (G.hunt?.train) return cur && stop(); // in the dojo they have a job to do
   if (cur) { if (G.mode !== 'play' || !cur.all.every(ok) || off(cur.all[0]) > FAR || P.hid) return stop(); if (G.t < cur.end) return; if (--cur.turns <= 0) return stop(); const g = cur.all[0].gab; return speak(g.to, g.who); }
   if (G.mode !== 'play' || G.boss || P.hid || Math.abs(P.p.y) > 1.5 || (wait -= dt) > 0) return; wait = 1; if (G.walkers?.some(w => w.g)) { wait = 8 + Math.random() * 11; return; }
   const l = [...folk, ...(G.npcs || [])].filter(q => off(q) < NEAR && ok(q)); if (!l.length) return; const a = l.filter(q => q !== last)[Math.random() * l.length | 0] || l[0], pals = l.filter(q => same(a, q)), b = pals[Math.random() * pals.length | 0];
