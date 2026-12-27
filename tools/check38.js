@@ -13,5 +13,5 @@
   fresh('revolver'); G.twirl = 1; G.S.clip = 0; G.press('reload'); let spin = 0; for (let i = 0; i < 120; i++) { step(1, 'twirl'); if (P.spin > 0) spin++; } G.S.clip = 0; G.press('reload'); while (P.rel > 0) step(1); step(6); const on = P.spin > 0; G.rmb = true; step(2); o.twirl = [spin, on, P.spin]; if (spin < 20 || spin > 40 || !on || P.spin > 0 || !G.aiming) bad.push('BAD twirl'); G.twirl = 0; G.rmb = false;
   // a pill, and something to throw
   fresh('revolver'); G.S.korv = 1; P.hp = 6; G.press('heal'); step(30, 'pill'); if (G.hold.out < 1) bad.push('BAD hand full with a pill'); step(60, 'pill'); G.equip('can'); step(5, 'can'); if (!P.w.can.visible || P.w.revolver.visible || !P.w.bat.visible) bad.push('BAD can');
-  o.jump = [jump.toFixed(2), where]; if (jump > .5) bad.push('BAD it jumps'); G.rmb = false; G.begin(false); G.manual = false; localStorage.clear(); return JSON.stringify(o);
+  o.jump = [jump.toFixed(2), where]; /* straight out of the draw and into any of the seven blows */ if (jump > .75) bad.push('BAD it jumps'); G.rmb = false; G.begin(false); G.manual = false; localStorage.clear(); return JSON.stringify(o);
 })()

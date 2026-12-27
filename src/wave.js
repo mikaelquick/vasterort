@@ -1,5 +1,5 @@
 // Now and then a handful of the dead wander in from the radiation behind the fence. They are never seen to appear: always far off and behind a house or behind your back, on the side where the fence is nearest.
-// They shine faintly green, and before you see them you can hear the ticking. They only know roughly where you are, so you can hide, slip away or wait for them.
+// They shine faintly green. They only know roughly where you are, so you can hide, slip away or wait for them.
 import { mine } from './minigun.js';
 import * as THREE from 'three';
 import { G, P, enemies, spawn, drop_ } from './game.js';
@@ -9,7 +9,7 @@ import { DEAD } from './characters.js';
 import { sfx } from './audio.js';
 const R = Math.random, PLAIN = ['tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung'].map(k => DEAD.indexOf(k) + 3), F = new THREE.Vector3();
 export const callsNow = () => calls.length;
-export const wave = { list: [], left: 0, wait: 0, from: null, tick: 0 }; const calls = []; const pause = () => 240 + R() * 210; // four to seven and a half minutes
+export const wave = { list: [], left: 0, wait: 0, from: null }; const calls = []; const pause = () => 240 + R() * 210; // four to seven and a half minutes
 export function clearWave() { wave.list.length = 0; wave.left = 0; wave.from = null; wave.wait = pause(); map = null; calls.length = 0; wave.heat = 0; wave.rest = 60; }
 // could you see somebody standing there? The camera counts, not only his eyes
 export function hidden(x, z) {
@@ -59,6 +59,5 @@ export function updWave(dt) {
     else if ((w.miss = (w.miss || 0) + 1) > 3) { w.miss = 0; const at = w.list.length ? null : place(); if (at) w.from = at; else w.left = 0; } } // you have moved and would see it: no more of them come
   let near = 99; for (let i = w.list.length - 1; i >= 0; i--) { const e = w.list[i]; if (e.st === 'dead' || !enemies.includes(e)) { w.list.splice(i, 1); continue; } const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z); near = Math.min(near, d); e.age += dt; if ((d > 80 || (e.age > 150 && e.st === 'idle')) && hidden(e.p.x, e.p.z)) { drop_(e); w.list.splice(i, 1); continue; }
     if (e.st === 'idle' && e.age < 110 && map.done && (e.ask -= dt) <= 0) { e.ask = .4; const l = far(e.p.x, e.p.z), to = l < 0 || l > 9 ? next(e.p.x, e.p.z) : null; if (to) { e.sus = new THREE.Vector3(map.x, 0, map.z); e.go = new THREE.Vector3(to[0], 0, to[1]); e.srch = 10; } } }
-  if (near < 34 && (w.tick -= dt) <= 0) { w.tick = (.05 + near * .012) * (.4 + R() * 1.6); sfx('geiger', near * .5); }
   if (!w.left && !w.list.length) { w.wait = pause(); if (!calls.length) map = null; }
 }

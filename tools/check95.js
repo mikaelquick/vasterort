@@ -1,0 +1,10 @@
+// In-page check that the town is lighter to carry and still whole: the pictures and walls that the graphics card has are let go of, and wherever he goes nothing is ever sent again from an empty one.
+(() => {
+  const G = __blod, P = G.P, o = {}, bad = o.bad = [], X = P.p.constructor; G.manual = true; G.films = false; o.packed = G.packed; o.mb = G.unloaded; if (!(G.packed[1] < G.packed[0] * .8)) bad.push('BAD not packed ' + G.packed); if (G.unloaded[0] < 200 || G.unloaded[1] < 40) bad.push('BAD nothing let go of ' + G.unloaded);
+  const gl = G.ren.getContext(); while (gl.getError()); const look = at => { const e = gl.getError(); if (e) bad.push('BAD gl ' + e + ' ' + at); G.scene.traverse(q => { for (const m of q.material ? [q.material].flat() : []) for (const k of ['map', 'emissiveMap', 'alphaMap']) { const t = m[k]; if (!t || !G.emptied.has(t.image)) continue; const v = G.ren.properties.get(t).__version; if (v !== t.version) bad.push('BAD empty picture ' + at + ' ' + k + ' ' + v + '/' + t.version); } }); };
+  G.begin(false); G.S.q.met = 1; let n = 0; const go = (x, z, y = 0) => { P.p.set(x, G.groundY(x, z, y), z); P.v.set(0, 0, 0); G.stream(true); for (let i = 0; i < 12; i++) { P.inv = 9; P.hp = 12; G.step(1 / 60); } for (let k = 0; k < 4; k++) { P.yaw = k * Math.PI / 2; P.inv = 9; G.step(1 / 60); G.render(1 / 60); } n++; look([x, z]); };
+  for (let x = -110; x <= 130; x += 48) for (let z = -230; z <= 290; z += 52) go(x, z); go(-60, -44, -7); go(70, 260);
+  for (const k of ['polis', 'ra', 'chef', 'vagnvakt', 'jatte', 'skold', 'mossa', 'hund', 'mas']) { const e = G.spawn(k, P.p.x + 5, P.p.z, { raw: 1 }); G.step(1 / 60); G.render(1 / 60); look(k); e.p.set(9000, 0, 9000); }
+  const g0 = G.set.gfx; for (const l of [1, 2, 3]) { G.set.gfx = l; G.setLevel(); G.step(1 / 60); G.render(1 / 60); look('level ' + l); } G.set.gfx = g0; G.setLevel(); G.begin(false); G.step(1 / 60); G.render(1 / 60); look('again'); o.n = n;
+  bad.splice(12); G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify(o);
+})()

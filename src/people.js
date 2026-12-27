@@ -7,6 +7,7 @@ import { addCircle, collide } from './world.js';
 import { OWN, KINDS, TIP, planTalk, all } from './prat.js';
 import { seat } from './baronen.js';
 import { G, scene, inter, enemies, P, ui, manner } from './game.js';
+import { glad, festive } from './fest.js';
 // u along the wall, v into the shop, facing (0 = out towards the window), type; a second point makes them walk
 const BEHIND = [-1.5, 5.35, 0], DESK = [-1.2, 3.75, 3.1], LEFT = [-2.35, 1.15, .3], RIGHT = [2.35, 1.2, -.3], SHELF = [1.3, 3.75, 3.1], WALK = [2.75, 1.5, 0, 2.75, 4.6];
 const CAST = {
@@ -19,9 +20,9 @@ export const folkLines = all().flat().map(l => Array.isArray(l) ? l[1] : l);
 export const folk = [];
 let n = 0;
 // each of them has things only they say, and nothing comes twice until everything has been said. Outside the door it is about being outside every other time
-function chat(f) { const L = f.talk ||= f.skin === 'arg' ? KINDS.arg : [...(f.staff && TIP[f.R.logo] || []), ...planTalk(OWN[f.R.logo + ':' + f.k], f.staff ? 'staff' : f.skin, f.i)], out = f.at === 'out' && (f.outs = (f.outs || 0) + 1) % 2; G.with = f; const l = out ? KINDS.out[(f.i * 2 + (f.outs >> 1)) % KINDS.out.length] : L[(f.said = (f.said ?? -1) + 1) % L.length]; ui.talk(f.staff ? 'BITRÄDET' : 'FOLK', l); }
+function chat(f) { const L = f.talk ||= f.skin === 'arg' ? KINDS.arg : [...(f.staff && TIP[f.R.logo] || []), ...planTalk(OWN[f.R.logo + ':' + f.k], f.staff ? 'staff' : f.skin, f.i)], out = f.at === 'out' && (f.outs = (f.outs || 0) + 1) % 2; G.with = f; const joy = G.S.q.win && (f.joy = (f.joy || 0) + 1) % 2, l = joy ? KINDS.fest[(f.i * 5 + (f.joy >> 1)) % KINDS.fest.length] : out ? KINDS.out[(f.i * 2 + (f.outs >> 1)) % KINDS.out.length] : L[(f.said = (f.said ?? -1) + 1) % L.length]; ui.talk(f.staff ? 'BITRÄDET' : 'FOLK', l); }
 // in and out: round the counter and the shelves, through the door. now: is there at once, for when nobody was looking
-const way = f => { const R = f.R, v = f.home[1]; return [[0, 1.2], ...(f.staff ? [[.1, 4], [.1, 5.35]] : v > 3 ? [[0, 3.6]] : [])].map(p => roomWorld(R, ...p)); };
+export const way = f => { const R = f.R, v = f.home[1]; return [[0, 1.2], ...(f.staff ? [[.1, 4], [.1, 5.35]] : v > 3 ? [[0, 3.6]] : [])].map(p => roomWorld(R, ...p)); };
 export function stroll(f, out, now) {
   const R = f.R, door = roomWorld(R, 0, -.9), side = [f.i % 2 ? 1 : -1, f.i % 2 ? -1 : 1].flatMap(k => [2.3, 1.8, 2.7].map(u => roomWorld(R, u * k, -.95))).find(([x, z]) => { const p = { x, y: 0, z }; collide(p, .4); return Math.hypot(p.x - x, p.z - z) < .02 && !G.meleeSpots.some(s => Math.hypot(s.x - x, s.z - z) < 2.6) && !folk.some(q => q !== f && q.R === R && q.spot && Math.hypot(q.spot[0] - x, q.spot[1] - z) < 1); });
   if (out && (!side || R.broken || f.pharm || f.pin || G.walkers?.some(w => w.pal === f && w.at === 'in'))) return false; /* he has a visitor */ const end = out ? side : roomWorld(R, ...f.home); f.spot = out ? side : null; f.at = out ? 'out' : 'in'; f.next = 25 + Math.random() * 45; f.leg = 1; f.wait = 0; f.a = f.a0 + (out ? (f.i % 3 - 1) * .3 - f.turn : 0);
@@ -38,16 +39,16 @@ export const warmPeople = () => { for (const f of folk) if (!f.r) make(f); };
 export function dropPeople() { G.with = null; for (const f of folk) if (f.r) { scene.remove(f.r.root); retire(f.r); f.r = null; } }
 export function updPeople(dt, at) {
   n++; for (let i = 0; i < folk.length; i++) {
-    const f = folk[i], R = f.R, dx = at.x - R.x, dz = at.z - R.z, d = Math.hypot(dx, dz), seen = d < 38 && dx * R.nx + dz * R.nz > -.7 - R.d; // from behind there is only a wall
+    const f = folk[i]; if (f.fest) continue; /* he is at the square, see fest.js */ const R = f.R, dx = at.x - R.x, dz = at.z - R.z, d = Math.hypot(dx, dz), seen = d < 38 && dx * R.nx + dz * R.nz > -.7 - R.d; // from behind there is only a wall
     if (!f.r) { if (seen) make(f); else continue; } else if (d > 44) { scene.remove(f.r.root); retire(f.r); f.r = null; continue; }
     if (f.at === 'out' || f.path || !f.c) { const x = P.p.x - f.x, z = P.p.z - f.z, l = Math.hypot(x, z); if (l < .7 && l > .01 && !P.hid && Math.abs(P.p.y) < 1.5) { P.p.x += x / l * (.7 - l); P.p.z += z / l * (.7 - l); } } // you cannot walk through them
    f.r.root.visible = seen; f.acc = (f.acc || 0) + dt; const talk = G.say && G.with?.R === R && (f === G.with || (f.at === G.with.at && !f.path)); if (!seen || (!talk && !f.gab && (n + i) % (d < 12 ? 2 : 4))) continue; const t = Math.min(.12, f.acc); f.acc = 0;
     if ((f.look = (f.look || 0) - t) < 0) { f.look = .5; f.fear = R.broken || enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && Math.hypot(e.p.x - R.x, e.p.z - R.z) < 9); }
     const role = f.gab ? f.gab.who === f ? 'say' : null : !talk ? null : f === G.with && G.say.who !== 'DU' ? 'say' : 'gurn'; f.mate = role && !f.gab && (f === G.with ? folk.find(q => q.R === R && q !== f && q.r && q.at === f.at && !q.path) : G.with); const mn = manner(f, t, role); let speed = 0, a = f.a;
-    if (!role && !f.gab && !f.path && G.mode === 'play' && (f.at === 'out' && (f.fear || (f.next -= t) < 0) || f.at === 'in' && !f.fear && (f.next -= t) < 0)) { if (f.at === 'out') stroll(f, false); else if (Math.random() > .4 || !stroll(f, true)) f.next = 30 + Math.random() * 30; }
+    if (!role && !f.gab && !f.path && G.mode === 'play' && (f.at === 'out' && (f.fear || (f.next -= t) < 0) || f.at === 'in' && !f.fear && (f.next -= t) < 0)) { if (f.at === 'out') stroll(f, false); else if (Math.random() > (festive() ? .75 : .4) || !stroll(f, true)) f.next = (festive() ? 12 : 30) + Math.random() * 30; }
     if (f.path) { if (!role) { let left = (speed = f.fear ? 3.6 : 1.2) * t; while (left > 0 && f.path) { const [x, z] = f.path[0], l = Math.hypot(x - f.x, z - f.z), s = Math.min(l, left); if (l > .01) { f.a = a = Math.atan2(x - f.x, z - f.z); f.x += (x - f.x) / l * s; f.z += (z - f.z) / l * s; } left -= s + .001; if (l - s < .02) { f.path.shift(); if (!f.path.length) { f.path = null; f.a = f.a0 + (f.at === 'out' ? (f.i % 3 - 1) * .3 - f.turn : 0); if (f.c) f.c.lo = f.at === 'out'; } } } if (Math.hypot(f.x - R.x, f.z - R.z) < 1.5) R.pass = .5; } }
     else if (f.to && f.at === 'in' && !f.fear && !role && !f.gab) { if (f.wait > 0) { f.wait -= t; a = f.a; } else { const [x, z] = f.to[f.leg], l = Math.hypot(x - f.x, z - f.z); if (l < .1) { f.leg ^= 1; f.wait = 2.5 + (i % 3); } else { speed = 1.1; f.a = a = Math.atan2(x - f.x, z - f.z); const s = Math.min(l, speed * t); f.x += (x - f.x) / l * s; f.z += (z - f.z) / l * s; } } }
     if (f.gab) { const g = f.gab.who === f ? f.gab.to : f.gab.who; a = Math.atan2(g.x - f.x, g.z - f.z); } else if (role) { const g = f.chat ? f.mate : G.cam.position; a = Math.atan2(g.x - f.x, g.z - f.z); } else if (!f.fear && !speed && Math.hypot(P.p.x - f.x, P.p.z - f.z) < 3.4) a = Math.atan2(P.p.x - f.x, P.p.z - f.z);
-    let q = (a - f.r.root.rotation.y) % 6.2832; if (q > Math.PI) q -= 6.2832; if (q < -Math.PI) q += 6.2832; if (f.sit) { f.look2 = q; f.r.root.rotation.y = f.a0; } else f.r.root.rotation.y += q * Math.min(1, t * 5); reach(f); f.r.root.position.set(f.x, .03, f.z); animate(f.r, { speed, dt: t, crouch: f.fear && !role && !f.path && !f.sit, ...mn }); if (f.sit) seat(f, t, role === 'say' && mn.talk > .5);
+    let q = (a - f.r.root.rotation.y) % 6.2832; if (q > Math.PI) q -= 6.2832; if (q < -Math.PI) q += 6.2832; if (f.sit) { f.look2 = q; f.r.root.rotation.y = f.a0; } else f.r.root.rotation.y += q * Math.min(1, t * 5); reach(f); f.r.root.position.set(f.x, .03, f.z); animate(f.r, { speed, dt: t, crouch: f.fear && !role && !f.path && !f.sit, ...mn }); if (f.sit) seat(f, t, role === 'say' && mn.talk > .5); else if (festive() || f.dans) glad(f, f.r, t, !role && !f.gab && !f.path && !speed && !f.fear && !f.flag, f.at === 'out' ? .8 : .3);
   }
 }

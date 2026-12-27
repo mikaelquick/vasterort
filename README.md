@@ -32,7 +32,9 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/gatunamn.js` | Namnet på gatan man står på, uppe till höger. Av från början, slås på i pausmenyn (testas av `/check23.js`) |
 | `src/skamt.js` | Texterna målade direkt på väggarna i småbutikerna och trapphusen, och butikernas egna saker |
 | `src/willys.js` | Parkeringen vid Willys och Clas Ohlson efter verkligheten: bilarna, vagnhusen, skyltarna, fönstren och entrén (testas av `/check79.js`) |
-| `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, olika för varje boss: hopp åt sidan, volt bakåt, rulle över staven, limbo under yxan, snurr förbi och glid under Skogsråets hopp. Fem av slagen besvaras i stället: batongen slås undan, man svingar sig runt Skogsråets arm, yxan fastnar i slagträet, staven grips och vagnraden får en spark (testas av `/check75.js`) |
+| `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, olika för varje boss: hopp åt sidan, volt bakåt, rulle över staven, limbo under yxan, snurr förbi och glid under Skogsråets hopp. Fem av slagen besvaras i stället: batongen slås undan, man svingar sig runt Skogsråets arm, yxan fastnar i slagträet, staven grips och vagnraden får en spark. De tunga slagen har två sätt var som turas om (hjulning, knäglid, skruv, kullerbytta, avspark med foten), och samma rörelser kommer ibland mot vanliga zombies (testas av `/check75.js` och `/check94.js`) |
+| `src/hugg.js` | Hur spelarens egna slag ser ut: sju slag i sex olika rader, aldrig samma rad två gånger i följd. Bara utseende, skada och takt är desamma (testas av `/check94.js`) |
+| `src/latt.js` | Gör stan lättare att bära: varje hörn skickas en gång i stället för två, och bilder och hus släpps ur minnet när grafikkortet har dem, runt 580 MB. En bild som ritas om i spelet måste ha `keep` på sin textur (testas av `/check95.js`) |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
 | `src/jmtobak.js` | J.M. Tobak & Godis på Pajalagatan efter foton, som man kan gå in i: kylskåp, lösgodis, disk, fyrverkerier. Coops tak är sänkt under butiken (testas av `/check89.js`) |
@@ -78,6 +80,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/oster.js` | Vällingbyvägen ner för backen förbi Västerortskyrkan, avspärrad av en fallen ek (testas av `/check65.js`) |
 | `src/kombo.js` | Närstrid för den som lär sig den: rytmen, lyftet, avsparket in i de andra, stöten, varvet runt och svepet efter en rullning. Står bara i pausmenyn (testas av `/check73.js`) |
 | `src/hemkomst.js` | Dör man vaknar man hos den man sparade hos senast och får höra det. Mot bossar håller de räkningen: hur många gånger i rad, hur många träffar och hur mycket han hade kvar. Dör han ofta får han ett råd: parera, glid och skjut eller träna. Replikerna ligger i `src/prat.js` (testas av `/check74.js`) |
+| `src/tyngd.js` | Bossarnas tyngd: hela kroppen laddar och följer med i slaget, svarar när man träffar och tappar fotfästet när de missar. Vapnet kan fastna i marken. Bossarnas slag och rusningar sopar undan andra zombier, och en zombie som missar en kan träffa sin kompis (testas av `/check91.js`) |
 | `src/svep.js` | Att varje slag från varje boss går att blockera och rulla undan testas av `/check72.js`. Bossarnas tunga slag: luften efter vapnet, stenar som lyfter, sprickor i marken och kameran som backar (testas av `/check65.js`). Glimten på vapnet kommer alltid lika långt före träffen, och från den går det att parera |
 | `src/minigun.js` | Minigunen man får av Stinsen när allt är över: piporna måste varva upp, den tar aldrig slut men blir för het, och oväsendet lockar in nya utifrån (testas av `/check87.js`) |
 | `src/vittangi.js` | Vittangigatan vid biblioteket efter Street View: långa huset, tegelhusen, gatstenen, muren och kastanjen |
@@ -92,13 +95,14 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/kirunaplan.js` | Kirunaplan med hållplatserna A–F och bussarna, och Vällingby läkarhus |
 | `data/gator.md` | Vilken gata som är vilken och vad som ligger var, med spelets koordinater och kartlänkar. Skapas av `tools/gator.mjs` |
 | `src/gab.js` | Småpratet: folk nära dig säger något i förbifarten, till dig eller till en kompis |
+| `src/fest.js` | När allt är över är stan glad: alla som kan går till torget och står i ring runt en breakdancetävling eller dansar och pratar två och två. Butiksfolket är mest kvar men följer med ibland (testas av `/check92.js`) |
 | `src/people.js` | De levande i butikerna: personal och kunder |
 | `src/fronts.js` | Skyltfönstren (åtta sorters butiker), skyltbanden, skyltarna under taken och Kfems fasader, efter Street View |
 | `src/sparrhall.js` | Spärrhallen efter foto: hög hall med svart stål, spärrarna och de blå tavlorna |
 | `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita: texter och platser |
 | `src/dack.js` | Parkeringen under bussarna, mellan gångtunneln och perrongen |
 | `src/perrong.js` | Perrongerna i tunnelbanan efter foton: mittspåret, pelarna, skyltarna, trapporna till Lyckselevägen (blockerat), klottret |
-| `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, rondellen som är avspärrad, parkeringen och hallen med Willys, Lidl och Clas Ohlson |
+| `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, rondellen som är avspärrad, parkeringen och hallen med Willys, Lidl och Clas Ohlson. Trappan upp från Vilhelminagatan, Matmissionen, och macken med ÖoB bakom som man ser men inte når (testas av `/check93.js`) |
 | `src/olearys.js` | O'Learys: entrén med det sneda taket, uteserveringen och insidan |
 | `src/backen.js` | Ångermannagatan förbi 170 och 172: backen, husen och murarna runt den och avspärrningen längst ner |
 | `src/call.js` | Samtalet från tjejerna efter tredje bossen: signalen, svaret och den delade bilden |

@@ -260,6 +260,19 @@ export const KINDS = book({
     SOMMARTID! VEM BAD OM DEN?|Bönderna?|VILKA BÖNDER? NÄMN EN!
     JAG HAR SKRIVIT TILL KUNGEN!|Vad svarade han?|HAN TACKADE! FEGT!
     EN ZOMBIE SATT PÅ MIN STOL!|Vad gjorde du?|JAG SKREK! HAN FLYTTADE TILL HÄSSELBY!`,
+  // the town is free, and they are nearly friendly
+  fest: `De är borta! Allihop!|Tack vare mig.|Tack vare att du hade tur.
+    Jag dansar av glädje.|Det ser ut som kramp.|Det är båda.
+    Du räddade oss.|Det var så lite.|Ja, det tyckte vi med.
+    Kan du göra en vindmölla?|Nej.|Tråkmåns. Rädda världen kan han.
+    Jag har inte dansat sedan 1987.|Det syns.|Du syns också. Tyvärr.
+    Tant vann förra rundan.|Mot vem?|Mot sin höft.
+    Min granne var en zombie.|Var?|Nu är han bara tråkig.
+    I dag är allt gratis.|Verkligen?|Nej. Men du trodde det.
+    Kramas får du göra med någon annan.|Jag bad inte om det.|Bra. Du luktar strid.
+    Du blir nog staty.|På riktigt?|Duvorna behöver någonstans att sitta.
+    Vem vinner tävlingen?|Han på huvudet.|Han ramlade bara.
+    Jag snurrade på huvudet.|Imponerande.|Jag halkade. Säg inget.`,
   out: `Jag tar luft. Du förstör den.|Är det inte farligt här?|Bara sedan du kom.
     Gå inte in. Det är fullt.|Det är ju tomt.|Fullt av folk som slipper dig.
     Ser jag en zombie så springer jag in.|Och jag då?|Du blir kvar. Det är planen.

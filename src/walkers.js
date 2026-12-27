@@ -53,9 +53,12 @@ function* search(a, b) {
   if (!from.has(b)) return null; const l = [b]; while (l[0] !== a) l.unshift(from.get(l[0])); const out = [a]; for (let i = 0; i < l.length - 1;) { let j = Math.min(l.length - 1, i + 24); while (j > i + 1 && (!straight(l[i], l[j]) || worst([[px(l[j]), pz(l[j])]], [px(l[i]), pz(l[i])]) > Math.max(1, ...l.slice(i, j + 1).map(k => crowd(px(k), pz(k), 7))))) { j--; yield; } out.push(l[j]); i = j; } return out.map(k => [px(k), pz(k)]);
 }
 let job = null; // one at a time, at most a third of a millisecond in each picture. The dead move about, so every way is looked for afresh
-function look() { if (!job) return; const t = performance.now(); do { const r = job.run.next(); if (r.done) { job.w.found = r.value; if (r.value) ways.set(job.key, r.value); return job = null; } } while (performance.now() - t < .3); }
+function look() { if (!job) return; const t = performance.now(); do { const r = job.run.next(); if (r.done) { job.w.found = r.value; if (r.value && job.key) ways.set(job.key, r.value); return job = null; } } while (performance.now() - t < .3); }
 const ask = (w, a, b, key) => { if (job) return; w.found = undefined; count(); job = { w, key, run: search(a, b) }; };
 function wayTo(w, a, b) { if (w.asked !== b) { const g = outside(a), h = outside(b); if (g < 0 || h < 0) return null; if (job) return; w.asked = b; ask(w, g, h, w.name); } return w.found; }
+// the way from a shop out to a place in the open, for somebody else: undefined as long as it is looked for, null if there is none
+export function road(w, q, x, z) { if (road.last.has(w)) return road.last.get(w); if (w.road) { if (job?.w === w) return; const l = w.found; w.road = 0; w.found = undefined; if (l) road.last.set(w, l); return l ?? null; } if (job) return; const g = outside(q), h = at(x, z); if (g < 0 || !open(h)) return null; w.road = 1; ask(w, g, h); }
+road.last = new Map();
 // ---- where to stand in there, and with whom: somebody who is at home and not already busy
 function visit(q) {
   const l = folk.filter(f => f.R === q && !f.rant && !f.to); if (!l.length) return null; const f = l[R() * l.length | 0], home = roomWorld(q, ...f.home), use = f.staff ? roomWorld(q, ...(f.desk || [-1.5, 4.1])) : home; let best = 9, spot = null;
@@ -80,7 +83,7 @@ function gossip(w, t) {
   const mine = w.turn++ % 2 === 0; w.g = w.gab = f.gab = { who: mine ? w : f, to: mine ? f : w, i: R() * 90 | 0, t: G.t, len: 1.4 + R() * 2 };
 }
 const body = (key, w) => figure(key, () => { const h = human(w.skin), g = weapon[w.gun](); g.rotation.x = .6; h.hand.add(g); h.gun = g; return h; });
-const make = w => { const r = w.r = body('walk:' + w.i + (w.heir ? 'b' : ''), w); r.gun.rotation.x = .6; r.mesh.material.emissive.setRGB(.06, .055, .05); r.root.rotation.y = w.a; r.ph = w.i * 2.1; scene.add(r.root); return r; };
+export const make = w => { const r = w.r = body('walk:' + w.i + (w.heir ? 'b' : ''), w); r.gun.rotation.x = .6; r.mesh.material.emissive.setRGB(.06, .055, .05); r.root.rotation.y = w.a; r.ph = w.i * 2.1; scene.add(r.root); return r; };
 // one step along the way; true when he is in through the door
 function stride(w, v, dt) { const [x, z] = w.path[w.k], l = Math.hypot(x - w.x, z - w.z), s = Math.min(l, v * dt); if (l > .01) { w.a = Math.atan2(x - w.x, z - w.z); w.x += (x - w.x) / l * s; w.z += (z - w.z) / l * s; } if (l - s < .05 && ++w.k >= w.path.length) { enter(w, w.plan, w.next); return true; } return false; }
 // the dead stand in his way: back to the shop he came from, if nobody else has gone in there
@@ -106,12 +109,12 @@ export function buildWalkers() {
 }
 export const warmWalkers = () => { HEIR.forEach((h, i) => retire(body('walk:' + i + 'b', { ...WHO[i], ...h }))); for (const w of walkers) if (!w.r) { make(w); w.r.root.position.set(w.x, w.y, w.z); } };
 // a new game: the first four again, all alive
-export const renewWalkers = () => { endDuel(); for (const w of walkers) if (w.heir || w.dead) { const v = ROOMS.filter(q => stands(q) && !taken(q)).sort(() => R() - .5).map(q => [q, visit(q)]).find(l => l[1]); if (!v) continue; if (w.r) drop(w); Object.assign(w, WHO[w.i], { heir: 0, dead: 0, said: -1, saved: 0, last: null, turned: 0 }); fresh(w); enter(w, ...v); } };
+export const renewWalkers = () => { endDuel(); for (const w of walkers) if (w.heir || w.dead || w.home_) { const v = ROOMS.filter(q => stands(q) && !taken(q)).sort(() => R() - .5).map(q => [q, visit(q)]).find(l => l[1]); if (!v) continue; if (w.r) drop(w); Object.assign(w, WHO[w.i], { heir: 0, dead: 0, said: -1, saved: 0, last: null, turned: 0, home_: 0 }); fresh(w); enter(w, ...v); } };
 export const dropWalkers = () => { for (const w of walkers) if (w.r) drop(w); };
 let n = 0;
 export function updWalkers(dt, eye) {
   n++; if (G.hunt || G.getBoss?.()) { endDuel(); return dropWalkers(); } look(); const live = G.mode === 'play' || G.mode === 'title'; updDuel(dt, walkers.filter(w => w.at === 'out' && street(w)));
-  for (const w of walkers) {
+  for (const w of walkers) { if (w.fest) continue;
     const dx = P.p.x - w.x, dz = P.p.z - w.z, near = Math.hypot(dx, dz), level = Math.abs(P.p.y - w.y) < 1.5 && !P.hid; let speed = 0;
     if (w.g && !live) hushW(w);
     // the feet: along the line, slower and crouching past the dead, and he waits a moment if you stand in the way
