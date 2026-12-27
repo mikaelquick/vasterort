@@ -61,7 +61,7 @@ function flight(e, dt) {
 // one picture of whatever is his own. True: the rest of the game has nothing to do with him this time
 export function sortStep(e, dt, d, to) { if (FLER[e.kind]) return step3(e, dt, d, to);
   if (e.lurk) return e.kind === 'krypa' ? under(e, dt, d, to) : bush(e, dt, d, to);
-  if (e.kind === 'plank') { if (e.hopp) { if (e.st === 'chase') return flight(e, dt); e.hopp = null; } e.hcd = (e.hcd || 0) - dt; if (e.st === 'chase') { e.leap = false; if ((e.see || e.lost < 2.5) && e.hcd < 0 && d > 2.2 && Math.abs(P.p.y - e.p.y) < 1) { over(e, d); if (e.hopp) return flight(e, dt); } if (e.see && e.cd <= 0 && d > 3.2 && d < 7.2 && (P.hop || 0) < .6 && Math.abs(P.p.y - e.p.y) < 1 && lineOf(e)) { e.st = 'wind'; e.t = 0; e.done = false; e.wind = .44; e.leap = true; sfx('step', d * .4); } } }
+  if (e.kind === 'plank') { if (e.hopp) { if (e.st === 'chase') return flight(e, dt); e.hopp = null; } e.hcd = (e.hcd || 0) - dt; if (e.st === 'chase') { e.leap = false; if ((e.see || e.lost < 2.5) && e.hcd < 0 && d > 2.2 && Math.abs(P.p.y - e.p.y) < 1) { over(e, d); if (e.hopp) return flight(e, dt); } if (e.see && e.cd <= 0 && d > 3.2 && d < 6.2 && (P.hop || 0) < .6 && Math.abs(P.p.y - e.p.y) < 1 && lineOf(e)) { e.st = 'wind'; e.t = 0; e.done = false; e.wind = .66; e.leap = true; sfx('step', d * .4); } } }
   if (e.kind === 'kassa' && e.see && (e.st === 'chase')) { if ((e.sw = (e.sw || 0) - dt) < 0) { e.sw = .8 + R() * 1.1; e.dir = R() < .5 ? 1 : -1; } e.lat = e.dir * 1.9; }
   if (e.kind === 'skold') { if (e.was_ === 'swing' && e.st === 'chase') e.open = Math.max(e.open || 0, .85); e.was_ = e.st; e.bank = Math.max(0, e.bank - dt * .25); }
   return false;

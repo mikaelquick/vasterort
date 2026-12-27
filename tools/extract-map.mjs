@@ -56,5 +56,6 @@ for (const e of elements) {
   else if (closed && (['grass', 'forest', 'meadow'].includes(t.landuse) || t.leisure === 'park' || ['wood', 'scrub', 'grassland'].includes(t.natural)))
     out.green.push({ k: t.landuse === 'forest' || t.natural === 'wood' || t.natural === 'scrub' ? 'forest' : 'grass', p: P });
 }
+{ const P = out.buildings.find(b => b.id === 21567)?.p, at = d => [0, 1].map(k => r1(P[15][k] + (P[11][k] - P[15][k]) * d / 53.6)); if (P) [50, 36, 18].forEach((d, i) => P[12 + i] = at(d)); } // the middle of the long house in Vittangigatan is one straight front of three stairwells (Street View 2026), the map has three small kinks in it
 fs.writeFileSync('data/map.json', JSON.stringify(out));
 console.log(Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.length])), fs.statSync('data/map.json').size);

@@ -6,6 +6,7 @@ import { SHOPS } from './logos.js';
 import { rng } from './textures.js';
 import { METRO } from './metro.js';
 import { GARAGE, doorOk } from './garage.js';
+import { LANGA, doors } from './vittangi.js';
 import { widen } from './butiker.js';
 import { kindOf } from './fronts.js';
 import { planBaron, buildBaron } from './baronen.js';
@@ -30,7 +31,7 @@ export function planRooms(MAP, ids, inPoly, inBuilding, ok) {
     for (let u = -1; u <= 1; u += .5) for (let v = .06; v <= 1.05; v += .19) if (!inPoly(...roomWorld(R, u * (w / 2 + .15), v * d), b.p)) return null; for (const v of [-.8, -2, -3.5]) for (const u of [-.9, .9]) { const p = roomWorld(R, u, v); if (inBuilding(...p) || !ok(...p)) return null; } return ROOMS.some(o => Math.hypot(o.x - R.x, o.z - R.z) < 10) ? null : R; };
   const byId = Object.fromEntries(MAP.buildings.map(b => [b.id, b])), add = (R, o) => { ROOMS.push(Object.assign(R, o, { n: ROOMS.length, open: 0, shake: 0, hp: 7, broken: false })); };
   for (const k of OPEN) { const s = SHOPS.findIndex(s => s[0] === k), [, x, z, sw] = SHOPS[s]; let best = null, bd = 16; for (const id of ids) { const b = byId[id]; if (!b || id === 77704) continue; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.4; t < l - 3.3; t += 1) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l, d = Math.hypot(X - x, Z - z); if (d >= bd) continue; const R = fits(b, i, t, 6.2, 5.8); if (R) { bd = d; best = R; } } }); } if (best && k === 'olearys') Object.assign(best, HALL); if (best) add(best, { kind: 'shop', logo: k, s, sw, dw: 2.4 }); }
-  for (const b of MAP.buildings) { if (!HOUSES.includes(b.s) || b.h < 5) continue; const c = []; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.1; t < l - 3; t += 2) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l; if (ok(X, Z)) c.push([Math.hypot(X, Z + 20), i, t]); } }); c.sort((x, y) => x[0] - y[0]);
+  for (const b of MAP.buildings) { if (!HOUSES.includes(b.s) || b.h < 5) continue; const c = []; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.1; t < l - 3; t += 2) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l; if (ok(X, Z)) c.push([Math.hypot(X, Z + 20), i, t]); } }); if (b.id === LANGA) c.splice(0, c.length, ...doors(b.p).filter(q => ok(q[0], q[1])).map(q => [Math.hypot(q[0], q[1] + 20), q[4], q[5]])); /* here the way in is one of its own doors */ c.sort((x, y) => x[0] - y[0]);
     let n = 0; for (const [, i, t] of c) { if (n >= 2) break; const R = fits(b, i, t, 5.4, 5.8); if (R && !ROOMS.some(o => o.kind === 'port' && Math.hypot(o.x - R.x, o.z - R.z) < 26)) { add(R, { kind: 'port', dw: 1.9 }); n++; } } }
   planBaron(byId[METRO], SHOPS.findIndex(s => s[0] === 'baron')); planJm(byId[COOP], SHOPS.findIndex(s => s[0] === 'jmtobak')); widen(ROOMS, byId, inPoly, roomWorld, roomLocal, (R, t) => R.b !== GARAGE || doorOk(R.i, t, false)); return ROOMS; // last, so that the others keep their numbers
 }

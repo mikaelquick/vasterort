@@ -1,7 +1,8 @@
 import { G, init, press, look, resize, pace } from './game.js';
 import { ui } from './ui.js';
 import { where } from './gatunamn.js';
-import { wordy, row } from './icons.js';
+import { wordy, row, newKeys } from './icons.js';
+import { VAL, logic, bound, bind, reset } from './knappar.js';
 import { endWheel, pickWheel } from './wheel.js';
 import { start as startAudio, setVolume, sfx } from './audio.js';
 const $ = s => document.querySelector(s), cv = $('#view');
@@ -9,8 +10,17 @@ const lock = () => { try { const p = cv.requestPointerLock?.(); p?.catch?.(() =>
 function pause(on) { if (on && G.mode === 'play') { G.mode = 'pause'; G.keys = {}; G.rmb = false; $('#hswap').hidden = !G.hunt || !!G.hunt.train; $('#kswap').hidden = !G.hunt?.train; $('#tototem').hidden = !!G.hunt; $('#pause').classList.add('on'); document.exitPointerLock?.(); } else if (!on && G.mode === 'pause') { G.mode = 'play'; $('#pause').classList.remove('on'); $('#hunt').classList.remove('on'); $('#skola').classList.remove('on'); lock(); } }
 function begin(c) { G.hunt = null; $('#title').classList.remove('on'); $('#end').classList.remove('on'); G.begin(c); setVolume(G.set.vol); lock(); if (!c) { G.save(); /* saved from the first step, whether you talk to anybody or not */ const S = G.S, tip = (t, s, ms) => setTimeout(() => { if (G.S === S && !G.hunt) ui.toast(t, s); }, ms); tip('k:W k:A k:S k:D = run', 5, 3600); tip('k:M map', 4, 9200); } }
 const MAPK = { Space: 'roll', KeyE: 'use', KeyC: 'crouch', KeyR: 'reload', KeyQ: 'aimtoggle', KeyX: 'swap', Digit2: 'swap', Digit1: 'heal', KeyF: 'jump', KeyG: 'pick can', KeyH: 'pick bang', KeyJ: 'attack', KeyV: 'heavy' };
-addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey && e.code !== 'ControlLeft') return; if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && G.mode !== 'title' && G.mode !== 'pause') e.preventDefault(); if (e.repeat) return; if (ui.key(e.code)) return; if (/^Digit[1-9]$/.test(e.code) && pickWheel(+e.code.slice(5) - 1)) return; if (e.code === 'KeyM' || (e.code === 'Escape' && G.mode === 'map')) return ui.map(); if (e.code === 'Escape' || e.code === 'KeyP') return pause(G.mode === 'play'); G.keys[e.code] = true; if (MAPK[e.code]) press(MAPK[e.code]); });
-addEventListener('keyup', e => { if (e.code === 'Tab' && G.keys.Tab && !endWheel()) press('lock'); G.keys[e.code] = false; }); addEventListener('blur', () => { G.keys = {}; G.rmb = G.lmb = false; });
+// a key goes through logic(): from here on it is the one the game was written with, whatever you have chosen under Kontroller. Escape, and the keys that lead through a talk, are always themselves
+let asks = null; // the line under Kontroller that is waiting for a key
+addEventListener('keydown', e => {
+  if (asks) { e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') return waits(null); if (bind(asks.dataset.c, e)) { waits(null); keyed(); } else no(asks); return; }
+  if (e.metaKey || e.ctrlKey && e.code !== 'ControlLeft') return; const c = logic(e.code), side = document.querySelector('.sida.on');
+  if (side) { if (e.code === 'Escape') page(null); return; }
+  if ((bound(e.code) || ['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) && G.mode !== 'title' && G.mode !== 'pause') e.preventDefault(); if (e.repeat) return;
+  if (ui.key(/^(Space|Arrow|Digit)/.test(e.code) || !c ? e.code : e.code === 'Enter' ? 'Enter' : c)) return; if (/^Digit[1-9]$/.test(e.code) && pickWheel(+e.code.slice(5) - 1)) return;
+  if (c === 'KeyM' || (e.code === 'Escape' && G.mode === 'map')) return ui.map(); if (e.code === 'Escape' || c === 'KeyP') return pause(G.mode === 'play'); if (!c) return; G.keys[c] = true; if (MAPK[c]) press(MAPK[c]);
+});
+addEventListener('keyup', e => { const c = logic(e.code); if (!c) return; if (c === 'Tab' && G.keys.Tab && !endWheel()) press('lock'); G.keys[c] = false; }); addEventListener('blur', () => { G.keys = {}; G.rmb = G.lmb = false; });
 // the mouse wheel: one notch, one weapon. A trackpad sends a stream of small steps, so they are added up and there is a short rest between two
 let roll = 0, rolled = 0; addEventListener('wheel', e => { if (G.mode !== 'play') return; e.preventDefault(); const t = performance.now(); if (t - rolled < 130) return; if (t - rolled > 400 && Math.sign(e.deltaY) !== Math.sign(roll)) roll = 0; roll += e.deltaY * (e.deltaMode ? 30 : 1); if (Math.abs(roll) < 30) return; press(roll > 0 ? 'next' : 'prev'); roll = 0; rolled = t; }, { passive: false });
 // mouse4 is F as well, held along a wall too. To the browser it means 'back', which would leave the game
@@ -23,7 +33,9 @@ let had = false; document.addEventListener('pointerlockchange', () => { const l 
 // a new game writes over the old one at once, so with one saved it asks first
 $('#new').onclick = () => { const b = $('#new'); if (G.hasSave() && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Radera det gamla?'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Nytt spel'; }, 4000); return; } begin(false); }; $('#cont').onclick = () => begin(true); $('#resume').onclick = () => pause(false); $('#roam').onclick = () => { $('#end').classList.remove('on'); G.mode = 'play'; lock(); }; $('#tototem').onclick = () => { G.toTotem(); pause(false); };
 // the boss hunt: chosen from the title, changed from the pause, and asked again when five of them are down
-const hunt = on => $('#hunt').classList.toggle('on', on); let safe = false; const home = () => { if (G.mode !== 'title') G.save(); /* a real game goes on from the last place you saved at; training and the boss hunt save nothing */ location.reload(); };
+const hunt = on => $('#hunt').classList.toggle('on', on); let safe = false; // back to the start page: a new game is laid out behind it, as when the page was opened, so nothing has to be loaded again
+const home = async () => { if (G.mode === 'title') return; G.save(); /* a real game goes on from the last place you saved at; training and the boss hunt save nothing */ const L = $('#load'), pic = () => new Promise(r => requestAnimationFrame(() => setTimeout(r))); G.mode = 'pause'; L.hidden = false; await pic(); ui.closeTalk(); G.hunt = null; G.begin(false); setVolume(0); G.mode = 'title'; G.keys = {}; G.rmb = false; G.tcam = 0; G.cam.fov = 62; G.cam.updateProjectionMatrix(); for (const q of document.querySelectorAll('.scr, #card, #toast, #talk')) q.classList.remove('on'); titled(); await pic(); L.hidden = true; };
+const titled = () => { const b = $('#new'); delete b.dataset.sure; b.textContent = 'Nytt spel'; $('#cont').hidden = !G.hasSave(); $('#title').classList.add('on'); };
 $('#hb').onclick = $('#hswap').onclick = () => hunt(true); $('#home').onclick = home; $('#hback').onclick = () => { hunt(false); if (G.hunt?.over) home(); };
 $('#hsafe').onclick = e => { safe = !safe; $('#hsafe').setAttribute('aria-pressed', safe); if (G.hunt) G.hunt.safe = safe; };
 for (const b of document.querySelectorAll('#hunt [data-k]')) b.onclick = () => { hunt(false); for (const s of ['#title', '#pause', '#end']) $(s).classList.remove('on'); G.startHunt(b.dataset.k, safe); setVolume(G.set.vol); lock(); };
@@ -38,13 +50,18 @@ const SET = 'vasterort-val', keep = () => { try { localStorage.setItem(SET, JSON
 try { const d = JSON.parse(localStorage.getItem(SET)); for (const k in d) if (k in G.set && Number.isFinite(d[k])) G.set[k] = d[k]; } catch { } show();
 for (const q of document.querySelectorAll('.lum')) q.oninput = e => { G.set.lum = +e.target.value; show(); keep(); };
 $('#vol').oninput = e => { G.set.vol = +e.target.value; setVolume(G.set.vol); keep(); }; $('#sens').oninput = e => { G.set.sens = +e.target.value; keep(); }; $('#pix').onchange = e => { G.set.px = +e.target.value; G.cap = 0; resize(); keep(); }; $('#gfx').onchange = e => { G.set.gfx = +e.target.value; G.set.auto = 3; G.cap = 0; G.setLevel(); resize(); keep(); }; $('#fpsb').onclick = () => { G.set.fps = G.set.fps ? 0 : 1; show(); keep(); }; $('#gatab').onclick = () => { G.set.gata = G.set.gata ? 0 : 1; show(); keep(); }; G.keep = keep;
-// the manual in the pause menu: one kind of move at a time
-const tabs = [...document.querySelectorAll('#pause .tabs button')], pages = document.querySelectorAll('#pause .keys'); tabs.forEach((b, i) => b.onclick = () => tabs.forEach((q, j) => { q.setAttribute('aria-pressed', i === j); pages[j].classList.toggle('on', i === j); }));
+// the two pages beside the menu, from the start page and from the pause: every move in the game, and which key does what
+const page = id => { waits(null); for (const q of document.querySelectorAll('.sida')) q.classList.toggle('on', q.id === id); };
+for (const [k, id] of [['.hj', 'hjalp'], ['.kn', 'knappar'], ['.bak', null]]) for (const b of document.querySelectorAll(k)) b.onclick = () => page(id);
+const tabs = [...document.querySelectorAll('#hjalp .tabs button')], pages = document.querySelectorAll('#hjalp .keys'); tabs.forEach((b, i) => b.onclick = () => tabs.forEach((q, j) => { q.setAttribute('aria-pressed', i === j); pages[j].classList.toggle('on', i === j); }));
+const vals = VAL.map(([c, w, name]) => { const b = document.createElement('button'), n = document.createElement('span'), p = document.createElement('i'); b.type = 'button'; b.dataset.c = c; n.textContent = name; p.dataset.i = 'k:' + w; p.dataset.h = 40; b.append(n, p); b.onclick = () => { b.blur(); waits(asks === b ? null : b); }; return b; }); $('#knappar .val').append(...vals);
+const waits = b => { asks = b; for (const q of vals) q.classList.toggle('asks', q === b); }, keyed = () => { newKeys(); ui.pictures(); }, no = b => { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); };
+$('#kreset').onclick = () => { waits(null); reset(); keyed(); };
 // pictures in the last half second, and the slowest one of them
 let fN = 0, fT = 0, fW = 0; const count = dt => { fN++; fT += dt; fW = Math.max(fW, dt); if (fT < .5) return; if (G.set.gata) $('#gata').textContent = where(); if (G.set.fps) { const n = Math.round(fN / fT), e = $('#fps'); e.textContent = `${n} fps · långsammast ${Math.round(fW * 1000)} ms · grafik ${['', 'låg', 'mellan', 'hög'][G.level]} ${G.ren.domElement.height}p`; e.classList.toggle('bad', n < 50); } fN = fT = fW = 0; };
 async function boot() {
   await Promise.all(['60px Spartan', '60px Yellowtail', '20px Barlow'].map(f => document.fonts.load(f, 'ABCÅÄÖåäö'))).catch(() => { }); await new Promise(r => setTimeout(r, 30));
-  ui.init(); try { init(cv); } catch (err) { console.error(err); $('#load').textContent = document.createElement('canvas').getContext('webgl2') ? 'Spelet kunde inte starta. Ladda om sidan.' : 'Spelet kunde inte starta. Det behöver WebGL 2: prova en aktuell version av Chrome, Safari eller Firefox.'; return; } ui.pictures(); $('#load').remove(); performance.mark('ready'); if (G.hasSave()) { $('#cont').hidden = false; } $('#title').classList.add('on');
-  let last = performance.now(); const loop = t => { requestAnimationFrame(loop); const real = (t - last) / 1000, dt = Math.min(.05, real); last = t; count(real); if (G.manual) return; if (G.mode === 'play') pace(real); if (G.mode !== 'pause') G.step(dt); G.render(dt); ui.draw(dt); G.fps = G.fps ? G.fps * .95 + .05 / Math.max(.001, dt) : 60; }; requestAnimationFrame(loop); window.__blod = G; G.ui = ui; G.wordy = wordy;
+  ui.init(); try { init(cv); } catch (err) { console.error(err); $('#load').textContent = document.createElement('canvas').getContext('webgl2') ? 'Spelet kunde inte starta. Ladda om sidan.' : 'Spelet kunde inte starta. Det behöver WebGL 2: prova en aktuell version av Chrome, Safari eller Firefox.'; return; } ui.pictures(); $('#load').hidden = true; performance.mark('ready'); titled();
+  let last = performance.now(); const loop = t => { requestAnimationFrame(loop); const real = Math.max(0, t - last) / 1000, dt = Math.min(.05, real); /* the first picture can be stamped before the loading was done: time never goes backwards, that threw every door open */ last = t; count(real); if (G.manual) return; if (G.mode === 'play') pace(real); if (G.mode !== 'pause') G.step(dt); G.render(dt); ui.draw(dt); G.fps = G.fps ? G.fps * .95 + .05 / Math.max(.001, dt) : 60; }; requestAnimationFrame(loop); window.__blod = G; G.ui = ui; G.wordy = wordy;
 }
 if (!window.PHONE) boot(); // a phone has got its picture already, see mobil.js

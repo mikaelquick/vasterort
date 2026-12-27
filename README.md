@@ -45,6 +45,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/looks.js` | Sju utseenden till för de vanliga zombierna (sjukhusrock, brevbärare, hårdrockare, student, bagare, morgonrock, fotbollsfan) och sex sätt att gå |
 | `src/igen.js` | När allt är klart kan tanterna väcka zombierna igen, och bossarna om man vill. Minigun, vapen och dagsljus finns kvar, festen väntar tills de somnar om (testas av `/check99.js`) |
 | `src/icons.js` | Bildspråket: allt som visas är bilder i stället för ord. Det folk säger är kort, otrevlig svenska |
+| `src/knappar.js` | Kontroller: vilken tangent som gör vad, ändras från startsidan och pausmenyn och sparas för sig. Resten av spelet känner bara de tangenter det skrevs med; det översätts på vägen in och i tangentbilderna. Hjälp med alla knep ligger bredvid. Till startsidan går utan omladdning (testas av `/check105.js`) |
 | `src/film.js` | Bossarnas entréer med en replik och deras sista ord, en gång var, går att hoppa över. Stinsen kommer över taket på närmaste hus, talar från kanten och hoppar ner (testas av `/check102.js`). Entrén kommer också direkt om man träffar bossen på långt håll (testas av `/check58.js` och `/check100.js`) |
 | `src/areas.js` | Områdena: torget, affären, stationen, polisen och skogen, med egna fiender |
 | `src/drawn.js` | Tecknade detaljer i ansiktena: ärr, rynkor, tänder och hårstrån |
@@ -83,7 +84,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/kolgrillen.js` | Runt Grekiska Kolgrillsbaren: uteservering, parkering, stentrappan och nerfarten under Vittangigatan |
 | `src/kortunnel.js` | Trappan vid tunnelbanehusets kortsida och gångtunneln under Kirunaplan, som mynnar på Bräckegatan |
 | `src/oster.js` | Vällingbyvägen ner för backen förbi Västerortskyrkan, avspärrad av en fallen ek (testas av `/check65.js`) |
-| `src/kombo.js` | Närstrid för den som lär sig den: rytmen, lyftet, avsparket in i de andra, stöten, varvet runt och svepet efter en rullning. Står bara i pausmenyn (testas av `/check73.js`) |
+| `src/kombo.js` | Närstrid för den som lär sig den: rytmen, lyftet, avsparket in i de andra, stöten, varvet runt och svepet efter en rullning. Står under Hjälp (testas av `/check73.js`) |
 | `src/hemkomst.js` | Dör man vaknar man hos den man sparade hos senast och får höra det. Mot bossar håller de räkningen: hur många gånger i rad, hur många träffar och hur mycket han hade kvar. Dör han ofta får han ett råd: parera, glid och skjut eller träna. Replikerna ligger i `src/prat.js` (testas av `/check74.js`) |
 | `src/tyngd.js` | Bossarnas tyngd: hela kroppen laddar och följer med i slaget, svarar när man träffar och tappar fotfästet när de missar. Vapnet kan fastna i marken. Bossarnas slag och rusningar sopar undan andra zombier, och en zombie som missar en kan träffa sin kompis (testas av `/check91.js`) |
 | `src/svep.js` | Att varje slag från varje boss går att blockera och rulla undan testas av `/check72.js`. Bossarnas tunga slag: luften efter vapnet, stenar som lyfter, sprickor i marken och kameran som backar (testas av `/check65.js`). Glimten på vapnet kommer alltid lika långt före träffen, och från den går det att parera |
