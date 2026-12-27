@@ -23,7 +23,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/metro.js` | Tunnelbanestationen: ingångarna från torget, bussarna och husets kortsidor, spärrarna, trapporna och perrongerna |
 | `src/lures.js` | Smällare och billarmen som lockar till sig zombies |
 | `src/chef.js` | Butikschefen i mörkret på Coop, som stänger gallret bakom dig när du gått in (testas av `/check69.js`) |
-| `src/stinsen.js` | Slutstridens andra halva på torget: Stinsen parerar dina slag och svarar, och pareras han tre gånger går han ner på knä (testas av `/check76.js`). Han står aldrig och väntar på marken, stampet ger två vågor mot slutet och bilden backar vid vissa parader (testas av `/check80.js`) |
+| `src/stinsen.js` | Slutstridens andra halva på torget: Stinsen parerar dina slag och svarar, och pareras han tre gånger går han ner på knä (testas av `/check76.js`). Han står aldrig och väntar på marken, stampet ger två vågor mot slutet och bilden backar vid vissa parader. Han skjuter aldrig, och stampet förvarnas av en eldring som drar ihop sig mot honom (testas av `/check80.js`) |
 | `src/vagor.js` | Vad Stinsen gör med marken: stampets våg som man hoppar över, och sprickan som glöder innan den brister. Alla bossars slag i marken kastar upp en ring som går att hoppa över (F), även mitt i ett eget slag, men inte om man står precis där vapnet landar (testas av `/check96.js`). Provet `/check78.js` täcker också hans långa slagserier, första slaget när han är på knä, orken, ammunitionen från tjejerna och att bossarnas saker kommer till en själv |
 | `src/bage.js` | Pilbågen man har från början: sikta, håll in och släpp. Pilen flyger på riktigt, sjunker lite på långt håll, sitter kvar där den träffar och går att hämta, och den man dödar lämnar lika många pilar som han fick i sig. Pilarna delas med armborstet (testas av `/check81.js`) |
 | `src/vagnvakt.js` | Vagnvakten vid Willys, den enda bossen man inte måste slå: vagnraden han alltid slåss med och bara har framför sig när han kör på en, vagnarna han slungar iväg, hur han följer efter och vad som händer när halva livet är borta. Han har spikpistolen (testas av `/check79.js`) |
@@ -39,8 +39,11 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
 | `src/jmtobak.js` | J.M. Tobak & Godis på Pajalagatan efter foton, som man kan gå in i: kylskåp, lösgodis, disk, fyrverkerier. Coops tak är sänkt under butiken (testas av `/check89.js`) |
 | `src/sorter.js` | Fem zombiesorter som hör hemma på var sitt ställe: plankaren i tunnelbanan hoppar över spärrar och bilar, kassörskan i Coop kastar varor, en ligger under parkerade bilar och tar tag i benet, svampplockaren i skogen ser ut som en buske, ordningsvakten vid torget har sköld |
+| `src/fler.js` | Tre zombiesorter till: rullatortanten på Vällingbyplan har en rullator som stoppar skott framifrån men inte i huvudet, slår man på den flyger den iväg och hon ramlar. Elsparkcyklisten på Ångermannagatan kommer i full fart och kör omkull om man kliver åt sidan. Fyllot utanför Baronen slår när han själv inte vet, träffar ibland andra zombier och ramlar ibland (testas av `/check98.js`) |
+| `src/looks.js` | Sju utseenden till för de vanliga zombierna (sjukhusrock, brevbärare, hårdrockare, student, bagare, morgonrock, fotbollsfan) och sex sätt att gå |
+| `src/igen.js` | När allt är klart kan tanterna väcka zombierna igen, och bossarna om man vill. Minigun, vapen och dagsljus finns kvar, festen väntar tills de somnar om (testas av `/check99.js`) |
 | `src/icons.js` | Bildspråket: allt som visas är bilder i stället för ord. Det folk säger är kort, otrevlig svenska |
-| `src/film.js` | Bossarnas entréer med en replik och deras sista ord, en gång var, går att hoppa över (testas av `/check58.js`) |
+| `src/film.js` | Bossarnas entréer med en replik och deras sista ord, en gång var, går att hoppa över. Entrén kommer också direkt om man träffar bossen på långt håll (testas av `/check58.js` och `/check100.js`) |
 | `src/areas.js` | Områdena: torget, affären, stationen, polisen och skogen, med egna fiender |
 | `src/drawn.js` | Tecknade detaljer i ansiktena: ärr, rynkor, tänder och hårstrån |
 | `src/faces.js` | Munnar, tänder, tungor och ögon, och grimaserna i samtalen |
@@ -69,7 +72,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/flag.js` | Skjuter man mot folk ger de upp och viftar med vit flagga medan de pratar. Den du skjutit på eller slagit går alltid att prata med och skäller ut dig, 32 samtal som delas ut som kort (testas av `/check68.js`) |
 | `src/traning.js` | Träning från startsidan: Gunilla och Amina i ninjakläder lär ut pareringarna i nio kapitel och resten av striden i sex (glida och skjuta, dyka och skjuta, slå tillbaka, slå i farten, från luften och underifrån) och rörelserna i sju (långhopp, bilar, väggar, tak, stolpar och räcken) mot en motståndare som slår på riktigt. Första gångerna stannar tiden vid glimten. Bara vilka kapitel som är klara sparas (testas av `/check84.js`, `/check85.js` och `/check86.js`) |
 | `src/hunt.js` | Bosshunt: samma stad utan andra fiender, bossarna kommer till torget. Inget sparas |
-| `src/wave.js` | Små vågor av döda som ibland kommer in från strålningsområdet, alltid utom synhåll |
+| `src/wave.js` | Små vågor av döda som ibland kommer in från strålningsområdet, alltid utom synhåll. Inga kommer när allt är över, förrän tanterna har väckt dem |
 | `src/skogsra.js` | Skogsråets slag: snabb höger, seg vänster, båda händerna och hopp, med rytm, poser och ljud. Här finns också polisens batongslag, Butikschefens köttyxa och Stinsens spade (testas av `/check37.js` och `/check55.js`) |
 | `src/solgrand.js` | Solursgränd bakom det långa huset: mörk bottenvåning, trapphus, skärmtak, plattor, gatstensränder och ränna, spjälstaket och pergola. Även glasväggen på andra sidan Ångermannagatan (testas av `/check77.js`) |
 | `src/mobil.js` | På mobil och surfplatta laddas inte spelet. Det här ligger först på sidan: en bild på hjälten i fem lägen (`src/mobil.webp`), så att han skakar på huvudet och säger åt en att skaffa en dator. Sedan avbryts resten av nedladdningen. Prova med `?mobil` (testas av `/check77.js`) |
@@ -99,7 +102,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/people.js` | De levande i butikerna: personal och kunder |
 | `src/fronts.js` | Skyltfönstren (åtta sorters butiker), skyltbanden, skyltarna under taken och Kfems fasader, efter Street View |
 | `src/sparrhall.js` | Spärrhallen efter foto: hög hall med svart stål, spärrarna och de blå tavlorna |
-| `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita: texter och platser |
+| `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita, och Gabbes stora målning på muren i backen på Ångermannagatan |
 | `src/dack.js` | Parkeringen under bussarna, mellan gångtunneln och perrongen |
 | `src/perrong.js` | Perrongerna i tunnelbanan efter foton: mittspåret, pelarna, skyltarna, trapporna till Lyckselevägen (blockerat), klottret |
 | `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, rondellen som är avspärrad, parkeringen och hallen med Willys, Lidl och Clas Ohlson. Trappan upp från Vilhelminagatan, Matmissionen, och macken med ÖoB bakom som man ser men inte når (testas av `/check93.js`) |

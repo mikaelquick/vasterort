@@ -3,20 +3,25 @@
 import * as THREE from 'three';
 import { groundY } from './world.js';
 import { G, P, burst, hurtPlayer, sfx_ as sfx } from './game.js';
-const waves = [], cracks = [], R = Math.random, SPEED = 11, HIGH = .25, LONG = 13, GLOW = .6, FAST = 30, WIDE = .95, N = 48; let nw = 0, nc = 0;
+const waves = [], cracks = [], R = Math.random, SPEED = 11, HIGH = .25, LONG = 13, GLOW = .6, FAST = 30, WIDE = .95, N = 48; let nw = 0, nc = 0, ring = null;
 export function buildVagor(scene) {
   const mat = () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: 2, fog: false }), geo = (p, c, i) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(i); return g; };
   { const p = [], c = [], q = []; for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, x = Math.sin(a), z = Math.cos(a), l = .75 + .25 * Math.sin(i * 2.6); p.push(x * .82, .02, z * .82, x, .05, z, x * 1.01, l, z * 1.01); c.push(1.6, .5, .1, 0, 4, 1.9, .5, .95, 2.4, .5, .08, 0); if (i < N) for (const k of [0, 1]) { const a = i * 3 + k; q.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } } const g = geo(p, c, q); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(g, mat()); m.visible = m.frustumCulled = false; m.renderOrder = 6; scene.add(m); waves.push({ m, r: 0, R: 0 }); } }
+  { const p = [], c = [], q = []; for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, x = Math.sin(a), z = Math.cos(a); for (const [r, k] of [[0, .16], [.8, .1], [.9, .95], [.97, 1], [1.03, 0]]) { p.push(x * r, 0, z * r); c.push(...(r > .85 ? [4, 1.7, .35] : [1.6, .4, .08]), k); } if (i < N) for (let k = 0; k < 4; k++) { const a = i * 5 + k; q.push(a, a + 1, a + 5, a + 1, a + 6, a + 5); } } const m = new THREE.Mesh(geo(p, c, q), mat()); m.visible = m.frustumCulled = false; m.renderOrder = 6; scene.add(m); ring = { m, on: 0 }; }
   { const p = [], c = [], q = []; for (let i = 0; i < 27; i++) { const z = i / 26, x = Math.sin(i * 2.3) * .22 + Math.sin(i * 1.1) * .12, w = (.2 + .16 * Math.abs(Math.sin(i * 3.7))) * (1 - z * .5); p.push(x - w, 0, z, x, 0, z, x + w, 0, z); c.push(.9, .15, .03, 0, 4, 1.7, .4, 1, .9, .15, .03, 0); if (i < 26) for (const k of [0, 1]) { const a = i * 3 + k; q.push(a, a + 3, a + 1, a + 1, a + 3, a + 4); } } const g = geo(p, c, q); for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(g, mat()); m.visible = m.frustumCulled = false; m.renderOrder = 6; scene.add(m); cracks.push({ m, t: -1 }); } }
 }
+// the warning: how far it has come (0 to 1) and how wide it starts. It has to be said again in every picture, or it is gone
+export function varsel(p, q, far) { q = Math.max(0, Math.min(1, q)); Object.assign(ring, { on: 2, q, far, r: .9 + (far * .75 - .9) * (1 - q), x: p.x, z: p.z, y: groundY(p.x, p.z, p.y) }); }
+export const varning = () => ring?.on > 0 ? ring : null;
 // dmg 0: only to be seen, when steel meets steel. past: you got away from the stamp itself, so what comes of it does not get you either
 export function wave(x, y, z, far, dmg, past = false) { const w = waves[nw = (nw + 1) % waves.length]; Object.assign(w, { x, y: groundY(x, z, y), z, r: .8, R: far, dmg, hit: past }); w.m.visible = true; if (dmg) sfx('burst'); }
 export function crack(x, y, z, a) { const c = cracks[nc = (nc + 1) % cracks.length]; Object.assign(c, { x, y: groundY(x, z, y), z, a, t: 0, at: 0, hit: false }); c.m.position.set(x, c.y + .07, z); c.m.rotation.y = a; c.m.visible = true; sfx('drag'); }
-export const calm = () => { for (const w of waves) w.R = 0; for (const c of cracks) c.t = -1; };
+export const calm = () => { for (const w of waves) w.R = 0; for (const c of cracks) c.t = -1; if (ring) { ring.on = 0; ring.m.visible = false; } };
 // one of them is on its way to you, or is about to be: then a jump goes before the blow you are in the middle of
 export const coming = p => waves.some(w => w.R > 0 && w.dmg && !w.hit && Math.hypot(p.x - w.x, p.z - w.z) > w.r - .3 && Math.hypot(p.x - w.x, p.z - w.z) < w.r + 6);
 export const vagor = () => ({ waves: waves.filter(w => w.R > 0), cracks: cracks.filter(c => c.t >= 0) });
 export function updVagor(dt) {
+  if (ring.m.visible = ring.on > 0) { ring.on--; const { r, q, x, y, z } = ring; ring.m.position.set(x, y + .06, z); ring.m.scale.set(r, 1, r); ring.m.material.opacity = Math.min(1, q * 6) * (.7 + .3 * q); for (let i = 0; i < 2; i++) { const a = R() * 6.2832; burst(P.p.clone().set(x + Math.sin(a) * r, y + .1, z + Math.cos(a) * r), 1, [3.5, 1.3, .25], .5, .09, 2.4, .45, 0); } }
   for (const w of waves) { if (!(w.R > 0)) { w.m.visible = false; continue; } const was = w.r; w.r += SPEED * dt; const q = w.r / w.R; if (q >= 1) { w.R = 0; w.m.visible = false; continue; }
     w.m.position.set(w.x, w.y + .03, w.z); w.m.scale.set(w.r, w.dmg ? .75 * (1 - q * .4) : .3, w.r); w.m.material.opacity = Math.min(1, (1 - q) * 2.5) * (w.dmg ? 1 : .6); if (w.dmg) for (let i = 0; i < 4; i++) { const a = R() * 6.2832; burst(P.p.clone().set(w.x + Math.sin(a) * w.r, w.y + .1, w.z + Math.cos(a) * w.r), 1, i % 2 ? '#8a7a68' : [3, 1.1, .2], 2, .13, 3, .5, 9); }
     const d = Math.hypot(P.p.x - w.x, P.p.z - w.z); if (w.dmg && !w.hit && d > was - .3 && d < w.r + .3) { if ((P.hop || 0) > HIGH || P.roll > 0 || P.leap > 0 || Math.abs(P.p.y - w.y) > 1.2) { if (d < w.r - .1) w.hit = true; } else { w.hit = true; hurtPlayer(w.dmg); } } }

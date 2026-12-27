@@ -465,6 +465,9 @@ export const DODAV = book({
   kassa: `Dödad av en burk krossade tomater.|Hon kastade hårt!|Den var på extrapris. Precis som du.`,
   krypa: `Nedragen under en bil.|Det kom en hand!|Och du klev närmare för att titta. Såklart.`,
   mossa: `Du blev dödad av en buske.|Det var en svampplockare!|En buske med korg. Mycket bättre.`,
+  rulla: `Du blev påkörd av en rullator.|Hon hade bråttom!|I två kilometer i timmen. Du hann inte undan.`,
+  spark: `Överkörd av en elsparkcykel.|Han kom från ingenstans!|Han kom rakt fram. Man tar ett steg åt sidan.`,
+  full: `Han var full, och du förlorade.|Han slog åt alla håll!|Och träffade ändå. Imponerande av er båda.`,
   skold: `Du slog på en sköld tills du dog.|Den satt i vägen.|Han har en baksida också. Den är helt oskyddad.`
 });
 // he dies again and again: somewhere between the insults there is some good advice. The third part is the advice (at the square it is Amina who says it)

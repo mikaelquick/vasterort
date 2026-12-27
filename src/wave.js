@@ -7,7 +7,7 @@ import { edge } from './stangsel.js';
 import { isFree, rayWalls, groundY } from './world.js';
 import { DEAD } from './characters.js';
 import { sfx } from './audio.js';
-const R = Math.random, PLAIN = ['tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung'].map(k => DEAD.indexOf(k) + 3), F = new THREE.Vector3();
+const R = Math.random, PLAIN = ['tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung', 'sjuk', 'brev', 'rock', 'student', 'bagare', 'morgon', 'fan'].map(k => DEAD.indexOf(k) + 3), F = new THREE.Vector3();
 export const callsNow = () => calls.length;
 export const wave = { list: [], left: 0, wait: 0, from: null }; const calls = []; const pause = () => 240 + R() * 210; // four to seven and a half minutes
 export function clearWave() { wave.list.length = 0; wave.left = 0; wave.from = null; wave.wait = pause(); map = null; calls.length = 0; wave.heat = 0; wave.rest = 60; }
@@ -49,13 +49,13 @@ function updCalls(dt) {
 }
 const more = () => !G.hunt && !P.dead && !P.room && !P.hid && P.p.y > -.5 && !G.boss && P.hp > 3 && G.zoneOf(P.p) === 'out' && !G.W.totems.some(t => Math.hypot(t.sx - P.p.x, t.sz - P.p.z) < 34) && !enemies.some(e => e.mini && e.st !== 'dead' && e.p.distanceTo(P.p) < 50) && enemies.filter(e => e.st !== 'dead' && e.st !== 'idle').length < 7;
 export function updWave(dt) {
-  if (G.mode !== 'play') return; updCalls(dt); if (G.manual && !G.waves) return; const w = wave; w.heat = Math.max(0, (w.heat || 0) - dt * .12); w.rest = (w.rest || 0) - dt;
+  if (G.mode !== 'play') return; updCalls(dt); if (G.manual && !G.waves) return; const w = wave; if (G.S.q.win && !G.S.q.igen) { w.left = w.heat = 0; if (!w.list.length) return; } /* it is over: nobody comes until the women have woken them */ w.heat = Math.max(0, (w.heat || 0) - dt * .12); w.rest = (w.rest || 0) - dt;
   if (!w.left && !w.list.length && w.heat > 9 && w.rest < 0 && more()) { if (!map) draw(); if (!map.done) { if (!calls.length) solve(90); return; } w.heat = 0; const big = G.S.q.win && mine(); if (startWave()) { w.rest = big ? 16 : 120; if (big) w.left += 6; /* he asked for it */ w.wait = Math.max(w.wait, pause()); } return; }
   if (!w.left && !w.list.length) { if ((w.wait -= dt) > 0) return; if (!calm()) { w.wait = 8; if (!calls.length) map = null; return; } if (!map) draw(); if (!map.done) { solve(90); return; } if (!startWave()) w.wait = 8; if (!w.left && !calls.length) map = null; return; }
   if (map.done && G.t - map.t > 9 && Math.hypot(P.p.x - map.x, P.p.z - map.z) > 8 && !P.room && P.p.y > -.5) draw(); if (!map.done) solve(90); // you have moved on: a new map now and then, so they are always a little behind
   // one at a time, so that nothing stutters
   if (w.left && (w.gap -= dt) <= 0) { w.gap = .35; let ok = null; for (let i = 0; i < 14 && !ok; i++) { const x = w.from[0] + (R() - .5) * 9, z = w.from[1] + (R() - .5) * 9; if (far(x, z) > 0 && isFree(x, z, .6) && hidden(x, z) && !enemies.some(e => Math.hypot(e.p.x - x, e.p.z - z) < 1.1)) ok = [x, z]; }
-    if (ok) { w.left--; const fast = !w.lead && R() < .35; w.lead = true; const e = spawn(fast ? 'lopare' : 'gast', ...ok, { raw: 1, skin: PLAIN[R() * 7 | 0], rays: .6 + R() * .4 }); e.a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); e.age = 0; e.ask = 0; w.list.push(e); w.miss = 0; }
+    if (ok) { w.left--; const fast = !w.lead && R() < .35; w.lead = true; const e = spawn(fast ? 'lopare' : 'gast', ...ok, { raw: 1, skin: PLAIN[R() * PLAIN.length | 0], rays: .6 + R() * .4 }); e.a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); e.age = 0; e.ask = 0; w.list.push(e); w.miss = 0; }
     else if ((w.miss = (w.miss || 0) + 1) > 3) { w.miss = 0; const at = w.list.length ? null : place(); if (at) w.from = at; else w.left = 0; } } // you have moved and would see it: no more of them come
   let near = 99; for (let i = w.list.length - 1; i >= 0; i--) { const e = w.list[i]; if (e.st === 'dead' || !enemies.includes(e)) { w.list.splice(i, 1); continue; } const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z); near = Math.min(near, d); e.age += dt; if ((d > 80 || (e.age > 150 && e.st === 'idle')) && hidden(e.p.x, e.p.z)) { drop_(e); w.list.splice(i, 1); continue; }
     if (e.st === 'idle' && e.age < 110 && map.done && (e.ask -= dt) <= 0) { e.ask = .4; const l = far(e.p.x, e.p.z), to = l < 0 || l > 9 ? next(e.p.x, e.p.z) : null; if (to) { e.sus = new THREE.Vector3(map.x, 0, map.z); e.go = new THREE.Vector3(to[0], 0, to[1]); e.srch = 10; } } }

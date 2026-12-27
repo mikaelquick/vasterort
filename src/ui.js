@@ -25,7 +25,13 @@ export const ui = {
   // the bosses speak in the same bubble, but the film keeps the time: n words are out so far, null closes it
   bubble(l, n) { const e = $('#talk'), p = e.querySelector('p'); if (l === null) { e.classList.remove('on'); return; } if (p.dataset.line !== l || !e.classList.contains('on')) { $('#toast').classList.remove('on'); e.classList.remove('shop'); e.style.setProperty('--tail', '46%'); e.querySelector('b').textContent = ''; e.querySelector('.opts').innerHTML = ''; e.querySelector('small').classList.remove('on'); p.replaceChildren(line(l)); p.dataset.line = l; e.classList.add('on'); } [...p.firstChild.children].forEach((c, j) => c.style.visibility = j < n ? '' : 'hidden'); },
   words: () => split($('#talk p').dataset.line || '').length,
-  closeTalk() { dlg = null; G.say = null; $('#talk').classList.remove('on', 'shop'); if (G.mode === 'talk') G.mode = 'play'; },
+  closeTalk() { dlg = null; G.say = null; $('#talk').classList.remove('on', 'shop', 'ask'); if (G.mode === 'talk') G.mode = 'play'; },
+  // a question with two answers. E or Esc is no
+  ask(who, text, yes, no) {
+    let at = 0, dx = 0; const e = $('#talk'), o = e.querySelector('.opts'), t0 = performance.now(), all = [['Ja', yes], ['Nej', no]], mark = i => { i = (i + 2) % 2; if (i !== at) sfx('tick'); at = i; [...o.children].forEach((q, j) => q.classList.toggle('on', j === at)); }, pick = i => { if (performance.now() - t0 < 350) return; ui.closeTalk(); sfx('click'); all[i]?.[1]?.(); };
+    o.replaceChildren(...all.map(([t], i) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => pick(i); b.onmousemove = () => document.pointerLockElement || at === i || mark(i); return b; }));
+    dlg = { shop: 1, next: () => pick(at), pick, move: d => mark(at + Math.sign(d)), leave: () => pick(1), aim(x) { dx += x; if (Math.abs(dx) > 70) { mark(at + Math.sign(dx)); dx = 0; } } }; G.mode = 'talk'; G.keys = {}; to = who; e.style.setProperty('--tail', '46%'); e.querySelector('b').textContent = ''; const p = e.querySelector('p'); p.replaceChildren(line(text)); p.dataset.line = text; e.querySelector('small').innerHTML = ''; speak(who, text); mark(0); e.classList.add('on', 'ask');
+  },
   // the counter: a picture and a price per card. Mouse or arrows choose, click or space buys, the last card leaves.
   shop(who, list, kr, buy) {
     let items = list(), at = 0, dx = 0; const e = $('#talk'), o = e.querySelector('.opts'), t0 = performance.now(), draw = (s, w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const p = pic(s).img; c.getContext('2d').drawImage(p, 0, 0, w, h); return c; }, price = n => { const s = document.createElement('span'); s.append(draw('kr', 42, 26), n); return s; };
@@ -43,7 +49,7 @@ export const ui = {
   draw
 };
 // what to do now: whom to see, or whom to beat
-const goalRow = () => { const S = G.S, q = S.q, w = G.boss || G.getBoss(); if (G.hunt?.train) return 'f.gunilla ' + (G.KAPITEL[G.hunt.k].pic || 'k:Space'); if (G.hunt && !w) return 'boss'; return q.win ? 'sun heart' : w ? 'bat f.stins' : q.ready || (q.polis && q.ra && q.chef) ? 'arrow f.gunilla' : 'bat ' + ['polis', 'ra', 'chef'].filter(k => !q[k]).map(k => 'f.' + k).join(' '); };
+const goalRow = () => { const S = G.S, q = S.q, w = G.boss || G.getBoss(); if (G.hunt?.train) return 'f.gunilla ' + (G.KAPITEL[G.hunt.k].pic || 'k:Space'); if (G.hunt && !w) return 'boss'; return q.win && !w && q.igen !== 2 ? q.igen ? 'bat f.gast' : 'sun heart' : w ? 'bat f.stins' : (q.ready && !q.igen) || (q.polis && q.ra && q.chef) ? 'arrow f.gunilla' : 'bat ' + ['polis', 'ra', 'chef'].filter(k => !q[k]).map(k => 'f.' + k).join(' '); };
 function drawMap() {
   const c = $('#map canvas'), S = 1100, g = c.getContext('2d'), k = S / 520, X = v => (v - BOUNDS.x0 + 20) * k, Y = v => (v - BOUNDS.z0 + 24) * k; if (!mapCv) { mapCv = document.createElement('canvas'); mapCv.width = mapCv.height = c.width = c.height = S; const q = mapCv.getContext('2d'); q.fillStyle = '#e4e6e2'; q.fillRect(0, 0, S, S); for (let i = 0; i < 2600; i++) { q.fillStyle = `rgba(${Math.random() < .5 ? '70,80,110' : '255,255,255'},${Math.random() * .07})`; const s = Math.random() * 40; q.fillRect(Math.random() * S, Math.random() * S, s, s * .4); }
     const path = P => { q.beginPath(); P.forEach((p, i) => q[i ? 'lineTo' : 'moveTo'](X(p[0]), Y(p[1]))); }; for (const p of MAP.green) { path(p.p); q.fillStyle = 'rgba(40,150,90,.32)'; q.fill(); } q.lineCap = q.lineJoin = 'round'; for (const r of MAP.roads) { path(r.p); q.strokeStyle = r.k === 'road' ? 'rgba(255,255,255,1)' : 'rgba(60,70,100,.28)'; q.lineWidth = r.k === 'road' ? r.w * k * .9 : 1.5; if (r.k !== 'park') q.stroke(); }

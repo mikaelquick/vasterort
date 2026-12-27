@@ -8,7 +8,6 @@ import { isFree, groundY } from './world.js';
 import { folk, stroll, way } from './people.js';
 import { walkers, make as armed, road, renewWalkers } from './walkers.js';
 import { G, P, scene, enemies, manner } from './game.js';
-import { sfx } from './audio.js';
 const R = Math.random, L = (a, b, k) => a + (b - a) * k, TAU = Math.PI * 2, turn = (a, b) => { let q = (b - a) % TAU; if (q > Math.PI) q -= TAU; if (q < -Math.PI) q += TAU; return q; };
 export const MITT = [-45, 19], RING = 4.7, PAIR = 8, BEAT = 1.75 * Math.PI; const [CX, CZ] = MITT, spot = (a, r) => [CX + Math.sin(a) * r, CZ + Math.cos(a) * r];
 export const fest = { guests: [], show: null, S: null }; const guests = fest.guests;
@@ -43,7 +42,8 @@ export function dance(r, f, on, dt, b, move) {
 }
 // somebody glad who stands where he always stands: dances a while, rests a while
 export function glad(f, r, dt, may, half = .5) { if (!festive()) { if (f.dans?.w) dance(r, f, 0, dt); return; } const n = f.i ?? f.ph ?? (f.ph = R() * 90), t = G.t + n * 7.3, on = may && (t % 17) / 17 < half ? 1 + (Math.floor(t / 17) + Math.floor(n)) % 5 : 0; dance(r, f, on, dt, G.t * BEAT); }
-export const festive = () => !!G.S?.q.win && !G.hunt && !G.getBoss?.();
+const won = () => !!G.S?.q.win && !G.S.q.igen; // woken again, they would dance among the dead
+export const festive = () => won() && !G.hunt && !G.getBoss?.();
 // ---- who comes, where he stands, and how he gets there
 const slots = [...Array.from({ length: 12 }, (_, i) => ({ k: 'ring', a: i / 12 * TAU, r: RING })), ...[.4, 1.65, 2.9, 4.15, 5.4].flatMap((a, n) => [-1, 1].map(s => ({ k: 'par', n, a: a + s * .1, r: PAIR })))];
 const taken = s => guests.some(g => g.fest.slot === s), at = s => spot(s.a, s.r), mate = f => guests.find(g => g !== f && g.fest.slot.k === 'par' && g.fest.slot.n === f.fest.slot.n);
@@ -71,19 +71,17 @@ function contest(dt, busy) {
   const s = fest.show; if (!s) { if ((fest.pause -= dt) > 0) return; const l = shuffled(guests.filter(g => g.fest.st === 'in' && g.fest.slot.k === 'ring' && g.r && !busy(g))); if (l.length < 4) { fest.pause = 1; return; } fest.show = { a: l[0], b: l[1], n: 0, st: 'in', t: 0, row: turnOf(), i: 0 }; return; }
   const f = s.n ? s.b : s.a; if (busy(f)) return; s.t += dt; const go = (x, z, v) => { const l = Math.hypot(x - f.x, z - f.z), q = Math.min(l, v * dt); if (l > .02) { f.a = Math.atan2(x - f.x, z - f.z); f.x += (x - f.x) / l * q; f.z += (z - f.z) / l * q; } f.fest.v = l > .05 ? v : 0; return l - q < .03; };
   if (s.st === 'in') { if (go(CX, CZ, 2.4)) { s.st = 'dans'; s.t = 0; s.i = 0; f.fest.v = 0; } }
-  else if (s.st === 'dans') { const m = TURNS[s.row[s.i]]; f.a += (m.spin || 0) * dt; if (s.t > m.t) { s.t = 0; if (++s.i >= s.row.length) { s.st = 'ut'; clap(14); } } }
-  else if (s.st === 'ut') { if (s.t > .45 && go(...at(f.fest.slot), 2.4)) { f.fest.v = 0; if (!s.n) { s.n = 1; s.st = 'in'; s.row = turnOf(); s.t = 0; } else { s.st = 'dom'; s.t = 0; s.win = R() < .5 ? s.a : s.b; clap(22); } } }
+  else if (s.st === 'dans') { const m = TURNS[s.row[s.i]]; f.a += (m.spin || 0) * dt; if (s.t > m.t) { s.t = 0; if (++s.i >= s.row.length) { s.st = 'ut'; } } }
+  else if (s.st === 'ut') { if (s.t > .45 && go(...at(f.fest.slot), 2.4)) { f.fest.v = 0; if (!s.n) { s.n = 1; s.st = 'in'; s.row = turnOf(); s.t = 0; } else { s.st = 'dom'; s.t = 0; s.win = R() < .5 ? s.a : s.b; } } }
   else if (s.t > 4) { fest.show = null; fest.pause = 7 + R() * 9; }
 }
-let claps = 0, clapT = 0; const clap = n => { claps = n; };
 // ----
 let n = 0, last = null;
 export function updFest(dt, eye) {
-  n++; if (G.S !== last) { last = G.S; if (guests.length) end(); if (G.S?.q.win && (G.mode === 'play' || G.mode === 'title')) begin(true); } if (!G.S?.q.win) { if (guests.length) end(); return; } if (!festive()) { for (const f of guests) strip(f); return; } if (!guests.length) begin(false);
+  n++; if (G.S !== last) { last = G.S; if (guests.length) end(); if (won() && (G.mode === 'play' || G.mode === 'title')) begin(true); } if (!won()) { if (guests.length) end(); return; } if (!festive()) { for (const f of guests) strip(f); return; } if (!guests.length) begin(false);
   const live = G.mode === 'play' || G.mode === 'title' || G.mode === 'end', off = Math.hypot(P.p.x - CX, P.p.z - CZ); if (fest.look === undefined || (fest.look -= dt) < 0) { fest.look = .4; fest.fear = enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && e.kind !== 'mas' && Math.hypot(e.p.x - CX, e.p.z - CZ) < 13); }
   const talking = f => G.say && G.with === f, busy = f => talking(f) || f.flag || fest.fear;
   if (live) { if (Math.hypot(eye.x - CX, eye.z - CZ) < 55) contest(dt, busy); if (G.mode === 'play' && (fest.next -= dt) < 0) { fest.next = 30 + R() * 30; const free = slots.find(s => !taken(s)), l = folk.filter(f => f.staff && may(f) && f.at === 'in' && !f.path && !f.fest && !f.gab && !talking(f)); if (free && l.length && guests.filter(g => g.staff).length < 3) come(l[R() * l.length | 0], free); } }
-  if (claps > 0 && G.mode === 'play' && (clapT -= dt) < 0) { claps--; clapT = .05 + R() * .13; if (off < 26) sfx('klapp', Math.max(.1, 1 - off / 28)); }
   for (const f of [...guests]) {
     const F = f.fest, S = fest.show, mine = S && (S.st !== 'dom' ? f === (S.n ? S.b : S.a) : false); let speed = 0;
     if (live && !busy(f)) {

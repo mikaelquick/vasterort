@@ -8,12 +8,13 @@ import { human, part, weapon, animate, SKINS } from './characters.js';
 import { cars } from './lures.js';
 import { LANES } from './sparrhall.js';
 import { trenchWorld } from './metro.js';
+import { FLER, HEM3, MAKE3, born3, fell3, gone3, basket, step3, dress3 } from './fler.js';
 const R = Math.random, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = (a, b, t) => a + (b - a) * t, S = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t), turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), DUST = '#8a7a68', LEAF = ['#4f6b2c', '#6a7f36', '#3c5526', '#8a7a30'];
 export const SORTER = {
   plank: { hp: 5, sp: 6.4, rad: .38, h: 1.74, rng: 2.1, dmg: 2, wind: .42, view: 27 }, kassa: { hp: 5, sp: 3, rad: .42, h: 1.72, rng: 13, dmg: 1, wind: .6, view: 22, gun: 1, kast: 1 }, krypa: { hp: 8, sp: 3.4, rad: .42, h: 1.75, rng: 1.8, dmg: 2, wind: .5, view: 20 },
-  mossa: { hp: 10, sp: 3.6, rad: .5, h: 1.85, rng: 2.5, dmg: 3, wind: .6, view: 20 }, skold: { hp: 16, sp: 2.7, rad: .55, h: 2, rng: 2.2, dmg: 3, wind: .7, view: 24 } };
+  mossa: { hp: 10, sp: 3.6, rad: .5, h: 1.85, rng: 2.5, dmg: 3, wind: .6, view: 20 }, skold: { hp: 16, sp: 2.7, rad: .55, h: 2, rng: 2.2, dmg: 3, wind: .7, view: 24 }, ...FLER };
 const ico = (b, x, y, z, r, c, k = 1) => b.geom(new THREE.IcosahedronGeometry(r, 1).scale(1, k, 1).translate(x, y, z), null, c), rgb = h => { const q = new THREE.Color(h); return [q.r, q.g, q.b]; };
-export const MAKE = {
+export const MAKE = { ...MAKE3,
   plank: () => { const r = human(SKINS.plank); part(r.back, 0, 0, 0, b => { b.box(0, -.05, -.08, .36, .44, .2, 0, rgb('#c42030')); b.box(0, -.1, -.2, .26, .22, .06, 0, rgb('#7a1420')); }); return r; },
   kassa: () => { const r = human(SKINS.kassa); part(r.hand, 0, 0, .04, b => { b.cyl(0, 0, 0, .06, .06, .15, 10, rgb('#d8342a')); b.cyl(0, 0, 0, .062, .062, .06, 10, rgb('#f0e8d0')); }); return r; },
   krypa: () => { const r = human(SKINS.krypa), g = weapon.kofot?.(); if (g) { g.rotation.x = 1.2; r.hand.add(g); } return r; },
@@ -22,10 +23,10 @@ export const MAKE = {
     r.bush = part(r.root, 0, 0, 0, b => { for (let i = 0; i < 16; i++) { const a = i * 2.4, l = i < 9 ? .52 : .26, y = i < 9 ? .3 + h() * .22 : .68 + h() * .28; ico(b, Math.sin(a) * l, y, Math.cos(a) * l, .3 + h() * .14, rgb(LEAF[i % 3]).map(v => v * (.8 + h() * .35)), .85); } }); return r; },
   skold: () => { const r = human(SKINS.skold), g = weapon.baton(); g.rotation.x = 1.2; r.hand.add(g); r.sk = part(r.handL, 0, 0, 0, b => { const f = rgb('#a9bccb'), k = rgb('#20242c'); b.box(0, .1, .07, .74, 1.12, .035, 0, f); for (const s of [-1, 1]) { b.box(s * .37, .1, .07, .045, 1.16, .06, 0, k); b.box(0, .1 + s * .57, .07, .78, .045, .06, 0, k); } b.box(0, .12, .095, .6, .2, .02, 0, k); b.box(0, .12, .108, .5, .045, .012, 0, rgb('#ffd23a')); b.box(0, .46, .092, .5, .13, .014, 0, rgb('#dfeaf2')); b.box(0, .1, .03, .06, .3, .06, 0, k); }); return r; } };
 // as he is when somebody comes near enough for him to exist
-export function born(e) { const r = e.r; e.lurk = e.kind === 'krypa' || e.kind === 'mossa' ? 1 : 0; if (e.kind === 'krypa') { let c = null, m = 6; for (const q of cars) { const d = Math.hypot(q.x - e.p.x, q.z - e.p.z); if (d < m) { m = d; c = q; } } if (c) e.car = c; else e.lurk = 0; } e.bank = 0; pose(e); if (r.bush) r.bush.scale.setScalar(e.lurk ? 1 : .001); }
-export function risen(e) { e.lurk = 0; e.hopp = null; const r = e.r; r.body.scale.setScalar(1); r.body.rotation.set(0, 0, 0); if (r.bush) r.bush.scale.setScalar(.001); }
+export function born(e) { if (FLER[e.kind]) return born3(e); const r = e.r; e.lurk = e.kind === 'krypa' || e.kind === 'mossa' ? 1 : 0; if (e.kind === 'krypa') { let c = null, m = 6; for (const q of cars) { const d = Math.hypot(q.x - e.p.x, q.z - e.p.z); if (d < m) { m = d; c = q; } } if (c) e.car = c; else e.lurk = 0; } e.bank = 0; pose(e); if (r.bush) r.bush.scale.setScalar(e.lurk ? 1 : .001); }
+export function risen(e) { if (FLER[e.kind]) return gone3(e); e.lurk = 0; e.hopp = null; const r = e.r; r.body.scale.setScalar(1); r.body.rotation.set(0, 0, 0); if (r.bush) r.bush.scale.setScalar(.001); }
 // he falls: out of the bush, and out by the side of the car, where you can reach what he drops
-export function fell(e) { if (P.snared === e) P.snared = null; if (e.lurk && e.car) { const c = e.car, s = (P.p.x - c.x) * Math.cos(c.a) - (P.p.z - c.z) * Math.sin(c.a) > 0 ? 1 : -1; e.p.x += Math.cos(c.a) * s * 1.1; e.p.z -= Math.sin(c.a) * s * 1.1; } risen(e); }
+export function fell(e) { if (FLER[e.kind]) return fell3(e); if (P.snared === e) P.snared = null; if (e.lurk && e.car) { const c = e.car, s = (P.p.x - c.x) * Math.cos(c.a) - (P.p.z - c.z) * Math.sin(c.a) > 0 ? 1 : -1; e.p.x += Math.cos(c.a) * s * 1.1; e.p.z -= Math.sin(c.a) * s * 1.1; } risen(e); }
 const pose = e => { if (e.kind === 'mossa') e.r.body.scale.setScalar(e.lurk ? .001 : 1); };
 const free = (x, z, y) => G.walk(x, z, y), here = () => !P.dead && !P.hid && G.mode === 'play';
 function wake(e) { e.lurk = 0; e.det = 1; e.lost = 0; e.see = true; e.last = P.p.clone(); if (e.st !== 'wind') alertE(e); }
@@ -58,7 +59,7 @@ function flight(e, dt) {
   if (q >= 1) { e.hopp = null; e.hcd = .25; sfx('step', e.p.distanceTo(P.p) * .5); burst(e.p, 6, DUST, 2, .09, 1.2, .5, 3); } return true;
 }
 // one picture of whatever is his own. True: the rest of the game has nothing to do with him this time
-export function sortStep(e, dt, d, to) {
+export function sortStep(e, dt, d, to) { if (FLER[e.kind]) return step3(e, dt, d, to);
   if (e.lurk) return e.kind === 'krypa' ? under(e, dt, d, to) : bush(e, dt, d, to);
   if (e.kind === 'plank') { if (e.hopp) { if (e.st === 'chase') return flight(e, dt); e.hopp = null; } e.hcd = (e.hcd || 0) - dt; if (e.st === 'chase') { e.leap = false; if ((e.see || e.lost < 2.5) && e.hcd < 0 && d > 2.2 && Math.abs(P.p.y - e.p.y) < 1) { over(e, d); if (e.hopp) return flight(e, dt); } if (e.see && e.cd <= 0 && d > 3.2 && d < 7.2 && (P.hop || 0) < .6 && Math.abs(P.p.y - e.p.y) < 1 && lineOf(e)) { e.st = 'wind'; e.t = 0; e.done = false; e.wind = .44; e.leap = true; sfx('step', d * .4); } } }
   if (e.kind === 'kassa' && e.see && (e.st === 'chase')) { if ((e.sw = (e.sw || 0) - dt) < 0) { e.sw = .8 + R() * 1.1; e.dir = R() < .5 ? 1 : -1; } e.lat = e.dir * 1.9; }
@@ -68,7 +69,7 @@ export function sortStep(e, dt, d, to) {
 const lineOf = e => { const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), d = Math.hypot(P.p.x - e.p.x, P.p.z - e.p.z); for (let k = .8; k < d - .6; k += .5) { at.set(e.p.x + Math.sin(a) * k, e.p.y, e.p.z + Math.cos(a) * k); const x = at.x, z = at.z; collide(at, .25, false, 0, .9); if (Math.hypot(at.x - x, at.z - z) > .02) return false; } return true; };
 export const leapY = e => e.kind === 'plank' && e.leap && e.st === 'swing' ? Math.sin(Math.min(1, e.t / .6) * Math.PI) * .75 : 0;
 // after everybody has been given his arms and legs
-export function dress(e, dt) {
+export function dress(e, dt) { if (FLER[e.kind]) return dress3(e, dt);
   const r = e.r; if (e.kind === 'mossa' && r.bush) { e.up = Math.min(1, (e.up ?? 1) + dt * 6); r.body.scale.setScalar(Math.max(.001, S(e.up))); r.bush.scale.setScalar(Math.max(.001, 1 - S(e.up * 1.2))); }
   else if (e.kind === 'plank' && e.leap && (e.st === 'swing' || e.st === 'wind')) { const w = e.st === 'wind' ? 0 : S(e.t / .12) * (1 - S((e.t - .42) / .18)), low = e.st === 'wind' ? S(e.t / e.wind) : 1 - w; r.body.position.y = L(.95, .68, low); r.torso.rotation.set(L(.5 * low, -.65, w), 0, 0); r.lR.rotation.x = L(-.7 * low, -1.65, w); r.lR.f.rotation.x = L(1.2 * low, .02, w); r.lL.rotation.x = L(.2, -1.0, w); r.lL.f.rotation.x = L(1.1 * low, 1.7, w); r.aR.rotation.set(L(.8, -.2, w), 0, L(-.3, -1.2, w)); r.aL.rotation.set(L(.8, -.2, w), 0, L(.3, 1.2, w)); }
   else if (e.kind === 'skold') { if ((e.buckle = Math.max(0, (e.buckle || 0) - dt * 1.1)) > 0) { const q = S(e.buckle * 2.2); r.body.position.y = L(.95, .58, q); r.lL.rotation.x = L(r.lL.rotation.x, -1.45, q); r.lL.f.rotation.x = L(r.lL.f.rotation.x, 1.5, q); r.lR.rotation.x = L(r.lR.rotation.x, .1, q); r.lR.f.rotation.x = L(r.lR.f.rotation.x, 1.5, q); r.torso.rotation.x = L(r.torso.rotation.x, .5, q); }
@@ -90,4 +91,4 @@ export function shielded(e, from, by) {
 const goods = [b => { b.cyl(0, 0, 0, .07, .07, .17, 10, rgb('#d8342a')); b.cyl(0, 0, 0, .072, .072, .07, 10, rgb('#f0e8d0')); }, b => { b.box(0, 0, 0, .14, .24, .14, 0, rgb('#f2f4f6')); b.box(0, -.02, 0, .145, .1, .145, 0, rgb('#2a6ac0')); b.box(0, .14, 0, .14, .06, .05, 0, rgb('#f2f4f6')); }, b => { ico(b, 0, 0, 0, .13, rgb('#b8743a'), .7); b.box(0, .07, 0, .03, .03, .2, .4, rgb('#e0b070')); }, b => { ico(b, 0, 0, 0, .12, rgb('#5a9a38')); ico(b, .03, .05, .02, .09, rgb('#8ac050')); }];
 export function kasta(e) { const g = part(new THREE.Group(), 0, 0, 0, goods[R() * goods.length | 0]); const d = e.p.distanceTo(P.p); shoot(e, P.p.x + P.v.x * d / 22 + (R() - .5) * .5, P.p.y + 1.15, P.p.z + P.v.z * d / 22 + (R() - .5) * .5, { m: g, sp: 14, dmg: 1 }); }
 // where they live
-export const HEM = { plank: [[1.5, -5.7, 'up'], [1, 5.6, 'up'], [40, 6, 'low'], [79, -6, 'low']], kassa: [[48, 32], [60, 13], [67, 11]], krypa: [[-14, 100], [31, 112.1], [90.2, 78.9], [146.6, -28.7], [106, 228.5], [-92, -34]], mossa: [[137, -192], [150, -205], [164, -178], [112, -184], [140, -176]], skold: [[-20, -14], [-45, 61], [-63, -20]] };
+export const HEM = {  plank: [[1.5, -5.7, 'up'], [1, 5.6, 'up'], [40, 6, 'low'], [79, -6, 'low']], kassa: [[48, 32], [60, 13], [67, 11]], krypa: [[-14, 100], [31, 112.1], [90.2, 78.9], [146.6, -28.7], [106, 228.5], [-92, -34]], mossa: [[137, -192], [150, -205], [164, -178], [112, -184], [140, -176]], skold: [[-20, -14], [-45, 61], [-63, -20]], ...HEM3 };

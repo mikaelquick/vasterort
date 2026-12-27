@@ -7,6 +7,7 @@ import { addFace, moveFace } from './faces.js';
 import { sketch } from './textures.js';
 import { HINGE, deadHead, deerSnout, liveHead, mooseHorns } from './drawn.js';
 import { ANGRY } from './baronen.js';
+import { LOOKS, walk } from './looks.js';
 
 const c = h => new THREE.Color(h).toArray();
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, map: sketch() });
@@ -102,7 +103,7 @@ export function human(o) {
   const r = { root, body, torso, head, tails, aR: arm(-1), aL: arm(1), lR: leg(-1), lL: leg(1), ph: 0, kind: 'human' }; if (jaw) r.jaw = jaw;
   r.hand = part(r.aR.f, 0, -.35 * L, .02); r.handL = part(r.aL.f, 0, -.35 * L, .02); r.back = part(torso, 0, .35, -.24);
   if (o.rund) addFace(r, part, { y: .043, z: .139, ex: .05, ey: .14, ez: .127, lips: C.lips, neck: C.skin }); else if (fingers) addFace(r, part, { y: .045, z: .142, ex: .055, ey: .15, ez: .124, lips: C.skin.map((v, i) => v * [.8, .45, .45][i]), neck: C.skin });
-  root.scale.setScalar(o.scale || 1); r.meshes = []; root.traverse(m => m.isMesh && m.material.vertexColors && r.meshes.push(m)); return r;
+  o.mer?.(r, part); root.scale.setScalar(o.scale || 1); r.meshes = []; root.traverse(m => m.isMesh && m.material.vertexColors && r.meshes.push(m)); return r;
 }
 export const weapon = {
   bat: () => part(new THREE.Group(), 0, 0, 0, b => { b.cyl(0, 0, .02, .026, .024, .4, 7, c('#e8e8e4'), Math.PI / 2); b.cyl(0, 0, -.19, .04, .04, .03, 7, c('#b98a4e'), Math.PI / 2); b.cyl(0, 0, .5, .062, .028, .56, 8, c('#c99a5c'), Math.PI / 2); b.cyl(0, 0, .79, .05, .062, .03, 8, c('#c99a5c'), Math.PI / 2); for (let i = 0; i < 3; i++) b.cyl(0, 0, .5 + i * .06, .062, .06, .025, 8, c('#1d3fa5'), Math.PI / 2); }),
@@ -167,9 +168,10 @@ const WEAR = {
   skog: { col: { coat: '#46552c', pants: '#2b221b', shirt: '#5a4a34', belt: '#2b221b', metal: '#444', skin: '#c8bfa2', hair: '#222', hat: '#222', boots: '#1f1813', horn: '#8c7a5c' }, ribs: 1, antlers: 1, claws: 1, thin: .82, gaze: '#50ffb0' },
   ung: { col: { coat: '#3c8a8c', pants: '#23252c', shirt: '#e8e8e0', belt: '#23252c', metal: '#d0a840', skin: '#6a4028', hair: '#100a08', boots: '#f0f0ea', hat: '#e8e8e0', stripe: '#f0f0ea', lace: '#c42030' }, track: 1, hat: 'keps', chain: 1, thin: .92 }
 };
+Object.assign(WEAR, LOOKS);
 const dead = (w, skin) => ({ thin: .9, ...w, col: { ...w.col, skin }, skull: 1, blod: 1, face: 0, beard: 0, glas: 0, eyes: w.gaze || '#ffb030' });
 // what the dead wore, by number: 0-2 tracksuits, then these
-export const DEAD = ['coop', 'coop2', 'hemkop', 'sl', 'apotek', 'apotek2', 'tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung', 'snut', 'skog'];
+export const DEAD = ['coop', 'coop2', 'hemkop', 'sl', 'apotek', 'apotek2', 'tant', 'kontor', 'bygg', 'gubbe', 'sjal', 'mamma', 'ung', 'snut', 'skog', ...Object.keys(LOOKS)];
 export const SKINS = {
   ...Object.fromEntries(Object.entries(WOMEN).map(([k, w]) => [k, { ...w, face: 1 }])),
   ...Object.fromEntries(Object.entries(WEAR).map(([k, w]) => [k, { ...w, face: 1 }])),
@@ -188,6 +190,9 @@ export const SKINS = {
   polis: { col: { coat: '#1d3a7a', pants: '#141c34', shirt: '#1d3a7a', belt: '#0c0e14', metal: '#ffd23a', skin: '#8f9880', hair: '#222', hat: '#142a5e', stripe: '#e4f030', boots: '#0b0b0d', badge: '#ffd23a' }, skull: 1, talar: 1, reflex: 1, badge: 1, blod: 1, hat: 'cap', eyes: '#30a0ff', thin: 1.5, long: 1.12, scale: 1.95 },
   skrik: { col: { coat: '#d8d4e0', pants: '#8a8698', shirt: '#b8b4c4', belt: '#8a8698', metal: '#777', skin: '#c8c4b0', hair: '#1a1620', hat: '#222', stripe: '#c43a5a', boots: '#d8d8d8', lace: '#c43a5a' }, skull: 1, track: 1, mane: 1, eyes: '#ff3060', thin: .74, scale: .96 },
   blind: { col: { coat: '#4a4238', pants: '#2c2822', shirt: '#6a6050', belt: '#1c1812', metal: '#666', skin: '#8f9078', hair: '#222', hat: '#c8bca0', stripe: '#6a6050', boots: '#1c1812' }, skull: 1, ribs: 1, blind: 1, thin: 1.1, long: 1.15, scale: 1.1 },
+  rulla: { col: { coat: '#6a5a8a', pants: '#4a4250', shirt: '#e0d4c0', belt: '#6a5a8a', metal: '#c8a850', skin: '#b0a888', hair: '#e2deda', boots: '#2c2428', scarf: '#c85a7a' }, skull: 1, blod: 1, bun: 1, kjol: 1, glas: 1, scarf: 1, eyes: '#ffb030', thin: .9, scale: .92 },
+  spark: { col: { coat: '#20242e', pants: '#2a2e38', shirt: '#d8d8d0', belt: '#17181c', metal: '#d0a840', skin: '#a8a884', hair: '#1a1410', hat: '#7ed957', stripe: '#7ed957', boots: '#f0f0ea', lace: '#7ed957' }, skull: 1, track: 1, chain: 1, hat: 'beanie', eyes: '#70ff50', thin: .82 },
+  full: { col: { coat: '#5c5038', pants: '#46424a', shirt: '#c8bca0', belt: '#2c241c', metal: '#888', skin: '#a89a80', hair: '#8a8478', boots: '#2c2018', tie: '#8a2430' }, skull: 1, blod: 1, tie: 1, tails: 1, eyes: '#ff7040', thin: 1.12 },
   plank: { col: { coat: '#e6e2d4', pants: '#35507e', shirt: '#8a8a86', belt: '#17181c', metal: '#777', skin: '#a8a884', hair: '#222', hat: '#c42030', stripe: '#c42030', boots: '#f0f0ea', lace: '#c42030' }, skull: 1, track: 1, hat: 'keps', eyes: '#50ff90', thin: .8, long: 1.05 },
   kassa: { col: { coat: '#0f9a48', pants: '#1c2026', shirt: '#f0f2ea', belt: '#16191e', metal: '#0f9a48', skin: '#b0a888', hair: '#7a2a1c', boots: '#1a1a1c', apron: '#e8d020', badge: '#f2f4ee' }, skull: 1, badge: 1, apron: 1, bun: 1, blod: 1, eyes: '#ffe040', thin: .92 },
   krypa: { col: { coat: '#2f4d78', pants: '#2f4d78', shirt: '#23344e', belt: '#14161c', metal: '#888', skin: '#8f8a72', hair: '#222', hat: '#b83020', boots: '#17181c' }, skull: 1, blod: 1, hat: 'beanie', eyes: '#ff8020', thin: .95, long: 1.2 },
@@ -294,13 +299,14 @@ export function animate(r, s) {
   const st = (o, x, y = 0, z = 0, q = k) => { o.rotation.x = L(o.rotation.x, x, q); o.rotation.y = L(o.rotation.y, y, q); o.rotation.z = L(o.rotation.z, z, q); };
   st(r.lR, -sw * amp - r.cr * .95 - (s.kneel ? 1.3 : 0)); st(r.lL, sw * amp - r.cr * .75); st(r.lR.f, Math.max(0, Math.cos(ph)) * amp * 1.3 + r.cr * 1.5 + (s.kneel ? 1.5 : 0)); st(r.lL.f, Math.max(0, -Math.cos(ph)) * amp * 1.3 + r.cr * 1.4 + (s.kneel ? 1.2 : 0));
   r.body.position.y = L(r.body.position.y, .95 - r.cr * .26 - (s.kneel ? .4 : 0) + Math.abs(sw) * .05 * mv, k);
-  st(r.torso, (s.zombie ? .35 : .04) + run * .22 + r.cr * .5 + (s.kneel ? .5 : 0) - (s.hurt || 0) * .6, sw * .12 * mv, s.zombie ? Math.sin(ph * .5) * .1 : 0); st(r.head, (s.zombie ? -.2 : 0) - r.cr * .4 + (s.kneel ? .4 : 0) + (s.idle || 0) * Math.sin(ph * .8) * .05, (s.idle || 0) * Math.sin(ph * .37) * Math.abs(Math.sin(ph * .37)) * .75, s.zombie ? Math.sin(ph * .33) * .2 : 0); st(r.tails, .1 + mv * .3 + run * .5 + Math.sin(ph * 2) * .06 * mv);
+  const g0 = s.zombie && s.gang ? walk(s.gang, sw, ph, mv) : null; if (g0) { r.lR.rotation.x += g0[0] * k; r.lL.rotation.x += g0[1] * k; r.body.position.y += g0[2] * k; }
+  st(r.torso, (s.zombie ? .35 + (g0 ? g0[3] : 0) : .04) + run * .22 + r.cr * .5 + (s.kneel ? .5 : 0) - (s.hurt || 0) * .6, sw * .12 * mv + (g0 ? g0[5] : 0), s.zombie ? Math.sin(ph * .5) * .1 + (g0 ? g0[4] : 0) : 0); st(r.head, (s.zombie ? -.2 : 0) - r.cr * .4 + (s.kneel ? .4 : 0) + (s.idle || 0) * Math.sin(ph * .8) * .05, (s.idle || 0) * Math.sin(ph * .37) * Math.abs(Math.sin(ph * .37)) * .75, s.zombie ? Math.sin(ph * .33) * .2 + (g0 ? g0[6] : 0) : 0); st(r.tails, .1 + mv * .3 + run * .5 + Math.sin(ph * 2) * .06 * mv);
   let ax = sw * amp * .9, az = -.1 - (r.wide || 0), fx = -.25 - run * .8, lx = -sw * amp * .9, lz = .1 + (r.wide || 0), lf = -.25 - run * .8;
   let fz = 0, lfz = 0, tk = s.talk || 0; if (tk > .01) { // everybody here talks with their hands, and nobody does it normally
     const g = gesture(r, s); ax = L(ax, g[0], tk); az = L(az, g[1], tk); fx = L(fx, g[2], tk); fz = g[3] * tk; lx = L(lx, g[4], tk); lz = L(lz, g[5], tk); lf = L(lf, g[6], tk); lfz = g[7] * tk; r.head.rotation.z = Math.sin(r.gt * 3.1) * .22 * tk; r.head.rotation.y = Math.sin(r.gt * 1.9) * .25 * tk; r.torso.rotation.z = Math.sin(r.gt * 2.3) * .09 * tk; }
   if (r.jaw) r.jaw.rotation.x = L(r.jaw.rotation.x, s.dead ? .5 : s.jaw ?? (s.wind || 0) * .4, Math.min(1, s.dt * 24)); // the jaw drops before a blow, and for good when he does
   if (r.mouth) moveFace(r, s); if (s.idle) { st(r.torso, .04 + Math.sin(ph * 1.6) * .025, Math.sin(ph * .37) * .12 * s.idle, Math.sin(ph * .5) * .03 * s.idle); lz += .03 * Math.sin(ph * 1.6); az -= .03 * Math.sin(ph * 1.6); } // breathes, shifts his weight and looks around
-  if (s.zombie) { ax = -1.0 + sw * .15; lx = -.8 - sw * .2; fx = lf = -.4; }
+  if (s.zombie) { ax = -1.0 + sw * .15; lx = -.8 - sw * .2; fx = lf = -.4; if (g0) { ax += g0[7]; lx += g0[8]; fx += g0[9]; lf += g0[10]; } }
   if (s.aim) { ax = -1.5 - r.torso.rotation.x - lean + (s.pitch || 0); fx = -.02; if (s.two) { lx = -1.35 - lean - r.torso.rotation.x + (s.pitch || 0); lz = -.55; lf = -.3; } }
   if (s.rk) { // loading with one hand: where the arm is comes from reload.js, he turns and looks at what he does
     const K = s.rk, f = Math.min(1, s.dt * 34); r.torso.rotation.x = L(r.torso.rotation.x, r.torso.rotation.x + K[6], f); r.torso.rotation.y = L(r.torso.rotation.y, K[7], f); r.head.rotation.x = L(r.head.rotation.x, K[8], f); r.head.rotation.y = L(r.head.rotation.y, K[9], f); if (s.two) { lx = .1; lz = .2; lf = -.4; } }
