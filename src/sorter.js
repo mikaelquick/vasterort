@@ -71,10 +71,17 @@ export const leapY = e => e.kind === 'plank' && e.leap && e.st === 'swing' ? Mat
 export function dress(e, dt) {
   const r = e.r; if (e.kind === 'mossa' && r.bush) { e.up = Math.min(1, (e.up ?? 1) + dt * 6); r.body.scale.setScalar(Math.max(.001, S(e.up))); r.bush.scale.setScalar(Math.max(.001, 1 - S(e.up * 1.2))); }
   else if (e.kind === 'plank' && e.leap && (e.st === 'swing' || e.st === 'wind')) { const w = e.st === 'wind' ? 0 : S(e.t / .12) * (1 - S((e.t - .42) / .18)), low = e.st === 'wind' ? S(e.t / e.wind) : 1 - w; r.body.position.y = L(.95, .68, low); r.torso.rotation.set(L(.5 * low, -.65, w), 0, 0); r.lR.rotation.x = L(-.7 * low, -1.65, w); r.lR.f.rotation.x = L(1.2 * low, .02, w); r.lL.rotation.x = L(.2, -1.0, w); r.lL.f.rotation.x = L(1.1 * low, 1.7, w); r.aR.rotation.set(L(.8, -.2, w), 0, L(-.3, -1.2, w)); r.aL.rotation.set(L(.8, -.2, w), 0, L(.3, 1.2, w)); }
-  else if (e.kind === 'skold') { const down = e.open > 0 || e.st === 'stun' || e.st === 'held' ? 1 : 0, k = e.sh = L(e.sh ?? down, down, Math.min(1, dt * (down ? 14 : 5))), j = e.klang = Math.max(0, (e.klang || 0) - dt * 6); r.aL.rotation.set(L(-1.02 + j * .25, .25, k), 0, L(-.42, 1.05, k)); r.aL.f.rotation.set(L(-.55 - j * .4, -.2, k), 0, 0); r.sk.rotation.set(L(1.57 - r.torso.rotation.x, 1.0, k), 0, L(.42, .2, k)); }
+  else if (e.kind === 'skold') { if ((e.buckle = Math.max(0, (e.buckle || 0) - dt * 1.1)) > 0) { const q = S(e.buckle * 2.2); r.body.position.y = L(.95, .58, q); r.lL.rotation.x = L(r.lL.rotation.x, -1.45, q); r.lL.f.rotation.x = L(r.lL.f.rotation.x, 1.5, q); r.lR.rotation.x = L(r.lR.rotation.x, .1, q); r.lR.f.rotation.x = L(r.lR.f.rotation.x, 1.5, q); r.torso.rotation.x = L(r.torso.rotation.x, .5, q); }
+    const down = e.open > 0 || e.st === 'stun' || e.st === 'held' ? 1 : 0, k = e.sh = L(e.sh ?? down, down, Math.min(1, dt * (down ? 14 : 5))), j = e.klang = Math.max(0, (e.klang || 0) - dt * 6); r.aL.rotation.set(L(-1.02 + j * .25, .25, k), 0, L(-.42, 1.05, k)); r.aL.f.rotation.set(L(-.55 - j * .4, -.2, k), 0, 0); r.sk.rotation.set(L(1.57 - r.torso.rotation.x, 1.0, k), 0, L(.42, .2, k)); }
+}
+// a shot that goes in under the edge of the shield, where the edge is just now. o, d: from where and which way
+const rim = V(); export function under_(e, o, d) {
+  if (e.kind !== 'skold' || !e.r.sk) return false; e.r.sk.updateWorldMatrix(true, false); rim.set(0, -.48, .07).applyMatrix4(e.r.sk.matrixWorld); const s = Math.sin(e.a), c = Math.cos(e.a), n = d.x * s + d.z * c; if (n > -.2) return false;
+  const t = ((rim.x - o.x) * s + (rim.z - o.z) * c) / n; return o.y + d.y * t < rim.y - .02;
 }
 // does the shield take it? from: where the blow or the bullet comes from
 export function shielded(e, from, by) {
+  if (by === 'gun' && e.shin && e.kind === 'skold') { e.shin = false; if (e.st === 'idle') alertE(e); e.st = 'stun'; e.t = .95; e.buckle = 1; e.bank = 0; return false; } // in the leg: down on one knee, and the shield with him
   if (e.kind !== 'skold' || e.open > 0 || e.st === 'stun' || e.st === 'held' || ['grab', 'rush', 'smell', 'root', 'slide'].includes(by) || Math.abs(turn(e.a, Math.atan2(from.x - e.p.x, from.z - e.p.z))) > 1.1) return false;
   const d = e.p.distanceTo(P.p), hard = by !== 'gun' && (P.hard > 1 || P.move === 'stot'); e.bank += by === 'gun' ? .16 : hard ? 3 : 1; e.klang = 1; burst(V(e.p.x + Math.sin(e.a) * .6, e.p.y + 1.2, e.p.z + Math.cos(e.a) * .6), by === 'gun' ? 5 : 16, [3.4, 2.8, 1.6], 6, .03, 2, .3, 7); sfx('klang', d * .4); if (by !== 'gun') { e.kb.x -= Math.sin(e.a) * 2.5; e.kb.z -= Math.cos(e.a) * 2.5; } if (e.st === 'idle') alertE(e);
   if (e.bank >= 4) { e.bank = 0; e.open = 1.9; e.st = 'stun'; e.t = 1; sfx('bang', d * .4); G.quake(.25); } return true;

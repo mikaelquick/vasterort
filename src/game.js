@@ -67,7 +67,7 @@ import { steg, smyg, again, knives, flavour } from './steg.js';
 import { MOVE, LINK, WAIT, early, beat as takt, force, haste, calm, airborne, send, updFly } from './kombo.js';
 import { welcome, fallen, beaten, dod } from './hemkomst.js';
 import { MELEE, mele, meleeKind, meleeMesh, dress as wear, layAll, buildMelee, meleeSpots } from './melee.js';
-import { SORTER, MAKE, HEM, born, risen, fell, sortStep, leapY, dress as sortDress, shielded, kasta } from './sorter.js';
+import { SORTER, MAKE, HEM, born, risen, fell, sortStep, leapY, dress as sortDress, shielded, under_, kasta } from './sorter.js';
 import { updMini, muzzle, RUNDOR } from './minigun.js';
 import { around, lane, blocked } from './around.js';
 import { announce, filmDue, film, updFilm, skipFilm, forget, lastWords } from './film.js';
@@ -168,7 +168,7 @@ export function ray(o, d, far, min, people, y) {
   const e = o.clone().addScaledVector(d, far), w = rayWalls(o.x, o.y, o.z, e.x, e.y, e.z) * far; let best = w, hit = null, head = false; if (y !== undefined) { const g = groundY(e.x, e.z, o.y); if (e.y < g) best = Math.min(best, far * clamp((o.y - g) / (o.y - e.y || 1), .02, .98)); } else if (d.y < 0) best = Math.min(best, (groundY(o.x, o.z, P.p.y) - o.y) / d.y + .01); if (y === undefined && o.x < 40 && o.z > -70) best = Math.min(landing(o, d, far), w);
   const test = (c, r, f) => { const t = c.clone().sub(o).dot(d); if (t < min || t > best) return; if (o.clone().addScaledVector(d, t).distanceTo(c) < r) { best = t; hit = f; } };
   for (const n of enemies) { if (n.st === 'dead' || !n.r.root.visible) continue; const h = n.h, was = hit; for (const k of [.3, .55, .78]) test(n.p.clone().setY(n.p.y + h * k), n.rad + .16, n); if (hit === n && was !== n) head = false; const pre = best; best += .5; const hh = hit; hit = null; test(n.p.clone().setY(n.p.y + h * .93), .24 * (n.sc || 1) + .06, n); if (hit) head = true; else { best = pre; hit = hh; } }
-  for (const t of lures) if (t.hit) test(t.p, .45, t); for (const t of dwellers) if (t.r && t.st !== 'dead') test(t.p, .62, t); let living = false; if (people) { const l = shotAt(o, d, best, min); if (l < best) { best = l; hit = null; living = true; } } return { best, hit, head, living };
+  for (const t of lures) if (t.hit) test(t.p, .45, t); for (const t of dwellers) if (t.r && t.st !== 'dead') test(t.p, .62, t); let living = false; if (people) { const l = shotAt(o, d, best, min); if (l < best) { best = l; hit = null; living = true; } } if (hit?.kind === 'skold') { hit.shin = !head && under_(hit, o, d); } return { best, hit, head, living };
 }
 function hitscan(o, d, dmg, mz, quiet, fall) {
   const { best, hit, head } = ray(o, d, 75, P.dist * .6, true), pt = o.clone().addScaledVector(d, best);
