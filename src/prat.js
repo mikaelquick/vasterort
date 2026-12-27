@@ -454,6 +454,20 @@ export const DODAV = book({
   mossa: `Du blev dödad av en buske.|Det var en svampplockare!|En buske med korg. Mycket bättre.`,
   skold: `Du slog på en sköld tills du dog.|Den satt i vägen.|Han har en baksida också. Den är helt oskyddad.`
 });
+// he dies again and again: somewhere between the insults there is some good advice. The third part is the advice (at the square it is Amina who says it)
+export const RAD = book({
+  parry: `Du parerar med ansiktet. Det syns.|Hur ska jag göra då?|Vänta tills vapnet glimmar vitt. Tryck k:Space då. Inte innan.
+    Du dör som om du fick betalt för det.|Han slår ju hela tiden!|Då glimmar det hela tiden. Tryck k:Space vid glimten, geni.
+    Jag har sett dörrar som försvarar sig bättre.|Vad gör de?|De väntar. När det glimmar trycker du k:Space , så studsar slaget.`,
+  glid: `Du står still när du skjuter. Som en papperskorg.|Vad ska jag göra då?|Spring med k:Shift , tryck k:C så glider du. Sikta m:r och skjut m:l på vägen.
+    De äter dig för att du står kvar.|Jag siktar!|Sikta när du glider. k:Shift och k:C , sedan m:r och m:l . Då går allt långsammare.
+    Vet du varför jag aldrig dör?|Du är för elak?|Jag rör på mig. Spring k:Shift , glid k:C och skjut med m:l . Prova.`,
+  slag: `Du går fram till dem och väntar. Är det en kö?|Vad ska jag göra då?|Spring med k:Shift och slå med m:l i farten. Spring sedan vidare.
+    Du slåss som en brevlåda.|Hur slåss en brevlåda?|Den står kvar. Spring med k:Shift och tryck m:l när du är nära.`,
+  dojo: `Jag säger det snällt. Du behöver hjälp.|Var det där snällt?|Gå och träna. k:Esc , till startsidan och Träning. Där dör ingen. Inte ens du.
+    Så här kan vi inte ha det. Min rygg håller inte.|Vad föreslår du?|Träning. Tryck k:Esc , så ligger den på startsidan. Gunilla har köpt ninjakläder.
+    Du dör oftare än jag dricker kaffe.|Vad ska jag göra?|Tryck k:Esc , gå till startsidan och välj Träning. Säg inte att vi känner varandra.`
+});
 // dead again almost at once: they do not even bother to be nasty at length
 export const REDAN = `Redan?|Jag hann inte ens sätta mig.|Du skämtar.|Nej. Bara nej.|Du lever för att irritera mig.|Snabbt jobbat.|Jag hade just torkat av mig.|Nästa gång får du ligga.|Ska vi skaffa dig en säng här?|Döden har bett om en paus.`.split('|');
 
