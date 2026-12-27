@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { groundY } from './world.js';
 import { G, P, burst, hurtPlayer, sfx_ as sfx } from './game.js';
-const waves = [], cracks = [], R = Math.random, SPEED = 11, HIGH = .4, LONG = 13, GLOW = .6, FAST = 30, WIDE = .95, N = 48; let nw = 0, nc = 0;
+const waves = [], cracks = [], R = Math.random, SPEED = 11, HIGH = .25, LONG = 13, GLOW = .6, FAST = 30, WIDE = .95, N = 48; let nw = 0, nc = 0;
 export function buildVagor(scene) {
   const mat = () => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: 2, fog: false }), geo = (p, c, i) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 4)); g.setIndex(i); return g; };
   { const p = [], c = [], q = []; for (let i = 0; i <= N; i++) { const a = i / N * 6.2832, x = Math.sin(a), z = Math.cos(a), l = .75 + .25 * Math.sin(i * 2.6); p.push(x * .82, .02, z * .82, x, .05, z, x * 1.01, l, z * 1.01); c.push(1.6, .5, .1, 0, 4, 1.9, .5, .95, 2.4, .5, .08, 0); if (i < N) for (const k of [0, 1]) { const a = i * 3 + k; q.push(a, a + 1, a + 3, a + 1, a + 4, a + 3); } } const g = geo(p, c, q); for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(g, mat()); m.visible = m.frustumCulled = false; m.renderOrder = 6; scene.add(m); waves.push({ m, r: 0, R: 0 }); } }
@@ -13,6 +13,8 @@ export function buildVagor(scene) {
 export function wave(x, y, z, far, dmg, past = false) { const w = waves[nw = (nw + 1) % waves.length]; Object.assign(w, { x, y: groundY(x, z, y), z, r: .8, R: far, dmg, hit: past }); w.m.visible = true; if (dmg) sfx('burst'); }
 export function crack(x, y, z, a) { const c = cracks[nc = (nc + 1) % cracks.length]; Object.assign(c, { x, y: groundY(x, z, y), z, a, t: 0, at: 0, hit: false }); c.m.position.set(x, c.y + .07, z); c.m.rotation.y = a; c.m.visible = true; sfx('drag'); }
 export const calm = () => { for (const w of waves) w.R = 0; for (const c of cracks) c.t = -1; };
+// one of them is on its way to you, or is about to be: then a jump goes before the blow you are in the middle of
+export const coming = p => waves.some(w => w.R > 0 && w.dmg && !w.hit && Math.hypot(p.x - w.x, p.z - w.z) > w.r - .3 && Math.hypot(p.x - w.x, p.z - w.z) < w.r + 6);
 export const vagor = () => ({ waves: waves.filter(w => w.R > 0), cracks: cracks.filter(c => c.t >= 0) });
 export function updVagor(dt) {
   for (const w of waves) { if (!(w.R > 0)) { w.m.visible = false; continue; } const was = w.r; w.r += SPEED * dt; const q = w.r / w.R; if (q >= 1) { w.R = 0; w.m.visible = false; continue; }

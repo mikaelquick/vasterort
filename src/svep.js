@@ -28,6 +28,9 @@ export function buildSvep(scene) {
   const map = crackArt(), geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 })); m.visible = false; scene.add(m); cracks.push({ m, t: 0 }); }
 }
 // it has come all the way. Into the ground, or past you: then only the wind of it
+// the blows into the ground throw a ring out from where they land, and that one is jumped. The weapon itself is not: whoever is right under it is hit in the air too. A stamp has no weapon in it
+const lands = e => { const l = e.rad + (e.kind === 'stins' ? 2.2 : e.kind === 'vagnvakt' ? 1.9 : 1.3); return [e.p.x + Math.sin(e.a) * l, e.p.z + Math.cos(e.a) * l]; };
+export const over = (e, p, hop) => { if (!raGround(e) || !((hop || 0) > .25)) return false; if (e.mv?.[e.n] === 'M') return true; const [x, z] = lands(e); return Math.hypot(p.x - x, p.z - z) > .75; };
 export function impact(e, d) {
   if (e.blk) return; const s = Math.sin(e.a), c = Math.cos(e.a), l = e.rad + (e.kind === 'stins' ? 2.2 : e.kind === 'vagnvakt' ? 1.9 : 1.3), x = e.p.x + s * l, z = e.p.z + c * l, y = groundY(x, z, e.p.y), far = 1 / (1 + d * .05);
   if (!raGround(e)) { quake((raHeavy(e) ? .28 : .13) * far); burst(V(e.p.x + s, y + .15, e.p.z + c), raHeavy(e) ? 14 : 6, DUST, 6, .09, 1, .5, 2); return; }
