@@ -12,6 +12,7 @@ const BEHIND = [-1.5, 5.35, 0], DESK = [-1.2, 3.75, 3.1], LEFT = [-2.35, 1.15, .
 const CAST = {
   hjartat: [[BEHIND, 'apotek'], [RIGHT, 'apotek2'], [DESK, 'tant'], [LEFT, 'bygg']], pressbyran: [[BEHIND, 'pressbyran'], [WALK, 'ung']], espresso: [[BEHIND, 'barista'], [LEFT, 'sjal'], [RIGHT, 'kontor']], kjell: [[BEHIND, 'kjell'], [WALK, 'gubbe']], gina: [[BEHIND, 'butik'], [RIGHT, 'mamma']], hemtex: [[DESK, 'tant'], [BEHIND, 'butik']],
   interflora: [[BEHIND, 'florist'], [RIGHT, 'gubbe']], synsam: [[BEHIND, 'apotek2'], [LEFT, 'kontor']], lindex: [[WALK, 'sjal'], [BEHIND, 'butik']], stadium: [[BEHIND, 'kjell'], [RIGHT, 'ung']], normal: [[BEHIND, 'butik'], [LEFT, 'mamma']], kicks: [[BEHIND, 'butik'], [RIGHT, 'sjal']], olearys: [[BEHIND, 'barista'], [LEFT, 'bygg'], [RIGHT, 'ung'], [[-13.1, 7.9, 1.2], 'gubbe', { pin: 1 }], [[-6.4, 8.9, 2.6], 'mamma', { pin: 1 }]], nostalgi: [[BEHIND, 'gubbe'], [DESK, 'tant']], clas: [[BEHIND, 'kjell'], [WALK, 'bygg']], tiger: [[RIGHT, 'mamma']],
+  jmtobak: [[[-1.2, 3.75, -1.5], 'butik', { staff: 1, pin: 1, desk: [.1, 3.75] }], [[4.3, 4.4, 2.6], 'ung', { pin: 1 }]],
   baron: [[[3.1, 6.4, 0], 'barista', { staff: 1, pin: 1, desk: [3.1, 4.6] }], [[4.3, 2.4, 1.4], 'arg', { sit: 1, pin: 1, rant: 1 }], [[-2.62, 3.55, -1.45], 'bygg', { sit: 1, pin: 1 }]]
 };
 export const folkLines = all().flat().map(l => Array.isArray(l) ? l[1] : l);

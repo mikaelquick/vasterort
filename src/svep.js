@@ -7,7 +7,7 @@ import { G, P, enemies, burst, quake, eta, sfx_ as sfx } from './game.js';
 export const SEE = .42, NOW = .41;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), N = 22, DUST = '#8a7a68', R = Math.random;
 // the weapon in the hand: from here to there. Skogsrået has nothing but his claws, and both of them count
-const EDGE = { polis: [[0, -.3, .12], [0, -.73, .28]], chef: [[0, -.2, .08], [0, -.6, .24]], stins: [[0, -.55, .44], [0, -1.24, .98]], ra: [[0, .12, 0], [0, -.2, .06]], vagnvakt: [[0, -.45, .17], [0, -1.4, .54]] };
+const EDGE = { polis: [[0, -.3, .12], [0, -.73, .28]], chef: [[0, -.2, .08], [0, -.6, .24]], stins: [[0, -.55, .44], [0, -1.24, .98]], ra: [[0, .12, 0], [0, -.2, .06]], vagnvakt: [[0, -.2, .4], [0, -.2, 1.42]] /* measured along the row, not from the hand */ };
 let star; const ndc = new THREE.Vector3(), tip = new THREE.Vector3(), ribbons = [], cracks = []; let next = 0;
 function crackArt() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round'; let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647, go = (x, y, a, l, w) => { g.beginPath(); g.moveTo(x, y); for (let k = 0; k < l && w > .5; k++) { a += (r() - .5) * .9; const n = 7 + r() * 9; x += Math.cos(a) * n; y += Math.sin(a) * n; g.lineTo(x, y); if (r() < .3) { const p = g; p.lineWidth = w; p.stroke(); go(x, y, a + (r() < .5 ? .8 : -.8), l - k - 2, w * .6); g.beginPath(); g.moveTo(x, y); } } g.lineWidth = w; g.stroke(); };
@@ -17,7 +17,7 @@ function starArt() { const c = document.createElement('canvas'); c.width = c.hei
 // it sits on the weapon and is drawn on top of everything; is the weapon outside the picture it stays at the edge
 function glint(dt) {
   for (const e of enemies) { if (!raRow(e) || e.st === 'dead' || e.frozen) continue; const st = e.boss ? e.act : e.st, on = (st === 'wind' || st === 'swing' || st === 'rush') && !e.done, t = on ? eta(e) : 9; if (t > SEE) { if (!on || t > SEE + .05) e.glim = false; continue; } if (e.glim || e.p.distanceTo(P.p) > 15 || !e.r.root.visible) continue; e.glim = true; star.e = e; star.t = 1; sfx('cue', e.p.distanceTo(P.p) * .1); }
-  const e = star.e; star.t = Math.max(0, star.t - dt / .34); star.m.visible = star.t > 0 && !!e && e.st !== 'dead'; if (!star.m.visible) return; const st = e.boss ? e.act : e.st, h = e.kind === 'ra' && 'LJ'.includes(e.mv?.[e.n]) ? e.r.handL : e.r.hand; if (st === 'rush' || e.leap) tip.copy(e.r.root.position).setY(e.r.root.position.y + e.h * .8); else { h.updateWorldMatrix(true, false); h.localToWorld(tip.set(...EDGE[e.kind][1])); }
+  const e = star.e; star.t = Math.max(0, star.t - dt / .34); star.m.visible = star.t > 0 && !!e && e.st !== 'dead'; if (!star.m.visible) return; const st = e.boss ? e.act : e.st, h = e.kind === 'ra' && 'LJ'.includes(e.mv?.[e.n]) ? e.r.handL : e.r.rad || e.r.hand; if (st === 'rush' || e.leap) tip.copy(e.r.root.position).setY(e.r.root.position.y + e.h * .8); else { h.updateWorldMatrix(true, false); h.localToWorld(tip.set(...EDGE[e.kind][1])); }
   const c = G.cam; ndc.copy(tip).project(c); if (ndc.z > 1) { tip.copy(e.p).setY(e.p.y + e.h * .8); ndc.copy(tip).project(c); } if (ndc.z < 1 && (Math.abs(ndc.x) > .86 || Math.abs(ndc.y) > .82)) { ndc.x = Math.max(-.86, Math.min(.86, ndc.x)); ndc.y = Math.max(-.82, Math.min(.82, ndc.y)); tip.copy(ndc).unproject(c); }
   const k = 1 - star.t, s = Math.min(1, k * 7) * (1 - Math.max(0, k - .35) / .65); star.m.position.copy(tip); star.m.quaternion.copy(c.quaternion); star.m.rotateZ(.3 + k * .5); star.m.scale.setScalar(Math.max(.01, s * tip.distanceTo(c.position) * .3));
 }
@@ -34,7 +34,7 @@ export function impact(e, d) {
   e.slam = true; raMark(e, d); quake((e.kind === 'stins' ? .75 : .55) * far); const q = cracks[next = (next + 1) % cracks.length], w = e.kind === 'stins' ? 6.5 : 4.4; q.t = 9; q.m.position.set(x, y + .03, z); q.m.rotation.y = R() * 6.28; q.w = w; q.m.visible = true;
   for (let i = 0; i < 10; i++) { const a = i * .628; burst(V(x + Math.sin(a) * 1.1, y + .1, z + Math.cos(a) * 1.1), 4, DUST, 7, .17, 1.4, .8, 3); } burst(V(x, y + .1, z), 16, '#6a6670', 7, .13, 9, 1, 17);
 }
-const hands = e => e.kind === 'ra' ? [e.r.hand, e.r.handL] : [e.r.hand], A = V(), B = V();
+const hands = e => e.kind === 'ra' ? [e.r.hand, e.r.handL] : [e.r.rad || e.r.hand], A = V(), B = V();
 export function updSvep(dt) {
   let near = 0, k = 0; for (const e of enemies) { if (!raRow(e) || e.st === 'dead' || e.frozen || !e.r.root.visible) continue; const d = e.p.distanceTo(P.p); if (d > 40) continue; const st = e.boss ? e.act : e.st; if (d < 11 && st !== 'idle') near = 1; if (st !== 'wind' && st !== 'swing') continue;
     if (st === 'wind') { if (e.rush) continue; if (raHeavy(e) && R() < dt * 26) { const a = R() * 6.28, l = e.rad + R() * 1.6; burst(V(e.p.x + Math.sin(a) * l, e.p.y + .05, e.p.z + Math.cos(a) * l), 1, '#6a6670', .4, .08, 2.6, .5, 1); } continue; }

@@ -9,11 +9,13 @@ import { GARAGE, doorOk } from './garage.js';
 import { widen } from './butiker.js';
 import { kindOf } from './fronts.js';
 import { planBaron, buildBaron } from './baronen.js';
+import { planJm, buildJm, JMH } from './jmtobak.js';
+import { COOP } from './coophuset.js';
 import { buildOlearys } from './olearys.js';
 import { furnishOwn, hangSigns } from './skamt.js';
 // O'Learys has the whole ground floor under the box of teak: the door is by one end, and the windows go on along the next wall
 const HALL = { lo: -20.3, hi: 3.1, w: 23.4, d: 11, far: 600, also: [1, 2.6, 18.9] };
-export const ROOMS = [], DOOR_H = 2.5, HIGH = 3.6, TALL = 5, TILL = 4.7, headroom = R => R.logo === 'baron' ? 3.3 : R.kind === 'port' ? 2.9 : R.logo === 'olearys' ? HIGH : TALL; // a shop has more air over it than a stairwell
+export const ROOMS = [], DOOR_H = 2.5, HIGH = 3.6, TALL = 5, TILL = 4.7, headroom = R => R.logo === 'baron' ? 3.3 : R.logo === 'jmtobak' ? JMH : R.kind === 'port' ? 2.9 : R.logo === 'olearys' ? HIGH : TALL; // a shop has more air over it than a stairwell
 export const roomAt = (x, z) => { for (const R of ROOMS) { const dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > (R.far || 60) || R.gone) continue; const v = -(dx * R.nx + dz * R.nz), u = dx * R.ux + dz * R.uz; if (v > 0 && v < R.d && u > (R.lo ?? -R.w / 2) && u < (R.hi ?? R.w / 2)) return R; } return null; };
 export const roomWorld = (R, u, v) => [R.x + R.ux * u - R.nx * v, R.z + R.uz * u - R.nz * v];
 export const roomLocal = (R, x, z) => { const dx = x - R.x, dz = z - R.z; return [dx * R.ux + dz * R.uz, -(dx * R.nx + dz * R.nz)]; };
@@ -30,7 +32,7 @@ export function planRooms(MAP, ids, inPoly, inBuilding, ok) {
   for (const k of OPEN) { const s = SHOPS.findIndex(s => s[0] === k), [, x, z, sw] = SHOPS[s]; let best = null, bd = 16; for (const id of ids) { const b = byId[id]; if (!b || id === 77704) continue; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.4; t < l - 3.3; t += 1) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l, d = Math.hypot(X - x, Z - z); if (d >= bd) continue; const R = fits(b, i, t, 6.2, 5.8); if (R) { bd = d; best = R; } } }); } if (best && k === 'olearys') Object.assign(best, HALL); if (best) add(best, { kind: 'shop', logo: k, s, sw, dw: 2.4 }); }
   for (const b of MAP.buildings) { if (!HOUSES.includes(b.s) || b.h < 5) continue; const c = []; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.1; t < l - 3; t += 2) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l; if (ok(X, Z)) c.push([Math.hypot(X, Z + 20), i, t]); } }); c.sort((x, y) => x[0] - y[0]);
     let n = 0; for (const [, i, t] of c) { if (n >= 2) break; const R = fits(b, i, t, 5.4, 5.8); if (R && !ROOMS.some(o => o.kind === 'port' && Math.hypot(o.x - R.x, o.z - R.z) < 26)) { add(R, { kind: 'port', dw: 1.9 }); n++; } } }
-  planBaron(byId[METRO], SHOPS.findIndex(s => s[0] === 'baron')); widen(ROOMS, byId, inPoly, roomWorld, roomLocal, (R, t) => R.b !== GARAGE || doorOk(R.i, t, false)); return ROOMS; // last, so that the others keep their numbers
+  planBaron(byId[METRO], SHOPS.findIndex(s => s[0] === 'baron')); planJm(byId[COOP], SHOPS.findIndex(s => s[0] === 'jmtobak')); widen(ROOMS, byId, inPoly, roomWorld, roomLocal, (R, t) => R.b !== GARAGE || doorOk(R.i, t, false)); return ROOMS; // last, so that the others keep their numbers
 }
 // door openings along one wall, as [from, to]
 export const gapsOf = (id, i, glass) => ROOMS.filter(R => R.b === id && (R.i === i || (glass && R.also?.[0] === i))).map(R => { if (glass && R.also) return R.i === i ? [R.t - 2.95, R.t + 2.95] : R.also.slice(1); if (glass && R.lo) return [R.t + R.lo, R.t + R.hi]; const w = (glass && R.logo && R.b !== METRO ? R.w - .3 : R.dw) / 2; return [R.t - w, R.t + w]; }).sort((a, b) => a[0] - b[0]);
@@ -60,6 +62,7 @@ export function buildRooms(W, scene, Batch, addSeg, sign) {
     if (R.gone) { R.leaf = []; R.seg = {}; continue; } // under the hill
     const ang = -Math.atan2(R.uz, R.ux), P = (u, v) => roomWorld(R, u, v), port = R.kind === 'port', H = headroom(R), look = LOOK[R.logo] || [], glass = !port && R.b !== METRO, bx = (u, y, v, w, h, d, col, B = port ? S : SH) => { const [x, z] = P(u, v); B.box(x, y, z, w, h, d, ang, col); }, w = R.w / 2, lo = R.lo ?? -w, hi = R.hi ?? w, mid = (lo + hi) / 2, wide = hi - lo, seg = (a, b, c, d, y1 = 4, cam = true) => addSeg(...P(a, b), ...P(c, d), -.3, y1, cam), solid = (a, b, c, d, h) => { seg(a, b, c, b, h, h > 1.3); seg(c, b, c, d, h, h > 1.3); seg(c, d, a, d, h, h > 1.3); seg(a, d, a, b, h, h > 1.3); };
     if (R.logo === 'baron') { buildBaron(W, scene, Batch, addSeg); door(R, ang, P); continue; }
+    if (R.logo === 'jmtobak') { buildJm(W, scene, Batch, addSeg); door(R, ang, P); continue; }
     if (R.logo === 'olearys') { buildOlearys(W, scene, Batch, addSeg, R); door(R, ang, P); continue; }
     const tone = port ? [[.36, .52, .44], [.6, .46, .26], [.36, .46, .6], [.62, .36, .3]][R.n % 4] : look[0] || [.86, .85, .82], upper = port ? [.84, .82, .74] : tone, f1 = port ? [.52, .5, .46] : [.62, .52, .4], f2 = port ? [.2, .2, .22] : [.56, .46, .35];
     const goods = (look[2] || []).map(c => new THREE.Color(c).toArray()); if (!goods.length) goods.push(...all);

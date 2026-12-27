@@ -178,6 +178,12 @@ export const OWN = book({
     Suddgummit ser ut som en kiwi.|Och?|Jag har ätit fyra.
     Jag hatar mitt liv.|Oj.|Men titta, en liten hatt till ägget!`,
   // Baronen: bartender and the builder by the window (the old man has his own)
+  'jmtobak:0': `Legitimation.|Du såg mig i går.|Du ser äldre ut i dag.
+    Fingrarna ur godiset.|Jag provsmakar.|Du har provsmakat i en kvart.
+    Vill du ha en lott?|Vad vinner man?|Pengar. Du kan elda med dem.
+    Vi säljer fyrverkerier.|Till nyår?|Till vad du vill. Jag frågar inte.`,
+  'jmtobak:1': `Jag har druckit elva energidryckar.|Hur känns det?|Jag kan höra kylskåpet tänka.
+    Rör inte de sura.|Är de dina?|De är de enda som bryr sig om mig.`,
   'baron:0': `Han har skrikit sedan nittiotvå.|Om vad?|Först om räkor.
     Vi har en öl kvar.|Då tar jag den.|Den är hans. Prova, om du vågar.
     Jag är egentligen skådis.|Vad har du spelat?|Nöjd.
@@ -287,6 +293,7 @@ export const TIP = book({
   espresso: `Nej, vi har inte havremjölk.|Jag sa inget.|Kasta en burk så går de efter ljudet. Gå efter den du med.`,
   interflora: `Rör inte blommorna.|Något tips?|De blinda ser inget men hör allt. Så håll tyst.`,
   olearys: `Du får inget att dricka.|Hur slår man Stinsen?|Parera tills han går ner på knä. Sen har du bråttom.`,
+  jmtobak: `Det kostar 5,99 hektot.|Världen har gått under.|Då blir det 6,99.`,
   baron: `Bry dig inte om honom.|Är han alltid så där?|Nej. Idag är han på bra humör.`,
   nostalgi: `Fingrarna bort från hyllan.|Har du något att slå med?|Det ligger skräp på stan. Ta ett, lämna ditt. Jag städar inte.`,
   clas: `Vi har rast. Alltid.|Något tips?|Slå på en bil så tjuter larmet. Då springer de dit, inte hit.`,
@@ -440,7 +447,12 @@ export const DODAV = book({
   gast: `Den där zombien är långsammare än min mormor.|Den överraskade mig.|Mormor är också död. Hon vinner ändå.
     Du blev biten av en som inte kan knyta skorna.|De var flera!|Tillsammans har de en halv hjärna.`,
   blind: `Du blev tagen av en som är BLIND.|Den hörde mig.|Hela Hässelby hörde dig.`,
-  jatte: `Han är tjock som en buss. Du såg honom inte?|Han kom fort.|Bussar gör det. Man kliver åt sidan.`
+  jatte: `Han är tjock som en buss. Du såg honom inte?|Han kom fort.|Bussar gör det. Man kliver åt sidan.`,
+  plank: `Nedsparkad av en som inte ens har biljett.|Han hoppade över spärren!|Det gör alla. Du är den första som dog av det.`,
+  kassa: `Dödad av en burk krossade tomater.|Hon kastade hårt!|Den var på extrapris. Precis som du.`,
+  krypa: `Nedragen under en bil.|Det kom en hand!|Och du klev närmare för att titta. Såklart.`,
+  mossa: `Du blev dödad av en buske.|Det var en svampplockare!|En buske med korg. Mycket bättre.`,
+  skold: `Du slog på en sköld tills du dog.|Den satt i vägen.|Han har en baksida också. Den är helt oskyddad.`
 });
 // dead again almost at once: they do not even bother to be nasty at length
 export const REDAN = `Redan?|Jag hann inte ens sätta mig.|Du skämtar.|Nej. Bara nej.|Du lever för att irritera mig.|Snabbt jobbat.|Jag hade just torkat av mig.|Nästa gång får du ligga.|Ska vi skaffa dig en säng här?|Döden har bett om en paus.`.split('|');
