@@ -472,7 +472,8 @@ export const DODAV = book({
   rulla: `Du blev påkörd av en rullator.|Hon hade bråttom!|I två kilometer i timmen. Du hann inte undan.`,
   spark: `Överkörd av en elsparkcykel.|Han kom från ingenstans!|Han kom rakt fram. Man tar ett steg åt sidan.`,
   full: `Han var full, och du förlorade.|Han slog åt alla håll!|Och träffade ändå. Imponerande av er båda.`,
-  skold: `Du slog på en sköld tills du dog.|Den satt i vägen.|Han har en baksida också. Den är helt oskyddad.`
+  skold: `Du slog på en sköld tills du dog.|Den satt i vägen.|Han har en baksida också. Den är helt oskyddad.
+    Du bankade på skölden som en brevbärare.|Den går ju inte sönder!|Slå underifrån med k:V , så flyger den av honom.`
 });
 // he dies again and again: somewhere between the insults there is some good advice. The third part is the advice (at the square it is Amina who says it)
 export const RAD = book({
