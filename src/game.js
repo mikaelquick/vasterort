@@ -808,7 +808,7 @@ const TMP = new THREE.Color(), TMPV = $V(), FWD = $V();
 const HEAVY = .5; // how much slower still
 export function step(dt) {
   const real = dt;
-  if (updWheel(dt)) return; G.t += dt; if (G.mode === 'title') { G.tcam += dt; const a = Math.sin(G.tcam * .07); cam.position.set(-37 + a * 2.5, 2.6 + a * .4, -21 - a * 2.5); cam.lookAt(-55 + a * 2, 6.4, 14 + a * 2); P.r.root.visible = true; P.r.root.position.set(P.p.x, 0, P.p.z); for (const e of enemies) { e.r.root.visible = e.p.distanceTo(cam.position) < 80; if (e.kind === 'mas' && !e.frozen) updGull(e, dt, 99); } ambience(dt); return; }
+  if (updWheel(dt)) return; G.t += dt; if (G.mode === 'title') { G.tcam += dt; const a = Math.sin(G.tcam * .07) * .72 - .28; /* further to the right stands a market tent */ cam.position.set(-37 + a * 2.5, 2.6 + a * .4, -21 - a * 2.5); cam.lookAt(-55 + a * 2, 6.4, 14 + a * 2); P.r.root.visible = true; P.r.root.position.set(P.p.x, 0, P.p.z); for (const e of enemies) { e.r.root.visible = e.p.distanceTo(cam.position) < 80; if (e.kind === 'mas' && !e.frozen) updGull(e, dt, 99); } ambience(dt); return; }
   updGold(dt); updSvep(dt); if (hitstop > 0) updVagor(dt * .08); else updVagor(dt); updVagnar(hitstop > 0 ? dt * .08 : dt); updBilar(hitstop > 0 ? dt * .08 : dt); updPorten(hitstop > 0 ? dt * .08 : dt); updFrun(dt); if (hitstop > 0) { hitstop -= dt; dt *= .08; } if (G.hunt?.slow < 1 && G.mode === 'play') dt *= G.hunt.slow; // in training it waits for you
   tipDue(real); if (G.mode === 'tips') { updTips(real); audio.rate = 1; ambience(real); return; }
   filmDue(); if (G.mode === 'film') { updFilm(dt); audio.rate = 1; ambience(dt); return; }
