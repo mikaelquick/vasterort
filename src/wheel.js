@@ -42,7 +42,7 @@ function bossSign() {
   return { img: c, dark: c };
 }
 // anybody's face, for the picture language
-const FACES = ['hero', 'gast', 'polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'grannfru', 'galt', 'stins', 'hund', 'mas', 'lopare', 'jatte', 'blind', 'gunilla', 'amina', 'marisol', 'brittmarie', 'ebele', 'vakt', 'korv'], square = s => s.startsWith('f.');
+const FACES = ['gast', 'polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'grannfru', 'galt', 'stins', 'hund', 'mas', 'lopare', 'jatte', 'blind', 'gunilla', 'amina', 'marisol', 'brittmarie', 'ebele', 'vakt', 'korv'], square = s => s.startsWith('f.');
 function faceOf(k) { if (k === 'styrelsen') { const g = new THREE.Group(), r = styrelsen(); [r.headR, r.head, r.headL].forEach((h, i) => { h.removeFromParent(); h.position.set((i - 1) * .155, i === 1 ? .1 : .015, i === 1 ? -.08 : 0); h.rotation.set(0, 0, (1 - i) * .22); h.scale.setScalar(.6); g.add(h); }); return g; } const g = new THREE.Group(), r = k === 'galt' ? galt() : k === 'hund' ? dog() : k === 'mas' ? gull() : human(k === 'gast' ? SKINS.gast[0] : SKINS[k]), h = r.head; h.removeFromParent(); h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); g.add(h); return g; }
 export const isPic = s => s === 'boss' || s.startsWith('m.') || SLOTS.includes(s) || GOODS.includes(s) || (s.startsWith('f.') && FACES.includes(s.slice(2)));
 export const pic = s => pics[look(s)] ||= s === 'boss' ? bossSign() : shoot(s);

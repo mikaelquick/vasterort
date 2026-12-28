@@ -1,5 +1,6 @@
 // When the third boss is down the two women ring him up: something small in his left ear. The club goes in under his arm, as when he takes a pill, and two fingers press the ear.
 // Then the page is torn in two along a slanting line: he on one side, they on the other, both alive at the same time. Nothing else is drawn over it.
+import { mitt, kvar } from './vem.js';
 import * as THREE from 'three';
 import { G, P, W, enemies, ui, manner } from './game.js';
 import { animate } from './characters.js';
@@ -9,10 +10,11 @@ import { sfx } from './audio.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), sm = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, go = (a, b, d) => a < b ? Math.min(b, a + d) : Math.max(b, a - d), ang = a => Math.atan2(Math.sin(a), Math.cos(a)), ME = 'DU';
 const LINES = ['Hallå? Lever du?', ['AMINA', 'Tyvärr, tydligen.'], [ME, 'Hur fick ni det här numret?'], 'Tyst. Alla tre är döda.', ['AMINA', 'Nu vaknar något värre.'], 'Kom tillbaka till oss. Fort.', [ME, 'Får jag hämta andan först?'], ['AMINA', 'Nej. Spring, din snigel.']];
 export const callLines = LINES;
+const ENSAM = ['Hallå? Lever du?', [ME, 'Saknar du mig?'], 'Nej. Alla tre är döda.', 'Nu vaknar något värre.', 'Kom tillbaka hit. Fort.', [ME, 'Får jag hämta andan först?'], 'Nej. Spring, din snigel.']; // you are one of them, so there is only one to ring (vem.js)
 let C = null, phone = null, wait = 9; // C: t since it began to ring, st: ring, talk, end; ear: how far up the hand is, open: how far the page is torn
 export const eyes = new THREE.PerspectiveCamera(38, 1, .1, 400); // the second eye, over at theirs
 export const call = () => C;
-const girls = () => G.npcs.slice(0, 2), home = () => W.totems[0], far = () => Math.hypot(P.p.x - home().x, P.p.z - home().z);
+const girls = () => G.npcs.slice(0, 2).filter(n => !kvar() || n.who === kvar()), home = () => W.totems[0], far = () => Math.hypot(P.p.x - home().x, P.p.z - home().z);
 export const callOff = () => { if (!C) return; if (phone) phone.visible = false; if (C.st === 'talk') ui.closeTalk(); C = null; P.ear = 0; G.cam.clearViewOffset(); };
 const calm = () => !P.dead && !P.grab && !P.eat && !P.roll && !P.slide && !(P.leap > 0) && !P.jump && !P.swing && !G.aiming && !(P.rel > 0) && !enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && e.p.distanceTo(P.p) < 16);
 export const callDue = () => { const q = G.S.q; return !G.hunt && !G.boss && !G.getBoss() && (q.ready || (q.polis && q.ra && q.chef)) && !q.ringt && !q.st2 && !q.win; };
@@ -33,8 +35,8 @@ function run(dt) {
 function begin() {
   const c = G.cam.position; C.a0 = Math.atan2(c.x - P.p.x, c.z - P.p.z); C.p0 = c.clone(); C.q0 = G.cam.quaternion.clone(); C.f0 = G.cam.fov; let best = -1; for (const k of [.75, .5, 1, .3, 1.3, 0, -.3, 1.6, -.6]) { const a = P.a + k, f = rayWalls(P.p.x, P.p.y + 1.6, P.p.z, P.p.x + Math.sin(a) * 2.6, P.p.y + 1.6, P.p.z + Math.cos(a) * 2.6, true); if (f > best + .02) { best = f; C.a1 = a; } if (f >= 1) break; } C.r1 = Math.max(.8, 2.45 * best - .15);
   const [g] = girls(), h = home(); if (!phone) { phone = new THREE.Group(); const b = (w, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, y, .022), new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .25 })); m.position.z = z; phone.add(m); }; b(.085, .17, 0, '#e8447a'); b(.068, .13, .008, '#bfe8ff'); phone.position.set(0, -.09, .05); } g.r.hand.add(phone); phone.visible = true;
-  const mx = (h.x + h.x2) / 2, mz = (h.z + h.z2) / 2, a = Math.atan2(h.sx - h.x, h.sz - h.z); C.m = V(mx, groundY(mx, mz), mz); C.ga = a; for (const n of girls()) n.gab = null;
-  ui.talk('GUNILLA', LINES, () => { G.mode = 'call'; });
+  const one = mitt(h), mx = one ? one.x : (h.x + h.x2) / 2, mz = one ? one.z : (h.z + h.z2) / 2, a = Math.atan2(h.sx - h.x, h.sz - h.z); C.m = V(mx, groundY(mx, mz), mz); C.ga = a; for (const n of girls()) n.gab = null;
+  ui.talk('GUNILLA', one ? ENSAM : LINES, () => { G.mode = 'call'; });
 }
 // his body: the club under the arm, the gun hanging in the right hand, the left hand at the ear the whole time
 function body(dt) {
@@ -48,7 +50,7 @@ function view(dt) {
   tmp.position.copy(p); tmp.lookAt(P.p.x, y + 1.6, P.p.z); tmp.rotateY(Math.PI); tmp.rotateZ(.05 * k); cam.position.copy(p); cam.quaternion.copy(C.q0).slerp(tmp.quaternion, sm(C.open * 1.6)); cam.fov = C.f0 + (40 - C.f0) * k;
   const w = innerWidth, h = innerHeight; cam.setViewOffset(w, h, w * .235 * k, h * .07 * k, w, h);
   // theirs: both in the picture, a little closer to the one who speaks, slowly nearer
-  const s = G.say, [g, q] = girls(), t = s?.who === 'AMINA' ? .14 : s?.who === 'GUNILLA' ? -.14 : 0, sx = q.x - g.x, sz = q.z - g.z; C.lean = (C.lean || 0) + (t - (C.lean || 0)) * Math.min(1, dt * 3); const d = 3.95 - Math.min(.35, C.t * .012), X = C.m.x + sx * C.lean, Z = C.m.z + sz * C.lean, A = C.ga + .12; eyes.position.set(X + Math.sin(A) * d, C.m.y + 1.5, Z + Math.cos(A) * d); tmp.position.copy(eyes.position); tmp.lookAt(X, C.m.y + 1.28, Z); tmp.rotateY(Math.PI); tmp.rotateZ(-.05); eyes.quaternion.copy(tmp.quaternion); eyes.fov = 40; eyes.aspect = w / h; eyes.setViewOffset(w, h, -w * .255, h * .07, w, h); eyes.updateMatrixWorld();
+  const s = G.say, [g, q = g] = girls(), t = s?.who === 'AMINA' ? .14 : s?.who === 'GUNILLA' ? -.14 : 0, sx = q.x - g.x, sz = q.z - g.z; C.lean = (C.lean || 0) + (t - (C.lean || 0)) * Math.min(1, dt * 3); const d = 3.95 - Math.min(.35, C.t * .012), X = C.m.x + sx * C.lean, Z = C.m.z + sz * C.lean, A = C.ga + .12; eyes.position.set(X + Math.sin(A) * d, C.m.y + 1.5, Z + Math.cos(A) * d); tmp.position.copy(eyes.position); tmp.lookAt(X, C.m.y + 1.28, Z); tmp.rotateY(Math.PI); tmp.rotateZ(-.05); eyes.quaternion.copy(tmp.quaternion); eyes.fov = 40; eyes.aspect = w / h; eyes.setViewOffset(w, h, -w * .255, h * .07, w, h); eyes.updateMatrixWorld();
 }
 function theirs(dt) {
   const s = G.say; for (const n of girls()) { const o = girls().find(q => q !== n), say = s?.who === n.who; n.mate = o; n.r.root.visible = true; const m = manner(n, dt, s ? say ? 'say' : 'gurn' : null), to = n.chat ? o : eyes.position; n.r.root.rotation.y += ang(Math.atan2(to.x - n.x, to.z - n.z) - n.r.root.rotation.y) * Math.min(1, dt * 7); animate(n.r, { speed: 0, dt, ...m }); }

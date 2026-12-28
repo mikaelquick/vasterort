@@ -16,7 +16,7 @@ export function deadHead(b, o, C, j) {
   for (let i = 0; i < 6; i++) if ((h >> i & 7) !== 3) { b.box((i - 2.5) * .0185, .031, .134, .0155, .02, .01, 0, TOOTH); if ((h >> i & 3) !== 1) (j || b).box((i - 2.5) * .0175, ...(j ? J(.006, .133) : [.004, .133]), .0145, .017, .01, 0, mul(TOOTH, .85)); }
   const z = (x, y) => (y > .06 ? .1375 : .118) - Math.max(0, Math.abs(x) - .085) * .5;
   for (const s of [-1, 1]) { line(b, z, s * .035, .118, s * .085, .112, .005); line(b, z, s * .04, .106, s * .074, .099, .005); line(b, z, s * .036, .078, s * (j ? .05 : .066), j ? .058 : .035, .006); for (let i = 0; i < 3; i++) b.box(s * .117, .085 - i * .017, .03, .012, .005, .07 - i * .012, 0, INK, 1, .35); } // bags under the eyes, a line down the cheek, hatching in its shadow
-  for (let i = 0; i < 2 + (h >> 5 & 1); i++) line(b, z, -.045 + i * .012, .226 + i * .012, .045 - i * .008, .229 + i * .012, .005);
+  if (!o.karl) for (let i = 0; i < 2 + (h >> 5 & 1); i++) line(b, z, -.045 + i * .012, .226 + i * .012, .045 - i * .008, .229 + i * .012, .005);
   if (h % 3) scar(b, z, s0 * .098, .222, s0 * .03, .085, 4, [.3, .05, .06]); else scar(b, z, s0 * .02, .066, s0 * .094, .1, 3, [.3, .05, .06]);
   if (!o.mane && !o.lang && !o.sjal && !o.antlers) for (let i = 0; i < 9; i++) { const a = i * 2.4 + h % 7, d = o.hat ? .125 : .06 + (i % 3) * .035, y = o.hat ? .2 : .3 - (i % 3) * .03; b.box(Math.cos(a) * d, y, -Math.abs(Math.sin(a)) * d, .008, .09 + (i % 4) * .025, .008, 0, C.hair, .4, Math.sin(a) * -.5, -Math.cos(a) * (o.hat ? 2.6 : .7)); } // what is left of the hair
 }

@@ -1,6 +1,7 @@
 // The first time one of the great ones hits him, and he has never once parried, the two women stop everything and show him how it is done: a big bubble with a moving picture in it, and them under it being as unpleasant as they can.
 // The picture is no film. It is the same boss, the same blow and the same parry as in the game, played by two bodies of their own on the square by the fountains, and only drawn while the bubble is open.
 // Once in a saved game, never in the boss hunt or the training, and not at all when Tips is off in the menu. A parry in the training counts too (G.set.par).
+import { skin, den, mitt } from './vem.js';
 import * as THREE from 'three';
 import { G, P, W, enemies, ui, manner, scene, bodyOf, KIND } from './game.js';
 import { animate, figure, flash, human, retire, SKINS } from './characters.js';
@@ -32,14 +33,14 @@ export function tipsOff() { due = null; if (T) close(); }
 const star = { m: null }, gold = { m: null }; let bat = null;
 function start() {
   const { e: by, kind, dead } = due, [mv, way] = SHOW[kind], k = KIND[kind], [x, z] = PLACE.at, y = groundY(x, z), near = BLOWS[mv].near || (kind === 'ra' ? 2 : k.rng * (k.boss ? .72 : .62)), s = Math.sin(PLACE.turn), c = Math.cos(PLACE.turn); due = null;
-  const r = bodyOf(kind), h = figure('tips:hero', () => human(SKINS.hero)); bat = P.w.bat.clone(true); bat.visible = true; h.handL.add(bat); r.pose = null; r.mix = 0;
+  const r = bodyOf(kind), h = figure('tips:' + skin(), () => human(SKINS[skin()])); bat = P.w.bat.clone(true); bat.visible = true; h.handL.add(bat); r.pose = null; r.mix = 0;
   T = { by, dead, way, near, y, r, h, s, c, back: 0, n: 0, st: 'still', t: 0, hold: 0, line: '', ready: false, b: null, leap: 0, star: 0, gold: 0, g: [{}, {}], e: { kind, ...k, max: k.hp, r, p: V(x + s * near, y, z + c * near), a: PLACE.turn + Math.PI, st: 'chase', act: null, t: 0, mv, n: 0, wind: BLOWS[mv].wind, kb: V(), v: V() } };
   if (!star.m) { star.m = glimt().m.clone(); star.m.material = star.m.material.clone(); gold.m = G.glint.clone(); gold.m.children.forEach(q => q.material = q.material.clone()); }
   for (const o of [r.root, h.root, star.m, gold.m]) { o.visible = false; scene.add(o); }
   G.S.q.visat = 1; G.save(); G.mode = 'tips'; G.keys = {}; G.rmb = G.lmb = G.aimT = false; P.v.set(0, 0, 0); P.hurt = 0; flash(P.r, 0, 0); P.lock = null; $('#toast').classList.remove('on');
   const el = $('#tips'); el.querySelector('.key').replaceChildren(row('k:Space', 62)); say(dead ? 'dead' : 'hit'); el.classList.add('on'); sfx('blop'); pose(0);
 }
-function say(k) { if (T.line === k) return; T.line = k; const [who, l] = SAY[k]; ui.write($('#tips p'), l); $('#tips').style.setProperty('--tail', who === 'AMINA' ? '49%' : '27%'); /* at the one who speaks */ G.say = { who, to: 'DU', i: (G.say?.i ?? 0) + 1, t: G.t, len: l.split(' ').length / 5.5 + .5 }; }
+function say(k) { if (T.line === k) return; T.line = k; const who = den(SAY[k][0]), l = SAY[k][1]; ui.write($('#tips p'), l); $('#tips').style.setProperty('--tail', mitt(W.totems[0]) ? '38%' : who === 'AMINA' ? '49%' : '27%'); /* at the one who speaks */ G.say = { who, to: 'DU', i: (G.say?.i ?? 0) + 1, t: G.t, len: l.split(' ').length / 5.5 + .5 }; }
 function close() { const { r, h } = T; h.handL.remove(bat); for (const o of [r.root, h.root, star.m, gold.m]) { o.removeFromParent(); o.visible = true; } star.m.visible = gold.m.visible = false; retire(r); retire(h); T = null; G.say = null; $('#tips').classList.remove('on'); if (G.mode === 'tips') G.mode = 'play'; }
 // space, but only when they have shown it once. He gets a moment to himself before the next blow
 export function tipKey() {
@@ -79,7 +80,7 @@ function piece(c, el, f, src) { const a = src.width / src.height, b = el.clientW
 function copy(el, src, p) { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(el.clientWidth * d), h = Math.round(el.clientHeight * d); if (!w || !h) return; if (el.width !== w || el.height !== h) { el.width = w; el.height = h; } const g = el.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, ...p, 0, 0, w, h); }
 export function aimTips() {
   const { e, s, c, near } = T, [x, z] = PLACE.at, H = Math.max(2.6, e.h * 1.24), d = H * 1.18 / 2 / Math.tan(FOV / 2) + .6, a = PLACE.turn + Math.PI / 2 + PLACE.side, f = { stins: 1.05, vagnvakt: .85, galt: 1.1 }[e.kind] || .66, mx = x + s * near * f, mz = z + c * near * f; /* room for what he has behind him */ cam.position.set(mx + Math.sin(a) * d, T.y + H * .42, mz + Math.cos(a) * d); cam.lookAt(mx, T.y + H * .47, mz);
-  const o = W.totems[0], X = (o.x + o.x2) / 2, Z_ = (o.z + o.z2) / 2, y = groundY(X, Z_), g = Math.atan2(o.sx - o.x, o.sz - o.z) + .12; duo.position.set(X + Math.sin(g) * 3.6, y + 1.5, Z_ + Math.cos(g) * 3.6); duo.lookAt(X, y + 1.42, Z_); return cam.position;
+  const o = W.totems[0], one = mitt(o), X = one ? one.x : (o.x + o.x2) / 2, Z_ = one ? one.z : (o.z + o.z2) / 2, y = groundY(X, Z_), g = Math.atan2(o.sx - o.x, o.sz - o.z) + .12; duo.position.set(X + Math.sin(g) * 3.6, y + 1.5, Z_ + Math.cos(g) * 3.6); duo.lookAt(X, y + 1.42, Z_); return cam.position;
 }
 // see(camera) draws the town from there; src is the surface it lands on
 export function drawTips(see, src) {
