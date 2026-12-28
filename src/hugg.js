@@ -12,7 +12,6 @@ const B0 = [.35, .6, -.7], HUGG = {
   bas: [[-.05, -.95, .06, -1.55, -1.2, -1.5, -1.35, -1.5, -.9, -.45, .5, .15, .3], [.18, .95, -.08, -1.55, 1.15, -.1, -1.4, .75, -.3, -.55, .5, .45, .5]], // as if there were a ball
   flik: [[.3, .75, .1, -.3, .95, -.5, .4, .5, -.6, -.35, .6, .2, .5], [-.15, -.75, .1, -2.5, -.75, -.1, .4, .9, -.5, -.2, .2, .35, .3]], // from the far hip up and out
   sving: [[.5, -.85, .05, -.75, -1.35, -.3, -.5, .7, -.6, -.5, .9, .3, .9], [.5, .85, -.05, -.8, 1.15, -.05, .6, .9, -.4, -.7, 1.1, .4, .8]], // at the shins
-  hopp: [[-.42, -.1, 0, -3.1, .2, -.9, -3.05, -.3, -.9, -.9, 1.5, -.2, 1.5], [.8, .1, 0, -.55, .15, -.02, -.55, -.15, -.1, -1.25, 1.5, .2, 1.5]], // off the ground, and down with all he weighs
   hjul: [[.3, -.5, .1, .4, -.7, -.2, -.5, .5, -.8, .05, .3, .1, .4], [.7, .35, -.1, -.45, .55, -.02, .5, .8, -.4, -1, 1.15, .35, .9], [-.28, -.3, 0, -3.1, -.3, -.7, -.2, .7, -.7, -.2, .3, .2, .3]], // from behind, all the way over the top
   golf: [[.2, -.9, .05, -2.5, -.7, -.8, -2.4, -1.1, -.9, 0, .15, -.1, .25], [-.1, .95, -.1, -2.6, .75, -.5, -2.5, .4, -.7, -.2, .15, .45, .5], [.5, .1, 0, -.35, 0, 0, -.35, -.5, -.1, -.15, .35, .05, .35]], // down past his feet and up over the far shoulder
   skopa: [[.55, -.55, .1, .75, -.5, -.35, .35, .5, -.5, -.7, 1.1, .2, .9], [-.32, .4, -.06, -2.8, .3, -.1, .6, .7, -.5, -.25, .1, .4, .3]], // dug up out of the ground
@@ -24,15 +23,15 @@ const B0 = [.35, .6, -.7], HUGG = {
 };
 // Each thing is used for what it is: a knife cuts and stabs, an axe falls, a shovel digs and a golf club swings. Three blows to a row, the last one the heaviest.
 export const rows = {
-  bat: [['upp', 'ned', 'bas'], ['bak', 'hugg', 'klyv'], ['kap', 'flik', 'runt'], ['bas', 'bak', 'hopp'], ['sving', 'upp', 'klyv'], ['ned', 'flik', 'virvel'], ['golf', 'kap', 'hopp'], ['hugg', 'bas', 'runt']],
-  klubba: [['golf', 'ned', 'runt'], ['kap', 'bak', 'golf'], ['sving', 'golf', 'klyv'], ['flik', 'kap', 'virvel'], ['golf', 'bak', 'bas'], ['upp', 'ned', 'hopp']],
-  kniv: [['skar', 'skarb', 'stick'], ['stick', 'hack', 'lans'], ['skarb', 'skar', 'hack'], ['hugg', 'skar', 'virvel'], ['skar', 'stick', 'hopp'], ['flik', 'hack', 'lans'], ['skarb', 'stick', 'runt']],
-  yxa: [['hjul', 'upp', 'klyv'], ['kap', 'flik', 'hopp'], ['ned', 'bak', 'hjul'], ['sving', 'upp', 'klyv'], ['bak', 'kap', 'runt'], ['upp', 'hjul', 'hopp']],
-  skyffel: [['skopa', 'ned', 'klyv'], ['lans', 'bas', 'skopa'], ['sving', 'skopa', 'hopp'], ['kap', 'bak', 'lans'], ['bas', 'flik', 'runt'], ['lans', 'skopa', 'virvel']]
+  bat: [['upp', 'ned', 'bas'], ['bak', 'hugg', 'klyv'], ['kap', 'flik', 'runt'], ['bas', 'bak', 'klyv'], ['sving', 'upp', 'klyv'], ['ned', 'flik', 'virvel'], ['golf', 'kap', 'bas'], ['hugg', 'bas', 'runt']],
+  klubba: [['golf', 'ned', 'runt'], ['kap', 'bak', 'golf'], ['sving', 'golf', 'klyv'], ['flik', 'kap', 'virvel'], ['golf', 'bak', 'bas'], ['upp', 'ned', 'bas']],
+  kniv: [['skar', 'skarb', 'stick'], ['stick', 'hack', 'lans'], ['skarb', 'skar', 'hack'], ['hugg', 'skar', 'virvel'], ['skar', 'stick', 'lans'], ['flik', 'hack', 'lans'], ['skarb', 'stick', 'runt']],
+  yxa: [['hjul', 'upp', 'klyv'], ['kap', 'flik', 'klyv'], ['ned', 'bak', 'hjul'], ['sving', 'upp', 'klyv'], ['bak', 'kap', 'runt'], ['upp', 'hjul', 'bas']],
+  skyffel: [['skopa', 'ned', 'klyv'], ['lans', 'bas', 'skopa'], ['sving', 'skopa', 'klyv'], ['kap', 'bak', 'lans'], ['bas', 'flik', 'runt'], ['lans', 'skopa', 'virvel']]
 };
 // after a perfect parry (null: the old one from the hip), and on the run: from the near side, from the far side
-const HEAVY = [null, 'klyv', 'hjul', 'bas', 'golf', 'runt'], RUN = [['kap', 'bas', 'skar', 'sving'], ['ned', 'bak', 'flik', 'skarb']], TWO = new Set(['klyv', 'bas', 'hopp', 'golf']), SPIN = { runt: 1, virvel: -1 };
-export const hugger = k => !!HUGG[k], rund = k => SPIN[k] || 0, far = k => k === 'lans' || k === 'hopp' ? 4.6 : 3;
+const HEAVY = [null, 'klyv', 'hjul', 'bas', 'golf', 'runt'], RUN = [['kap', 'bas', 'skar', 'sving'], ['ned', 'bak', 'flik', 'skarb']], TWO = new Set(['klyv', 'bas', 'golf']), SPIN = { runt: 1, virvel: -1 };
+export const hugger = k => !!HUGG[k], rund = k => SPIN[k] || 0, far = k => k === 'lans' ? 4.6 : 3;
 let row = null, was = null, wob = [0, 0, 0]; const old = {};
 const some = (l, k) => { let i; do i = Math.random() * l.length | 0; while (l.length > 1 && i === old[k]); old[k] = i; return l[i]; }, loose = () => { wob = wob.map(() => Math.random() * 2 - 1); }; // never quite the same twice
 // n: which blow in the row. The first one decides what the others are
@@ -42,15 +41,16 @@ export const heavy = () => { loose(); return some(HEAVY, 'h'); }, running = far 
 export const path = k => { const M = HUGG[k]; if (!M) return null; const [w, h, m = w] = M, u = m[3] - h[3]; return { side: Math.sign(h[1] - w[1]), up: Math.abs(u) > .9 ? Math.sign(u) : 0 }; };
 const L = (a, b, t) => a + (b - a) * t, C = t => Math.max(0, Math.min(1, t)), S = t => (t = C(t)) * t * (3 - 2 * t);
 // every blow is drawn to land at .28 of the way. at: when this one does
-export const beatAt = (q, at) => q < at ? q * .28 / at : .28 + (q - at) * .72 / (1 - at);
+// One with some weight in it (at later than .3) is slow until he is wound up, at .14, and stays there for a moment, and then it goes twice as fast as it otherwise would
+export const beatAt = (q, at, even) => { if (q >= at) return .28 + (q - at) * .72 / (1 - at); if (at < .3 || even) /* round once: at one pace, or the turn is over before anybody has seen it */ return q * .28 / at; const u = q / at; return u < .5 ? .28 * u : u < .7 ? .14 + (u - .5) * .05 : .15 + (u - .7) * .13 / .3; };
 // By .28 the arm is two thirds through, and it is quickest just there. The feet go first, then the hips and the chest, then the arm and last the hand, as in a whip; afterwards he gives way a little.
 // on: the next blow is already asked for, so he goes straight over into it. run: his legs are busy running
 export function hugg(r, k, q, m, dt, gunny, lean, { at = .28, on = false, run = false } = {}) {
-  q = beatAt(q, at); r.on = L(r.on || 0, on && q > .4 ? .8 : 0, Math.min(1, dt * 20));
-  const [w, h, mid] = HUGG[k], up = S(q / .15), E = o => 1 - (1 - C((q - .14 - o) / .32)) ** 2.6, eF = E(-.05), eT = E(-.025), eA = E(0), eH = E(.02), out = L(1 - S((q - .68) / .32), 1, r.on), give = 1 - .13 * S((q - .44) / .2), f = Math.min(1, dt * 38), [A, B, FL, BL] = m < 0 ? [r.aL, r.aR, r.lR, r.lL] : [r.aR, r.aL, r.lL, r.lR];
+  q = beatAt(q, at, SPIN[k]); r.on = L(r.on || 0, on && q > .4 ? .8 : 0, Math.min(1, dt * 20));
+  const [w, h, mid] = HUGG[k], up = S(q / .15), E = o => 1 - (1 - C((q - .14 - o) / .32)) ** 2.6, eF = E(-.05), eT = E(-.025), eA = E(0), eH = E(.02), out = L(1 - S((q - .68) / .32), 1, r.on), give = 1 - .13 * S((q - .44) / .2), big = at > .3 ? 1.16 : 1, /* more of his body behind it */ f = Math.min(1, dt * 38), [A, B, FL, BL] = m < 0 ? [r.aL, r.aR, r.lR, r.lL] : [r.aR, r.aL, r.lL, r.lR];
   const P = (i, e) => mid ? e < .45 ? L(w[i] * up, mid[i], e / .45) : L(mid[i], h[i], (e - .45) / .55) : L(w[i] * up, h[i], e), v = (i, e) => P(i, e) * out * (i < 3 ? give : 1), st = (o, x, y = 0, z = 0) => { o.rotation.x = L(o.rotation.x, x, f); o.rotation.y = L(o.rotation.y, y, f); o.rotation.z = L(o.rotation.z, z, f); }, two = TWO.has(k), o = up * out;
-  st(r.torso, v(0, eT) + lean, v(1, eT) * m, (v(2, eT) + wob[0] * .09 * o) * m); st(r.head, -v(0, eT) * .6, -v(1, eT) * .62 * m, 0); st(A, v(3, eA) - .2 * (1 - out) + wob[1] * .1 * o, 0, (v(4, eA) + wob[2] * .1 * o) * m); st(A.f, v(5, eH));
+  st(r.torso, v(0, eT) * big + lean, v(1, eT) * big * m, (v(2, eT) + wob[0] * .09 * o) * m); st(r.head, -v(0, eT) * .6, -v(1, eT) * .62 * m, 0); st(A, v(3, eA) - .2 * (1 - out) + wob[1] * .1 * o, 0, (v(4, eA) + wob[2] * .1 * o) * m); st(A.f, v(5, eH));
   if (gunny && two) { st(B, L(-.35 * up, .75, eA) * out, 0, m * (.25 + .4 * eA) * out); st(B.f, -.5); } /* the gun is in that hand: it swings back instead */ else { st(B, v(6, eA), 0, v(7, eA) * m); st(B.f, v(8, eH)); }
   if (run) return; st(FL, v(9, eF)); st(FL.f, v(10, eF)); st(BL, v(11, eF)); st(BL.f, v(12, eF));
-  const foot = Math.max(...[FL, BL].map(l => Math.cos(l.rotation.x) + Math.cos(l.rotation.x + l.f.rotation.x))) * .47 + .01, air = k === 'hopp' ? S((q - .03) / .1) * (1 - S((q - .19) / .1)) : 0; r.body.position.y = L(r.body.position.y, L(foot, 1.3, air), Math.max(S(q / .2), Math.min(1, dt * 14))); if (!air && (q > .14 || foot - r.body.position.y < .07)) r.body.position.y = Math.max(r.body.position.y, foot - .025); /* the feet stay out of the ground, but he does not jump up out of a duck */ // as high as his legs reach: one foot always stands on the ground, except in the leap
+  const foot = Math.max(...[FL, BL].map(l => Math.cos(l.rotation.x) + Math.cos(l.rotation.x + l.f.rotation.x))) * .47 + .01; r.body.position.y = L(r.body.position.y, foot, Math.max(S(q / .2), Math.min(1, dt * 14))); if (q > .14 || foot - r.body.position.y < .07) r.body.position.y = Math.max(r.body.position.y, foot - .025); /* the feet stay out of the ground, but he does not jump up out of a duck */ // as high as his legs reach: one foot always stands on the ground
 }
