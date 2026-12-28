@@ -89,6 +89,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/mobil.js` | På mobil och surfplatta laddas inte spelet. Det här ligger först på sidan: en bild på hjälten i fem lägen (`src/mobil.webp`), så att han skakar på huvudet och säger åt en att skaffa en dator. Sedan avbryts resten av nedladdningen. Prova med `?mobil` (testas av `/check77.js`) |
 | `src/spring.webp` | Hjälten i tio lägen av ett löpsteg, fotograferad i spelet. Han springer genom Vällingby på laddningsskärmen (`#load` i `src/index.html`), och bara `transform` flyttas så att det rör sig fast staden byggs samtidigt |
 | `src/gunilla.webp`, `src/amina.webp` | De två från torget, i tio lägen var, som springer efter honom på laddningsskärmen med hjärtan efter sig. Fotograferade med `tools/spring.js` |
+| `src/meny.webp` | Sex personer från stan bredvid knapparna i pausmenyn, var och en med sin gest. Fotograferade med `MENY()` i `tools/spring.js`. Menyn och inställningssidan ligger i `src/index.html` (testas av `/check131.js`) |
 | `src/arkaden.js` | Hörnet vid Solursgången: övervåningen på granitpelare och de stängda butikerna under (Cubus, Nordea, Forex, foto) |
 | `src/park.js` | Solursparken med Soluret, dammen, allén, häckarna, lekplatsen och de stora träden, i verkliga mått. Vid Soluret strålar det: man ser det genom stängslet men kommer inte in (testas av `/check34.js`) |
 | `src/kolgrillen.js` | Runt Grekiska Kolgrillsbaren: uteservering, parkering, stentrappan och nerfarten under Vittangigatan |

@@ -4,7 +4,7 @@
 const KEY = 'vasterort-knappar';
 export const VAL = [ // [the logical key, the picture word for it, what it does, what it looks like]
   ['KeyW', 'W', 'Framåt', 'run'], ['KeyA', 'A', 'Vänster', 'run'], ['KeyS', 'S', 'Bakåt', 'run'], ['KeyD', 'D', 'Höger', 'run'], ['ShiftLeft', 'Shift', 'Spring', 'run'], ['KeyF', 'F', 'Hoppa', 'jump'], ['Space', 'Space', 'Parera och rulla', 'roll'], ['KeyC', 'C', 'Smyg och glid', 'sneak'],
-  ['KeyJ', 'J', 'Slå och skjut', 'bat'], ['KeyV', 'V', 'Slå uppåt', 'up'], ['KeyQ', 'Q', 'Sikta', 'aim'], ['KeyR', 'R', 'Ladda', 'load'], ['KeyX', 'X', 'Byt vapen', 'swap'], ['Tab', 'Tab', 'Alla vapen', 'revolver'],
+  ['KeyJ', 'J', 'Slå och skjut', 'bat'], ['KeyV', 'V', 'Slå uppåt', 'up'], ['KeyQ', 'Q', 'Sikta', 'aim'], ['KeyR', 'R', 'Ladda', 'load'], ['KeyZ', 'Z', 'Kikarsikte av och på', 'lupp'], ['KeyX', 'X', 'Byt vapen', 'swap'], ['Tab', 'Tab', 'Alla vapen', 'revolver'],
   ['KeyE', 'E', 'Prata och öppna', 'talk'], ['Digit1', '1', 'Ta piller', 'korv'], ['KeyM', 'M', 'Karta', 'map']];
 const WORD = Object.fromEntries(VAL.map(([c, w]) => [w, c])), own = {}; let back = {}; // own: logical -> [the real key, what is written on it]
 const SIGN = { ShiftLeft: '⇧', ShiftRight: '⇧', Enter: '↵', Backspace: '⌫', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'Space', Tab: 'Tab' };
@@ -23,5 +23,5 @@ export function bind(c, e) {
   if (o) own[o] = was; own[c] = [e.code, sign(e)]; for (const k in own) if (own[k][0] === k) delete own[k]; turn(); store(); return true;
 }
 export const reset = () => { for (const k in own) delete own[k]; turn(); store(); };
-try { const d = JSON.parse(localStorage.getItem(KEY)), seen = new Set(); for (const [c] of VAL) { const q = d?.[c]; if (Array.isArray(q) && typeof q[0] === 'string' && typeof q[1] === 'string' && !not.test(q[0])) own[c] = [q[0], q[1].slice(0, 5)]; } for (const [c] of VAL) { if (seen.has(real(c))) { for (const k in own) delete own[k]; break; } seen.add(real(c)); } } catch { }
+try { const d = JSON.parse(localStorage.getItem(KEY)), seen = new Set(); for (const [c] of VAL) { const q = d?.[c]; if (Array.isArray(q) && typeof q[0] === 'string' && typeof q[1] === 'string' && !not.test(q[0])) own[c] = [q[0], q[1].slice(0, 5)]; } if (d && !d.KeyZ && !own.KeyZ) for (const k in own) if (own[k][0] === 'KeyZ') { own.KeyZ = [k, SIGN[k] || k.replace(/^(Key|Digit)/, '')]; for (let n = 0; n < 20 && Object.keys(own).some(q => q !== 'KeyZ' && own[q][0] === own.KeyZ[0]); n++) { const q = Object.keys(own).find(q => q !== 'KeyZ' && own[q][0] === own.KeyZ[0]); own.KeyZ = [q, SIGN[q] || q.replace(/^(Key|Digit)/, '')]; } break; } /* keys chosen before Z had a use: it gets the one that was left over */ for (const [c] of VAL) { if (seen.has(real(c))) { for (const k in own) delete own[k]; break; } seen.add(real(c)); } } catch { }
 turn();
