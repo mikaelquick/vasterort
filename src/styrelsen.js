@@ -6,7 +6,7 @@ import { G, P, enemies, burst, hurtE, hurtPlayer, alertE, sfx_ as sfx } from './
 import { groundY, isFree, rayWalls } from './world.js';
 import { reach } from './characters.js';
 import { BLOWS, raBegin } from './skogsra.js';
-import { cars, alarm, inCar } from './lures.js';
+import { cars, inCar } from './lures.js';
 import { varsel } from './vagor.js';
 import { sling } from './tyngd.js';
 import { talk } from './stinsen.js';
@@ -33,7 +33,8 @@ export function hemBilar() { for (const c of bilar()) lay(c, 'hem', ...c.lyft.ho
 // out on the square, for the boss hunt: three of them round the two of you
 export function lanaBilar(e) { let n = 0; const l = bilar(); for (let i = 0; i < 80 && n < 3; i++) { const a = i * 2.4, d = 7 + i % 8, x = e.p.x + Math.cos(a) * d, z = e.p.z + Math.sin(a) * d; if (Math.hypot(x - P.p.x, z - P.p.z) < 5 || inCar(x, z, 2.4) || ![0, 1, 2, 3, 4, 5, 6, 7].every(k => isFree(x + Math.cos(k * .785) * 2, z + Math.sin(k * .785) * 2, .5))) continue; lay(l[n++], 'vrak', x, z, R() * 6); } return n; }
 function slapp(e) { const c = e.bil; e.bil = null; e.bv = 5; if (c?.lyft.s === 'bars') { lay(c, 'vrak', e.p.x + Math.sin(e.a) * 2.6, e.p.z + Math.cos(e.a) * 2.6, e.a + PI / 2); smack(c); } }
-function smack(c) { const d = Math.hypot(c.x - P.p.x, c.z - P.p.z), p = V(c.x, groundY(c.x, c.z) + .4, c.z); G.quake(.9 / (1 + d * .06)); sfx('thud', d * .3); sfx('bang', d * .3); sfx('glass', d * .3); sfx('burst', d * .4); burst(p, 34, '#8a7a68', 8, .16, 3, 1, 5); burst(p, 24, [2.6, 2.8, 3.2], 8, .05, 6, .9, 14); burst(p, 12, [4, 1.8, .4], 9, .04, 5, .6, 10); alarm(c.x, c.z); }
+// a car that has been thrown is a wreck: it keeps quiet (alarm in lures.js)
+function smack(c) { const d = Math.hypot(c.x - P.p.x, c.z - P.p.z), p = V(c.x, groundY(c.x, c.z) + .4, c.z); G.quake(.9 / (1 + d * .06)); sfx('thud', d * .3); sfx('bang', d * .3); sfx('glass', d * .3); sfx('burst', d * .4); burst(p, 34, '#8a7a68', 8, .16, 3, 1, 5); burst(p, 24, [2.6, 2.8, 3.2], 8, .05, 6, .9, 14); burst(p, 12, [4, 1.8, .4], 9, .04, 5, .6, 10); }
 const kast = (e, c) => { const o = c.lyft, d = e.p.distanceTo(P.p), t = P.p.clone().addScaledVector(P.v, .3); if (rayWalls(P.p.x, P.p.y + 1, P.p.z, t.x, P.p.y + 1, t.z) < 1) t.copy(P.p); Object.assign(o, { s: 'luft', t: 0, T: .85 + Math.min(d, 24) * .017, from: o.m.position.clone(), to: t.setY(groundY(t.x, t.z, P.p.y)), a0: c.a, tip: R() < .5 ? PI : PI * 2, by: e, q: 0 }); e.bil = null; e.bv = e.fas ? 4 : 6.5; sfx('swing'); sfx('roar', d * .5); };
 // inside the box of it: how far, and the shortest way out
 const box = (c, x, z, r) => { const X = x - c.x, Z = z - c.z, s = Math.sin(c.a), k = Math.cos(c.a), u = X * k - Z * s, w = X * s + Z * k, a = .9 + r - Math.abs(u), b = 2.3 + r - Math.abs(w); if (a <= 0 || b <= 0) return null; const [U, W] = a < b ? [Math.sign(u || 1) * a, 0] : [0, Math.sign(w || 1) * b]; return [U * k + W * s, -U * s + W * k]; };

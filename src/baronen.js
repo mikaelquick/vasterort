@@ -135,7 +135,7 @@ const start = () => { const len = 1.6 + Math.random() * 2.2; fit = { t: 0, end: 
 const calm = () => { if (fit && man?.gab === fit.gab) man.gab = null; fit = null; };
 const boil = () => { heat = 1.3; }; // for a moment he is extra angry, and goes red
 export function updBaron(dt) {
-  if (!group) return; const d = Math.hypot(P.p.x - R.x, P.p.z - R.z); group.visible = d < G.far + 25; man ||= folk.find(f => f.rant); if (!man?.r) { calm(); red.value = heat = 0; return; }
+  if (!group) return; const d = Math.hypot(P.p.x - R.x, P.p.z - R.z); group.visible = d < G.far + 25; man ||= folk.find(f => f.rant); if (!man?.r || man.fest) { calm(); red.value = heat = 0; return; }
   if ((tvT += dt) && d < 22 && Math.floor(tvT * 8) !== Math.floor((tvT - dt) * 8)) drawTv();
   blush(man); const inside = P.room === R, far = Math.hypot(P.p.x - man.x, P.p.z - man.z); if (G.mode !== 'talk') { said = null; lines = 0; }
   if (G.mode === 'talk') { calm(); wait = 3; if (G.with === man && G.say) { const s = G.say, his = s.who !== 'DU'; if (said !== s) { said = s; count = 0; rage = Math.min(1, rage + .28); if (his && ++lines === 2) { boil(); rage = .25; } /* his last word */ } if (his) { const n = Math.min(G.ui.words(), Math.floor((G.t - s.t) * 5.5)); if (n > count) { count = n; sfx('yell' + (Math.random() * 4 | 0), 1); } } } }

@@ -1,12 +1,17 @@
 // The dead who are stuck inside the smashed shop windows. They stand with their back to the street until they hear you, then they come up to the hole and reach out.
-// Sneak past and they never notice. They cannot get out, but they can be shot.
+// Sneak past and they never notice. They cannot get out, but they can be shot, and beaten through the hole when you stand close to it.
 import { human, figure, retire, animate, flash, SKINS } from './characters.js';
 import { sfx } from './audio.js';
 import { G, scene, P, burst } from './game.js';
+import { rayWalls } from './world.js';
 import * as THREE from 'three';
 export const dwellers = [];
 export function buildDwellers(W) {
-  W.dens.forEach((D, i) => { const [x, z] = D.at(D.w * .1, 1.15), e = { D, p: new THREE.Vector3(x, D.y + 1.05, z), u: D.w * .1, v: 1.15, st: 'stand', hp: 5, out: Math.atan2(D.n[0], D.n[1]), a: 0, w: 0, dead: 0, red: 0, r: null, ph: i * 2.1, skin: 3 + (i * 2 + 1) % (SKINS.gast.length - 3), hit() { if (e.st === 'dead') return; e.hp -= 3; e.red = 1; burst(e.p, 14, '#5a0a08'); if (e.hp <= 0) { e.st = 'dead'; sfx('thud'); } else { e.st = 'reach'; e.keep = 6; sfx('groan', 3); } } }; e.a = e.out + Math.PI + (i % 2 ? .5 : -.4); dwellers.push(e); });
+  W.dens.forEach((D, i) => { const [x, z] = D.at(D.w * .1, 1.15), e = { D, p: new THREE.Vector3(x, D.y + 1.05, z), u: D.w * .1, v: 1.15, st: 'stand', hp: 5, out: Math.atan2(D.n[0], D.n[1]), a: 0, w: 0, dead: 0, red: 0, r: null, ph: i * 2.1, skin: 3 + (i * 2 + 1) % (SKINS.gast.length - 3), hit(d = 3) { if (e.st === 'dead') return; e.hp -= d; e.red = 1; burst(e.p, 14, '#5a0a08'); if (e.hp <= 0) { e.st = 'dead'; sfx('thud'); } else { e.st = 'reach'; e.keep = 6; sfx('groan', 3); } } }; e.a = e.out + Math.PI + (i % 2 ? .5 : -.4); dwellers.push(e); });
+}
+// a blow with what you hold in your hand, over the sill and through the hole. Says whether it met anybody
+export function slaDwellers(r, arc, d) {
+  let any = 0; for (const e of dwellers) { if (!e.r || e.st === 'dead' || Math.abs(e.D.y - P.p.y) > 1.8) continue; const x = e.p.x - P.p.x, z = e.p.z - P.p.z, l = Math.hypot(x, z), q = Math.atan2(x, z) - P.a; if (l > r || (l > .9 && Math.abs(Math.atan2(Math.sin(q), Math.cos(q))) > arc) || rayWalls(P.p.x, P.p.y + 1.35, P.p.z, e.p.x, P.p.y + 1.35, e.p.z) < 1) continue; e.hit(d); any = 1; } return any;
 }
 let n = 0; export function updDwellers(dt) {
   n++; for (const e of dwellers) {

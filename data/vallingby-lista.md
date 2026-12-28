@@ -110,6 +110,8 @@ Allt nedan är byggt i `src/pajala.js`, efter Street View maj 2016:
 - Butikerna på garagets framsida, från utfarten: Smarteyes, Arken Zoo, Specsavers, port 146, fönster med bilder från 1954, Solarium, Sefina pantbank.
 - Andra sidan: glas från stolpe till stolpe på övervåningen, Nordic Wellness lodrätt, Fuji Foto i rött.
 
+**Solursgränd, höjden rättad 2026-12-28 (Street View juni 2022 och juli 2026, satellitbild), `src/solhojd.js`:** gården ligger 2,8 m över gatan. Rampen, betongmurarna, gräsbanken, trappan vid garagets utfart, häcken och de två parkeringarna står på sina riktiga platser. Rampens längd och murarnas höjd är avlästa ur bilder: räkna med någon halvmeters fel.
+
 ## 5. Marken
 Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. På riktigt (Street View 2016 till 2026, rakt ner):
 

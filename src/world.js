@@ -34,6 +34,7 @@ import { inside, FENCE, HALLS } from './stangsel.js';
 import { onOst, ostY, ostHole, ostGround, ostCut, ostSink, buildOster } from './oster.js';
 import { onPit, onKir, onDeck, bracY, bracHoles, bracGround, bracCut, bracSink, buildBracke } from './bracke.js';
 import { plan, level, raise, feet, hillY } from './hojd.js';
+import { solPaint, drawSol } from './solhojd.js';
 import { addRoof, roofCorners } from './rorelse.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { buildGrimsta } from './grimsta.js';
@@ -179,7 +180,7 @@ export function buildWorld(scene) {
     const P = b.p, k = 'f_' + b.s, shop = ['shop', 'shopflats', 'cinema', 'tbana', 'cream', 'grek', 'bronze'].includes(b.s), y00 = shop ? 3.8 : 0;
     const per = P.reduce((s, p, i) => s + Math.hypot(p[0] - P[(i + 1) % P.length][0], p[1] - P[(i + 1) % P.length][1]), 0), area = Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
     P.forEach((a, i) => {
-      const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]), n = nrm(a, q), y0 = b.id === GARAGE && i >= FRONT - 1 ? BASE : b.s === 'towersol' ? SOLBASE : y00, blind = b.id === FONTANEN && i !== 1 && i !== 2; // only the front of Fontänen has windows
+      const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]), n = nrm(a, q), y0 = b.id === GARAGE ? BASE : b.s === 'towersol' ? SOLBASE : y00, blind = b.id === FONTANEN && i !== 1 && i !== 2; // only the front of Fontänen has windows
       let segs; const gap = b.id === 77704 && DOORS[i], at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len];
       if (gap) { addSeg(...a, ...at(gap[0]), -.5, b.h); addSeg(...at(gap[1]), ...q, -.5, b.h); addSeg(...at(gap[0]), ...at(gap[1]), 3.1, b.h); for (const [t0, t1] of coopFront(i, len, [[0, gap[0]], [gap[1], len]])) { const u = at(t0), v = at(t1), c = Math.max(1, Math.round((t1 - t0) / 4)); B('shopfront').quad([v[0], 0, v[1]], [u[0], 0, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], .25, rowV(FOOD)[0], .25 + c / 8, rowV(FOOD)[1], [n[0], 0, n[1]]); } const u = at(gap[0]), v = at(gap[1]); B('concrete').quad([v[0], 3.1, v[1]], [u[0], 3.1, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], 0, 0, 1, .2, [n[0], 0, n[1]], [.2, .2, .22]); }
       else if (b.id === GARAGE && i >= FRONT - 1) { gaps = []; addSeg(...a, ...q, BASE - .6, b.h); } // the ground floor is built in garage.js
@@ -191,7 +192,7 @@ export function buildWorld(scene) {
         const under = b.id === COOP ? coopRoof(i, len) : b.id === VHUS && NOROOF.includes(i) ? null : b.id === VHUS && i === 0 ? [len - 4, len] /* the hill along the stairs is soon as high as the canopy */ : [0, len]; if ((len > 7 || b.s === 'tbana') && under) { const [A, Z] = [at(under[0]), at(under[1])], R = roofOf(b.id, i), d = b.s === 'tbana' ? 4 : R.d, m = b.s === 'tbana' ? 'metal' : R.m; addRoof(b.id, i, A, Z, n, d); for (const up of [1, -1]) flat(m, [A, Z, [Z[0] + n[0] * d, Z[1] + n[1] * d], [A[0] + n[0] * d, A[1] + n[1] * d]], 3.75 + up * .06, .25, [1, 1, 1], up);
           if (b.s !== 'tbana') roofEdge(B, R, A, Z, n, under[1] - under[0]); else B('concrete').box((a[0] + q[0]) / 2 + n[0] * d, 3.75, (a[1] + q[1]) / 2 + n[1] * d, len, .22, .12, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.35, .3, .28]); }
       }
-      if (b.s === 'towersol' && y0 === SOLBASE) face('solbase', a, q, 0, SOLBASE, 0, 0, len / 3, 1, [n[0], 0, n[1]]);
+      if (b.s === 'towersol' && !(b.id === GARAGE && i >= FRONT - 1)) face('solbase', a, q, 0, y0, 0, 0, len / 3, 1, [n[0], 0, n[1]]);
       if (b.s === 'church') { const c = len / 3; B('churchbrick').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, c, b.h / 3, [n[0], 0, n[1]]); }
       else if (b.s === 'pink') B('pinkwall').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h + (i % 2 ? 0 : 3), a[1]], [q[0], b.h + (i % 2 ? 3 : 0), q[1]], 0, 0, len / 3, 4, [n[0], 0, n[1]]);
       else if (b.s === 'log') B('planks').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2.4, b.h / 2.4, [n[0], 0, n[1]]);
@@ -258,7 +259,7 @@ export function buildWorld(scene) {
   // torget and Kirunaplan are always cobbled
   g.fillStyle = '#0000ff'; path([[-95, -45], [-60, -85], [-20, -40], [45, 60], [60, 108], [30, 102], [-45, 34], [-52, 14], [-78, -12]]); g.fill();
   for (const ground of [kirGround, garGround, backGround, areGround, bracGround, ostGround]) ground((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); });
-  if (real) { aronssonGround(area); grandGround(area); solGround((c, P) => area(c, P)); over(area); area('#0000ff', KOL.lot); /* the parking on Vällingbyplan is small stones, not grass */ driveGround(area); lanGround(area); corners(g, px, G / S); } }
+  if (real) { aronssonGround(area); grandGround(area); solPaint(area); solGround((c, P) => area(c, P)); over(area); area('#0000ff', KOL.lot); /* the parking on Vällingbyplan is small stones, not grass */ driveGround(area); lanGround(area); corners(g, px, G / S); } }
   const splat = new THREE.CanvasTexture(top); splat.flipY = false; splat.minFilter = splat.magFilter = THREE.LinearFilter; splat.generateMipmaps = false;
   const gm = new THREE.MeshLambertMaterial({ map: TX.asphalt });
   gm.onBeforeCompile = s => {
@@ -333,7 +334,7 @@ export function buildWorld(scene) {
   for (const [x, z, R] of [[-59, -11, 4.1], [-45, -13, 3], [-44, -2, 3]]) { B('stone').geom(new THREE.CylinderGeometry(R + .15, R + .15, .6, 28, 1, true), mat4(x, .3, z), [1.7, 1.68, 1.6]); B('stone').geom(new THREE.CylinderGeometry(R - .5, R - .5, .6, 28, 1, true).scale(-1, 1, 1), mat4(x, .3, z), [1.3, 1.28, 1.2]); B('stone').geom(new THREE.RingGeometry(R - .5, R + .15, 28).rotateX(-Math.PI / 2), mat4(x, .6, z), [1.8, 1.78, 1.7]); const m = new THREE.Mesh(new THREE.CircleGeometry(R, 22).rotateX(-Math.PI / 2), water); m.position.set(x, .4, z); scene.add(m); addCircle(x, z, R + .15); W.fountains.push({ x, z, R }); { const j = new THREE.Mesh(new THREE.CylinderGeometry(.05, .2, 2.4, 7).translate(0, 1.2, 0), jet), k = new THREE.Mesh(new THREE.ConeGeometry(.55, .5, 9, 1, true).translate(0, .25, 0), jet), f = r() * 9; let T0 = f; j.position.set(x, .4, z); k.position.set(x, .4, z); scene.add(j, k); W.update.push(dt => { T0 += dt; j.scale.y = 1 + Math.sin(T0 * 7) * .06 + Math.sin(T0 * 2.3) * .1; k.scale.setScalar(1 + Math.sin(T0 * 11) * .12); }); } W.lamps.push({ x, y: 1.4, z, c: 0xbfe4ff, i: 12, f: r() * 9 }); }
   // a lantern by every save point; the women themselves are placed in game.js
   const lantern = (x, z) => { B('stone').box(x, .03, z, .24, .06, .24, .4, [.2, .2, .22]); B('stone').box(x, .4, z, .22, .05, .22, .4, [.2, .2, .22]); B('stone').box(x, .47, z, .05, .1, .05, .4, [.2, .2, .22]); const e = new THREE.Mesh(new THREE.CylinderGeometry(.075, .09, .28, 7), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 1.9, .8) })); e.position.set(x, .21, z); scene.add(e); };
-  W.totems = [[-36, 26, 2.4], [72, 188, .6], [96, -108, 4], [-158.6, 15.2, -.5]].map(([x, z, a], i) => { [x, z] = place(x, z, 2.2); const X = Math.sin(a), Z = Math.cos(a); addCircle(x, z, .6); const o = { x, z, a, sx: x + X * 2.3, sz: z + Z * 2.3 }; if (!i) { o.x2 = x + Z * 1.5; o.z2 = z - X * 1.5; addCircle(o.x2, o.z2, .6); } lantern(x - Z * .8 + X * .3, z + X * .8 + Z * .3); W.lamps.push({ x: x + X * 2 - Z * .5, y: 2.5, z: z + Z * 2 + X * .5, c: 0xffcf9a, i: 11, f: r() * 9 }); return o; });
+  W.totems = [[-36, 26, 2.4], [72, 188, .6], [96, -108, 4], [-158.6, 15.2, -.5]].map(([x, z, a], i) => { [x, z] = place(x, z, 2.2); const X = Math.sin(a), Z = Math.cos(a); const c = addCircle(x, z, .6), o = { c, x, z, a, sx: x + X * 2.3, sz: z + Z * 2.3 }; if (!i) { o.x2 = x + Z * 1.5; o.z2 = z - X * 1.5; addCircle(o.x2, o.z2, .6); } lantern(x - Z * .8 + X * .3, z + X * .8 + Z * .3); W.lamps.push({ x: x + X * 2 - Z * .5, y: 2.5, z: z + Z * 2 + X * .5, c: 0xffcf9a, i: 11, f: r() * 9 }); return o; });
   for (const t of W.totems) [t.sx, t.sz] = place(t.sx, t.sz, .6);
 
   // town clock
@@ -421,7 +422,7 @@ export function buildWorld(scene) {
   const whole = ['leaves', 'needles', 'bark', 'awning', 'shopfront', 'rooftile', 'rooftar']; for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)], cut = f || whole.includes(k) || b.p.length < 45000 ? (m, s) => b.tiles(m, s) : (m, s) => b.near(m, s, W.small); for (const m of cut(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }
 
   { const all = new Set([...circGrid.values()].flat()); W.poles = [...all].filter(c => c.pole); } // lamp posts and signs: something to swing round
-  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene); drawVittplan(Batch, M, scene, W.flat, addSeg); buildGrimsta(W, scene, Batch, TX, areDeep);
+  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene); drawVittplan(Batch, M, scene, W.flat, addSeg); drawSol(Batch, M, scene, W.flat, addSeg, addCircle); buildGrimsta(W, scene, Batch, TX, areDeep);
   storeCollision(W); hallSolid(W); W.out = scene;
   // seen through the doors until the interior has been loaded
   { const b = new Batch(); for (const [u0, u1, v] of [[1.8, 9.8, .5], [9.5, 13.5, 50]]) { const a = storeWorld(u0, v), c = storeWorld(u1, v); b.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], 3.8, c[1]], [a[0], 3.8, a[1]], 0, 0, 1, 1, [0, 1, 0], [.12, .11, .09]); } W.plug = b.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), false); scene.add(W.plug); }

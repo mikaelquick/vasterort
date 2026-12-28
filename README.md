@@ -58,7 +58,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/melee.js` | Närstridsvapnen: slagträ, innebandyklubba, morakniv, yxa och skyffel. Man bär ett och byter med E |
 | `src/aura.js` | Skenet kring kvinnorna tills man har pratat med dem |
 | `src/vitrines.js` | Varelserna som går omkring i några av skyltfönstren |
-| `src/windows.js`, `dwellers.js` | Skyltfönster med gardiner, plank och jalusier, och de krossade med en död där inne |
+| `src/windows.js`, `dwellers.js` | Skyltfönster med gardiner, plank och jalusier, och de krossade med en död där inne, som går att skjuta och slå (slagen testas av `/check118.js`) |
 | `src/mark.js` | Marken gata för gata: släta plattor, gatsten i bågar och ljusa band |
 | `src/pajala.js` | Pajalagatan och Åhléns efter Street View: skärmtakens färger och lampor, bänkar, blomlådor, stenklot och Åhléns skyltfönster (testas av `/check56.js`) |
 | `src/rorelse.js` | Skärmtaken man kan klättra upp på (håll F vid kanten) och räckena man kan åka nerför: var de är och när de går att nå |
@@ -81,6 +81,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/wave.js` | Små vågor av döda som ibland kommer in från strålningsområdet, alltid utom synhåll. Inga kommer när allt är över, förrän tanterna har väckt dem |
 | `src/skogsra.js` | Skogsråets slag: snabb höger, seg vänster, båda händerna och hopp, med rytm, poser och ljud. Här finns också polisens batongslag, Butikschefens köttyxa och Stinsens spade (testas av `/check37.js` och `/check55.js`) |
 | `src/solgrand.js` | Solursgränd bakom det långa huset: mörk bottenvåning, trapphus, skärmtak, plattor, gatstensränder och ränna, spjälstaket och pergola. Även glasväggen på andra sidan Ångermannagatan (testas av `/check77.js`) |
+| `src/solhojd.js` | Gården på Solursgaraget ligger 2,8 m över gatan: Solursgränds ramp med mur och gräsbank, trappan vid gaveln, de två parkeringarna, husets vita sockel vid kyrkan, och vägen upp för den som jagar en (testas av `/check119.js`) |
 | `src/mobil.js` | På mobil och surfplatta laddas inte spelet. Det här ligger först på sidan: en bild på hjälten i fem lägen (`src/mobil.webp`), så att han skakar på huvudet och säger åt en att skaffa en dator. Sedan avbryts resten av nedladdningen. Prova med `?mobil` (testas av `/check77.js`) |
 | `src/spring.webp` | Hjälten i tio lägen av ett löpsteg, fotograferad i spelet. Han springer genom Vällingby på laddningsskärmen (`#load` i `src/index.html`), och bara `transform` flyttas så att det rör sig fast staden byggs samtidigt |
 | `src/arkaden.js` | Hörnet vid Solursgången: övervåningen på granitpelare och de stängda butikerna under (Cubus, Nordea, Forex, foto) |
@@ -105,7 +106,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/kirunaplan.js` | Kirunaplan med hållplatserna A–F och bussarna, och Vällingby läkarhus |
 | `data/gator.md` | Vilken gata som är vilken och vad som ligger var, med spelets koordinater och kartlänkar. Skapas av `tools/gator.mjs` |
 | `src/gab.js` | Småpratet: folk nära dig säger något i förbifarten, till dig eller till en kompis |
-| `src/fest.js` | När allt är över är stan glad: alla som kan går till torget och står i ring runt en breakdancetävling eller dansar och pratar två och två. Butiksfolket är mest kvar men följer med ibland (testas av `/check92.js`) |
+| `src/fest.js` | När allt är över är stan glad: alla som lever går till torget, även butiksfolket, spärrvakten, Korv-Göte och kvinnorna vid de andra lyktorna. De står i ring runt en breakdancetävling eller dansar och pratar två och två (testas av `/check92.js`) |
 | `src/people.js` | De levande i butikerna: personal och kunder |
 | `src/fronts.js` | Skyltfönstren (åtta sorters butiker), skyltbanden, skyltarna under taken och Kfems fasader, efter Street View |
 | `src/sparrhall.js` | Spärrhallen efter foto: hög hall med svart stål, spärrarna och de blå tavlorna |

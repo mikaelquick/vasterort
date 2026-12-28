@@ -1,0 +1,8 @@
+// In-page check that the dead in the smashed shop windows can be beaten: close to the hole a blow lands and they die of it, from further off or with the back to them it does not, and a wall is still a wall.
+(() => {
+  const G = __blod, P = G.P, W = G.W, o = {}, bad = o.bad = []; G.manual = true; G.films = false; G.hunt = null; const calm = () => { for (const e of G.enemies) e.p.set(9000, 0, 9000); }, run = s => { for (let i = 0; i < s * 60; i++) { P.inv = 9; P.hp = 12; P.st = 100; calm(); G.step(1 / 60); } };
+  G.begin(false); G.S.q.met = 1; run(.5);
+  const go = (D, d, turn = 0) => { P.p.set(D.x + D.n[0] * d, 0, D.z + D.n[1] * d); P.v.set(0, 0, 0); P.a = Math.atan2(-D.n[0], -D.n[1]) + turn; P.yaw = P.a + Math.PI; }, blow = (D, d, turn) => { for (let k = 0; k < 90 && P.swing > 0; k++) run(1 / 60); go(D, d, turn); G.press('attack'); for (let k = 0; k < 40; k++) { go(D, d, turn); run(1 / 60); } };
+  o.dens = W.dens.map((D, i) => { const e = G.dwellers[i], h = e.hp; go(D, 5); run(2.5); blow(D, 5); const far = e.hp; go(D, .8); run(2); blow(D, .8, Math.PI); const back = e.hp; let n = 0; while (e.st !== 'dead' && n < 12) { blow(D, .8); n++; } run(1); const dead = e.dead; Object.assign(e, { hp: 5, st: 'stand', dead: 0 }); /* as he was */ if (far !== h) bad.push('BAD hit from far off ' + i); if (back !== h) bad.push('BAD hit behind him ' + i); if (dead < .9) bad.push('BAD he does not die ' + i + ' ' + e.hp); if (n < 2) bad.push('BAD too easy ' + i); return [h, far, back, n, dead.toFixed(1)].join(' '); });
+  localStorage.clear(); G.films = undefined; G.manual = false; return JSON.stringify(o);
+})()

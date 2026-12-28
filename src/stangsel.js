@@ -9,7 +9,7 @@ import { onHall } from './hallen.js';
 import { trenchLocal } from './metro.js';
 export const FENCE = [
   [-58, -242], [-53, -256], [-25, -256], [-23, -243], [-15, -241], [-11, -234], [-5, -214], [4, -207], [14, -202], [31, -175], [46, -169], [91, -177], [97, -190], [104, -213], [172, -214], [187, -202], [195, -195], [174, -152], // north: behind the tall house, past the ruin and across the meadow of the park: round Soluret it glows, so you see it from the grass but cannot go there
-  [142, -130], [157, -112], [170, -98], [184, -83], [196, -72], [201, -58], [200, -17], [192, 8], [189, 22], [189, 62], [192, 72], [192, 88], [199, 106], [196, 122], [151, 159], // east: past the tall houses and the church, to the last house on Vittangigatan
+  [142, -130], [157, -112], [170, -98], [184, -83], [196, -72], [203, -63], [209, -57], [209, -17], [192, 8], [189, 22], [189, 62], [192, 72], [192, 88], [199, 106], [196, 122], [151, 159], // east: past the tall houses and the church, to the last house on Vittangigatan
   [206, 217], [200, 226], [208, 241], [150, 262], [48, 262], // south: Kfem, Willys and the car park
   [51, 248], [58, 216], [58.7, 185], [58.7, 157], [49, 157], [43.3, 160.2], [40.9, 162.9], [39.4, 164.6], [14, 163], [-4, 166], [-26, 148], [-37, 149], [-40, 138], [-57, 111], [-64, 109], [-94, 111], // between the towers. Vittangigatan is shut by the ruin, but the stairs beside it go down behind the long house (langan.js)
   [-112, 96], [-150, 61], [-180, 43.5], [-199, 21], // the long curved house
