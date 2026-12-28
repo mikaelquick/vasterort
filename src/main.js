@@ -6,8 +6,9 @@ import { wordy, row, newKeys } from './icons.js';
 import { VAL, logic, bound, bind, reset } from './knappar.js';
 import { endWheel, pickWheel } from './wheel.js';
 import { start as startAudio, setVolume, sfx } from './audio.js';
+import { visaAntal, spelat } from './raknare.js';
 const $ = s => document.querySelector(s), cv = $('#view');
-const lock = () => { try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { }); } catch { } };
+const lock = () => { spelat(); /* every way into a game goes through here */ try { const p = cv.requestPointerLock?.(); p?.catch?.(() => { }); } catch { } };
 function pause(on) { if (on && G.mode === 'play') { G.mode = 'pause'; G.keys = {}; G.rmb = false; $('#hswap').hidden = !G.hunt || !!G.hunt.train; $('#kswap').hidden = !G.hunt?.train; $('#tototem').hidden = !!G.hunt; $('#pause').classList.add('on'); document.exitPointerLock?.(); } else if (!on && G.mode === 'pause') { G.mode = 'play'; $('#pause').classList.remove('on'); $('#hunt').classList.remove('on'); $('#skola').classList.remove('on'); lock(); } }
 function begin(c) { G.hunt = null; $('#title').classList.remove('on'); $('#end').classList.remove('on'); G.begin(c); setVolume(G.set.vol); lock(); if (!c) { G.save(); /* saved from the first step, whether you talk to anybody or not */ const S = G.S, tip = (t, s, ms) => setTimeout(() => { if (G.S === S && !G.hunt) ui.toast(t, s); }, ms); tip('k:W k:A k:S k:D = run', 5, 3600); tip('k:M map', 4, 9200); } }
 const MAPK = { Space: 'roll', KeyE: 'use', KeyC: 'crouch', KeyR: 'reload', KeyQ: 'aimtoggle', KeyX: 'swap', Digit2: 'swap', Digit1: 'heal', KeyF: 'jump', KeyJ: 'attack', KeyV: 'heavy' };
@@ -67,4 +68,4 @@ async function boot() {
   ui.init(); try { init(cv); } catch (err) { console.error(err); $('#load').textContent = document.createElement('canvas').getContext('webgl2') ? 'Spelet kunde inte starta. Ladda om sidan.' : 'Spelet kunde inte starta. Det behöver WebGL 2: prova en aktuell version av Chrome, Safari eller Firefox.'; return; } ui.pictures(); performance.mark('ready'); titled(); requestAnimationFrame(() => requestAnimationFrame(leave)); setTimeout(leave, 600); /* in a tab nobody looks at there are no pictures */
   let last = performance.now(); const loop = t => { requestAnimationFrame(loop); const real = Math.max(0, t - last) / 1000, dt = Math.min(.05, real); /* the first picture can be stamped before the loading was done: time never goes backwards, that threw every door open */ last = t; count(real); if (G.manual) return; if (G.mode === 'play' || (G.mode === 'title' && document.hasFocus())) pace(real, !G.enemies.some(e => e.st !== 'idle' && e.st !== 'dead' && !e.frozen)); if (G.mode !== 'pause') G.step(dt); G.render(dt); ui.draw(dt); G.fps = G.fps ? G.fps * .95 + .05 / Math.max(.001, dt) : 60; }; requestAnimationFrame(loop); window.__blod = G; G.pace = pace; G.rhythm = rhythm; G.ui = ui; G.wordy = wordy;
 }
-if (!window.PHONE) boot(); // a phone has got its picture already, see mobil.js
+visaAntal(); if (!window.PHONE) boot(); // a phone has got its picture already, see mobil.js
