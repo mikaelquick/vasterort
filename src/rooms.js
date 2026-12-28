@@ -53,11 +53,11 @@ function furnish(R, { bx, solid, goods, G, look }) {
 
 export function buildRooms(W, scene, Batch, addSeg, sign) {
   const S = new Batch(), SH = new Batch(), GL = new Batch(), G = new Batch(), r = rng(77), all = ['#c4122f', '#1d5fae', '#f0c51e', '#2e8b45', '#e8e4d8', '#e8791c', '#6a2a7a', '#18a0a8'].map(c => new THREE.Color(c).toArray());
-  const doorM = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, side: 2 }), geo = {};
+  const doorM = [THREE.BackSide, THREE.FrontSide].map(side => new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, side })), geo = {}; /* the far side first and then the near one, for the glass in them. With one material for both three.js does the same, but works out its programs anew for every door in every picture */
   for (const [k, w, col] of [['port', 1.9, [.34, .2, .1]], ['shop', 2.4, [.13, .13, .14]]]) { // two leaves of glass in a frame; alpha is stored per vertex
     const g = new Batch(), A = [], bx = (x, y, z, a, b, c, col, al) => { const n = g.p.length; g.box(x, y, z, a, b, c, 0, col); for (let i = n; i < g.p.length; i += 3) A.push(al); }, L = w / 2;
     bx(L / 2, 1.25, 0, L - .24, 2.1, .02, k === 'port' ? [.3, .36, .36] : [.6, .72, .74], k === 'port' ? .42 : .16); for (const x of [.07, L - .07]) bx(x, 1.24, 0, .14, 2.46, .07, col, 1); for (const y of [.14, 2.4]) bx(L / 2, y, 0, L, .22, .07, col, 1); if (k === 'port') bx(L / 2, .95, 0, L, .12, .07, col, 1); bx(L - .16, 1.1, .07, .05, .4, .05, [.8, .7, .4], 1);
-    const m = g.mesh(doorM, false).geometry, c = m.attributes.color, q = new Float32Array(A.length * 4); for (let i = 0; i < A.length; i++) q.set([c.getX(i), c.getY(i), c.getZ(i), A[i]], i * 4); m.setAttribute('color', new THREE.BufferAttribute(q, 4)); geo[k] = m; }
+    const m = g.mesh(doorM[1], false).geometry, c = m.attributes.color, q = new Float32Array(A.length * 4); for (let i = 0; i < A.length; i++) q.set([c.getX(i), c.getY(i), c.getZ(i), A[i]], i * 4); m.setAttribute('color', new THREE.BufferAttribute(q, 4)); m.addGroup(0, Infinity, 0); m.addGroup(0, Infinity, 1); geo[k] = m; }
   // the door: always blocks the dead until it has been smashed
   const door = (R, ang, P) => { R.seg = addSeg(...P(-R.dw / 2, .02), ...P(R.dw / 2, .02), -.3, DOOR_H); R.seg.door = R.seg.port = true; R.leaf = [-1, 1].map(k => { const g = new THREE.Group(), m = new THREE.Mesh(geo[R.kind], doorM), [x, z] = P(k * R.dw / 2, .02); g.position.set(x, 0, z); g.rotation.y = ang; m.scale.x = -k * (R.lo && !R.wide ? R.dw / 2.4 : 1); m.renderOrder = 4; g.add(m); scene.add(g); return { g, m, k }; }); };
   for (const R of ROOMS) {

@@ -67,6 +67,6 @@ export function buildWillys(W, scene, B, Batch, { addSeg, addCircle, isFree, inP
   // ---- on the roof of the hall, seen from the hill: fans in rows and the white roof of Willys
   for (let u = -4; u < 44; u += 6.5) for (const v of [62, 71, 80]) { const [x, z] = at(u, v); if (![[-2, 0], [2, 0], [0, 2], [0, -2]].every(([a, b]) => inBuilding(x + a, z + b)) || r() < .2) continue; box('metal', x, 7.75, z, 2, 1, 1.5, A, [.62, .64, .68]); box('dark', x, 8.27, z, 1.2, .06, 1.2, A, black); }
 
-  const glass = new THREE.MeshLambertMaterial({ color: 0x4fae90, emissive: 0x123a30, transparent: true, opacity: .5, depthWrite: false, side: 2 }), g = green.mesh(glass, false); g.renderOrder = 3; scene.add(g); { const m = new THREE.MeshLambertMaterial({ map: sheet(), emissive: 0xffffff, emissiveIntensity: .3 }); m.emissiveMap = m.map; scene.add(art.mesh(m, false)); }
+  const glass = new THREE.MeshLambertMaterial({ color: 0x4fae90, emissive: 0x123a30, transparent: true, forceSinglePass: true, opacity: .5, depthWrite: false, side: 2 }), g = green.mesh(glass, false); g.renderOrder = 3; scene.add(g); { const m = new THREE.MeshLambertMaterial({ map: sheet(), emissive: 0xffffff, emissiveIntensity: .3 }); m.emissiveMap = m.map; scene.add(art.mesh(m, false)); }
   { const m = cart.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x14161c })); scene.add(m); m.geometry.computeBoundingSphere(); const s = m.geometry.boundingSphere; W.small.push({ m, x: s.center.x, z: s.center.z, r: s.radius }); } W.willys = { cars: slots, home: at(12, 43) };
 }

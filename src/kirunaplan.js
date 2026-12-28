@@ -16,7 +16,7 @@ const paint = (w, h, f, o = { repeat: false }) => { const k = document.createEle
 
 export function buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign) {
   const r = rng(1950), P = kirWorld, bx = (k, t, y, s, w, h, d, c, ry = 0, rx = 0, rz = 0) => { const [x, z] = P(t, s); (k.box ? k : B(k)).box(x, y, z, w, h, d, ANG + ry, c, 1, rx, rz); }, glass = new Batch(), glow = new Batch(), post = [.3, .32, .36], face = d => Math.atan2(Q * d, Q * d);
-  const plane = (map, t, y, s, w, h, ry, em) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: .3, side: 2, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: em })), [x, z] = P(t, s); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
+  const plane = (map, t, y, s, w, h, ry, em) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map, transparent: true, forceSinglePass: true, alphaTest: .3, side: 2, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: em })), [x, z] = P(t, s); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
   for (const [s, a, b] of ISLES) { const n = Math.round((b - a) / 1.9), l = (b - a) / n; for (let i = 0; i < n; i++) for (const d of [-1, 1]) { const k = 1.12 + r() * .22; bx('concrete', a + (i + .5) * l, .02, s + d * HW / 2, l - .06, .035, HW - .05, [k, k, k * 1.02]); } for (const d of [-1, 1]) bx('stone', (a + b) / 2, .05, s + d * HW, b - a, .14, .22, [1.25, 1.22, 1.16]); for (const t of [a, b]) bx('stone', t, .05, s, .22, .14, HW * 2 + .2, [1.25, 1.22, 1.16]); }
   // the asphalt itself: poured in fields, patched, stained and driven on
   { const map = paint(1024, 1024, (g, w, h) => { const q = rng(55), base = '#727577', p = penOf(g, rng(56), 1); g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { g.fillStyle = shade(base, .9 + q() * .2); g.beginPath(); const x = 90 + q() * (w - 180), y = 90 + q() * (h - 180), R = 24 + q() * 64; for (let a = 0; a < 6.28; a += .5) g.lineTo(x + Math.cos(a) * R * (.7 + q() * .5), y + Math.sin(a) * R * (.5 + q() * .4)); g.fill(); } for (let i = 0; i < 1300; i++) { g.fillStyle = shade(base, q() < .5 ? .78 : 1.16); g.fillRect(q() * w, q() * h, 1 + q() * 3, 1 + q() * 2); }
@@ -43,7 +43,7 @@ export function buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign) {
     pole(k, t - L / 2 - 1.6, s); const [X, Z] = P(t + L / 2 + .8, s); B('cloth').cyl(X, .55, Z, .24, .22, .9, 10, [.85, .1, .12]); addCircle(X, Z, .26, 1); if (n !== 1) { const [x, z] = P(t + L / 2 + .9, s + f * .6); W.lamps.push({ x, y: 1.7, z, c: 0xbfd8ff, i: 9, f: 50 + n * 3, flick: n === 3 }); } return { k, t, s, f }; });
   pole('A', 26, -98.2); pole('B', -19, -98.2);
   for (let i = 0; i < 9; i++) { const [q, a, b] = ISLES[i % 3], [x, z] = P(a + 1 + r() * (b - a - 2), q + (r() - .5) * 1.8); B('canvas').box(x, .075, z, .3, .02, .22, r() * 6, [.95, .93, .85]); }
-  scene.add(glass.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .3, depthWrite: false, side: 2, emissive: 0x101820 }), false));
+  scene.add(glass.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, forceSinglePass: true, opacity: .3, depthWrite: false, side: 2, emissive: 0x101820 }), false));
 }
 
 // ---- Läkarhuset, put on outside the plain walls

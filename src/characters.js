@@ -291,10 +291,13 @@ function mold(r) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
   return { r, g, bones, inv: bones.map(b => new THREE.Matrix4().multiplyMatrices(inv, b.matrixWorld).invert()) };
 }
+function hold(...l) { for (let o = this; o && o.add === hold; o = o.parent) o.visible = true; return THREE.Object3D.prototype.add.apply(this, l); }
 export function figure(key, make) {
   const free = pool[key]?.pop(); if (free) { free.dirty = true; return free; } const t = molds[key] ||= mold(make()), map = new Map();
   for (const b of t.bones) { const o = new THREE.Object3D(); o.position.copy(b.position); o.quaternion.copy(b.quaternion); o.scale.copy(b.scale); map.set(b, o); if (b !== t.r.root) map.get(b.parent).add(o); }
   for (const [b, o] of map) if (b.f) o.f = map.get(b.f);
+  // a joint is nothing to draw: hidden, the renderer does not walk through twenty of them for every figure, twice for every picture. They move all the same, and one that is given something to hold is walked through again
+  for (const [b, o] of map) if (b !== t.r.root) { o.visible = false; o.add = hold; }
   const r = { key }; for (const [k, q] of Object.entries(t.r)) r[k] = map.get(q) || (k === 'legs' ? q.map(l => map.get(l)) : q);
   const m = new THREE.SkinnedMesh(t.g, HM()); m.bind(new THREE.Skeleton(t.bones.map(b => map.get(b)), t.inv), new THREE.Matrix4()); m.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 2.8); m.skeleton.update = function () { if (r.dirty) { r.dirty = false; THREE.Skeleton.prototype.update.call(this); } }; const was = [], now = o => { const p = o.position, q = o.quaternion, l = [p.x, p.y, p.z, q.x, q.y, q.z, q.w, o.scale.x, o.scale.y, o.scale.z]; let n = false; for (let i = 0; i < 10; i++) if (was[i] !== l[i]) { was[i] = l[i]; n = true; } return n; }; /* he has moved a limb, or all of him has moved */ r.root.updateMatrixWorld = function (f) { if (f || (this.visible && (now(this) || r.dirty))) THREE.Object3D.prototype.updateMatrixWorld.call(this, f); }; r.dirty = true; r.root.add(m); r.mesh = m; r.meshes = [m]; r.ph = 0; return r;
 }
