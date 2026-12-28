@@ -1,6 +1,7 @@
 // The streets as they lie on the map: asphalt where cars drive, a kerb of granite and a pavement twelve centimetres higher beside it, zebra crossings where OpenStreetMap has them.
 import * as THREE from 'three';
 import MAP from '../data/map.json';
+import { follow } from './hojd.js';
 import { rng, tex, shade } from './textures.js';
 import { quadOn } from './gangen.js';
 import { hill as hill2, onHill, backLocal, HILL } from './backen.js';
@@ -81,6 +82,6 @@ export function buildGator(W, scene, B, Batch, { isles, skip, keep: shut, clear:
       for (const [k, o] of [[i, i - 1], [i + 1, i + 2]]) if (!gap[o]) line(e(k, -1, 0), e(k, 1, 0), 0, top + .012, [F[k][2] * (o < k ? -1 : 1), 0, F[k][3] * (o < k ? -1 : 1)], C); fill(walk, e(i, -1, 0), e(i + 1, -1, 0), e(i + 1, 1, 0), e(i, 1, 0), 1); }
     for (let k = 0; k < walk.length; k++) if (walk[k]) road[k] = 0;
     scene.add(...midB.tiles(new THREE.MeshLambertMaterial({ map: setts(), vertexColors: true }), false)); }
-  const asphalt = tar(); [asphalt, slabTex(), sett].forEach((map, i) => scene.add(...top[i].tiles(new THREE.MeshLambertMaterial({ map, vertexColors: true }), false)));
-  scene.add(...roadB.tiles(new THREE.MeshLambertMaterial({ map: asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false), ...walkB.tiles(new THREE.MeshLambertMaterial({ map: paving(), vertexColors: true }), false)); return n;
+  const asphalt = tar(); [asphalt, slabTex(), sett].forEach((map, i) => scene.add(...follow(top[i]).tiles(new THREE.MeshLambertMaterial({ map, vertexColors: true }), false)));
+  scene.add(...follow(roadB).tiles(new THREE.MeshLambertMaterial({ map: asphalt, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), false), ...walkB.tiles(new THREE.MeshLambertMaterial({ map: paving(), vertexColors: true }), false)); return n;
 }

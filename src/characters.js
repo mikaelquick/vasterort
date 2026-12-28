@@ -332,7 +332,7 @@ export function animate(r, s) {
   if (s.wind) { ax = L(ax, -2.9, s.wind); fx = -.5; r.torso.rotation.y = L(0, -.5, s.wind); if (s.two) { lx = L(lx, -2.7, s.wind); lz = -.3; } }
   // which hand strikes: m turns everything round for the left one. A gun in the other hand and that arm does not help to lift, it swings back as a counterweight
   const m = s.left ? -1 : 1, [A, B, FL, BL] = s.left ? [r.aL, r.aR, r.lR, r.lL] : [r.aR, r.aL, r.lL, r.lR], gunny = s.left && s.armed, rx = ax, rz = az, rf = fx;
-  if (s.swing && hugger(s.move) && s.air?.k !== 'lunge') hugg(r, s.move, s.swing, m, s.dt, gunny, 0);
+  if (s.swing && hugger(s.move) && s.air?.k !== 'lunge') hugg(r, s.move, s.swing, m, s.dt, gunny, 0, { at: s.land, on: s.on, run: s.runs });
   else if (s.swing && MOVES[s.move]) { // the end of it straight out, all the way round, or low along the ground
     const q = s.swing, S = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t), [t0, t1] = MOVES[s.move], up = S(q / t0), e = S((q - t0) / (t1 - t0)), out = 1 - S((q - .74) / .26), f = Math.min(1, s.dt * 32), k = s.move;
     if (k === 'stot') { st(r.torso, L(-.05 * up, .32, e) * out, L(-.85 * up, .75, e) * out * m, 0, f); st(r.head, -.1 * out, L(.6 * up, -.55, e) * out * m, 0, f); st(A, L(.35 * up, -1.5, e) * out - .2 * (1 - out), 0, L(-.2 * up, .28, e) * m * out, f); st(A.f, L(-2 * up, -.02, e) * out, 0, 0, f); st(FL, L(.1 * up, -.75, e) * out, 0, 0, f); st(FL.f, .55 * e * out, 0, 0, f); st(BL, L(-.15 * up, .65, e) * out, 0, 0, f); r.body.position.y = L(r.body.position.y, .95 - .12 * e * out, f); }

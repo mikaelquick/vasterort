@@ -15,7 +15,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/textures.js` | Allt tecknat: väggar, fönster, stenar och löv ritas med penna när spelet startar |
 | `src/characters.js`, `sky.js`, `audio.js`, `ui.js` | Figurer, texturer, himmel, ljud, gränssnitt |
 | `src/store.js` | Huset med Hemköp och Coop: rulltrappan ner till en öppen hall med Coops kassor bredvid, Hälsokosten mitt emot och Kilimanjaro längst in. Coop har lågt tak vid kassorna och en hög hall där bossen är (testas av `/check53.js`). Av de två grindarna in till Coop står den vänstra öppen och den högra är stängd, och zombierna går runt till den öppna (testas av `/check101.js`) |
-| `src/hojd.js` | Marken i väster i riktiga höjder (`data/hojd.json`, mätta i Lantmäteriets karta): backen bakom torget, Vittangigatan och fyra trappor upp. Allt som står där lyfts när staden byggs (testas av `/check54.js`) |
+| `src/hojd.js` | Marken i väster i riktiga höjder (`data/hojd.json`, mätta i Lantmäteriets karta): backen bakom torget, Vittangigatan och fyra trappor upp. Allt som står där lyfts när staden byggs (testas av `/check54.js`; att gatorna inte ligger över fötterna av `/check109.js`) |
 | `src/varor.js` | Varorna i hyllorna, lösgodiset och de runda bilderna över gångarna, ritade i kod |
 | `src/butiker.js` | Butikernas riktiga bredd, plats och dagens namn (testas av `/check51.js`) |
 | `src/stangsel.js` | Gränsen för hur långt man kan gå, längs husens baksidor (testas av `/check52.js`) |
@@ -36,7 +36,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/skamt.js` | Texterna målade direkt på väggarna i småbutikerna och trapphusen, och butikernas egna saker |
 | `src/willys.js` | Parkeringen vid Willys och Clas Ohlson efter verkligheten: bilarna, vagnhusen, skyltarna, fönstren och entrén (testas av `/check79.js`) |
 | `src/parad.js` | Hur man parerar bossarna, olika efter vilket slag som kommer, olika för varje boss: hopp åt sidan, volt bakåt, rulle över staven, limbo under yxan, snurr förbi och glid under Skogsråets hopp. Fem av slagen besvaras i stället: batongen slås undan, man svingar sig runt Skogsråets arm, yxan fastnar i slagträet, staven grips och vagnraden får en spark. De tunga slagen har två sätt var som turas om (hjulning, knäglid, skruv, kullerbytta, avspark med foten), och samma rörelser kommer ibland mot vanliga zombies (testas av `/check75.js` och `/check94.js`) Kommer Vagnvakten rakt fram med vagnraden avgör bössan: finns det skott hoppar man över honom och tömmer den av sig själv, annars hakar man slagträet i första vagnen så att han flyger (testas av `/check104.js`) |
-| `src/hugg.js` | Hur spelarens egna slag ser ut: sju slag i sex olika rader, aldrig samma rad två gånger i följd. Bara utseende, skada och takt är desamma (testas av `/check94.js`) |
+| `src/hugg.js` | Hur spelarens egna slag ser ut: tjugo slag, och varje tillhygge har sina egna rader som aldrig upprepas direkt. Fötterna styr kroppens höjd så att en fot alltid står på marken. Bara utseende, skada och takt är desamma (testas av `/check94.js` och `/check110.js`; `STRIP` i `tools/titta.js` visar dem bild för bild) |
 | `src/latt.js` | Gör stan lättare att bära: varje hörn skickas en gång i stället för två, och bilder och hus släpps ur minnet när grafikkortet har dem, runt 580 MB. En bild som ritas om i spelet måste ha `keep` på sin textur (testas av `/check95.js`). Med `?koll` i adressen behålls alla former, det behöver `/check97.js`, som går igenom hela området: att allt går att nå, att inget hänger i luften eller sticker upp ur vägen |
 | `src/torget.js` | Stentrappan mellan Fontänen och Kulturhuset Trappan, torgstånden och ljusslingorna |
 | `src/aronsson.js` | Albert Aronssons torg bakom Trappan: gräset vid trappan, klippta lindar och bänkar längs kyrkan, kyrkans fönsterband, två träd och ingången till dansskolan |
@@ -111,7 +111,8 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita, och Gabbes stora målning på muren i backen på Ångermannagatan |
 | `src/dack.js` | Parkeringen under bussarna, mellan gångtunneln och perrongen |
 | `src/perrong.js` | Perrongerna i tunnelbanan efter foton: mittspåret, pelarna, skyltarna, trapporna till Lyckselevägen (blockerat), klottret |
-| `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, rondellen som är avspärrad, parkeringen och hallen med Willys, Lidl och Clas Ohlson. Trappan upp från Vilhelminagatan, Matmissionen, och macken med ÖoB bakom som man ser men inte når (testas av `/check93.js`) |
+| `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, avspärrningen vid foten, parkeringen och hallen med Willys, Lidl och Clas Ohlson. Trappan upp från Vilhelminagatan och Matmissionen (testas av `/check93.js`) |
+| `src/grimsta.js` | Utsikten från Årevägen som man ser men aldrig når: Vällingby rondell med stolpen och den röda ringen, Grimsta krog, Grimsta torg, Daisy's, St1 och ÖoB, på sina riktiga platser (OpenStreetMap) och höjder (`data/rondell.json`). Marken är en enda målad bild, allt ritas i nio omgångar (testas av `/check111.js`) |
 | `src/olearys.js` | O'Learys: entrén med det sneda taket, uteserveringen och insidan |
 | `src/backen.js` | Ångermannagatan förbi 170 och 172: backen, husen och murarna runt den och avspärrningen längst ner |
 | `src/call.js` | Samtalet från tjejerna efter tredje bossen: signalen, svaret och den delade bilden |

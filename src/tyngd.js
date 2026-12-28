@@ -5,6 +5,7 @@ import { G, P, enemies, burst, hurtE, quake, sfx_ as sfx } from './game.js';
 import { rayWalls } from './world.js';
 import { BLOWS, raHit, raHeavy, raGround, raRow, raReach, raArc, raHop, raCue, coil } from './skogsra.js';
 import { send } from './kombo.js';
+import { path } from './hugg.js';
 const R = Math.random, DUST = '#8a7a68', STONE = '#6a6670', ang = a => Math.atan2(Math.sin(a), Math.cos(a)), lim = (v, m) => Math.max(-m, Math.min(m, v));
 const CH = { lean: .5, roll: .4, fwd: .42, side: .3, dip: .3, twist: .7, nod: .6 }, KEYS = Object.keys(CH), HEFT = { chef: 1.35, ra: 1.1, polis: 1, vagnvakt: .95, stins: .85, styrelsen: .88 }; // how far each may go, and how quick he is: the big ones are slower to stop
 const state = e => e.boss ? e.act : e.st, blowOf = e => e.mv?.[e.n], body = e => e.r.tw ||= { x: Object.fromEntries(KEYS.map(k => [k, 0])), v: Object.fromEntries(KEYS.map(k => [k, 0])), d: null, foot: 0, tired: 0 };
@@ -33,7 +34,7 @@ export const bulk = e => e.r.tw?.x;
 // struck: away from where it came. by: a bullet is a sting, the blow after a perfect parry nearly takes him off his feet
 export function jolt(e, from, d, by) {
   const w = body(e), a = ang(Math.atan2(from.x - e.p.x, from.z - e.p.z) - e.a), f = Math.cos(a), s = Math.sin(a), big = by !== 'gun' && P.hard === 1, k = (by === 'gun' ? 1 : Math.min(2.6, 1.2 + d * .3)) * (big ? 1.9 : 1) * (state(e) === 'wind' || state(e) === 'swing' ? .6 : 1);
-  w.v.lean -= f * k * 1.5; w.v.roll += s * k * 1.7; w.v.fwd -= f * k * 1.1; w.v.side -= s * k * 1.1; w.v.nod -= k * 1.8 * (f > 0 ? 1 : -1); w.v.twist += (P.combo === 2 ? 1 : -1) * k * 1.6; if (big) { w.v.dip += 2; burst(e.p.clone().setY(e.p.y + .08), 16, DUST, 3.6, .11, 1.4, .6, 3); }
+  w.v.lean -= f * k * 1.5; w.v.roll += s * k * 1.7; w.v.fwd -= f * k * 1.1; w.v.side -= s * k * 1.1; w.v.nod -= k * 1.8 * (f > 0 ? 1 : -1); { const b = by === 'gun' ? null : path(P.look); w.v.twist += (b ? -b.side : P.combo === 2 ? 1 : -1) * k * 1.6; if (b?.up > 0) { w.v.dip -= k * .8; w.v.nod -= k * 1.6; } else if (b?.up < 0) { w.v.dip += k * .9; w.v.nod += k * 2.4; } } /* the way the blow went */ if (big) { w.v.dip += 2; burst(e.p.clone().setY(e.p.y + .08), 16, DUST, 3.6, .11, 1.4, .6, 3); }
 }
 // ---- he misses
 const TUGS = [.82, .42], stands = e => 'PTHDOBd'.includes(blowOf(e)), at = (e, l = e.rad + 1.3) => e.p.clone().set(e.p.x + Math.sin(e.a) * l, e.p.y + .1, e.p.z + Math.cos(e.a) * l);

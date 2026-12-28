@@ -36,7 +36,8 @@ import { onPit, onKir, onDeck, bracY, bracHoles, bracGround, bracCut, bracSink, 
 import { plan, level, raise, feet, hillY } from './hojd.js';
 import { addRoof, roofCorners } from './rorelse.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
-import { HALLEN, TEGEL, GLAS, areY, areHole, areGround, onAre, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
+import { buildGrimsta } from './grimsta.js';
+import { HALLEN, TEGEL, GLAS, areY, areEdgeLine, areDeep, areGround, onAre, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
 import { hallGaps, hallSolid } from './hallen.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
@@ -275,8 +276,8 @@ export function buildWorld(scene) {
       vec3 c = mix(mix(mix(mix(du*.8, a, ka), co, kb), gr, kg), du, kd); c *= .86+.3*nn(vW*.05+7.);
       diffuseColor.rgb *= c;`);
   };
-  { const sh = new THREE.Shape([[-340, -340], [340, -340], [340, 400], [-340, 400]].map(p => new THREE.Vector2(...p)));
-    sh.holes.push(...[...metroHoles(), ...gangHoles(), ...garHoles(), korHole(), kolHole(), backHole(), areHole(), ostHole(), ...bracHoles()].map(h => new THREE.Path(h.map(p => new THREE.Vector2(...p)))), new THREE.Path(storeHole().map(p => new THREE.Vector2(...p))));
+  { const sh = new THREE.Shape([[-340, -340], [340, -340], ...areEdgeLine()].map(p => new THREE.Vector2(...p)));
+    sh.holes.push(...[...metroHoles(), ...gangHoles(), ...garHoles(), korHole(), kolHole(), backHole(), ostHole(), ...bracHoles()].map(h => new THREE.Path(h.map(p => new THREE.Vector2(...p)))), new THREE.Path(storeHole().map(p => new THREE.Vector2(...p))));
     const gg = new THREE.ShapeGeometry(sh), P = gg.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i), 0, P.getY(i)); const ix = gg.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
     const N = gg.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0); const m = new THREE.Mesh(gg, gm); m.receiveShadow = true; scene.add(m); W.flat = m; }
 
@@ -414,7 +415,7 @@ export function buildWorld(scene) {
   const whole = ['leaves', 'needles', 'bark', 'awning', 'shopfront', 'rooftile', 'rooftar']; for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)], cut = f || whole.includes(k) || b.p.length < 45000 ? (m, s) => b.tiles(m, s) : (m, s) => b.near(m, s, W.small); for (const m of cut(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }
 
   { const all = new Set([...circGrid.values()].flat()); W.poles = [...all].filter(c => c.pole); } // lamp posts and signs: something to swing round
-  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene); drawVittplan(Batch, M, scene, W.flat, addSeg);
+  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene); drawVittplan(Batch, M, scene, W.flat, addSeg); buildGrimsta(W, scene, Batch, TX, areDeep);
   storeCollision(W); hallSolid(W); W.out = scene;
   // seen through the doors until the interior has been loaded
   { const b = new Batch(); for (const [u0, u1, v] of [[1.8, 9.8, .5], [9.5, 13.5, 50]]) { const a = storeWorld(u0, v), c = storeWorld(u1, v); b.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], 3.8, c[1]], [a[0], 3.8, a[1]], 0, 0, 1, 1, [0, 1, 0], [.12, .11, .09]); } W.plug = b.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), false); scene.add(W.plug); }
