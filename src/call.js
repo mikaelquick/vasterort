@@ -14,7 +14,7 @@ export const eyes = new THREE.PerspectiveCamera(38, 1, .1, 400); // the second e
 export const call = () => C;
 const girls = () => G.npcs.slice(0, 2), home = () => W.totems[0], far = () => Math.hypot(P.p.x - home().x, P.p.z - home().z);
 export const callOff = () => { if (!C) return; if (phone) phone.visible = false; if (C.st === 'talk') ui.closeTalk(); C = null; P.ear = 0; G.cam.clearViewOffset(); };
-const calm = () => !P.dead && !P.hid && !P.grab && !P.eat && !P.roll && !P.slide && !(P.leap > 0) && !P.jump && !P.swing && !G.aiming && !(P.rel > 0) && !enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && e.p.distanceTo(P.p) < 16);
+const calm = () => !P.dead && !P.grab && !P.eat && !P.roll && !P.slide && !(P.leap > 0) && !P.jump && !P.swing && !G.aiming && !(P.rel > 0) && !enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && e.p.distanceTo(P.p) < 16);
 export const callDue = () => { const q = G.S.q; return !G.hunt && !G.boss && !G.getBoss() && (q.ready || (q.polis && q.ra && q.chef)) && !q.ringt && !q.st2 && !q.win; };
 // rings when it is quiet around him, and after the first signal he answers by himself. Nothing to choose
 export function updCall(dt) {

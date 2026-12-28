@@ -4,6 +4,6 @@
   const t = G.inter.find(i => i.label === 'Prata med Gunilla och Amina'), PLOT = /bomb|bossar|Polisen|Skogsrået|Chefen|redan tagit|Alla tre/;
   const ask = q => { G.begin(false); got = null; Object.assign(G.S.q, q); t.fn(); return got || []; };
   o.ny = ask({}); if (!o.ny.some(l => PLOT.test(l)) || o.ny.length < 8) bad.push('BAD a new player is told nothing'); if (!G.S.q.met) bad.push('BAD not met');
-  for (const k of ['polis', 'ra', 'chef', 'vagnvakt', 'styrelsen']) { const l = o[k] = ask({ [k]: 1 }); if (!l.length || l.length > 4) bad.push('BAD long ' + k + ' ' + l.length); if (l.some(s => PLOT.test(s))) bad.push('BAD the story again ' + k); if (!l.some(s => /Sparat/.test(s))) bad.push('BAD does not say it is saved ' + k); if (!G.S.q.met) bad.push('BAD not met ' + k); }
+  for (const k of ['polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'grannfru']) { const l = o[k] = ask({ [k]: 1 }); if (!l.length || l.length > 4) bad.push('BAD long ' + k + ' ' + l.length); if (l.some(s => PLOT.test(s))) bad.push('BAD the story again ' + k); if (!l.some(s => /Sparat/.test(s))) bad.push('BAD does not say it is saved ' + k); if (!G.S.q.met) bad.push('BAD not met ' + k); }
   G.ui.talk = talk; G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify(o);
 })()

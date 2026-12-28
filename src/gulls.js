@@ -8,7 +8,7 @@ const V = new THREE.Vector3(), R = Math.random, turn = (a, b) => { let d = (b - 
 export const dropLoot = e => { if (e.loot) { e.loot.removeFromParent(); e.loot = null; return true; } };
 const steer = (e, x, y, z, sp, k, dt) => { V.set(x - e.p.x, y - e.p.y, z - e.p.z); const l = V.length(); V.multiplyScalar(l > .01 ? sp * Math.min(1, l / 2) / l : 0); e.v.lerp(V, 1 - Math.exp(-dt * k)); };
 export function updGull(e, dt, d) {
-  const open = G.mode === 'play' && !P.dead && !P.hid && !P.room && P.p.y > -1 && G.zoneOf(P.p) === 'out', gy = groundY(e.p.x, e.p.z), py = groundY(P.p.x, P.p.z); let flap = .5, dive = 0, hot = 0, face = null; e.th = (e.th ?? R() * 6) + dt * (e.st === 'idle' ? .55 : .9);
+  const open = G.mode === 'play' && !P.dead && !P.room && P.p.y > -1 && G.zoneOf(P.p) === 'out', gy = groundY(e.p.x, e.p.z), py = groundY(P.p.x, P.p.z); let flap = .5, dive = 0, hot = 0, face = null; e.th = (e.th ?? R() * 6) + dt * (e.st === 'idle' ? .55 : .9);
   if (e.st === 'idle') {
     if (e.srch > 0) e.srch -= dt; const c = e.srch > 0 && e.sus ? e.sus : e.home, r = e.srch > 0 ? 4 : 8; steer(e, c.x + Math.cos(e.th) * r, gy * .5 + (e.srch > 0 ? 5.5 : 9.5) + Math.sin(e.th * 1.7), c.z + Math.sin(e.th) * r, 6, 2, dt); flap = Math.sin(e.th * 3) > .2 ? .6 : 0;
     const range = P.crouch ? 6 : P.sprint ? 21 : 14; if (open && d < range) e.det += dt * (.35 + .9 * (1 - d / range)); else e.det = Math.max(0, e.det - dt * .3); if (e.det >= 1) { e.st = 'chase'; e.lost = 0; e.cd = 1 + R() * 2; sfx('gull', d * .6); }

@@ -74,8 +74,6 @@ export function gateWay(p, g) {
 const GLASS = [[2, 4], [10.6, 24.6], [29.4, 50.3]], PILLARS = [[22.4, 12], [22.4, 38]], FENCE = [[11.5, 9, 11.5, 34, 0], [18.5, 9, 18.5, 34, 0], [11.5, 34, 18.5, 34, 0], [25, 28.4, 33.6, 28.4, C0], [33.6, 24.6, 33.6, 28.4, C0], [GRIND, 33.8, GRIND, 34.9, C0]];
 // panes from floor to roof in the hall below: u, v, u, v
 const PANES = [[24, 9, 24, 26], [7.5, 25, 7.5, 27], [7.5, 32.4, 7.5, 36], [9, 41, 10.4, 41], [14, 41, 17, 41]], TILED = [[24, 26, .6], [24, 35.2, .6], [7.5, 25.3, .5], [7.5, 36, .6], [8.7, 41, .5], [17.3, 41, .5], [18.9, 34.4, .55]];
-// lockers to hide in: u, v, floor
-const LOCKERS = [[83.2, 40.6, C0], [46, 3, C0], [57, 27.2, C0], [42.2, 48.4, 0], [3.2, 48.8, 0], [21.8, 1.4, 0]]; export const HIDES = LOCKERS.map(l => storeWorld(l[0], l[1]));
 export const LOOT = { cans: storeWorld(73, 27.2), korv: storeWorld(70, 41.6), cansR: storeWorld(32.4, 47.4) };
 
 export function storeCollision(W) {
@@ -86,7 +84,6 @@ export function storeCollision(W) {
   for (let v = 9; v < 25; v += 2) addSeg(...storeWorld(18.5, v), ...storeWorld(18.5, v + 2), C0 - .5, C0 * (v - 9) / 16 + .1); // the camera stays out from under the steps
   for (const [u, v, s] of TILED) { const P = [[-s / 2, -s / 2], [s / 2, -s / 2], [s / 2, s / 2], [-s / 2, s / 2]].map(p => storeWorld(u + p[0], v + p[1])); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], C0 - .3, C1)); }
   for (const [a, b] of GLASS) addSeg(...storeWorld(23, a), ...storeWorld(23, b), -.3, H); for (const [u, v] of PILLARS) { const P = [[-.4, -.4], [.4, -.4], [.4, .4], [-.4, .4]].map(p => storeWorld(u + p[0], v + p[1])); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], -.3, H)); }
-  for (const [u, v, y] of LOCKERS) { const P = [[-.5, -.5], [.5, -.5], [.5, .5], [-.5, .5]].map(q => storeWorld(u + q[0], v + q[1])); P.forEach((p, i) => addSeg(...p, ...P[(i + 1) % 4], y - .3, y + 2.1, false)); }
   addSeg(...storeWorld(GRIND, SHUT_V[0]), ...storeWorld(GRIND, SHUT_V[1]), C0 - .3, C0 + 1.1, false); // the gate that is shut
   // sliding doors stop only enemies that have not seen you go in
   W.doors = [[...DOORS[5], .15], [10, 13, 50.35]].map(([a, b, v]) => { const s = addSeg(...storeWorld(a, v), ...storeWorld(b, v), -.3, 3.1, false); s.door = true; const [x, z] = storeWorld((a + b) / 2, v); return { a, b, v, x, z, open: 0 }; });
@@ -161,8 +158,7 @@ export function buildStore(W) { // the visible part: created when you come near,
   }
   // hanging department signs
   const dep = (u, v, y, t, a, bg = '#ffffff', fg = '#0a7a34') => sign(u, y, v, a, 2.4, t, { bg, fg, font: '60px Spartan' }); dep(35.5, 3.2, 2.7, 'Nybakat', FV + Math.PI, '#e9dcc0', '#7a1420'); dep(41.8, 25, 2.75, 'Mejeri', FU, '#e9dcc0', '#7a1420'); dep(34.5, 49.1, 2.7, 'Kött', FV, '#e9dcc0', '#7a1420'); dep(11.5, 50.1, 3.3, 'UTGÅNG', FV, '#0a8a3c', '#ffffff');
-  // lockers and stacks of cans
-  for (const [u, v, y] of LOCKERS) { bx('solid', u, y + 1.05, v, 1, 2.1, 1, [.2, .34, .42]); for (const s of [-1, 1]) { bx('solid', u + s * .25, y + 1.05, v - .51, .46, 1.96, .03, [.28, .46, .56]); bx('solid', u + s * .25, y + 1.05, v + .51, .46, 1.96, .03, [.28, .46, .56]); for (let i = 0; i < 4; i++) for (const q of [-.53, .53]) bx('solid', u + s * .25, y + 1.6 + i * .07, v + q, .28, .025, .02, [.03, .03, .04]); } }
+  // stacks of cans
   for (const [q, y] of [[LOOT.cans, C0], [LOOT.cansR, 0]]) for (let i = 0; i < 4; i++) for (let j = 0; j < 4 - i; j++) B('solid').cyl(q[0] + (j - (3 - i) / 2) * .16, y + .1 + i * .19, q[1], .07, .07, .18, 7, j % 2 ? [.9, .75, .1] : [.75, .08, .1]);
   for (const [k, b] of Object.entries(bs)) { const m = b.mesh(mats[k], k !== 'glass' && k !== 'glow'); if (k === 'glass') m.renderOrder = 4; own.push(m.geometry); G.add(m); }
   // sliding doors

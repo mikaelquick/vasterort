@@ -82,7 +82,7 @@ const hushW = w => { if (w.g && w.gab === w.g) w.gab = null; if (w.g && w.pal?.g
 // small talk with whoever it is, only hands and faces, and only when you are close enough to see it, and never while somebody else is at it
 function gossip(w, t) {
   if (!w.g && w.r && (w.pal?.at !== 'in' || w.pal.path)) { const o = folk.find(f => f.R === w.R && f.at === 'in' && !f.path && !f.rant); if (o) { w.pal = o; w.a = Math.atan2(o.x - w.x, o.z - w.z); } } // gone out for some air: then the next one
-  const f = w.pal, ok = w.r && Math.hypot(P.p.x - w.x, P.p.z - w.z) < 13 && !P.hid && f?.r && f.at === 'in' && !f.path && !f.fear && !f.flag && !w.flag && G.mode === 'play' && !(gabbing() && !w.g); if (!ok) return hushW(w); if (w.g && G.t < w.g.t + w.g.len + .5) return; if (w.g) { hushW(w); w.talk = w.turn % 4 ? .1 : 7 + R() * 9; return; } if ((w.talk -= t) > 0 || f.gab) return;
+  const f = w.pal, ok = w.r && Math.hypot(P.p.x - w.x, P.p.z - w.z) < 13 && f?.r && f.at === 'in' && !f.path && !f.fear && !f.flag && !w.flag && G.mode === 'play' && !(gabbing() && !w.g); if (!ok) return hushW(w); if (w.g && G.t < w.g.t + w.g.len + .5) return; if (w.g) { hushW(w); w.talk = w.turn % 4 ? .1 : 7 + R() * 9; return; } if ((w.talk -= t) > 0 || f.gab) return;
   const mine = w.turn++ % 2 === 0; w.g = w.gab = f.gab = { who: mine ? w : f, to: mine ? f : w, i: R() * 90 | 0, t: G.t, len: 1.4 + R() * 2 };
 }
 const body = (key, w) => figure(key, () => { const h = human(w.skin), g = weapon[w.gun](); g.rotation.x = .6; h.hand.add(g); h.gun = g; return h; });
@@ -118,7 +118,7 @@ let n = 0;
 export function updWalkers(dt, eye) {
   n++; if (G.hunt || G.getBoss?.()) { endDuel(); return dropWalkers(); } look(); const live = G.mode === 'play' || G.mode === 'title'; updDuel(dt, walkers.filter(w => w.at === 'out' && street(w)));
   for (const w of walkers) { if (w.fest) continue;
-    const dx = P.p.x - w.x, dz = P.p.z - w.z, near = Math.hypot(dx, dz), level = Math.abs(P.p.y - w.y) < 1.5 && !P.hid; let speed = 0;
+    const dx = P.p.x - w.x, dz = P.p.z - w.z, near = Math.hypot(dx, dz), level = Math.abs(P.p.y - w.y) < 1.5; let speed = 0;
     if (w.g && !live) hushW(w);
     // the feet: along the line, slower and crouching past the dead, and he waits a moment if you stand in the way
     if (w.dead) { if (G.mode === 'play' && (w.dead += dt) > w.back) heir(w); }

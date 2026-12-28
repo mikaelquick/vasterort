@@ -7,12 +7,12 @@ import { announce } from './film.js';
 import { sfx } from './audio.js';
 import { hemBilar, lanaBilar } from './styrelsen.js';
 import { updTraning, endTraning } from './traning.js';
-export const BOSSES = ['polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'stins'], REST = 4; const R = Math.random, seen = {};
+export const BOSSES = ['polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'grannfru', 'stins'], REST = 4; const R = Math.random, seen = {};
 const MID = [-36, 10], pickFive = () => { const l = []; while (l.length < 5) { const bag = [...BOSSES].sort(() => R() - .5); if (bag[0] === l.at(-1)) bag.reverse(); l.push(...bag); } return l.slice(0, 5); }; // everybody once before anybody comes back, and never the same twice running
 export function startHunt(kind, safe = false) {
-  endTraning(); G.hunt = { list: kind ? [kind] : pickFive(), loop: !!kind, i: 0, won: 0, wait: 1.5, e: null, safe, over: false }; G.begin(false); const S = G.S; Object.assign(S.q, { met: 1, smg: 1, gevar: 1, armborst: 1, spikpistol: 1, magnum: 1, minigun: 1 }); fill(); G.ui.toast(kind ? 'bat f.' + kind : 'boss ×5', 3);
+  endTraning(); G.hunt = { list: kind ? [kind] : pickFive(), loop: !!kind, i: 0, won: 0, wait: 1.5, e: null, safe, over: false }; G.begin(false); const S = G.S; Object.assign(S.q, { met: 1, smg: 1, gevar: 1, armborst: 1, spikpistol: 1, magnum: 1, studsare: 1, minigun: 1 }); fill(); G.ui.toast(kind ? 'bat f.' + kind : 'boss ×5', 3);
 }
-function fill() { const S = G.S; for (const k of [...BOSSES, 'ready', 'st2', 'boss', 'win']) delete S.q[k]; P.hp = S.hpMax; P.st = 100; for (const g in G.GUN) { const u = G.GUN[g]; S[u.clip] = u.max(); S[u.ammo] = Math.max(S[u.ammo], g === 'shotgun' ? 20 : g === 'armborst' || g === 'pilbage' ? 7 : g === 'magnum' ? 18 : 90); } S.korv = Math.max(S.korv, 4); }
+function fill() { const S = G.S; for (const k of [...BOSSES, 'ready', 'st2', 'boss', 'win']) delete S.q[k]; P.hp = S.hpMax; P.st = 100; for (const g in G.GUN) { const u = G.GUN[g]; S[u.clip] = u.max(); S[u.ammo] = Math.max(S[u.ammo], g === 'shotgun' ? 20 : g === 'armborst' || g === 'pilbage' ? 7 : g === 'magnum' ? 18 : g === 'studsare' ? 16 : 90); } S.korv = Math.max(S.korv, 4); }
 // open ground, a good throw away, in sight and rather in front of you than behind
 function ground() {
   let best = null, m = -1e9; for (let i = 0; i < 90; i++) { const a = i * 2.4, d = 12 + i % 6 * 1.4, x = P.p.x + Math.cos(a) * d, z = P.p.z + Math.sin(a) * d; if (![0, 1, 2, 3, 4, 5, 6, 7].every(n => isFree(x + Math.cos(n * .785) * 1.8, z + Math.sin(n * .785) * 1.8, .4)) || rayWalls(P.p.x, 1.6, P.p.z, x, 1.6, z) < 1) continue; const s = -Math.sin(P.yaw) * Math.cos(a) - Math.cos(P.yaw) * Math.sin(a) - Math.hypot(x - MID[0], z - MID[1]) * .02; if (s > m) { m = s; best = [x, z]; } } return best;

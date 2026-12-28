@@ -7,8 +7,8 @@
   o.dead = [n()]; P.p.set(42, 0, -210); run(1); o.dead.push('gone:' + n()); P.p.set(36, 0, -40); G.stream(true); o.dead.push(n()); G.begin(true); P.p.set(36, 0, -40); G.stream(true); o.dead.push('reload:' + n());
   // an enemy chases from the street down to Coop
   fresh(); at(5.8, -4); G.stream(true); const c = G.enemies.find(e => e.kind === 'gast' && !e.zone && e.st !== 'dead'); at(56, 8); only(c); { const [x, z] = G.storeWorld(5.8, -5); c.p.set(x, 0, z); } c.st = 'chase'; let t = 0; while (t < 40 && c.p.distanceTo(P.p) > 3) { c.last = P.p.clone(); c.lost = 0; P.inv = 9; run(.25); t += .25; } o.chase = t < 40 ? t + 's' : 'BAD stuck ' + c.p.toArray().map(Math.round) + G.zoneOf(c.p);
-  // hide in a locker: the pursuer gives up
-  fresh(); at(57, 25.6); G.stream(true); const l = G.inter.find(i => i.label === 'Göm dig' && Math.hypot(i.x - P.p.x, i.z - P.p.z) < 2.5); for (const e of G.enemies) { e.see = false; if (e.st !== 'dead') e.st = 'idle'; } l.fn(); o.hid = !!P.hid; const hp = P.hp; const h = G.enemies.find(e => e.zone === 'coop'); h.st = 'chase'; h.last = P.p.clone(); P.inv = 0; run(20); o.giveUp = h.st; o.unhurt = P.hp === hp; G.press('use'); o.out = !P.hid;
+  // the lockers are gone
+  o.lockers = G.inter.filter(i => i.label === 'Göm dig').length; if (o.lockers) o.lockers = 'BAD ' + o.lockers;
   // time to be noticed at 9 m, standing in light against crouching in darkness
   const spot = (light, crouch) => { fresh(); P.p.set(36, 0, -40); G.stream(true); const e = G.enemies.find(e => e.kind === 'gast' && e.st !== 'dead'); only(e); let q = 0; for (; q < 6 && e.st === 'idle'; q += 1 / 60) { P.p.set(128, 0, -206); P.crouch = crouch; P.light = light; e.p.set(128, 0, -215); e.a = 0; e.t = 9; e.go = null; G.step(1 / 60); } return +q.toFixed(1); }; o.lit = spot(1, false); o.dark = spot(0, true);
   // a thrown can draws them

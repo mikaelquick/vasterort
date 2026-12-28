@@ -28,7 +28,7 @@ export function risen(e) { if (FLER[e.kind]) return gone3(e); e.lurk = 0; e.hopp
 // he falls: out of the bush, and out by the side of the car, where you can reach what he drops
 export function fell(e) { if (FLER[e.kind]) return fell3(e); if (P.snared === e) P.snared = null; if (e.lurk && e.car) { const c = e.car, s = (P.p.x - c.x) * Math.cos(c.a) - (P.p.z - c.z) * Math.sin(c.a) > 0 ? 1 : -1; e.p.x += Math.cos(c.a) * s * 1.1; e.p.z -= Math.sin(c.a) * s * 1.1; } risen(e); }
 const pose = e => { if (e.kind === 'mossa') e.r.body.scale.setScalar(e.lurk ? .001 : 1); };
-const free = (x, z, y) => G.walk(x, z, y), here = () => !P.dead && !P.hid && G.mode === 'play';
+const free = (x, z, y) => G.walk(x, z, y), here = () => !P.dead && G.mode === 'play';
 function wake(e) { e.lurk = 0; e.det = 1; e.lost = 0; e.see = true; e.last = P.p.clone(); if (e.st !== 'wind') alertE(e); }
 // ---- under the car: he turns with you, and the hand is out on your side
 function under(e, dt, d, to) {

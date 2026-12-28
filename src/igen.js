@@ -2,7 +2,7 @@
 // S.q.igen: 1 the dead are up again, 2 the bosses too. S.q.win stays, so that the weapon and the daylight do; the party on the square waits until they sleep again.
 import { G, P, burst, enemies, spawnAll, quake, sfx_ as sfx, ui } from './game.js';
 import { lightOf, DAWN } from './dygn.js';
-const BOSS = ['polis', 'ra', 'vagnvakt', 'styrelsen'], FLAG = [...BOSS, 'chef'], NOON = DAWN + 40;
+const BOSS = ['polis', 'ra', 'vagnvakt', 'styrelsen', 'grannfru'], FLAG = [...BOSS, 'chef'], NOON = DAWN + 40;
 export const awake = () => (G.S?.q.win && G.S.q.igen) || 0;
 export const allThree = () => ['polis', 'ra', 'chef'].every(k => G.S.q[k]);
 export function vack(bosses) {

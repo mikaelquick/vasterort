@@ -8,13 +8,14 @@ import { BLOWS, raHit, raAll, raPose } from './skogsra.js';
 import { lighten, weigh } from './tyngd.js';
 import { vakta } from './vagnvakt.js';
 import { styra } from './styrelsen.js';
+import { yxan } from './grannfrun.js';
 import { EDGE, SEE, glimt } from './svep.js';
 import { groundY } from './world.js';
 import { row } from './icons.js';
 import { sfx } from './audio.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = t => (t = cl(t)) * t * (3 - 2 * t), ang = a => Math.atan2(Math.sin(a), Math.cos(a)), $ = q => document.querySelector(q);
 // one plain blow each, and the way the club meets it
-const SHOW = { polis: ['P', 'tak'], ra: ['R', 'stolp'], chef: ['C', 'bort'], vagnvakt: ['F', 'stolp'], styrelsen: ['h', 'stolp'], stins: ['S', 'vrid'] };
+const SHOW = { polis: ['P', 'tak'], ra: ['R', 'stolp'], chef: ['C', 'bort'], vagnvakt: ['F', 'stolp'], styrelsen: ['h', 'stolp'], grannfru: ['y', 'sida'], stins: ['S', 'vrid'] };
 const SAY = { hit: ['GUNILLA', 'Stopp. Du parerar med ansiktet, ditt våp.'], dead: ['GUNILLA', 'Du dog för att du glor. Titta här, nolla.'], wind: ['AMINA', 'Glo på vapnet. Inte på dina fula skor.'], now: ['GUNILLA', 'Där glimmar det! Då trycker man k:Space'], met: ['AMINA', 'En unge klarar det. Du är alltså sämre.'], go: ['GUNILLA', 'Tryck k:Space och försvinn. Du luktar.'] };
 export const tipLines = SAY;
 export const PLACE = { at: [-46.5, 20.8], turn: 3.93, side: .55 }; const REST = 1.6, WAIT = .35; let due = null, T = null;
@@ -24,7 +25,7 @@ export const learnt = () => { if (G.hunt?.train) { if (!G.set.par) { G.set.par =
 const wanted = () => G.set.tips && !G.set.par && !G.hunt && !G.S.q.parerat && !G.S.q.visat && !(G.manual && !G.tipsOn);
 export function tipHit(e) { if (!T && !due && e && (e.mini || e.boss) && SHOW[e.kind] && wanted()) due = { e, kind: e.kind, t: 0 }; }
 // a moment after the blow, so that he feels it first. If it killed him they wait until he stands beside them again, see welcome() in hemkomst.js
-export function tipDue(dt) { if (!due || G.mode !== 'play') return; if (P.dead) { due.dead = 1; return; } if (due.dead || (due.t += dt) < WAIT || P.grab || P.hid) return; if (!wanted()) { due = null; return; } start(); }
+export function tipDue(dt) { if (!due || G.mode !== 'play') return; if (P.dead) { due.dead = 1; return; } if (due.dead || (due.t += dt) < WAIT || P.grab) return; if (!wanted()) { due = null; return; } start(); }
 export const tipHome = () => { if (!due?.dead) return false; if (!wanted()) { due = null; return false; } start(); return true; };
 export function tipsOff() { due = null; if (T) close(); }
 // ---- the stage
@@ -63,7 +64,7 @@ const go = s => { T.st = s; T.t = 0; };
 const CROSS = V(-.62, .78, .12).normalize(), Z = V(0, 0, 1), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), tip = V();
 function pose(dt, real = dt) {
   const { e, r, h, b, s, c } = T, [x, z] = PLACE.at, swing = e.st === 'swing'; r.root.position.copy(e.p); r.root.rotation.y = e.a; lighten(e);
-  animate(r, { speed: 0, dt, wind: 0, swing: 0, combo: 3, two: !!e.boss, zombie: e.kind === 'ra' || e.kind === 'polis' }); raPose(e, dt); weigh(e, dt); if (e.kind === 'vagnvakt') vakta(e, dt); if (e.kind === 'styrelsen') styra(e, dt); r.dirty = true;
+  animate(r, { speed: 0, dt, wind: 0, swing: 0, combo: 3, two: !!e.boss, zombie: e.kind === 'ra' || e.kind === 'polis' }); raPose(e, dt); weigh(e, dt); if (e.kind === 'vagnvakt') vakta(e, dt); if (e.kind === 'styrelsen') styra(e, dt); if (e.kind === 'grannfru') yxan(e, dt); r.dirty = true;
   const w = b ? sm(b.t / .09) * (1 - sm((T.leap - .8) / .2)) : 0, d = b?.hit ? b.t - b.hit : 0; h.root.position.set(x - s * T.back, T.y, z - c * T.back); h.root.rotation.y = PLACE.turn;
   animate(h, { speed: !b && T.back > .05 ? 2 : 0, dt, left: 1, idle: 0, ev: b && T.leap < 1 ? T.leap : 0, evk: 0, evb: b && T.leap < 1 ? { w, j: b.hit ? Math.min(1, d / .03) * Math.exp(-Math.max(0, d - .03) * 9) : 0, st: T.way, x: 1, v: b.hit ? sm(d / .12) : 0, t: b.t, c: w } : null }); h.dirty = true;
   bat.rotation.set(-.15, 0, 0); if (w > 0) { h.root.updateMatrixWorld(true); h.torso.getWorldQuaternion(q1); h.handL.getWorldQuaternion(q2).invert(); q3.setFromUnitVectors(Z, CROSS).premultiply(q1).premultiply(q2); bat.quaternion.slerp(q3, w); h.dirty = true; } // the club across, as in hands.js

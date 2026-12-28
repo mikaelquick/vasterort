@@ -46,7 +46,7 @@ function knock(t0, t) { for (const s of [0, .36]) if (t0 <= s && t > s) { sfx('b
 // true as long as he is not out on the street yet
 export function porten(e, dt) {
   if (!e.gom) return false; e.gone = 1; e.r.root.visible = false; if (G.mode !== 'play') return true; const t0 = e.gt0, t = e.gt0 += dt;
-  if (e.gom === 1) { e.gt0 = 0; const x = P.p.x - D.x, z = P.p.z - D.z, far = Math.hypot(x, z); if (P.dead || P.hid || P.room || P.grab || Math.abs(P.p.y - D.y) > 3 || far > (P.crouch ? SNEAK : NEAR) || x * D.nx + z * D.nz < 0) return true; e.gom = 2; e.gt0 = 0; knock(0, 1e-4); return true; }
+  if (e.gom === 1) { e.gt0 = 0; const x = P.p.x - D.x, z = P.p.z - D.z, far = Math.hypot(x, z); if (P.dead || P.room || P.grab || Math.abs(P.p.y - D.y) > 3 || far > (P.crouch ? SNEAK : NEAR) || x * D.nx + z * D.nz < 0) return true; e.gom = 2; e.gt0 = 0; knock(0, 1e-4); return true; }
   if (e.gom === 2) { knock(t0 || 1e-3, t); if (t < KNOCK) return true; e.gt0 = 0; if (unseen(e)) { e.gom = 3; announce(e, true); } else { e.gom = 4; krasch(e); } return true; }
   if (e.gom === 3) { if (t > 1.2) { e.gom = 4; e.gt0 = 0; krasch(e); } return true; } // you were in the air or in somebody's arms: he does not wait for that
   const k = ur(e, t, dt); if (k < 1) return true; klar(e); G.quake(.6); sfx('thud'); e.a = D.a; e.st = 'chase'; e.det = 1; e.lost = 0; e.see = true; e.last = P.p.clone(); e.cd = .9; return false;

@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { rng, tex } from './textures.js';
 import { FOG } from './sky.js';
 import { sides } from './stangsel.js';
+import { ROOMS, roomLocal, roomWorld } from './rooms.js';
 // dir: the side that is gone, off: how far in the damage starts (m from the middle), slope: how steep, base: storeys left standing
 export const RUINS = {
   square: { dir: [.5, -.86], off: 5, slope: 1.9, base: 3 },
@@ -17,6 +18,8 @@ export function planRuin(P, y0, h, o) {
   return { P, y0, h, o, c, fl, fh, top, low: y0 + o.base * fh };
 }
 export function buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans, onHill }) {
+  // the neighbour on the yard has to get out of her door (grannfrun.js): what lies in front of it is moved to the sides
+  const way = ROOMS.find(q => q.b === 63917 && q.kind === 'port'), aside = (x, z) => { const [u, v] = way ? roomLocal(way, x, z) : [99, 99]; return v < .5 && v > -9 && Math.abs(u) < 2.7 ? roomWorld(way, Math.sign(u || 1) * (2.7 + Math.abs(u) * .8), v) : [x, z]; };
   const r = rng(1986), ember = new Batch(), warn = new Batch(), fires = [], smoke = [], solid = [], PAPER = [[.75, .62, .45], [.45, .58, .55], [.7, .45, .4], [.55, .55, .7], [.8, .78, .7]];
   for (const { P, y0, o, c, fl, fh, top, low, style, tint } of plans) {
     // what is left of the outer walls, one window bay at a time
@@ -48,7 +51,8 @@ export function buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBu
   }
   // concrete, bars and bricks on the ground; only the big pieces are solid, and never near a save point
   function heap(x, z, R, n, fire = true) {
-    for (let i = 0; i < n; i++) { const a = r() * 6.28, d = R * Math.sqrt(r()), X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, s = (.22 + r() ** 2 * 1.5) * (1 - d / R * .6), w = r(), k = r(); if (!isFree(X, Z, .6) || W.totems.some(t => Math.hypot(t.x - X, t.z - Z) < 7)) continue;
+    [x, z] = aside(x, z);
+    for (let i = 0; i < n; i++) { const a = r() * 6.28, d = R * Math.sqrt(r()), [X, Z] = aside(x + Math.cos(a) * d, z + Math.sin(a) * d), s = (.22 + r() ** 2 * 1.5) * (1 - d / R * .6), w = r(), k = r(); if (!isFree(X, Z, .6) || W.totems.some(t => Math.hypot(t.x - X, t.z - Z) < 7)) continue;
       B(k < .75 ? 'concrete' : 'churchbrick').box(X, s * .3, Z, s * (1 + w), s * .8, s * (1.6 - w * .6), r() * 6, k < .75 ? [.75, .7, .68] : [.8, .7, .7], 1, (r() - .5) * .9, (r() - .5) * .9); if (s > .55) solid.push([X, Z, s * .7]); if (w > .6) B('dark').box(X, s * .8, Z, .06, 1.1 + r(), .06, r() * 6, [1.6, 1, .8], 1, r() - .5, r() - .5); }
     if (fire && isFree(x, z, .6)) fires.push([x, z]);
   }

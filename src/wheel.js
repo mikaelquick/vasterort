@@ -6,12 +6,12 @@ import { human, dog, gull, styrelsen, weapon, SKINS } from './characters.js';
 import { sfx } from './audio.js';
 import { MELEE, meleeKind } from './melee.js';
 import { Batch } from './world.js';
-export const SLOTS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'bat', 'spikpistol', 'pilbage', 'minigun', 'magnum'], GUNS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'spikpistol', 'pilbage', 'minigun', 'magnum'];
+export const SLOTS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'bat', 'spikpistol', 'pilbage', 'minigun', 'magnum', 'studsare'], GUNS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'spikpistol', 'pilbage', 'minigun', 'magnum', 'studsare'];
 const N = SLOTS.length, TAU = Math.PI * 2, pics = {}; let w = null, hold = 0, k = 0;
 export const owned = s => s === 'bat' || !!G.S.q[s];
 export const equip = s => { if (!owned(s)) return sfx('dry'); if (GUNS.includes(s)) { if (P.gun !== s) P.rel = 0; P.gun = s; } P.was = P.eq; P.eq = s; sfx('click'); };
 // ---- pictures
-const GOODS = ['grov', 'kr', 'ammo', 'shells', 'pil', 'spikar', 'korv', 'spik1', 'spik2', 'damp', 'mag', 'rulle', 'aid', 'vitamin'], TILT = ['grov', 'ammo', 'shells', 'pil', 'spikar', 'korv', 'mag', 'rulle', 'aid', 'vitamin', 'kr'];
+const GOODS = ['kula', 'grov', 'kr', 'ammo', 'shells', 'pil', 'spikar', 'korv', 'spik1', 'spik2', 'damp', 'mag', 'rulle', 'aid', 'vitamin'], TILT = ['kula', 'grov', 'ammo', 'shells', 'pil', 'spikar', 'korv', 'mag', 'rulle', 'aid', 'vitamin', 'kr'];
 const made = { // things only seen on the counter
   rulle(b) { b.cyl(0, 0, 0, .11, .085, .5, 9, [1.15, .95, .65], 0, 0, 1.2); b.cyl(-.2, .08, 0, .045, .045, .26, 7, [1.1, .3, .15], 0, 0, 1.2); b.cyl(.13, -.05, 0, .1, .09, .24, 9, [.8, .85, .95], 0, 0, 1.2); b.cyl(-.24, .13, .03, .05, .02, .05, 6, [1.2, 1.15, .95], 0, 0, 1.2); },
   aid(b) { b.box(0, 0, 0, .56, .4, .2, 0, [1.1, 1.1, 1.1]); b.box(0, 0, .105, .26, .08, .02, 0, [.1, .75, .3]); b.box(0, 0, .105, .08, .26, .02, 0, [.1, .75, .3]); b.box(0, .23, 0, .2, .05, .05, 0, [.4, .42, .46]); },
@@ -41,7 +41,7 @@ function bossSign() {
   return { img: c, dark: c };
 }
 // anybody's face, for the picture language
-const FACES = ['hero', 'gast', 'polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'stins', 'hund', 'mas', 'lopare', 'jatte', 'blind', 'gunilla', 'amina', 'marisol', 'brittmarie', 'ebele', 'vakt', 'korv'], square = s => s.startsWith('f.');
+const FACES = ['hero', 'gast', 'polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'grannfru', 'stins', 'hund', 'mas', 'lopare', 'jatte', 'blind', 'gunilla', 'amina', 'marisol', 'brittmarie', 'ebele', 'vakt', 'korv'], square = s => s.startsWith('f.');
 function faceOf(k) { if (k === 'styrelsen') { const g = new THREE.Group(), r = styrelsen(); [r.headR, r.head, r.headL].forEach((h, i) => { h.removeFromParent(); h.position.set((i - 1) * .155, i === 1 ? .1 : .015, i === 1 ? -.08 : 0); h.rotation.set(0, 0, (1 - i) * .22); h.scale.setScalar(.6); g.add(h); }); return g; } const g = new THREE.Group(), r = k === 'hund' ? dog() : k === 'mas' ? gull() : human(k === 'gast' ? SKINS.gast[0] : SKINS[k]), h = r.head; h.removeFromParent(); h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); g.add(h); return g; }
 export const isPic = s => s === 'boss' || s.startsWith('m.') || SLOTS.includes(s) || GOODS.includes(s) || (s.startsWith('f.') && FACES.includes(s.slice(2)));
 export const pic = s => pics[look(s)] ||= s === 'boss' ? bossSign() : shoot(s);
@@ -49,7 +49,7 @@ export const warmWheel = () => [...SLOTS, ...GOODS, 'boss', ...Object.keys(MELEE
 // ---- input
 export const wheel = () => w;
 export function updWheel(dt) { // real time in. True while it is up: then everything else stands still
-  const ok = G.mode === 'play' && !P.dead && !P.hid && !P.grab; if (!ok || !G.keys.Tab) { hold = 0; w = null; } else if ((hold += dt) > .045 && !w) { w = { x: 0, y: 0, i: SLOTS.indexOf(P.eq) }; sfx('swing'); }
+  const ok = G.mode === 'play' && !P.dead && !P.grab; if (!ok || !G.keys.Tab) { hold = 0; w = null; } else if ((hold += dt) > .045 && !w) { w = { x: 0, y: 0, i: SLOTS.indexOf(P.eq) }; sfx('swing'); }
   k = Math.max(0, Math.min(1, k + (w ? dt : -dt) * 20)); return !!w;
 }
 export function aimWheel(dx, dy) { if (!w) return false; w.x += dx; w.y += dy; const l = Math.hypot(w.x, w.y); if (l > 90) { w.x *= 90 / l; w.y *= 90 / l; } if (l > 28) { const i = Math.round((Math.atan2(w.y, w.x) + Math.PI / 2 + TAU) / TAU * N) % N; if (i !== w.i) { w.i = i; sfx('tick'); } } return true; }

@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 export const UPP = 2.8; const O = [81.2, -99.4], A = [.68, .7332], I = [.7332, -.68], W2 = (u, v) => [O[0] + A[0] * u + I[0] * v, O[1] + A[1] * u + I[1] * v], loc = (x, z) => { const a = x - O[0], b = z - O[1]; return [a * A[0] + b * A[1], a * I[0] + b * I[1]]; };
 const LEFT = -4.3, EAST = [[104.6, 14.3], [104.6, 21.4], [110, 28], [107, 36], [104.2, 37.5]], ST = { u0: -1.95, u1: -.1, v0: 1.6, v1: 11.8 }, LOT = [104.6, 119, 4, 21.4];
-const PLAT = [[-.1, 14.3], [-.1, 11.8], [LEFT, 11.8], [LEFT, 43.3], [.3, 48.6], [.3, 96], [100.4, 96], [100.4, 50.5], ...EAST.slice().reverse()].map(p => W2(...p));
+const BACK = 66.9; // the yard ends at the backs of the tall houses: the park behind them lies on the ground
+const PLAT = [[-.1, 14.3], [-.1, 11.8], [LEFT, 11.8], [LEFT, 43.3], [.3, 48.6], [.3, BACK], [100.4, BACK], [100.4, 50.5], ...EAST.slice().reverse()].map(p => W2(...p));
 const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 // Solursgränd from the church up to the yard
 const LINE = [[170.5, -5.7], [182.4, -21.7], [187.8, -32.5], [187.9, -44.9], [180.3, -55.3], [175.3, -60.7]], SEG = []; { let l0 = 0; for (let i = 0; i + 1 < LINE.length; i++) { const a = LINE[i], b = LINE[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]); SEG.push({ a, l, l0, d: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }); l0 += l; } }
@@ -52,6 +53,7 @@ export function drawSol(Batch, M, scene, ground, addSeg, addCircle) {
   line(EAST.map(p => W2(...p)), -.1, UPP + .85, .32); line([[104.6, 14.3], [102.3, 14.5]].map(p => W2(...p)), -.1, UPP + .85, .3);
   line([[LEFT, 11.8], [LEFT, 43.3], [.3, 48.6]].map(p => W2(...p)), -1, UPP + .95, .3); line([[LEFT, 11.8], [ST.u0 - .15, 11.8]].map(p => W2(...p)), -.1, UPP + .95, .3);
   for (let i = 0; i + 1 < RIGHT.length; i++) { const a = RIGHT[i], b = RIGHT[i + 1], e = (q, k) => up(q[2]) + (k ? .95 : 0); wall(a, b, -.1, e(a, 1), -.1, e(b, 1), .3); const l = Math.hypot(b[0] - a[0], b[1] - a[1]), ry = -Math.atan2(b[1] - a[1], b[0] - a[0]), n = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], s = near((a[0] + b[0]) / 2 + n[0], (a[1] + b[1]) / 2 + n[1])[1] < WIDE ? 1 : -1; D.box((a[0] + b[0]) / 2 + n[0] * .24 * s, (e(a) + e(b)) / 2 + .72, (a[1] + b[1]) / 2 + n[1] * .24 * s, l + .02, .05, .05, ry, [.5, .5, .6], 1, 0, Math.atan2(e(b) - e(a), l)); } // with a rail along it
+  for (const [a, b] of [[17.6, 44], [56.8, 83.5], [96.3, 100.4]]) line([[a, BACK], [b, BACK]].map(p => W2(...p)), -.3, UPP + .3, .3); // and between them a wall holds it up
   // grilles of the garage in the wall over Solursgången
   const ry = -Math.atan2(I[1], I[0]), ru = -Math.atan2(A[1], A[0]); for (let v = 15; v < 40; v += 6.2) { const [x, z] = W2(LEFT - .2, v + 2.5); D.box(x, 1.35, z, 5.2, 1.7, .06, ry, [.5, .42, .4]); for (let k = 0; k < 9; k++) { const [a, b] = W2(LEFT - .25, v + 2.5); D.box(a, .6 + k * .19, b, 5.1, .07, .08, ry, [1.1, .92, .85]); } }
   // ---- the stairs by the gable
