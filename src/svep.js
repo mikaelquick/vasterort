@@ -7,7 +7,7 @@ import { G, P, enemies, burst, quake, eta, sfx_ as sfx } from './game.js';
 export const SEE = .42, NOW = .41;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), N = 22, DUST = '#8a7a68', R = Math.random;
 // the weapon in the hand: from here to there. Skogsrået has nothing but his claws, and both of them count
-const EDGE = { polis: [[0, -.3, .12], [0, -.73, .28]], chef: [[0, -.2, .08], [0, -.6, .24]], stins: [[0, -.55, .44], [0, -1.24, .98]], ra: [[0, .12, 0], [0, -.2, .06]], styrelsen: [[0, .1, 0], [0, -.16, .06]], vagnvakt: [[0, -.2, .4], [0, -.2, 1.42]] /* measured along the row, not from the hand */ };
+export const EDGE = { polis: [[0, -.3, .12], [0, -.73, .28]], chef: [[0, -.2, .08], [0, -.6, .24]], stins: [[0, -.55, .44], [0, -1.24, .98]], ra: [[0, .12, 0], [0, -.2, .06]], styrelsen: [[0, .1, 0], [0, -.16, .06]], vagnvakt: [[0, -.2, .4], [0, -.2, 1.42]] /* measured along the row, not from the hand */ };
 let star; const ndc = new THREE.Vector3(), tip = new THREE.Vector3(), ribbons = [], cracks = []; let next = 0;
 function crackArt() {
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.lineCap = g.lineJoin = 'round'; let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647, go = (x, y, a, l, w) => { g.beginPath(); g.moveTo(x, y); for (let k = 0; k < l && w > .5; k++) { a += (r() - .5) * .9; const n = 7 + r() * 9; x += Math.cos(a) * n; y += Math.sin(a) * n; g.lineTo(x, y); if (r() < .3) { const p = g; p.lineWidth = w; p.stroke(); go(x, y, a + (r() < .5 ? .8 : -.8), l - k - 2, w * .6); g.beginPath(); g.moveTo(x, y); } } g.lineWidth = w; g.stroke(); };

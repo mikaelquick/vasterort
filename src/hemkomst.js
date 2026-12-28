@@ -3,6 +3,7 @@
 import { HOSTS } from './women.js';
 import { DOD, DODAV, RAD, REDAN, STAT, TAL, VEM } from './prat.js';
 import { G, P, enemies } from './game.js';
+import { tipHome } from './tips.js';
 const SOON = 70, decks = new Map(); let last = -1e9, score = null;
 function deal(l) { let d = decks.get(l); if (!d) decks.set(l, d = { o: [], i: 0 }); if (d.i >= d.o.length) { const was = d.o.at(-1); d.o = l.map((_, i) => i).sort(() => Math.random() - .5); if (d.o.length > 1 && d.o[0] === was) d.o.push(d.o.shift()); d.i = 0; } return l[d.o[d.i++]]; }
 // he who dies often gets a piece of advice, about something he has not done himself lately: three deaths in five minutes, or three running against the same boss. Then not again until he has died twice more
@@ -24,7 +25,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1), num = n => TAL[n] || '' + n;
 export function fill(l, q) { const o = { b: VEM[q.k], n: num(q.n), N: cap(num(q.n)), h: q.h === 1 ? 'en träff' : num(q.h) + ' träffar', s: num(q.s), p: num(q.p), P: cap(num(q.p)) }, f = s => cap(s.replace(/\{(\w)\}/g, (_, k) => o[k])); return l.map(x => Array.isArray(x) ? [x[0], f(x[1])] : f(x)); }
 // not in the boss hunt: there he wants to go again at once
 export function welcome() {
-  const t = G.stats.time, soon = t - last < SOON && t >= last, q = score; last = t; score = null; if (G.hunt || G.mode !== 'play') return; const i = G.S.totem, own = DODAV[P.killer]; P.killer = null; let l = advice(q);
+  const t = G.stats.time, soon = t - last < SOON && t >= last, q = score; last = t; score = null; if (G.hunt || G.mode !== 'play' || tipHome()) return; const i = G.S.totem, own = DODAV[P.killer]; P.killer = null; let l = advice(q);
   if (l); else if (q) { const c = kinds(q); l = q.n < 2 && q.h && own && Math.random() < .3 ? [...deal(own)] : fill(deal(STAT[c[Math.random() * c.length | 0]]), q); } else l = soon ? [deal(REDAN)] : [...deal(own && Math.random() < .45 ? own : DOD[i])];
   if (!i && l.length > 2) l[2] = ['AMINA', l[2]]; G.ui.talk(HOSTS[i].who, l);
 }

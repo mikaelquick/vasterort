@@ -113,6 +113,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/perrong.js` | Perrongerna i tunnelbanan efter foton: mittspåret, pelarna, skyltarna, trapporna till Lyckselevägen (blockerat), klottret |
 | `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, avspärrningen vid foten, parkeringen och hallen med Willys, Lidl och Clas Ohlson. Trappan upp från Vilhelminagatan och Matmissionen (testas av `/check93.js`) |
 | `src/grimsta.js` | Utsikten från Årevägen som man ser men aldrig når: Vällingby rondell med stolpen och den röda ringen, Grimsta krog, Grimsta torg, Daisy's, St1 och ÖoB, på sina riktiga platser (OpenStreetMap) och höjder (`data/rondell.json`). Marken är en enda målad bild, allt ritas i nio omgångar (testas av `/check111.js`) |
+| `src/tips.js` | Tipset om att parera: första gången en boss träffar och man aldrig har parerat stannar spelet, och Gunilla och Amina visar i en pratbubbla hur samma boss slår, vapnet glimmar och mellanslag trycks ned. Ritas direkt av spelet, ingen film. En gång per sparat spel, aldrig i bossjakten, och går att stänga av under Tips i pausmenyn (`tools/check112.js`) |
 | `src/olearys.js` | O'Learys: entrén med det sneda taket, uteserveringen och insidan |
 | `src/backen.js` | Ångermannagatan förbi 170 och 172: backen, husen och murarna runt den och avspärrningen längst ner |
 | `src/call.js` | Samtalet från tjejerna efter tredje bossen: signalen, svaret och den delade bilden |
