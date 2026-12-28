@@ -18,13 +18,13 @@ export function planRuin(P, y0, h, o) {
 }
 export function buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans, onHill }) {
   const r = rng(1986), ember = new Batch(), warn = new Batch(), fires = [], smoke = [], solid = [], PAPER = [[.75, .62, .45], [.45, .58, .55], [.7, .45, .4], [.55, .55, .7], [.8, .78, .7]];
-  for (const { P, y0, o, c, fl, fh, top, low, style } of plans) {
+  for (const { P, y0, o, c, fl, fh, top, low, style, tint } of plans) {
     // what is left of the outer walls, one window bay at a time
     P.forEach((a, i) => {
       const b = P[(i + 1) % P.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, 0, -(b[0] - a[0]) / len], blank = len < 1.7, k = Math.max(1, Math.round(len / 3.4)), u = (r() * 4 | 0) / 4, at = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
       for (let j = 0; j < k; j++) {
         const p = at(j / k), q = at((j + 1) / k), t = top((p[0] + q[0]) / 2 - n[0], (p[1] + q[1]) / 2 - n[2]), s = t < fl ? Math.min(fl, t + [0, .35, .6, .85][r() * 4 | 0]) : t; if (s <= o.base) continue; const y1 = y0 + s * fh, s2 = t < fl ? Math.max(low, y1 - r() * 1.2) : y1;
-        B(style).quad([q[0], low, q[1]], [p[0], low, p[1]], [p[0], y1, p[1]], [q[0], s2, q[1]], blank ? .01 : u + (k - j - 1) / 4, 0, blank ? .03 : u + (k - j) / 4, (s - o.base) / 4, n);
+        B(style).quad([q[0], low, q[1]], [p[0], low, p[1]], [p[0], y1, p[1]], [q[0], s2, q[1]], blank ? .01 : u + (k - j - 1) / 4, 0, blank ? .03 : u + (k - j) / 4, (s - o.base) / 4, n, tint?.(i));
         const f = ([x, z]) => [x - n[0] * .2, z - n[2] * .2], e = f(p), g = f(q); B('concrete').quad([e[0], low, e[1]], [g[0], low, g[1]], [g[0], s2, g[1]], [e[0], y1, e[1]], 0, 0, 1, (y1 - low) / 4, [-n[0], 0, -n[2]], [.42, .36, .38]);
         if (t >= fl) B('concrete').box((p[0] + q[0]) / 2, y1, (p[1] + q[1]) / 2, len / k, .35, .4, -Math.atan2(b[1] - a[1], b[0] - a[0]), [.42, .38, .35]);
       }

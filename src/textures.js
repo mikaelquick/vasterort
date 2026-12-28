@@ -127,7 +127,7 @@ export function makeTextures() {
     facades: { ...Object.fromEntries([
       F('brown', 11, { base: '#a07a54', win: [14, 15] }), F('yellow', 12, { base: '#d3a95a', win: [14, 15], balcony: '#7f9a68' }), F('redbrick', 13, { base: '#a84e38', brick: 1, win: [14, 15] }),
       F('tower', 14, { base: '#bdb2a2', frame: '#5a5058', win: [18, 14], balcony: '#d8cdb8' }), F('towerwhite', 15, { base: '#d5cab6', frame: '#6a6068', win: [16, 14], balcony: '#e6dcc6' }), F('towersol', 28, { base: '#d9d6d0', frame: '#3d3f48', win: [16, 14], balcony: '#efece6', panel: '#5d6069', solid: 1 }), F('towerpink', 16, { base: '#b98d82', frame: '#4c3a3c', win: [14, 14] }),
-      F('towerochre', 14, { base: '#cfa452', frame: '#5a5058', win: [18, 14], balcony: '#e6dcc6' }), F('flats', 33, { base: '#b5a796', frame: '#4a4448', win: [16, 13], balcony: '#b8303a' }),
+      F('towerochre', 14, { base: '#ddd4c6', frame: '#5a5058', win: [18, 14], balcony: '#34353f' }), F('flats', 33, { base: '#b5a796', frame: '#4a4448', win: [16, 13], balcony: '#b8303a' }),
       F('white', 17, { base: '#cfc8ba', frame: '#3c3640', ribbon: 1, win: [28, 13] }), F('shop', 18, { base: '#ebe6da', frame: '#f6f2e8', win: [25, 16], pillar: '#8c8290' }), F('cream', 23, { base: '#ead9a6', frame: '#faf4e4', win: [13, 12], spandrel: '#3f629a' }),
       F('grek', 26, { base: '#a9afd0', frame: '#eceaf0', win: [13, 12] }),
       F('bronze', 24, { base: '#514d42', frame: '#b9b19d', corrugated: 1, ribbon: 1, win: [28, 7] }), F('sb', 27, { base: '#cbc7be', frame: '#efebe2', win: [17, 14] }), F('lakar', 25, { base: '#b4322b', corrugated: 1, frame: '#3c2628', ribbon: 1, win: [28, 11], bands: '#e2452f' }), F('tbana', 19, { base: '#dcdcd4', frame: '#6c6a74', ribbon: 1, win: [28, 15], corrugated: 1 }),

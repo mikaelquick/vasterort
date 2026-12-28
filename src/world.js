@@ -35,6 +35,8 @@ import { onOst, ostY, ostHole, ostGround, ostCut, ostSink, buildOster } from './
 import { onPit, onKir, onDeck, bracY, bracHoles, bracGround, bracCut, bracSink, buildBracke } from './bracke.js';
 import { plan, level, raise, feet, hillY } from './hojd.js';
 import { solPaint, drawSol } from './solhojd.js';
+import { thin, squares } from './latt.js';
+import { drawLaga, tint } from './lagahus.js';
 import { addRoof, roofCorners } from './rorelse.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { buildGrimsta } from './grimsta.js';
@@ -93,7 +95,7 @@ export function rayWalls(ax, ay, az, bx, by, bz, camOnly = false) {
 export function inPoly(x, z, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }
 for (const b of MAP.buildings) { if (b.id === 77711) b.s = 'grek'; if (b.id === TEGEL) b.s = 'redbrick'; if (b.id === KAPPA) setBack(b); b.bb = [Math.min(...b.p.map(p => p[0])), Math.min(...b.p.map(p => p[1])), Math.max(...b.p.map(p => p[0])), Math.max(...b.p.map(p => p[1]))]; }
 // the houses near a place, looked up in squares of sixteen metres
-const HUS = new Map(); for (const b of MAP.buildings) for (let i = Math.floor(b.bb[0] / 16); i <= Math.floor(b.bb[2] / 16); i++) for (let j = Math.floor(b.bb[1] / 16); j <= Math.floor(b.bb[3] / 16); j++) { const k = i * 4096 + j; (HUS.get(k) || HUS.set(k, []).get(k)).push(b); }
+const HUS = new Map(), addHouse = b => { for (let i = Math.floor(b.bb[0] / 16); i <= Math.floor(b.bb[2] / 16); i++) for (let j = Math.floor(b.bb[1] / 16); j <= Math.floor(b.bb[3] / 16); j++) { const k = i * 4096 + j; (HUS.get(k) || HUS.set(k, []).get(k)).push(b); } }; MAP.buildings.forEach(addHouse);
 export const inBuilding = (x, z) => { const l = HUS.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)); if (l) for (const b of l) if (x > b.bb[0] && x < b.bb[2] && z > b.bb[1] && z < b.bb[3] && inPoly(x, z, b.p)) return true; return false; };
 export function isFree(x, z, r) {
   if ((dug ? !inside(x, z, 3) : x < BOUNDS.x0 + 3 || x > BOUNDS.x1 - 3 || z < BOUNDS.z0 + 3 || z > BOUNDS.z1 - 3) || inBuilding(x, z) || nearFront(x, z) || stairTaken(x, z) || (dug && (gangTaken(x, z) || korTaken(x, z) || kolTaken(x, z) || onPit(x, z, 1)))) return false; const [mt, ms] = trenchLocal(x, z); if (Math.abs(ms) < 10.5 && mt > T.open - 2 && mt < T.len + 2) return false; if (Math.abs(ms) < 4 && mt > T.a - 5 && mt < T.b + 5) return false;
@@ -160,12 +162,12 @@ export function buildWorld(scene) {
   // one face of a wall from a to b, leaving out the doorways
   let gaps = [], cuts = [];
   const face = (k, a, b, y0, y1, u0, v0, u1, v1, n, col) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y, Y = y1) => { if (t1 - t0 < .01 || y >= Y) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], Y, p[1]], [q[0], Y, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v0 + (v1 - v0) * (Y - y0) / (y1 - y0), n, col); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1, lo, hi] of cuts.length ? [...gaps, ...cuts].sort((a, b) => a[0] - b[0]) : gaps) { put(t, g0, y0); if (lo) put(g0, g1, y0, lo); put(g0, g1, hi || DOOR_H); t = g1; } put(t, l, y0); };
-  const wall = (k, a, b, y0, y1, bay, fh, style) => {
+  const wall = (k, a, b, y0, y1, bay, fh, style, col) => {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, 0, -(b[0] - a[0]) / len], f = Math.max(1, Math.round((y1 - y0) / fh)), c = Math.max(1, Math.round(len / bay));
     const o = style === 'kfem' ? 0 : (r() * 4 | 0) / 4, ov = style === 'kfem' ? 0 : (r() * 4 | 0) / 4;
     // short walls get blank plaster so windows are never squeezed
-    if (len < 1.7 && style !== 'plain') { B(k).quad([b[0], y0, b[1]], [a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]], .01, 0, .03, f / 4, n); return; }
-    face(k, a, b, y0, y1, o, ov, o + c / 4, ov + f / 4, n); W.bays.push({ k, a, b, y0, f, c, o, ov, n, fh: (y1 - y0) / f });
+    if (len < 1.7 && style !== 'plain') { B(k).quad([b[0], y0, b[1]], [a[0], y0, a[1]], [a[0], y1, a[1]], [b[0], y1, b[1]], .01, 0, .03, f / 4, n, col); return; }
+    face(k, a, b, y0, y1, o, ov, o + c / 4, ov + f / 4, n, col); W.bays.push({ k, a, b, y0, f, c, o, ov, n, fh: (y1 - y0) / f });
   };
   const flat = (k, P, y, uv, col = [1, 1, 1], up = 1) => { const V = P.map(p => new THREE.Vector2(p[0], p[1])); for (const t of THREE.ShapeUtils.triangulateShape(V, [])) { let [a, b, c] = t.map(i => P[i]); const s = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (s * up > 0) [b, c] = [c, b]; B(k).tri([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [a[0] * uv, a[1] * uv], [b[0] * uv, b[1] * uv], [c[0] * uv, c[1] * uv], [0, up, 0], col); } };
   const inset = (P, d) => P.map((p, i) => { const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length], n1 = nrm(a, p), n2 = nrm(p, b); let k = 1 + n1[0] * n2[0] + n1[1] * n2[1]; k = Math.max(k, .35); return [p[0] - (n1[0] + n2[0]) / k * d, p[1] - (n1[1] + n2[1]) / k * d]; });
@@ -173,10 +175,10 @@ export function buildWorld(scene) {
   const hip = (P, y, d, h, k = 'rooftile') => { const O = inset(P, -.5), Q = inset(P, d); P.forEach((_, i) => { const j = (i + 1) % P.length, a = O[i], b = O[j], c = Q[j], e = Q[i], n = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]), s = Math.hypot(d, h); B(k).quad([b[0], y - .15, b[1]], [a[0], y - .15, a[1]], [e[0], y + h, e[1]], [c[0], y + h, c[1]], 0, 0, l / 3, s / 3, [n[0] * h / s, d / s, n[1] * h / s]); }); flat(k, Q, y + h, .3); };
 
   byId[GLAS].h = 1.7; byId[70670].h = 16; for (const id of [73759, 77710, 68146]) byId[id].h = 28; for (const id of [14043, 14052]) byId[id].h = 36.4; byId[KONTOR].h = 11.4; byId[KONTOR].tile = false; byId[42179].h = 36; TX.facades.kontor = kontorFacade(); TX.facades.hallen = hallFacade(); TX.facades.glas = glasFacade(); TX.facades.klar = klarFacade(); byId[HALLEN].h = 7.2; byId[COOP].h = LOW; Object.assign(TX.facades, coopFacades()); byId[GLAS].tile = false; for (const id in HIGH) byId[id].h = HIGH[id]; Object.assign(TX.facades, vittFacades());
-  for (const id of SOL) byId[id].s = 'towersol'; for (const id of [14035, 14036]) byId[id].s = 'towerochre'; for (const id of [30394, 30404, 30411, 30440]) Object.assign(byId[id], { s: 'flats', tile: false, h: 12.4 }); // round Solursparken, after the picture taken there in 2019
+  for (const id of SOL) byId[id].s = 'towersol'; for (const id of [14035, 14036, 14038]) byId[id].s = 'towerochre'; for (const id of [30394, 30404, 30411, 30440]) Object.assign(byId[id], { s: 'flats', tile: false, h: 12.4 }); // round Solursparken, after the picture taken there in 2019
   const plans = [], SB = 63794;
   for (const b of MAP.buildings) {
-    const ruin = RUINS[b.id] && planRuin(b.p, 0, b.h, RUINS[b.id]); if (ruin) plans.push({ ...ruin, style: 'f_' + b.s });
+    const ruin = RUINS[b.id] && planRuin(b.p, 0, b.h, RUINS[b.id]); if (ruin) plans.push({ ...ruin, style: 'f_' + b.s, tint: i => tint(b.id, i) });
     const P = b.p, k = 'f_' + b.s, shop = ['shop', 'shopflats', 'cinema', 'tbana', 'cream', 'grek', 'bronze'].includes(b.s), y00 = shop ? 3.8 : 0;
     const per = P.reduce((s, p, i) => s + Math.hypot(p[0] - P[(i + 1) % P.length][0], p[1] - P[(i + 1) % P.length][1]), 0), area = Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2);
     P.forEach((a, i) => {
@@ -211,7 +213,7 @@ export function buildWorld(scene) {
       else if (b.id === FONTANEN) { r(); r(); if (!blind) { B('mosaic').quad([q[0], y0, q[1]], [a[0], y0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2, 2.6, [n[0], 0, n[1]]); B('dark').box((a[0] + q[0]) / 2 + n[0] * .3, b.h - .35, (a[1] + q[1]) / 2 + n[1] * .3, len + .5, 1.3, .8, -Math.atan2(q[1] - a[1], q[0] - a[0]), [1.2, 1.1, 1.1], 1); } }
       else if (HIGH[b.id]) { r(); r(); vittFace(face, b, i, a, q, n, len); }
       else if (lanFace(b.id, i)) { const [k, n] = lanFace(b.id, i); wall(k, a, q, -b.h / 3 * n, b.h, 3.4, 3.1); }
-      else wall('f_' + (b.s === 'shopflats' ? 'white' : b.s), a, q, y0, ruin ? ruin.low : b.h, 3.4, ['shop', 'cream', 'grek', 'bronze', 'tbana', 'cinema'].includes(b.s) ? 5.2 : 3.1);
+      else wall('f_' + (b.s === 'shopflats' ? 'white' : b.s), a, q, y0, ruin ? ruin.low : b.h, 3.4, ['shop', 'cream', 'grek', 'bronze', 'tbana', 'cinema'].includes(b.s) ? 5.2 : 3.1, undefined, tint(b.id, i));
     });
     if (ruin) continue;
     if (b.tile) hip(P, b.h, Math.min(5, 2 * area / per * .46), b.s === 'log' ? 1.9 : 2.8, b.s === 'log' ? 'planks' : 'rooftile');
@@ -327,7 +329,7 @@ export function buildWorld(scene) {
   const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.15, .5) }), globes = [];
   const lamp = (x, z, two = true) => { [x, z] = place(x, z, .4); if (parkTaken(x, z)) return void (r(), r()); /* the park has its own */ const y = groundY(x, z); B('dark').cyl(x, y + 2.6, z, .07, .11, 5.2, 6); addCircle(x, z, .2).pole = 1; const a = r() * 6; for (let i = 0, n = two ? 6 : 1; i < n; i++) { const b = a + i * 2.4, R = two ? .55 + (i % 3) * .28 : .6, gx = x + Math.cos(b) * R, gz = z + Math.sin(b) * R, gy = y + 5.1 + (two ? (i % 3) * .3 + (i > 2 ? .25 : 0) : 0), l = Math.hypot(R, .8); B('dark').box((x + gx) / 2, gy - .5, (z + gz) / 2, l, .05, .05, -b, [1, 1, 1], 1, 0, Math.atan2(.8, R)); globes.push([gx, gy, gz]); } W.lamps.push({ x, y: y + 4.9, z, c: 0xff9a45, i: 34, f: r() * 9 }); };
   for (const p of [[-52, -30], [-30, -28], [-66, -22], [-48, 12], [-24, 22], [-6, 36], [14, 60], [30, 80], [-20, 52], [-89, -49], [-72, -72], [-100, -60], [-8, -58], [18, -48], [46, -22], [72, 2], [96, 22], [50, 104], [-116, 14], [-140, 22], [-160, 14], [-162, -40], [-105, -40], [-75, 88], [-30, 108], [38, 146], [70, 175], [95, 186], [120, 184], [130, 240], [100, 215], [185, 30], [172, -20], [140, -60], [100, -95], [72, -122], [35, -150], [5, -178], [100, -180], [128, -215], [80, -215], [-60, -128], [-112, -82], [-150, -90], [-185, 20], [-190, -60], [-100, 100], [-60, 170], [20, 215], [58, 240], [160, 110], [190, 90], [205, -60], [-20, -200], [-205, -90], [-30, 235]]) lamp(...p, r() < .8);
-  { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.24, 1), lampM, globes.length); globes.forEach((p, i) => m.setMatrixAt(i, mat4(...p))); scene.add(m); }
+  { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.24, 1), lampM, globes.length); globes.forEach((p, i) => m.setMatrixAt(i, mat4(...p))); scene.add(m); W.globes = m; }
 
   // fountains
   const water = new THREE.MeshLambertMaterial({ color: 0x5a7a80, emissive: 0x142a30, transparent: true, opacity: .85 }), jet = new THREE.MeshBasicMaterial({ color: 0xdfeef5, transparent: true, opacity: .55, depthWrite: false });
@@ -422,13 +424,14 @@ export function buildWorld(scene) {
   const whole = ['leaves', 'needles', 'bark', 'awning', 'shopfront', 'rooftile', 'rooftar']; for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)], cut = f || whole.includes(k) || b.p.length < 45000 ? (m, s) => b.tiles(m, s) : (m, s) => b.near(m, s, W.small); for (const m of cut(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }
 
   { const all = new Set([...circGrid.values()].flat()); W.poles = [...all].filter(c => c.pole); } // lamp posts and signs: something to swing round
-  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene); drawVittplan(Batch, M, scene, W.flat, addSeg); drawSol(Batch, M, scene, W.flat, addSeg, addCircle); buildGrimsta(W, scene, Batch, TX, areDeep);
+  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene); drawVittplan(Batch, M, scene, W.flat, addSeg); drawSol(Batch, M, scene, W.flat, addSeg, addCircle); drawLaga(Batch, M, scene, MAP, addHouse, addSeg, addCircle, hillY, (x, z) => !onRoad(x, z)); buildGrimsta(W, scene, Batch, TX, areDeep);
   storeCollision(W); hallSolid(W); W.out = scene;
   // seen through the doors until the interior has been loaded
   { const b = new Batch(); for (const [u0, u1, v] of [[1.8, 9.8, .5], [9.5, 13.5, 50]]) { const a = storeWorld(u0, v), c = storeWorld(u1, v); b.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], 3.8, c[1]], [a[0], 3.8, a[1]], 0, 0, 1, 1, [0, 1, 0], [.12, .11, .09]); } W.plug = b.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), false); scene.add(W.plug); }
   // signs are one draw call each: skip those too far away to read
   { const L = scene.children.filter(m => m.isMesh && !m.isInstancedMesh && m.geometry.type === 'PlaneGeometry' && m.geometry.parameters.width < 20 && m !== W.plug).map(m => [m, 40 + m.geometry.parameters.width * 11]); W.cullSigns = p => { for (const [m, d] of L) m.visible = Math.hypot(m.position.x - p.x, m.position.z - p.z) < d; }; }
-  W.cullSmall = (p, D) => { for (const s of W.small) s.m.visible = Math.hypot(s.x - p.x, s.z - p.z) - s.r < D; };
+  squares(W.paving.stones, 60, W.small); squares(W.globes, 110); W.trees = []; W.thin = thin(scene, new Set([M.leaves]), W.trees);
+  W.cullSmall = (p, D) => { W.grimsta.visible = p.z > 40 || p.y > 10; /* from the north there are houses in between, all of the way */ for (const s of W.small) s.m.visible = Math.hypot(s.x - p.x, s.z - p.z) - s.r < D;  for (const t of W.trees) { t.a.visible = Math.hypot(t.x - p.x, t.z - p.z) - t.r < D * .7; t.b.visible = !t.a.visible; } };
   W.batchFor = () => new Batch();
   planParkWays((x, z) => isFree(x, z, .6)); return W;
 }

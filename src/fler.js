@@ -44,7 +44,7 @@ export const gone3 = e => { e.har = 0; e.only = null; for (const o of [e.r.rull,
 export function basket(e, from, by, crit) {
   if (e.kind !== 'rulla' || !e.har || e.st === 'dead') return false; const front = Math.abs(turn(e.a, Math.atan2(from.x - e.p.x, from.z - e.p.z))) < 1.05, d = e.p.distanceTo(P.p);
   if (by === 'gun' || by === 'shot') { if (crit || !front || e.st === 'stun' || e.st === 'held') return false; e.klang = 1; burst(V(e.p.x + Math.sin(e.a) * .7, e.p.y + .75, e.p.z + Math.cos(e.a) * .7), 7, ['#c89a5c', '#e8e4d8', '#4f8a34'][R() * 3 | 0], 4, .06, 2.4, .6, 7); sfx('klang', d * .4); if (e.st === 'idle') G.alertE(e); return true; }
-  if (by === 'grab' || by === 'smell' || by === 'root' || (!front && by === 'bat')) return false; const x = e.p.x - from.x, z = e.p.z - from.z, l = Math.hypot(x, z) || 1; lose(e, -z / l * 3.4 * (R() < .5 ? -1 : 1) + x / l * 3, x / l * 3.4 * (R() < .5 ? -1 : 1) + z / l * 3, 3.6); sfx('klang', d * .3); lie(e, 2.6); return false;
+  if (by === 'grab' || (!front && by === 'bat')) return false; const x = e.p.x - from.x, z = e.p.z - from.z, l = Math.hypot(x, z) || 1; lose(e, -z / l * 3.4 * (R() < .5 ? -1 : 1) + x / l * 3, x / l * 3.4 * (R() < .5 ? -1 : 1) + z / l * 3, 3.6); sfx('klang', d * .3); lie(e, 2.6); return false;
 }
 // ---- on the scooter: he rides out to get some distance, turns, and comes
 function ride(e, dt, d, to) {

@@ -112,6 +112,8 @@ Allt nedan är byggt i `src/pajala.js`, efter Street View maj 2016:
 
 **Solursgränd, höjden rättad 2026-12-28 (Street View juni 2022 och juli 2026, satellitbild), `src/solhojd.js`:** gården ligger 2,8 m över gatan. Rampen, betongmurarna, gräsbanken, trappan vid garagets utfart, häcken och de två parkeringarna står på sina riktiga platser. Rampens längd och murarnas höjd är avlästa ur bilder: räkna med någon halvmeters fel.
 
+**Ångermannagatan 158 till 170, byggt 2026-12-28 (Street View maj 2021 och juli 2026, satellitbild), `src/lagahus.js`:** höga husen vita framåt och gula bakåt med mörka balkonger, låga hus mellan dem, plattor, lindar, Josephs Bar på 158. Husens lägen är avlästa ur satellitbilden: räkna med någon meters fel.
+
 ## 5. Marken
 Förut låg samma gatstensbild (6,4 m, raka rader) på alla gågator och torg. På riktigt (Street View 2016 till 2026, rakt ner):
 

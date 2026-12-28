@@ -1,0 +1,11 @@
+// What a shot costs: at places with houses round them he fires, and the reckoning (not the drawing) of the seconds after is timed, and the slow ones named with what they did. Open the page with ?namn first. SKOTT() puts the answer in R
+window.SKOTT = async (AT = [[-28, 40], [104, -36], [-86, 70], [40, -20], [90, 20], [-30, -60], [15, -150], [52, 150]]) => {
+  const G = __blod, P = G.P, R = window.R = { at: [] }, slow = []; G.manual = true; G.films = false; G.begin(false); G.S.q.met = 1; const p = new Profiler({ sampleInterval: 1, maxBufferSize: 100000 });
+  for (let r = 0; r < 2; r++) for (const [x, z] of AT) {
+    G.begin(false); G.S.q.met = G.S.q.gevar = 1; G.S.ammo = 90; P.p.set(x, G.groundY(x, z), z); P.v.set(0, 0, 0); G.stream(true); G.equip('gevar'); G.rmb = true; const pic = () => { P.inv = 9; P.hp = 12; P.p.set(x, P.p.y, z); const t = performance.now(); G.step(1 / 60); const m = performance.now(); G.render(1 / 60); G.ui.draw(1 / 60); return [t, performance.now(), m - t]; };
+    for (let i = 0; i < 50; i++) pic(); const before = [], after = [], a0 = G.enemies.filter(e => e.st === 'chase').length; for (let i = 0; i < 40; i++) { const q = pic(); before.push(q[2]); }
+    G.press('attack'); for (let i = 0; i < 150; i++) { const q = pic(), d = q[1] - q[0]; after.push(q[2]); if (q[2] > 4) slow.push([...q, i, x, z]); } const s = l => l.sort((a, b) => a - b), f = l => [l[l.length >> 1], l.at(-1)].map(v => v.toFixed(2)).join('/'), far = G.enemies.filter(e => e.st === 'chase' && !e.see);
+    if (r) R.at.push(`${x},${z} before ${f(s(before))} after ${f(s(after))} awake ${a0}>${G.enemies.filter(e => e.st === 'chase').length} unseen ${far.length} on the way ${G.callsNow()}`); await new Promise(r => setTimeout(r));
+  }
+  const d = await p.stop(); slow.sort((a, b) => b[2] - a[2]); R.slow = slow.slice(0, 8).map(([t, e, s, i, x, z]) => { const c = {}; for (const q of d.samples) if (q.timestamp >= t && q.timestamp <= t + s + .5) { let k = q.stackId, u = new Set(); while (k !== undefined) { u.add(d.frames[d.stacks[k].frameId].name); k = d.stacks[k].parentId; } for (const m of u) c[m] = (c[m] || 0) + 1; } return `${(e - t).toFixed(0)}ms step ${s.toFixed(0)} picture ${i} at ${x},${z}: ` + Object.entries(c).sort((a, b) => b[1] - a[1]).slice(2, 11).map(e => e.join('=')).join(' '); }); R.done = 1; localStorage.clear();
+};

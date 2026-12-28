@@ -4,7 +4,7 @@
 const KEY = 'vasterort-knappar';
 export const VAL = [ // [the logical key, the picture word for it, what it does, what it looks like]
   ['KeyW', 'W', 'Framåt', 'run'], ['KeyA', 'A', 'Vänster', 'run'], ['KeyS', 'S', 'Bakåt', 'run'], ['KeyD', 'D', 'Höger', 'run'], ['ShiftLeft', 'Shift', 'Spring', 'run'], ['KeyF', 'F', 'Hoppa', 'jump'], ['Space', 'Space', 'Parera och rulla', 'roll'], ['KeyC', 'C', 'Smyg och glid', 'sneak'],
-  ['KeyJ', 'J', 'Slå och skjut', 'bat'], ['KeyV', 'V', 'Slå uppåt', 'up'], ['KeyQ', 'Q', 'Sikta', 'aim'], ['KeyR', 'R', 'Ladda', 'load'], ['KeyX', 'X', 'Byt vapen', 'swap'], ['Tab', 'Tab', 'Alla vapen', 'revolver'], ['KeyG', 'G', 'Burk', 'can'], ['KeyH', 'H', 'Smällare', 'bang'],
+  ['KeyJ', 'J', 'Slå och skjut', 'bat'], ['KeyV', 'V', 'Slå uppåt', 'up'], ['KeyQ', 'Q', 'Sikta', 'aim'], ['KeyR', 'R', 'Ladda', 'load'], ['KeyX', 'X', 'Byt vapen', 'swap'], ['Tab', 'Tab', 'Alla vapen', 'revolver'],
   ['KeyE', 'E', 'Prata och öppna', 'talk'], ['Digit1', '1', 'Ta piller', 'korv'], ['KeyM', 'M', 'Karta', 'map']];
 const WORD = Object.fromEntries(VAL.map(([c, w]) => [w, c])), own = {}; let back = {}; // own: logical -> [the real key, what is written on it]
 const SIGN = { ShiftLeft: '⇧', ShiftRight: '⇧', Enter: '↵', Backspace: '⌫', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Space: 'Space', Tab: 'Tab' };

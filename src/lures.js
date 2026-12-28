@@ -1,4 +1,4 @@
-// Things that draw a crowd: firecrackers and the alarms of parked cars.
+// Things that draw a crowd: the alarms of parked cars.
 import { PARKED as VITTP, MOVED as VITT } from './vittangi.js';
 import { hillY } from './hojd.js';
 import { SOLP } from './solhojd.js';
@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { sketch } from './textures.js';
 import { addSeg, place, Batch } from './world.js';
 import { sfx } from './audio.js';
-import { G, scene, P, enemies, burst, muffle, outer, } from './game.js';
+import { G, scene, P, enemies, muffle, outer, } from './game.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), R = Math.random;
 export const lures = [], cars = [];
 
@@ -18,16 +18,12 @@ export function attract(p, r) {
     e.st = 'idle'; e.det = Math.min(.9, Math.max(e.det, .3)); if (!(e.lure > 0)) { const a = R() * 6.28, l = 1.5 + R() * 2.4; e.go = outer(p).add(V(Math.cos(a) * l, 0, Math.sin(a) * l)); } e.lure = 1.4; e.sus = p.clone(); e.srch = Math.max(e.srch || 0, 4);
   }
 }
-const canM = new THREE.MeshLambertMaterial({ color: 0xc8202a, emissive: 0x301010 }), canG = new THREE.CylinderGeometry(.06, .06, .17, 8); export const canMesh = () => new THREE.Mesh(canG, canM);
-export function crackle(m) { lures.push({ kind: 'bang', m, p: m.position.clone(), t: 2.6, n: .55, hurt: new Set() }); }
-function drop(l) { scene.remove(l.m); const i = lures.indexOf(l); if (i >= 0) lures.splice(i, 1); }
-export const clearLures = () => { for (const l of [...lures]) if (l.kind !== 'car') drop(l); else l.t = 0; };
+export const clearLures = () => { for (const l of lures) l.t = 0; };
 export function updLures(dt) {
   for (const l of [...lures]) {
     l.t -= dt; l.n -= dt; if (l.car?.lyft && l.car.lyft.s !== 'hem') l.t = -1; const d = l.p.distanceTo(P.p);
-    if (l.t < 0) { if (l.kind === 'bang') drop(l); else if (l.kind === 'car') { lures.splice(lures.indexOf(l), 1); l.car.glow.visible = false; } continue; }
+    if (l.t < 0) { if (l.kind === 'car') { lures.splice(lures.indexOf(l), 1); l.car.glow.visible = false; } continue; }
     if (l.n > 0) continue;
-    if (l.kind === 'bang') { l.n = .1 + R() * .22; sfx('crack', d * .5); burst(l.p, 9, '#ffd060', 5, .06, 3, .3, 6); G.muzzle.position.copy(l.p).setY(l.p.y + .4); G.muzzle.intensity = 24; attract(l.p, 32); for (const e of enemies) if (e.st !== 'dead' && !e.boss && !l.hurt.has(e) && e.p.distanceTo(l.p) < 3.2) { l.hurt.add(e); e.st = 'stun'; e.t = 1.5; e.det = Math.min(e.det, .5); } }
     if (l.kind === 'car') { l.n = .42; l.car.glow.visible = !l.car.glow.visible; if (l.car.glow.visible) sfx('horn', d * .5); attract(l.p, 42); }
   }
 }

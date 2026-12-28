@@ -229,7 +229,7 @@ export const KINDS = book({
     Vad är du, femtio?|Trettiotvå.|Samma sak.
     Jag har filmat när du dog.|När då?|Alla gångerna.`,
   sjal: `Jag var före dig i kön.|Det finns ingen kö.|Inte med den attityden.
-    Du luktar surströmming.|Det är ett vapen.|Det märks.
+    Du luktar surströmming.|Det är min parfym.|Det märks.
     Jag har sett dig springa.|Imponerad?|Jag har sett kylskåp springa bättre.
     Min syster gifte sig med en tandläkare.|Bra för henne.|Han åt upp henne. Fina tänder.
     Hjälp mig med påsen.|Vad är i den?|Då bär jag själv.
@@ -303,7 +303,7 @@ export const KINDS = book({
 // ---- the first time at the counter: a real piece of advice
 export const TIP = book({
   pressbyran: `Köp något eller gå.|Det är zombies där ute.|Då stänger du dörren efter dig.`,
-  espresso: `Nej, vi har inte havremjölk.|Jag sa inget.|Kasta en burk så går de efter ljudet. Gå efter den du med.`,
+  espresso: `Nej, vi har inte havremjölk.|Jag sa inget.|Slå på en bil så går de efter larmet. Gå efter den du med.`,
   interflora: `Rör inte blommorna.|Något tips?|De blinda ser inget men hör allt. Så håll tyst.`,
   olearys: `Du får inget att dricka.|Hur slår man Stinsen?|Parera tills han går ner på knä. Sen har du bråttom.`,
   jmtobak: `Det kostar 5,99 hektot.|Världen har gått under.|Då blir det 6,99.`,

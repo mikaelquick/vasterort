@@ -83,7 +83,7 @@ const rim = V(); export function under_(e, o, d) {
 // does the shield take it? from: where the blow or the bullet comes from
 export function shielded(e, from, by) {
   if (by === 'gun' && e.shin && e.kind === 'skold') { e.shin = false; if (e.st === 'idle') alertE(e); e.st = 'stun'; e.t = .95; e.buckle = 1; e.bank = 0; return false; } // in the leg: down on one knee, and the shield with him
-  if (e.kind !== 'skold' || e.open > 0 || e.st === 'stun' || e.st === 'held' || ['grab', 'rush', 'smell', 'root', 'slide'].includes(by) || Math.abs(turn(e.a, Math.atan2(from.x - e.p.x, from.z - e.p.z))) > 1.1) return false;
+  if (e.kind !== 'skold' || e.open > 0 || e.st === 'stun' || e.st === 'held' || ['grab', 'rush', 'slide'].includes(by) || Math.abs(turn(e.a, Math.atan2(from.x - e.p.x, from.z - e.p.z))) > 1.1) return false;
   const d = e.p.distanceTo(P.p), hard = by !== 'gun' && (P.hard > 1 || P.move === 'stot'); e.bank += by === 'gun' ? .16 : hard ? 3 : 1; e.klang = 1; burst(V(e.p.x + Math.sin(e.a) * .6, e.p.y + 1.2, e.p.z + Math.cos(e.a) * .6), by === 'gun' ? 5 : 16, [3.4, 2.8, 1.6], 6, .03, 2, .3, 7); sfx('klang', d * .4); if (by !== 'gun') { e.kb.x -= Math.sin(e.a) * 2.5; e.kb.z -= Math.cos(e.a) * 2.5; } if (e.st === 'idle') alertE(e);
   if (e.bank >= 4) { e.bank = 0; e.open = 1.9; e.st = 'stun'; e.t = 1; sfx('bang', d * .4); G.quake(.25); } return true;
 }

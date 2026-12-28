@@ -12,7 +12,6 @@
   // time to be noticed at 9 m, standing in light against crouching in darkness
   const spot = (light, crouch) => { fresh(); P.p.set(36, 0, -40); G.stream(true); const e = G.enemies.find(e => e.kind === 'gast' && e.st !== 'dead'); only(e); let q = 0; for (; q < 6 && e.st === 'idle'; q += 1 / 60) { P.p.set(128, 0, -206); P.crouch = crouch; P.light = light; e.p.set(128, 0, -215); e.a = 0; e.t = 9; e.go = null; G.step(1 / 60); } return +q.toFixed(1); }; o.lit = spot(1, false); o.dark = spot(0, true);
   // a thrown can draws them
-  fresh(); P.p.set(36, 0, -40); P.crouch = true; G.stream(true); const cans = G.S.cans; G.press('can'); run(1.5); o.can = cans - G.S.cans; o.lured = G.enemies.filter(e => e.srch > 0).length;
   // frame cost in the crowd and in Coop
   const perf = async f => { fresh(); f(); G.stream(true); const a = []; const gl = G.ren.getContext(); G.ren.info.autoReset = false; let calls = 0; for (let i = 0; i < 240; i++) { P.yaw += .03; P.inv = 9; const s = performance.now(); G.step(1 / 60); G.ren.info.reset(); G.render(1 / 60); G.ui.draw(1 / 60); a.push(performance.now() - s); calls = Math.max(calls, G.ren.info.render.calls); if (i % 20 === 0) { gl.finish(); await new Promise(r => setTimeout(r, 0)); } } G.ren.info.autoReset = true; a.sort((x, y) => x - y); return { live: G.enemies.length, med: +a[120].toFixed(1), p95: +a[228].toFixed(1), max: +a[239].toFixed(1), calls }; };
   o.street = await perf(() => P.p.set(36, 0, -40)); o.coop = await perf(() => at(56, 14));
