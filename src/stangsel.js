@@ -2,6 +2,7 @@
 // Clockwise from the hill in the north; a point inside a house is one where the wall takes over.
 import { onHill } from './backen.js';
 import { onAre } from './arevagen.js';
+import { onLan } from './langan.js';
 import { onKir, onPit } from './bracke.js';
 import { onOst } from './oster.js';
 import { onHall } from './hallen.js';
@@ -10,7 +11,7 @@ export const FENCE = [
   [-58, -242], [-53, -256], [-25, -256], [-23, -243], [-15, -241], [-11, -234], [-5, -214], [4, -207], [14, -202], [31, -175], [46, -169], [91, -177], [97, -190], [104, -213], [172, -214], [187, -202], [195, -195], [174, -152], // north: behind the tall house, past the ruin and across the meadow of the park: round Soluret it glows, so you see it from the grass but cannot go there
   [142, -130], [157, -112], [170, -98], [184, -83], [196, -72], [201, -58], [200, -17], [192, 8], [189, 22], [189, 62], [192, 72], [192, 88], [199, 106], [196, 122], [151, 159], // east: past the tall houses and the church, to the last house on Vittangigatan
   [206, 217], [200, 226], [208, 241], [150, 262], [48, 262], // south: Kfem, Willys and the car park
-  [51, 248], [58, 216], [60, 185], [60, 157], [46, 152], [14, 163], [-4, 166], [-26, 148], [-37, 149], [-40, 138], [-57, 111], [-64, 109], [-94, 111], // between the towers. Vittangigatan is shut by the ruin: there was nothing after it
+  [51, 248], [58, 216], [58.7, 185], [58.7, 157], [49, 157], [43.3, 160.2], [40.9, 162.9], [39.4, 164.6], [14, 163], [-4, 166], [-26, 148], [-37, 149], [-40, 138], [-57, 111], [-64, 109], [-94, 111], // between the towers. Vittangigatan is shut by the ruin, but the stairs beside it go down behind the long house (langan.js)
   [-112, 96], [-150, 61], [-180, 43.5], [-199, 21], // the long curved house
   [-207, -10], [-209, -20], [-204, -36], [-204, -58], [-200, -88], [-195, -86], [-165, -75.6], [-148, -83.6], [-137.5, -89.6], // west: the front of the pale house
   [-148, -119.5], [-129.6, -138], [-135.2, -143.6], [-119.9, -158.8], [-98, -157.4], [-82, -173], [-72, -183], [-76, -199.5], [-53, -224], [-61, -231]]; // the edge of the deck, the open tracks, Läkarhuset, and the garage at the top of the hill
@@ -21,6 +22,6 @@ export function edge(x, z) { let m = 1e9, r = null; for (const e of E) { const t
 const onTrack = (x, z) => { const [t, s] = trenchLocal(x, z); return t > 100 && t < 177 && Math.abs(s) < 10.6; }; // the platforms go on under the ground outside
 // stairwells with an open door on this side of the line: the line runs through the house, but one can walk all the way in (filled by world.js)
 export const HALLS = [], onStairs = (x, z) => HALLS.some(R => { const a = x - R.x, b = z - R.z, v = -(a * R.nx + b * R.nz), u = a * R.ux + b * R.uz; return v > -1 && v < R.d + .3 && Math.abs(u) < R.w / 2 + .3; });
-export const inside = (x, z, m = 0) => onStairs(x, z) || (onHill(x, z) && z > -300) || onAre(x, z) || onKir(x, z) || onOst(x, z) || onPit(x, z) || onHall(x, z) || onTrack(x, z) || (within(x, z) && (!m || edge(x, z).d > m));
+export const inside = (x, z, m = 0) => onStairs(x, z) || (onHill(x, z) && z > -300) || onAre(x, z) || onLan(x, z) || onKir(x, z) || onOst(x, z) || onPit(x, z) || onHall(x, z) || onTrack(x, z) || (within(x, z) && (!m || edge(x, z).d > m));
 export function hold(p) { if (inside(p.x, p.z)) return false; const e = edge(p.x, p.z); p.x = e.x - e.n[0] * .02; p.z = e.z - e.n[1] * .02; return true; }
 export const sides = f => E.forEach(e => f(...e.a, ...e.b, ...e.n));

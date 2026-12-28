@@ -27,7 +27,7 @@ const lies = o => { const k = G.S.q.lay?.[o.id]; return MELEE[k] ? k : o.id; };
 function lay(o) { const k = lies(o); if (o.k === k) return; if (o.m) o.g.remove(o.m); o.k = k; o.m = weapon[k](); o.m.rotation.set(-.5, 0, 0); o.m.position.set(0, .75, -.4); o.m.scale.setScalar(k === 'kniv' ? 1.9 : 1.25); o.g.add(o.m); }
 export const layAll = () => spots.forEach(lay);
 export function buildMelee() {
-  for (const [id, at] of [['klubba', shop('stadium', -2.6)], ['kniv', shop('clas', -2.6)], ['yxa', [38, 240]], ['skyffel', [-106, -34]]]) {
+  for (const [id, at] of [['klubba', shop('stadium', -2.6)], ['kniv', shop('clas', -2.6)], ['yxa', [45.6, 242]], ['skyffel', [-106, -34]]]) {
     if (!at) continue; const [x, z] = place(...at, 1), y = groundY(x, z), g = new THREE.Group(), o = { id, x, z, y, g };
     g.position.set(x, y, z); g.add(new THREE.Mesh(new THREE.TorusGeometry(.62, .035, 6, 26).rotateX(Math.PI / 2).translate(0, .08, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, .7) }))); scene.add(g); spots.push(o);
     inter.push({ x, z, y, r: 2, label: 'Byt tillhygge', mele: o, fn: () => swap(o) });

@@ -37,6 +37,7 @@ import { plan, level, raise, feet, hillY } from './hojd.js';
 import { addRoof, roofCorners } from './rorelse.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { buildGrimsta } from './grimsta.js';
+import { onLan, lanY, lanEdge, lanFace, lanGround, lanSink, buildLan } from './langan.js';
 import { HALLEN, TEGEL, GLAS, areY, areEdgeLine, areDeep, areGround, onAre, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
 import { hallGaps, hallSolid } from './hallen.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
@@ -46,7 +47,7 @@ import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from 
 // the piece of the map that the town is sown and drawn on. How far you can walk is decided in stangsel.js
 export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262, north: -256 };
 export { trenchLocal, trenchWorld };
-export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + bracY(x, z) + ostY(x, z) + walkY(x, z) + hillY(x, z); }
+export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + lanY(x, z) + bracY(x, z) + ostY(x, z) + walkY(x, z) + hillY(x, z); }
 let dug = false; // the walk under the street is dug when all else has its place, so that nothing in the town moves
 
 // ---------------------------------------------------------------- collision (2D segments with a height range)
@@ -120,18 +121,21 @@ class Batch {
   }
   box(x, y, z, w, h, d, ry = 0, col = [1, 1, 1], uv = 1, rx = 0, rz = 0) { this.put(BOX.i, BOX.p, BOX.n, BOX.u, w, h, d, mat4(x, y, z, rx, ry, rz), col, uv); }
   cyl(x, y, z, r0, r1, h, n = 7, col, rx = 0, ry = 0, rz = 0) { this.geom(new THREE.CylinderGeometry(r0, r1, h, n), mat4(x, y, z, rx, ry, rz), col, 1); }
+  // some of its triangles as a batch of their own. The room is laid out at once: number by number it took most of a second when the town was built
+  part(l) { const b = new Batch(); for (const [q, w] of [['p', 9], ['n', 9], ['c', 9], ['u', 6]]) { const a = this[q], f = new Float32Array(l.length * w); let o = 0; for (const t of l) for (let i = t * w, e = i + w; i < e; i++) f[o++] = a[i]; b[q] = f; } return b; }
   // the same thing cut into squares, so that what is behind you, and what throws no shadow here, is never sent to the graphics card
   tiles(mat, shadow = true, size = 160) {
     if (this.p.length < 60000) return [this.mesh(mat, shadow)]; // small things are cheaper in one go
     const T = new Map(); for (let i = 0; i < this.p.length; i += 9) { const k = Math.floor((this.p[i] + this.p[i + 3] + this.p[i + 6]) / 3 / size) * 1000 + Math.floor((this.p[i + 2] + this.p[i + 5] + this.p[i + 8]) / 3 / size); (T.get(k) || T.set(k, []).get(k)).push(i / 9); }
-    const out = [...T.values()].map(l => { const b = new Batch(); for (const t of l) { for (const [a, n] of [[this.p, b.p], [this.n, b.n], [this.c, b.c]]) for (let q = t * 9; q < t * 9 + 9; q++) n.push(a[q]); for (let q = t * 6; q < t * 6 + 6; q++) b.u.push(this.u[q]); } return b.mesh(mat, shadow); }); this.p = this.n = this.u = this.c = null; return out;
+    const out = [...T.values()].map(l => this.part(l).mesh(mat, shadow)); this.p = this.n = this.u = this.c = null; return out;
   }
   // small things by themselves, in squares that are drawn only when you are near enough to see them (list: { m, x, z, r }). What is large stays as it is
   near(mat, shadow, list, all = false, cell = 110, edge = 1.5) {
-    const big = new Batch(), T = new Map(), e2 = edge * edge, P = this.p, E = (a, b) => (P[a] - P[b]) ** 2 + (P[a + 1] - P[b + 1]) ** 2 + (P[a + 2] - P[b + 2]) ** 2, copy = (b, t) => { for (const [a, n] of [[this.p, b.p], [this.n, b.n], [this.c, b.c]]) for (let q = t * 9; q < t * 9 + 9; q++) n.push(a[q]); for (let q = t * 6; q < t * 6 + 6; q++) b.u.push(this.u[q]); };
-    for (let i = 0; i < P.length; i += 9) { if (!all && Math.max(E(i, i + 3), E(i + 3, i + 6), E(i, i + 6)) > e2) { copy(big, i / 9); continue; } const k = Math.floor(P[i] / cell) * 1000 + Math.floor(P[i + 2] / cell); let b = T.get(k); if (!b) T.set(k, b = new Batch()); copy(b, i / 9); }
-    for (const [k, b] of T) if (b.p.length < 5400 && !all) { for (const q of ['p', 'n', 'c', 'u']) for (const v of b[q]) big[q].push(v); T.delete(k); } // too little to be worth a call of its own
-    this.p = this.n = this.u = this.c = null; const out = big.p.length ? big.tiles(mat, shadow) : []; for (const b of T.values()) { const m = b.mesh(mat, shadow); m.geometry.computeBoundingSphere(); const s = m.geometry.boundingSphere; list.push({ m, x: s.center.x, z: s.center.z, r: s.radius }); out.push(m); } return out;
+    const big = [], T = new Map(), e2 = edge * edge, P = this.p, E = (a, b) => (P[a] - P[b]) ** 2 + (P[a + 1] - P[b + 1]) ** 2 + (P[a + 2] - P[b + 2]) ** 2;
+    for (let i = 0; i < P.length; i += 9) { if (!all && Math.max(E(i, i + 3), E(i + 3, i + 6), E(i, i + 6)) > e2) { big.push(i / 9); continue; } const k = Math.floor(P[i] / cell) * 1000 + Math.floor(P[i + 2] / cell); let l = T.get(k); if (!l) T.set(k, l = []); l.push(i / 9); }
+    for (const [k, l] of T) if (l.length < 600 && !all) { for (const t of l) big.push(t); T.delete(k); } // too little to be worth a call of its own
+    const rest = this.part(big), parts = [...T.values()].map(l => this.part(l));
+    this.p = this.n = this.u = this.c = null; const out = big.length ? rest.tiles(mat, shadow) : []; for (const b of parts) { const m = b.mesh(mat, shadow); m.geometry.computeBoundingSphere(); const s = m.geometry.boundingSphere; list.push({ m, x: s.center.x, z: s.center.z, r: s.radius }); out.push(m); } return out;
   }
   mesh(mat, shadow = true) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(this.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3));
@@ -205,6 +209,7 @@ export function buildWorld(scene) {
       else if (b.id === TRAPPAN) { r(); r(); const [m, vs, us, c] = trappWall(i); face(m, a, q, 0, TRAPP_Y, 0, 0, c ? len / us : Math.max(1, Math.round(len / 1.75)) / 8, TRAPP_Y / vs, [n[0], 0, n[1]], c); }
       else if (b.id === FONTANEN) { r(); r(); if (!blind) { B('mosaic').quad([q[0], y0, q[1]], [a[0], y0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2, 2.6, [n[0], 0, n[1]]); B('dark').box((a[0] + q[0]) / 2 + n[0] * .3, b.h - .35, (a[1] + q[1]) / 2 + n[1] * .3, len + .5, 1.3, .8, -Math.atan2(q[1] - a[1], q[0] - a[0]), [1.2, 1.1, 1.1], 1); } }
       else if (HIGH[b.id]) { r(); r(); vittFace(face, b, i, a, q, n, len); }
+      else if (lanFace(b.id, i)) { const [k, n] = lanFace(b.id, i); wall(k, a, q, -b.h / 3 * n, b.h, 3.4, 3.1); }
       else wall('f_' + (b.s === 'shopflats' ? 'white' : b.s), a, q, y0, ruin ? ruin.low : b.h, 3.4, ['shop', 'cream', 'grek', 'bronze', 'tbana', 'cinema'].includes(b.s) ? 5.2 : 3.1);
     });
     if (ruin) continue;
@@ -253,11 +258,11 @@ export function buildWorld(scene) {
   // torget and Kirunaplan are always cobbled
   g.fillStyle = '#0000ff'; path([[-95, -45], [-60, -85], [-20, -40], [45, 60], [60, 108], [30, 102], [-45, 34], [-52, 14], [-78, -12]]); g.fill();
   for (const ground of [kirGround, garGround, backGround, areGround, bracGround, ostGround]) ground((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); });
-  if (real) { aronssonGround(area); grandGround(area); solGround((c, P) => area(c, P)); over(area); area('#0000ff', KOL.lot); /* the parking on Vällingbyplan is small stones, not grass */ driveGround(area); corners(g, px, G / S); } }
+  if (real) { aronssonGround(area); grandGround(area); solGround((c, P) => area(c, P)); over(area); area('#0000ff', KOL.lot); /* the parking on Vällingbyplan is small stones, not grass */ driveGround(area); lanGround(area); corners(g, px, G / S); } }
   const splat = new THREE.CanvasTexture(top); splat.flipY = false; splat.minFilter = splat.magFilter = THREE.LinearFilter; splat.generateMipmaps = false;
   const gm = new THREE.MeshLambertMaterial({ map: TX.asphalt });
   gm.onBeforeCompile = s => {
-    Object.assign(s.uniforms, { tS: { value: splat }, tG: { value: TX.grass }, tC: { value: arcTex() }, tO: { value: TX.cobble }, tD: { value: TX.dust }, tP: { value: slabTex() } });
+    W.ground = s.uniforms; Object.assign(s.uniforms, { tS: { value: splat }, tG: { value: TX.grass }, tC: { value: arcTex() }, tO: { value: TX.cobble }, tD: { value: TX.dust }, tP: { value: slabTex() } });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position.xz;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying vec2 vW; uniform sampler2D tS,tG,tC,tD,tO,tP;
@@ -276,7 +281,7 @@ export function buildWorld(scene) {
       vec3 c = mix(mix(mix(mix(du*.8, a, ka), co, kb), gr, kg), du, kd); c *= .86+.3*nn(vW*.05+7.);
       diffuseColor.rgb *= c;`);
   };
-  { const sh = new THREE.Shape([[-340, -340], [340, -340], ...areEdgeLine()].map(p => new THREE.Vector2(...p)));
+  { const sh = new THREE.Shape([[-340, -340], [340, -340], ...areEdgeLine(lanEdge())].map(p => new THREE.Vector2(...p)));
     sh.holes.push(...[...metroHoles(), ...gangHoles(), ...garHoles(), korHole(), kolHole(), backHole(), ostHole(), ...bracHoles()].map(h => new THREE.Path(h.map(p => new THREE.Vector2(...p)))), new THREE.Path(storeHole().map(p => new THREE.Vector2(...p))));
     const gg = new THREE.ShapeGeometry(sh), P = gg.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i), 0, P.getY(i)); const ix = gg.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
     const N = gg.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0); const m = new THREE.Mesh(gg, gm); m.receiveShadow = true; scene.add(m); W.flat = m; }
@@ -346,7 +351,7 @@ export function buildWorld(scene) {
   for (const p of [[-70, -34], [-77, -28], [-84, -24], [-92, -30], [-98, -38]]) { const q = place(...p, .5); pollard(...q); }
   for (let i = 0; i < 6; i++) { const q = place(-168 + i * 7, 12 + i * 2.2, .5); pollard(...q); }
   for (const p of [[-34, 14], [-24, 34], [-14, 30], [4, 50], [12, 88], [22, 92], [-46, 26], [-50, -22]]) leafTree(...place(...p, 1), .85 + r() * .3);
-  let n = 0; for (const f of MAP.green) { const xs = f.p.map(p => p[0]), zs = f.p.map(p => p[1]), x0 = Math.max(-300, Math.min(...xs)), x1 = Math.min(300, Math.max(...xs)), z0 = Math.max(-300, Math.min(...zs)), z1 = Math.min(300, Math.max(...zs)), A = (x1 - x0) * (z1 - z0); for (let i = 0; i < A / (f.k === 'forest' ? 110 : 330) && n < 420; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (!inPoly(x, z, f.p) || Math.hypot(x - 112, z + 195) < 24 || (isInB(x, z) && !isFree(x, z, 1.6)) || inBuilding(x, z, 2)) continue; const pt = g.getImageData(px(x), px(z), 1, 1).data; if (pt[0] < 200) continue; n++; mute = gangTaken(x, z, 1.6) || parkTaken(x, z); r() < (f.k === 'forest' ? .6 : .3) ? pine(x, z, .8 + r() * .7) : leafTree(x, z, .9 + r() * .5); mute = false; } }
+  let n = 0; for (const f of MAP.green) { const xs = f.p.map(p => p[0]), zs = f.p.map(p => p[1]), x0 = Math.max(-300, Math.min(...xs)), x1 = Math.min(300, Math.max(...xs)), z0 = Math.max(-300, Math.min(...zs)), z1 = Math.min(300, Math.max(...zs)), A = (x1 - x0) * (z1 - z0); for (let i = 0; i < A / (f.k === 'forest' ? 110 : 330) && n < 420; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (!inPoly(x, z, f.p) || Math.hypot(x - 112, z + 195) < 24 || (isInB(x, z) && !isFree(x, z, 1.6)) || inBuilding(x, z, 2)) continue; const pt = g.getImageData(px(x), px(z), 1, 1).data; if (pt[0] < 200) continue; n++; mute = gangTaken(x, z, 1.6) || parkTaken(x, z) || onLan(x, z, 2.6); r() < (f.k === 'forest' ? .6 : .3) ? pine(x, z, .8 + r() * .7) : leafTree(x, z, .9 + r() * .5); mute = false; } }
   function isInB(x, z) { return x > BOUNDS.x0 && x < BOUNDS.x1 && z > BOUNDS.z0 && z < BOUNDS.z1; }
 
   // rusty Volvos (240-ish boxes)
@@ -389,7 +394,7 @@ export function buildWorld(scene) {
     const T = {}; for (const p of list) { const q = [mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1), new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)]; if (!gangTaken(p[0], p[1], .3) && !parkPaved(p[0], p[1]) && !(parkTaken(p[0], p[1]) && Math.abs(p[0] * 7.31 % 1) > .14)) (T[Math.floor(p[0] / 130) + ',' + Math.floor(p[1] / 130)] ||= []).push(q); } for (const l of Object.values(T)) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach(([a, c], i) => { m.setMatrixAt(i, a); m.setColorAt(i, c); }); m.receiveShadow = true; scene.add(m); } }
 
   dug = true; arkGround((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); }); parkGround((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); }, (c, P, w) => { g.strokeStyle = c; g.lineWidth = w / G * S; path(P); g.stroke(); }); buildPark(W, scene, B, addSeg, addCircle, (x, z) => inBuilding(x, z, .6) || gangTaken(x, z, .8)); buildKor(W, scene, B, Batch, addSeg); buildKol(W, scene, B, Batch, addSeg, addCircle);
-  areTrees(leafTree); sink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); bracSink(scene, batches, new Set([...circGrid.values()].flat()), new Set([...segGrid.values()].flat()), W.lamps); ostSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps);
+  areTrees(leafTree); lanSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); sink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); bracSink(scene, batches, new Set([...circGrid.values()].flat()), new Set([...segGrid.values()].flat()), W.lamps); ostSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps);
   { // streets: not where Kirunaplan has its own, and no pavement in walls, holes and stairs or on the squares
     const kir = []; kirGround((c, P) => c === '#00ff00' && kir.push(P)); const inKir = (x, z, m) => { const t = (x - z) * Math.SQRT1_2, s = (x + z) * Math.SQRT1_2; return t > -53 - m && t < 58 + m && s > -140 && s < -90; }, plaza = (x, z) => MAP.plaza.some(p => inPoly(x, z, p));
     buildGator(W, scene, B, Batch, { sett: TX.cobble, isles: garIsles(), skip: q => q.w < 5 && q.p.every(p => plaza(...p)), keep: (x, z, m) => bracCut(x, z, m * .5) || ostCut(x, z) || kir.some(P => inPoly(x, z, P)) || kolTaken(x, z, m - .5) || gangTaken(x, z, .2),
@@ -400,22 +405,23 @@ export function buildWorld(scene) {
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
   buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
   buildAre(W, scene, B, Batch, { ground: gm, addSeg, addCircle, sign, signOn, isFree, inPoly, inBuilding });
+  buildLan(W, scene, B, Batch, { ground: gm, addSeg, addCircle, sign });
   buildBacken(W, scene, B, Batch, { ground: gm, addSeg, addCircle, tree: leafTree, bare: (x, z, s) => branch(x, -.1, z, r() * 6, .06, 2.6 * s, .2 * s, 4) });
   buildBracke(W, scene, B, Batch, { ground: gm, addSeg, addCircle }); buildOster(W, scene, B, Batch, { ground: gm, addSeg, addCircle });
-  buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans, onHill: (x, z, m) => onHill(x, z, m) || onAre(x, z, m) || onKir(x, z, m) || onOst(x, z, m) || onPit(x, z, m) || onDeck(x, z) }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
+  buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans, onHill: (x, z, m) => onHill(x, z, m) || onAre(x, z, m) || onLan(x, z, m) || onKir(x, z, m) || onOst(x, z, m) || onPit(x, z, m) || onDeck(x, z) }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
   buildSigns(W, scene, Batch);
   buildWindows(W, scene, Batch, TX.shopfront.lit, (F, holes) => { // window by window, each of the kind that the nearest shop has
     const { a, q, n, c, o } = F, len = Math.hypot(q[0] - a[0], q[1] - a[1]), bay = len / c, at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len], clip = (l, t) => l.map(([g, h, ...e]) => [Math.max(0, g - t), Math.min(bay, h - t), ...e]).filter(([g, h]) => h - g > .01);
     for (let i = 0; i < c; i++) { const t = i * bay, [x, z] = at(t + bay / 2), [v0, v1] = rowV(kindAt(x, z, x, i)); gaps = clip(F.gaps, t); cuts = clip(holes, t); face('shopfront', at(t), at(t + bay), 0, 3.8, o + (c - 1 - i) / 8, v0, o + (c - i) / 8, v1, [n[0], 0, n[1]]); } gaps = cuts = []; }, { addSeg, isFree, inBuilding, inPoly, BOUNDS, ROOMS, byId, METRO });
   buildPajala(W, scene, B, Batch, addSeg, addCircle); buildSolgard(B, addSeg, addCircle); buildSolgrand(W, scene, B, addSeg, addCircle);
-  buildPaving(W, scene, reader(g2), { isFree: (x, z, q) => !onAre(x, z, 1) && !onKir(x, z, 1) && !onOst(x, z, 1) && isFree(x, z, q), BOUNDS });
+  buildPaving(W, scene, reader(g2), { isFree: (x, z, q) => !onAre(x, z, 1) && !onLan(x, z, 1) && !onKir(x, z, 1) && !onOst(x, z, 1) && isFree(x, z, q), BOUNDS });
   buildVittangi(B, byId, addSeg, addCircle, sign); buildAronsson(B, addCircle, sign); buildVittplan(B, addCircle, sign);
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), teal: L(TX.concrete, { color: 0x9ad0c4, emissive: 0x1c3430, side: 2 }), cream: L(TX.concrete, { color: 0xffeccc, emissive: 0x4a4234, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), granit: L(wallTex()), concrete: L(TX.concrete), solbase: L(TX.concrete, { color: 0x7a7c82 }), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
   const whole = ['leaves', 'needles', 'bark', 'awning', 'shopfront', 'rooftile', 'rooftar']; for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)], cut = f || whole.includes(k) || b.p.length < 45000 ? (m, s) => b.tiles(m, s) : (m, s) => b.near(m, s, W.small); for (const m of cut(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }
 
   { const all = new Set([...circGrid.values()].flat()); W.poles = [...all].filter(c => c.pole); } // lamp posts and signs: something to swing round
-  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene); drawVittplan(Batch, M, scene, W.flat, addSeg); buildGrimsta(W, scene, Batch, TX, areDeep);
+  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene); drawVittplan(Batch, M, scene, W.flat, addSeg); buildGrimsta(W, scene, Batch, TX, areDeep);
   storeCollision(W); hallSolid(W); W.out = scene;
   // seen through the doors until the interior has been loaded
   { const b = new Batch(); for (const [u0, u1, v] of [[1.8, 9.8, .5], [9.5, 13.5, 50]]) { const a = storeWorld(u0, v), c = storeWorld(u1, v); b.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], 3.8, c[1]], [a[0], 3.8, a[1]], 0, 0, 1, 1, [0, 1, 0], [.12, .11, .09]); } W.plug = b.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), false); scene.add(W.plug); }

@@ -5,6 +5,7 @@ import DATA from '../data/hojd.json';
 import { stairLocal, high as stairHigh, TRAPPAN, FONTANEN } from './torget.js';
 import { yard, shelf } from './vittplan.js';
 import { WALLS, KOL, high as kolHigh } from './kolgrillen.js';
+import { onLan } from './langan.js';
 const X0 = -320, Z0 = -70, S = 2, NX = 196, NZ = 186, F = new Float32Array(NX * NZ), LONG = 21567, BANK = 21556, SEA = 29.6;
 const sm = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 const raw = (x, z) => { const R = DATA.rows, u = Math.min(R[0].length - 1.001, Math.max(0, (x - DATA.x0) / DATA.step)), v = Math.min(R.length - 1.001, Math.max(0, (z - DATA.z0) / DATA.step)), i = u | 0, j = v | 0, a = sm(u - i) * .5 + (u - i) * .5, b = sm(v - j) * .5 + (v - j) * .5; return mix(mix(R[j][i], R[j][i + 1], a), mix(R[j + 1][i], R[j + 1][i + 1], a), b) - SEA; };
@@ -52,7 +53,7 @@ export function level(MAP, ROOMS) {
     const R = ROOMS.filter(R => R.b === b.id), at = R.map(R => field(R.x + R.nx * 2, R.z + R.nz * 2)), zero = [TRAPPAN, FONTANEN, BANK].includes(b.id); LIFT.set(b.id, { b, y: zero ? 0 : at.length ? at.reduce((a, c) => a + c) / at.length : Math.min(...g), type: ['shop', 'shopflats', 'cinema', 'cream'].includes(b.s) }); R.forEach((R, i) => { if (zero && at[i] > 1) R.gone = true; /* the hill covers this door */ else R.y0 = b.id === LONG ? at[i] : LIFT.get(b.id).y; }); }
   // level ground in front of every door and under the room behind it
   for (const R of ROOMS) if (R.y0 !== undefined) each((x, z, h) => { const X = x - R.x, Z = z - R.z; if (X * X + Z * Z > 520) return h; const u = Math.abs(X * R.ux + Z * R.uz), v = X * R.nx + Z * R.nz, o = Math.hypot(Math.max(0, u - 4), Math.max(0, v - 4, -v - 7.5)); return mix(R.y0, h, sm(o / 10)); });
-  each(yard);
+  each(yard); each((x, z, h) => h && onLan(x, z, 2.2) ? 0 : h); // the way behind the long house has its own ground
   // under the long stairs by Fontänen, and where they come up
   each((x, z, h) => { if (x > -62 || x < -112 || z < -12 || z > 40) return h; const [u, n] = stairLocal(x, z); if (u < -1 || u > 48 || n < -3 || n > 9) return h; const o = Math.max(0, -.6 - n, n - 6.8, u - 41.5); return mix(stairHigh(Math.min(41, Math.max(3, u))) - (u < 40.5 ? .3 : 0), h, sm(o / 3)); });
   each((x, z, h) => { if (x > -14 || x < -46 || z < 106 || z > 132) return h; const [u, n] = KOL.S.from(x, z), o = Math.max(0, Math.abs(n) - 2.8, u - KOL.Z); return u < 0 ? h : mix(kolHigh(Math.min(u, KOL.Z)) - (u < KOL.Z - .5 ? .3 : 0), h, sm(o / 2.5)); });
@@ -63,7 +64,7 @@ const NEAR = new Map(); function houses(x, z) { const k = Math.floor(x / 6) * 10
 const built = (x, z) => { if (x > -112 && x < -62 && z > -12 && z < 40) { const [u, n] = stairLocal(x, z); return u > 0 && u < 41.3 && n > -.5 && n < 7.2; } if (x > -46 && x < -14 && z > 106 && z < 132) { const [u, n] = KOL.S.from(x, z); return u > -.3 && u < KOL.Z + .1 && Math.abs(n) < 2.75; } return false; }; // the old stairs stand at their true height already
 const lift = (x, y, z, free) => { if (x > 40 || z < Z0 || x < X0 || z > 300 || y < -.62 || built(x, z)) return 0; if (!free) for (const H of houses(x, z)) { const d = wallAt(H.b.p, x, z); if (d < (y > 2.45 ? H.type ? 2.75 : .75 : .3) || inside(x, z, H.b.p)) return H.b.id === LONG ? field(x, z) : H.y; } return field(x, z); };
 
-export function raise(W, scene, { segs, lamps, ground, B, onStreet, MAP }) {
+export function raise(W, scene, { addSeg, segs, lamps, ground, B, onStreet, MAP }) {
   // a foot of concrete under the houses where the ground falls away, and the steps of the two new stairs
   for (const { b, y } of LIFT.values()) if (b.id !== LONG) b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]), n = Math.max(1, Math.ceil(l / 2)), N = [(q[1] - a[1]) / l, 0, -(q[0] - a[0]) / l]; for (let k = 0; k < n; k++) { const [p, r] = [k / n, (k + 1) / n].map(t => [a[0] + (q[0] - a[0]) * t, a[1] + (q[1] - a[1]) * t]), g = Math.min(field(...p), field(...r)); if (g < y - .03) foot.push([p, r, g - .2, y, N, k * 2 / 3]); } });
   const seen = new Set(), M = new THREE.Matrix4(), walk = o => { if (o.userData.rise) return void o.userData.rise(field); // written on a wall by somebody who stood on the ground
@@ -72,6 +73,8 @@ export function raise(W, scene, { segs, lamps, ground, B, onStreet, MAP }) {
     if (o.isMesh && !seen.has(o.geometry) && o !== ground) { seen.add(o.geometry); const p = o.geometry.attributes.position; if (p && !p.isInterleavedBufferAttribute) { const a = p.array, free = W.grows?.has(o.material), road = o.material.polygonOffsetFactor === -1; /* a street that runs in under a house lies on the ground, not on the floor of the house */ let any = false; for (let i = 0; i < a.length; i += 3) { const h = road && a[i + 1] < .3 ? field(a[i], a[i + 2]) : lift(a[i], a[i + 1], a[i + 2], free); if (h) { a[i + 1] += h; any = true; } } if (any) { p.needsUpdate = true; o.geometry.boundingBox = null; o.geometry.computeBoundingSphere(); } } }
     for (const c of o.children) walk(c); };
   for (const o of scene.children) walk(o);
+  // a low wall down a hill is cut into short ones: in one piece it would be as high all the way as at its upper end, and nobody could get over it further down
+  for (const s of [...segs]) { const l = Math.hypot(s.bx - s.ax, s.bz - s.az); if (s.y1 >= 1.6 || s.y0 > .2 || s.y0 < -.62 || s.door || l < 3 || Math.abs(field(s.ax, s.az) - field(s.bx, s.bz)) < .25) continue; const n = Math.ceil(l / 2), at = k => [s.ax + (s.bx - s.ax) * k / n, s.az + (s.bz - s.az) * k / n]; s.on = false; segs.delete(s); for (let k = 0; k < n; k++) segs.add(addSeg(...at(k), ...at(k + 1), s.y0, s.y1, s.cam)); }
   for (const s of segs) { const x = (s.ax + s.bx) / 2, z = (s.az + s.bz) / 2, h = lift(x, s.y0 > 2 ? 3 : 0, z, false), g = Math.max(field(s.ax, s.az), field(s.bx, s.bz)); if (!h && !g || s.y0 < -.62) continue; if (s.y0 > .2) s.y0 += h; s.y1 += s.y0 > 2 ? h : Math.max(h, s.y1 < 3 ? g : Math.min(g, h + 3)); }
   W.dens = W.dens.filter(D => field(D.x + D.n[0] * 1.5, D.z + D.n[1] * 1.5) < .6); // the hill covers these windows
   for (const l of lamps) l.y += lift(l.x, l.y, l.z, true);

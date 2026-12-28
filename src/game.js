@@ -27,10 +27,12 @@ import { updCall, call, callOff, callDue, callLines, answer, tear, eyes } from '
 import { onHill as onHill1, backWorld } from './backen.js';
 import { pack, unload, gone as emptied } from './latt.js';
 import { onAre, trappWay } from './arevagen.js';
+import { onLan } from './langan.js';
+import { begin as rhythm } from './takt.js';
 import { onKir, onPit, kirAt, PIT } from './bracke.js';
 import { onOst, ostAt, ostFall } from './oster.js';
 import { inside, hold as fenceIn, edge, FENCE } from './stangsel.js';
-const onHill = (x, z) => onHill1(x, z) || onAre(x, z) || onKir(x, z) || onOst(x, z);
+const onHill = (x, z) => onHill1(x, z) || onAre(x, z) || onLan(x, z) || onKir(x, z) || onOst(x, z);
 import { duel, foeStep, mine, endDuel, begin as startDuel } from './duell.js';
 import { buildWalkers, updWalkers, warmWalkers, dropWalkers, renewWalkers, walkLines } from './walkers.js';
 import { updFest, fest, glad, festive } from './fest.js';
@@ -85,7 +87,7 @@ import { awake, allThree, fraga, vack, sov } from './igen.js';
 
 const $V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, R = Math.random, TAU = Math.PI * 2;
 const angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
-export const G = { mode: 'title', t: 0, keys: {}, set: { sens: 1, px: 900, vol: .8, lum: 1.2, gfx: 0, auto: 3, fps: 0, gata: 0, kap: 0, tips: 1, par: 0 }, stats: { kills: 0, deaths: 0, time: 0 } };
+export const G = { mode: 'title', t: 0, keys: {}, set: { sens: 1, px: 900, vol: .8, lum: 1.2, gfx: 0, auto: 3, steg: -1, fps: 0, gata: 0, kap: 0, tips: 1, par: 0 }, stats: { kills: 0, deaths: 0, time: 0 } };
 const FRESH = () => ({ q: {}, hpMax: 12, kr: 0, ammo: 0, clip: 6, shells: 0, sclip: 2, korv: 1, totem: 0, relics: {}, dead: {}, cans: 2, bangs: 3, mclip: 24, kotteN: 3, surN: 3, bclip: 1, pilar: 0, nclip: 20, spikar: 0, sexa: 6, grova: 0, pclip: 1, gclip: 120, gband: 999 });
 const HEMI = 2.7; let moon, S = G.S = FRESH(), scene, cam, ren, comp, fin, W, sky, sun, hemi, lights = [], P, enemies = [], shots = [], picks = [], chests = [], inter = [], boss = null, parts, fx = [], hitstop = 0, shake = 0, danger = 0;
 
@@ -107,7 +109,7 @@ export function init(canvas) {
       c*=1.-v*(.12+sneak*1.3); c+=vec3(1.,.72,.22)*gold*smoothstep(.12,.5,v)*.55; c=mix(c,vec3(.6,.03,.02),clamp(v*2.6*hurt+low*v*(.7+.3*sin(uT*5.)),0.,.85)); gl_FragColor=vec4(c,1.); }` });
   scr.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), fin)); scr.children[0].frustumCulled = false; let odd = 0;
   comp = { setSize: (w, h) => rt.setSize(w, h), render() { if (tips()) half(() => { const v = fin.uniforms, was = [v.hurt.value, v.slow.value, v.gold.value]; v.hurt.value = v.slow.value = v.gold.value = v.tear.value.z = 0; sun.shadow.needsUpdate = false; drawTips(c => { ren.setRenderTarget(rt); ren.render(scene, c); ren.setRenderTarget(null); ren.render(scr, eye); }, ren.domElement); [v.hurt.value, v.slow.value, v.gold.value] = was; }, aimTips()); sun.shadow.needsUpdate = !(odd++ % (5 - G.level)); ren.setRenderTarget(rt); ren.render(scene, cam); ren.setRenderTarget(null); const T = tear(), t = fin.uniforms.tear.value; if (!T) { t.z = 0; ren.render(scr, eye); return; } t.set(T.at, T.slope, -1); ren.render(scr, eye); half(() => { sun.shadow.needsUpdate = false; ren.setRenderTarget(rt); ren.render(scene, eyes); ren.setRenderTarget(null); t.z = 1; ren.autoClear = false; ren.render(scr, eye); ren.autoClear = true; }); t.z = 0; } }; sun.shadow.autoUpdate = false; // shadows are redrawn every other picture, more seldom on a slow computer
-  G.setLevel = () => { const l = G.set.gfx || G.set.auto; if (l === G.level) return; G.level = l; G.far = [0, 45, 80, 125][l]; rt.samples = [0, 0, 2, 4][l]; rt.dispose(); sun.shadow.mapSize.setScalar([0, 768, 1024, 1536][l]); sun.shadow.map?.dispose(); sun.shadow.map = null; lights.forEach((q, i) => q.visible = i < [0, 2, 3, 5][l]); G.relight = 1; }; G.setLevel();
+  G.setLevel = () => { const l = G.set.gfx || G.set.auto; if (l === G.level) return; G.level = l; G.far = [0, 45, 80, 125][l]; rt.samples = [0, 0, 2, 4][l]; rt.dispose(); sun.shadow.mapSize.setScalar([0, 768, 1024, 1536][l]); sun.shadow.map?.dispose(); sun.shadow.map = null; { const c = sun.shadow.camera, w = [0, 32, 40, 46][l]; c.left = c.bottom = -w; c.right = c.top = w; c.updateProjectionMatrix(); } lights.forEach((q, i) => q.visible = i < [0, 2, 3, 5][l]); G.relight = 1; sharp([1, 2, 4, 8][l]); }; G.resize = resize; rhythm();
   buildFx(); buildGlint(); buildPlayer(); buildQuests(); buildPeople(pharmacy); buildDwellers(W); buildWild(W); buildCars(); buildChef(); buildTrain(); buildAuras(); G.polisAt = buildPolice(-16, 100); buildMelee(); mkSpots(); buildWalkers(); for (const i of inter) i.y = groundY(i.x, i.z); dress(); toTotem(); spawnAll(); resize(); addEventListener('resize', resize); warm(); G.tcam = 0;
 }
 // build, upload and compile everything during loading, so that nothing is created for the first time in play
@@ -116,8 +118,9 @@ function warm() {
   warmWheel(); warmPeople(); warmWalkers(); for (const k of ['kr', 'ammo', 'shells', 'korv', 'bang']) T.add(pickMesh(k)); T.add(canMesh(), new THREE.Mesh(box, tracer), new THREE.Mesh(box, shotMat)); T.position.copy(P.p); scene.add(T); decal(P.p.x, -9, P.p.z, .1); const off = [], hid = []; scene.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } if (o.frustumCulled) { off.push(o); o.frustumCulled = false; } for (const m of o.material ? [o.material].flat() : []) for (const q of [m.map, m.emissiveMap]) if (q) ren.initTexture(q); });
   cam.position.copy(P.p).y += 2; comp.render(.016); G.unloaded = unload(ren, scene); for (const o of off) o.frustumCulled = true; for (const o of hid) o.visible = false; for (const e of figs) drop_(e); dropPeople(); dropWalkers(); scene.remove(T);
 }
-// if the computer cannot keep up, the picture gets a little coarser instead of jerky. dt is the real time between two pictures
-let slowN = 0, paceN = 0; export function pace(dt) { if (dt > .2) { slowN = paceN = 0; return; } if (dt > .021) slowN++; if (++paceN < 90) return; const px = Math.min(G.set.px, G.cap || 9999); if (slowN > 14 && !G.set.gfx && G.level > 1 && (G.level === 3 || px <= 720)) { G.set.auto = G.level - 1; G.setLevel(); G.keep?.(); } else if (slowN > 14 && px > 540) { G.cap = px > 900 ? 900 : px > 720 ? 720 : 540; resize(); } slowN = paceN = 0; }
+// if the computer cannot keep up, the picture gets coarser instead of jerky: takt.js
+// how sharp the ground is far off along the street: dear on a small graphics card. The pictures are there already, so only the card is told
+function sharp(k) { const gl = ren.getContext(), ext = gl.getExtension('EXT_texture_filter_anisotropic'), seen = new Set(); if (!ext) return; k = Math.min(k, ren.capabilities.getMaxAnisotropy()); const one = t => { if (!t?.isTexture || seen.has(t) || t.isRenderTargetTexture || t.isDepthTexture) return; seen.add(t); const m = t.userData.most ??= t.anisotropy; if (m <= 1) return; t.anisotropy = Math.min(m, k); const w = ren.properties.get(t).__webglTexture; if (w) { ren.state.bindTexture(gl.TEXTURE_2D, w); gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, t.anisotropy); } }; scene.traverse(o => { for (const m of o.material ? [o.material].flat() : []) { one(m.map); one(m.emissiveMap); for (const q in m.uniforms) one(m.uniforms[q].value); } }); for (const v of Object.values(G.W?.ground || {})) one(v?.value); ren.state.unbindTexture?.(); }
 export function resize() { const w = innerWidth, h = innerHeight, s = Math.max(1, h / Math.min(G.set.px, G.cap || 9999)), a = Math.round(w / s), b = Math.round(h / s); ren.setPixelRatio(1); ren.setSize(a, b, false); comp.setSize(a, b); cam.aspect = w / h; cam.updateProjectionMatrix(); fin.uniforms.res.value.set(a, b, 0); ui.resize(w, h); }
 
 // ------------------------------------------------------------------ effects
@@ -715,7 +718,7 @@ function buildQuests() {
   inter.push({ x: LOOT.korv[0], z: LOOT.korv[1], r: 1.8, label: 'Ta piller', if: () => !S.q.coopkorv, fn() { S.q.coopkorv = 1; S.korv += 3; sfx('pick'); pillTip(); G.save(); } });
   W.totems.forEach((t, i) => { const h = HOSTS[i]; npc(h.skin, t.x, t.z, t.a, null, null, null, h.who); if (!i) npc('amina', t.x2, t.z2, t.a, null, null, null, 'AMINA'); inter.push({ x: i ? t.x : (t.x + t.x2) / 2, z: i ? t.z : (t.z + t.z2) / 2, r: 3.4, if: () => !boss && !G.hunt?.train, label: h.label || 'Prata med Gunilla och Amina', fn: () => hostTalk(t, i) }); });
   chest('rev', -146.93, 23, '', () => { S.ammo += 24; item('ammo +24', ''); }, null, -2.23);
-  chest('gun', 46, 193, '', () => { S.shells += 12; item('shells +12', ''); });
+  chest('gun', 51.4, 196, '', () => { S.shells += 12; item('shells +12', ''); });
   chest('punch', 178, 22, '', () => { S.ammo += 24; S.shells += 6; item('ammo +24 shells +6', ''); });
   chest('h1', -119.6, 75.6, '', heart, null, 2.356); chest('h2', -106, -186, '', heart); chest('h3', 200, 99, '', heart); chest('h4', -196, 5, '', heart);
   chest('A', 121, 224, '', heart);
@@ -734,9 +737,11 @@ function hostTalk(t, i) {
   S.totem = i; P.hp = S.hpMax; sfx('bell'); burst($V(t.x, 1, t.z), 24, '#ffc070', 3, .07, 4, 1.2, -1); const h = HOSTS[i], SAVED = ['Sparat. Stick nu.', 'Du igen? Sparat.', 'Sparat. Säg tack.'][Math.random() * 3 | 0], FULL = 'Och hel är du. Synd på plåster.';
   if (i) { const first = !S.q['host' + i]; S.q['host' + i] = 1; G.save(); h.n = (h.n ?? -1) + 1; return ui.talk(h.who, [...(first ? [...h.hi, 'Här sparar du spelet.', 'Dör du så vaknar du hos mig. Tyvärr.', [ME, 'Tack.']] : [SAVED, FULL, [ME, 'Något tips?']]), h.tips[h.n % h.tips.length]], () => S.q.win && fraga(h.who)); }
   // the task is yours from the start; met only says whether they have introduced themselves
-  if (ready() || S.q.win) S.q.met = S.q.ringt = 1; const down = ['polis', 'ra', 'chef'].filter(k => S.q[k]).length;
+  if (ready() || S.q.win) S.q.met = S.q.ringt = 1;
   G.save(); const A = 'AMINA', two = l => { let j = 0; return l.map(q => Array.isArray(q) || !(j++ % 2) ? q : [A, q]); }, say = (l, done) => ui.talk('GUNILLA', two(l), done); if (S.q.win && S.q.igen === 2 && allThree()) return say([SAVED, 'Alla tre igen? Då kommer Stinsen också.', [ME, 'Kom an.']], () => { stock(); startBoss(); }); if (S.q.win) return say(S.q.igen ? [SAVED, FULL] : ['Du klarade det. Ren tur.', 'Vällingby är räddat. Gå hem nu.', [ME, 'Jag har en minigun kvar.']], () => fraga('GUNILLA'));
-  if (!S.q.met) return say(['Gunilla. Stå inte så nära.', 'Amina. Du luktar.', [ME, 'Vad har hänt?'], 'En bomb föll. Nu går de döda omkring.', 'Tre bossar styr: Polisen, Skogsrået och Chefen.', ...(down ? [[ME, down > 1 ? 'Två har jag redan tagit.' : 'En har jag redan tagit.'], 'Skryt inte. Ta resten och kom tillbaka.'] : [[ME, 'Och jag ska ta dem?'], 'Alla tre. Kom inte tillbaka innan dess.']), 'Och smyg. De hör dig, klumpeduns.', 'Här sparar du. Dör du så vaknar du här.', [ME, 'Trevligt att träffas.']], () => { S.q.met = 1; G.save(); ui.toast('k:M map', 4); });
+  // a boss has fallen already: whoever plays like that has been here before, so not a word about the bomb and the rest
+  if (!S.q.met && ['polis', 'ra', 'chef', 'vagnvakt', 'styrelsen'].some(k => S.q[k])) return say(['Gunilla. Du har visst varit här förut.', 'Amina. Då slipper vi prata med dig.', 'Sparat. Stick nu.'], () => { S.q.met = 1; G.save(); });
+  if (!S.q.met) return say(['Gunilla. Stå inte så nära.', 'Amina. Du luktar.', [ME, 'Vad har hänt?'], 'En bomb föll. Nu går de döda omkring.', 'Tre bossar styr: Polisen, Skogsrået och Chefen.', [ME, 'Och jag ska ta dem?'], 'Alla tre. Kom inte tillbaka innan dess.', 'Och smyg. De hör dig, klumpeduns.', 'Här sparar du. Dör du så vaknar du här.', [ME, 'Trevligt att träffas.']], () => { S.q.met = 1; G.save(); ui.toast('k:M map', 4); });
   if (ready()) return S.q.st2 ? say([SAVED, 'Stinsen är halvdöd och sur. Nu parerar han också.', 'Parera hans svar tre gånger, så går han ner på knä.', 'Här. Ammo till allt du bär. Sikta den här gången.', [ME, 'Kom an.']], () => { stock(); startBoss(); }) : say(['Alla tre? Det tog sin tid.', 'Nu kommer Stinsen. Ditt fel.', 'Lyser marken? Spring, dumbom.', 'Stampar han? Hoppa. Högt, om du orkar.', 'Här. Ammo till allt du bär. Missa inte.', [ME, 'Kom an.']], () => { S.q.boss = 1; stock(); startBoss(); });
   say([SAVED, FULL, ...[!S.q.polis && 'Polisen står vid Vällingbyplan. Rusar han, kliv åt sidan.', !S.q.ra && 'Skogsrået bor i parken. Ni passar ihop.', !S.q.chef && 'Chefen väntar på Coop. Går du in så stänger han bakom dig.'].filter(Boolean)]);
 }

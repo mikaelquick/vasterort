@@ -108,10 +108,13 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/people.js` | De levande i butikerna: personal och kunder |
 | `src/fronts.js` | Skyltfönstren (åtta sorters butiker), skyltbanden, skyltarna under taken och Kfems fasader, efter Street View |
 | `src/sparrhall.js` | Spärrhallen efter foto: hög hall med svart stål, spärrarna och de blå tavlorna |
-| `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita, och Gabbes stora målning på muren i backen på Ångermannagatan |
+| `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita, och Gabbes stora målning på muren i backen på Ångermannagatan. Sätter också upp de två i `src/malningar.js` |
+| `src/malningar.js` | Två stora målningar till av vänner, var och en med egen stil: Niclas i krom på teglet vid sidan av Filmstaden, Hampus i grön skrivstil på den mörka gaveln vid pergolan i nordost (testas av `/check117.js`) |
 | `src/dack.js` | Parkeringen under bussarna, mellan gångtunneln och perrongen |
 | `src/perrong.js` | Perrongerna i tunnelbanan efter foton: mittspåret, pelarna, skyltarna, trapporna till Lyckselevägen (blockerat), klottret |
 | `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, avspärrningen vid foten, parkeringen och hallen med Willys, Lidl och Clas Ohlson. Trappan upp från Vilhelminagatan och Matmissionen (testas av `/check93.js`) |
+| `src/langan.js` | Vägen bakom den långa gula längan: trappan mellan höghusen vid Vittangiplan, gården, den smala gatan ner för backen med balkonger på ena sidan och stenmur och slänt på den andra, ut vid Årevägens fot innanför spärren, och trappan upp till Årevägen (testas av `/check113.js`) |
+| `src/takt.js` | Håller spelet mjukt på svaga datorer: mäter hur lång tid bilderna tar, gör bilden grövre i steg (flera på en gång om det är illa), provar försiktigt uppåt igen och minns steget till nästa gång. Den som valt grafik själv får bara färre linjer (testas av `/check116.js` med påhittade datorer; `/perf5.js` mäter vad en bild kostar på olika platser) |
 | `src/grimsta.js` | Utsikten från Årevägen som man ser men aldrig når: Vällingby rondell med stolpen och den röda ringen, Grimsta krog, Grimsta torg, Daisy's, St1 och ÖoB, på sina riktiga platser (OpenStreetMap) och höjder (`data/rondell.json`). Marken är en enda målad bild, allt ritas i nio omgångar (testas av `/check111.js`) |
 | `src/tips.js` | Tipset om att parera: första gången en boss träffar och man aldrig har parerat stannar spelet, och Gunilla och Amina visar i en pratbubbla hur samma boss slår, vapnet glimmar och mellanslag trycks ned. Ritas direkt av spelet, ingen film. En gång per sparat spel, aldrig i bossjakten, och går att stänga av under Tips i pausmenyn (`tools/check112.js`) |
 | `src/olearys.js` | O'Learys: entrén med det sneda taket, uteserveringen och insidan |

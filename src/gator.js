@@ -6,11 +6,12 @@ import { rng, tex, shade } from './textures.js';
 import { quadOn } from './gangen.js';
 import { hill as hill2, onHill, backLocal, HILL } from './backen.js';
 import { areY, areCut, areEdge } from './arevagen.js';
+import { onLan, lanY } from './langan.js';
 import { kirY } from './bracke.js';
 import { ostY } from './oster.js';
 import { yardRoad } from './solgrand.js';
 import { setts, slabTex, kindOf } from './mark.js';
-const hill = (x, z) => hill2(x, z) + areY(x, z) + kirY(x, z) + ostY(x, z);
+const hill = (x, z) => hill2(x, z) + areY(x, z) + lanY(x, z) + kirY(x, z) + ostY(x, z);
 const CELL = .5, N = 1200, H = .12, WALK = 2.3, at = (x, z) => { const i = Math.floor(x / CELL) + N / 2, j = Math.floor(z / CELL) + N / 2; return i < 0 || j < 0 || i >= N || j >= N ? -1 : j * N + i; };
 const walk = new Uint8Array(N * N), road = new Uint16Array(N * N);
 // how high the pavement is here, and whether this is a street
@@ -43,7 +44,7 @@ const tar = () => { const r = rng(62), S = 1024, c = document.createElement('can
 
 // keep: no street here at all; clear: no pavement here
 export function buildGator(W, scene, B, Batch, { isles, skip, keep: shut, clear: free, sett }) {
-  const clear = (x, z) => free(x, z) || areEdge(x, z);
+  const clear = (x, z) => free(x, z) || areEdge(x, z) || onLan(x, z, .3);
   const keep = (x, z, m) => shut(x, z, m) || areCut(x, z) || (onHill(x, z, 7) && backLocal(x, z)[0] > HILL.end - 1); // the street breaks off behind what blocks it at the foot of the hill
   const quad = quadOn((x, y, z) => [x, y + hill(x, z), z], [1, 0], [0, 1]), UP = [0, 1, 0], roadB = new Batch(), walkB = new Batch(), top = [new Batch(), new Batch(), new Batch()], L = 330, far = p => Math.abs(p[0]) > L || Math.abs(p[1]) > L;
   const fill = (g, a, b, c, d, v) => { const n = Math.ceil(Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), Math.hypot(c[0] - d[0], c[1] - d[1])) / .24), m = Math.ceil(Math.max(Math.hypot(d[0] - a[0], d[1] - a[1]), Math.hypot(c[0] - b[0], c[1] - b[1])) / .24); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) { const s = i / n, t = j / m, x = (a[0] + (b[0] - a[0]) * s) * (1 - t) + (d[0] + (c[0] - d[0]) * s) * t, z = (a[1] + (b[1] - a[1]) * s) * (1 - t) + (d[1] + (c[1] - d[1]) * s) * t, k = at(x, z); if (k >= 0) g[k] = !g[k] || g === walk || g[k] === v ? v : 65535; } };
