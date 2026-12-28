@@ -29,7 +29,7 @@ function fly(dt) {
     if (a.t < .4 || P.dead || G.S.pilar >= MANY) continue; const p = a.m.getWorldPosition(look); if (Math.hypot(p.x - P.p.x, p.z - P.p.z) < 1.5 && Math.abs(p.y - P.p.y - 1) < 2.6) { G.S.pilar++; sfx('pick'); a.m.removeFromParent(); stuck.splice(i, 1); } }
 }
 function land(a, d, h) {
-  const e = h.hit, far = a.p.distanceTo(P.p) * .4; if (e?.hit) { e.hit(); return rest(a, d); }
+  const e = h.hit, far = a.p.distanceTo(P.p) * .4; if (e?.hit) { e.hit(FULL * (.35 + .65 * a.d) * (h.head ? 2.4 : 1)); G.hitm = 1; return rest(a, d); }
   if (!e) { if (h.living) { a.m.removeFromParent(); G.drop('pil', a.p); return; } burst(a.p, 6, '#8a8c94', 2, .05, 1, .4, 5); sfx('traff', far); hear(a.p, 7, .35); return rest(a, d); } // it is heard where it lands: a way to make somebody look the other way
   const calm = e.st === 'idle' && e.det < 1 && !e.boss; sfx('traff', far); hurtE(e, FULL * (.35 + .65 * a.d) * (h.head ? 2.4 : calm ? 1.5 : 1), P.p, h.head, 'gun');
   if (e.r?.root && enemies.includes(e)) { const at = (h.head && e.r.head) || e.r.torso || e.r.body || e.r.root; e.r.root.updateWorldMatrix(true, true); a.m.position.addScaledVector(d, .12); at.attach(a.m); e.r.dirty = true; stuck.push({ m: a.m, e, t: 0, shake: 1 }); } else { a.m.removeFromParent(); G.drop('pil', a.p); }
