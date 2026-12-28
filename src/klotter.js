@@ -1,4 +1,4 @@
-// What people have written on the walls while it all went under: one line of ink or chalk, in a child's capitals, small enough to be found and not advertised. Four are big and in colour, by friends: Micke's on the platform (perrong.js), Gabbe's on the long wall down the hill on Ångermannagatan (gabbe, below), Niclas's on the brick beside the cinema and Hampus's on the dark gable of concrete by the pergola in the north-east (malningar.js).
+// What people have written on the walls while it all went under: one line of ink or chalk, in a child's capitals, small enough to be found and not advertised. Four are big and in colour, by friends: Micke's on the platform (perrong.js), Gabbe's on the long wall down the hill on Ångermannagatan (gabbe, below), Niclas's small one on the back of Trappan and Hampus's on the dark gable of concrete by the pergola in the north-east (malningar.js).
 import * as THREE from 'three';
 import { tex } from './textures.js';
 import { niclas, hampus } from './malningar.js';
@@ -71,7 +71,7 @@ const near = [], FAR = 32;
 export function showKlotter(c) { for (const q of near) { const X = c.x - q.x, Z = c.z - q.z; q.m.visible = X * X + Z * Z < (q.far || FAR) ** 2 && Math.abs(c.y - q.y) < 7 && X * q.nx + Z * q.nz > 0; } }
 export const GABBE = [-33.34, -1.86, -260.33, -.972, .234, 5.6];
 // the middle of each, which way the wall looks, how wide
-export const NICLAS = [-61.2 + .747 * 1.6, 2.35, 16.7 - .664 * 1.6, .664, .747, 7], HAMPUS = [164.65, 1.42, -93.8, .681, .7325, 5.3], BIG = [[gabbe, GABBE], [niclas, NICLAS], [hampus, HAMPUS]];
+export const NICLAS = [-98.85, 5, -11.3, -.4987, -.8668, 2.4], HAMPUS = [164.65, 1.42, -93.8, .681, .7325, 5.3], BIG = [[gabbe, GABBE], [niclas, NICLAS], [hampus, HAMPUS]];
 export function buildKlotter(scene, Batch) {
   for (const [draw, at] of BIG) { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; draw(c.getContext('2d')); const map = tex(c, { repeat: false }), [x, y, z, nx, nz, w] = at, X = x + nx * .02, Z = z + nz * .02, a = nz * w / 2, b = -nx * w / 2, h = w / 2, B = new Batch(); B.quad([X - a, y - h / 2, Z - b], [X + a, y - h / 2, Z + b], [X + a, y + h / 2, Z + b], [X - a, y + h / 2, Z - b], 0, 0, 1, 1, [nx, 0, nz]); const m = B.mesh(new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: .25, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), false); m.renderOrder = 1; m.visible = false; m.name = 'malning'; scene.add(m); near.push({ m, x, y, z, nx, nz, far: 70 }); }
   const rows = Math.ceil(L.length / COLS), c = document.createElement('canvas'), W = CW * COLS, H = CH * rows; c.width = W; c.height = H; const g = c.getContext('2d');

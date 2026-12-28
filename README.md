@@ -82,6 +82,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/skogsra.js` | Skogsråets slag: snabb höger, seg vänster, båda händerna och hopp, med rytm, poser och ljud. Här finns också polisens batongslag, Butikschefens köttyxa och Stinsens spade (testas av `/check37.js` och `/check55.js`) |
 | `src/solgrand.js` | Solursgränd bakom det långa huset: mörk bottenvåning, trapphus, skärmtak, plattor, gatstensränder och ränna, spjälstaket och pergola. Även glasväggen på andra sidan Ångermannagatan (testas av `/check77.js`) |
 | `src/mobil.js` | På mobil och surfplatta laddas inte spelet. Det här ligger först på sidan: en bild på hjälten i fem lägen (`src/mobil.webp`), så att han skakar på huvudet och säger åt en att skaffa en dator. Sedan avbryts resten av nedladdningen. Prova med `?mobil` (testas av `/check77.js`) |
+| `src/spring.webp` | Hjälten i tio lägen av ett löpsteg, fotograferad i spelet. Han springer genom Vällingby på laddningsskärmen (`#load` i `src/index.html`), och bara `transform` flyttas så att det rör sig fast staden byggs samtidigt |
 | `src/arkaden.js` | Hörnet vid Solursgången: övervåningen på granitpelare och de stängda butikerna under (Cubus, Nordea, Forex, foto) |
 | `src/park.js` | Solursparken med Soluret, dammen, allén, häckarna, lekplatsen och de stora träden, i verkliga mått. Vid Soluret strålar det: man ser det genom stängslet men kommer inte in (testas av `/check34.js`) |
 | `src/kolgrillen.js` | Runt Grekiska Kolgrillsbaren: uteservering, parkering, stentrappan och nerfarten under Vittangigatan |
@@ -109,7 +110,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/fronts.js` | Skyltfönstren (åtta sorters butiker), skyltbanden, skyltarna under taken och Kfems fasader, efter Street View |
 | `src/sparrhall.js` | Spärrhallen efter foto: hög hall med svart stål, spärrarna och de blå tavlorna |
 | `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita, och Gabbes stora målning på muren i backen på Ångermannagatan. Sätter också upp de två i `src/malningar.js` |
-| `src/malningar.js` | Två stora målningar till av vänner, var och en med egen stil: Niclas i krom på teglet vid sidan av Filmstaden, Hampus i grön skrivstil på den mörka gaveln vid pergolan i nordost (testas av `/check117.js`) |
+| `src/malningar.js` | Två stora målningar till av vänner, var och en med egen stil: Niclas i krom, liten, på baksidan av Trappan, Hampus i grön skrivstil på den mörka gaveln vid pergolan i nordost (testas av `/check117.js`) |
 | `src/dack.js` | Parkeringen under bussarna, mellan gångtunneln och perrongen |
 | `src/perrong.js` | Perrongerna i tunnelbanan efter foton: mittspåret, pelarna, skyltarna, trapporna till Lyckselevägen (blockerat), klottret |
 | `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, avspärrningen vid foten, parkeringen och hallen med Willys, Lidl och Clas Ohlson. Trappan upp från Vilhelminagatan och Matmissionen (testas av `/check93.js`) |
