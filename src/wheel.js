@@ -6,7 +6,8 @@ import { human, dog, gull, styrelsen, weapon, SKINS } from './characters.js';
 import { sfx } from './audio.js';
 import { MELEE, meleeKind } from './melee.js';
 import { Batch } from './world.js';
-export const SLOTS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'bat', 'spikpistol', 'pilbage', 'minigun', 'magnum', 'studsare'], GUNS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'spikpistol', 'pilbage', 'minigun', 'magnum', 'studsare'];
+import { galt } from './galt.js';
+export const SLOTS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'bat', 'spikpistol', 'pilbage', 'minigun', 'magnum', 'studsare', 'halvauto'], GUNS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'spikpistol', 'pilbage', 'minigun', 'magnum', 'studsare', 'halvauto'];
 const N = SLOTS.length, TAU = Math.PI * 2, pics = {}; let w = null, hold = 0, k = 0;
 export const owned = s => s === 'bat' || !!G.S.q[s];
 export const equip = s => { if (!owned(s)) return sfx('dry'); if (GUNS.includes(s)) { if (P.gun !== s) P.rel = 0; P.gun = s; } P.was = P.eq; P.eq = s; sfx('click'); };
@@ -41,8 +42,8 @@ function bossSign() {
   return { img: c, dark: c };
 }
 // anybody's face, for the picture language
-const FACES = ['hero', 'gast', 'polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'grannfru', 'stins', 'hund', 'mas', 'lopare', 'jatte', 'blind', 'gunilla', 'amina', 'marisol', 'brittmarie', 'ebele', 'vakt', 'korv'], square = s => s.startsWith('f.');
-function faceOf(k) { if (k === 'styrelsen') { const g = new THREE.Group(), r = styrelsen(); [r.headR, r.head, r.headL].forEach((h, i) => { h.removeFromParent(); h.position.set((i - 1) * .155, i === 1 ? .1 : .015, i === 1 ? -.08 : 0); h.rotation.set(0, 0, (1 - i) * .22); h.scale.setScalar(.6); g.add(h); }); return g; } const g = new THREE.Group(), r = k === 'hund' ? dog() : k === 'mas' ? gull() : human(k === 'gast' ? SKINS.gast[0] : SKINS[k]), h = r.head; h.removeFromParent(); h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); g.add(h); return g; }
+const FACES = ['hero', 'gast', 'polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'grannfru', 'galt', 'stins', 'hund', 'mas', 'lopare', 'jatte', 'blind', 'gunilla', 'amina', 'marisol', 'brittmarie', 'ebele', 'vakt', 'korv'], square = s => s.startsWith('f.');
+function faceOf(k) { if (k === 'styrelsen') { const g = new THREE.Group(), r = styrelsen(); [r.headR, r.head, r.headL].forEach((h, i) => { h.removeFromParent(); h.position.set((i - 1) * .155, i === 1 ? .1 : .015, i === 1 ? -.08 : 0); h.rotation.set(0, 0, (1 - i) * .22); h.scale.setScalar(.6); g.add(h); }); return g; } const g = new THREE.Group(), r = k === 'galt' ? galt() : k === 'hund' ? dog() : k === 'mas' ? gull() : human(k === 'gast' ? SKINS.gast[0] : SKINS[k]), h = r.head; h.removeFromParent(); h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); g.add(h); return g; }
 export const isPic = s => s === 'boss' || s.startsWith('m.') || SLOTS.includes(s) || GOODS.includes(s) || (s.startsWith('f.') && FACES.includes(s.slice(2)));
 export const pic = s => pics[look(s)] ||= s === 'boss' ? bossSign() : shoot(s);
 export const warmWheel = () => [...SLOTS, ...GOODS, 'boss', ...Object.keys(MELEE).map(k => 'm.' + k), ...FACES.map(f => 'f.' + f)].forEach(pic);

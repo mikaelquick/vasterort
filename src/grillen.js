@@ -2,7 +2,7 @@
 // the wings and the two walls that meet in a corner at the back are of wood with blue neon, the roof leans up towards the customers on white ribs, and round it stand blue stools and pink signs for ice cream. Korv-Göte stands inside.
 import * as THREE from 'three';
 import { rng, tex, penOf, shade } from './textures.js';
-const INK = '#17131f', ONE = [1, 1, 1], TAU = Math.PI * 2, X0 = .3, Z0 = -64.8;
+const INK = '#17131f', ONE = [1, 1, 1], TAU = Math.PI * 2, X0 = -4.2, Z0 = -59.2; // OpenStreetMap has it at .5, -63.5; Mikael, who knows the place, wants it nearer the fountain and the metro and clear of the way in to Coop
 // u to the right (east) and v towards the customer (south)
 const at = (u, v) => [X0 + u, Z0 + v], roof = (u, v) => 3.3 + v * .17;
 const P = [[-3.6, -1.3], [-2.1, 2], [-1.05, 2.6], [1.05, 2.6], [2.1, 2], [3.6, -1.3], [0, -4.9]], EAVE = [[-4.35, -1.45], [-3.1, 2.65], [-1.5, 3.8], [1.5, 3.8], [3.1, 2.65], [4.35, -1.45], [0, -5.7]], HATCH = [.5, 1.6, 1.1, 2.08], K = 100;

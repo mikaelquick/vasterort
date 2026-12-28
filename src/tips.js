@@ -15,7 +15,7 @@ import { row } from './icons.js';
 import { sfx } from './audio.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = t => (t = cl(t)) * t * (3 - 2 * t), ang = a => Math.atan2(Math.sin(a), Math.cos(a)), $ = q => document.querySelector(q);
 // one plain blow each, and the way the club meets it
-const SHOW = { polis: ['P', 'tak'], ra: ['R', 'stolp'], chef: ['C', 'bort'], vagnvakt: ['F', 'stolp'], styrelsen: ['h', 'stolp'], grannfru: ['y', 'sida'], stins: ['S', 'vrid'] };
+const SHOW = { polis: ['P', 'tak'], ra: ['R', 'stolp'], chef: ['C', 'bort'], vagnvakt: ['F', 'stolp'], styrelsen: ['h', 'stolp'], grannfru: ['y', 'sida'], galt: ['g', 'kil'], stins: ['S', 'vrid'] };
 const SAY = { hit: ['GUNILLA', 'Stopp. Du parerar med ansiktet, ditt våp.'], dead: ['GUNILLA', 'Du dog för att du glor. Titta här, nolla.'], wind: ['AMINA', 'Glo på vapnet. Inte på dina fula skor.'], now: ['GUNILLA', 'Där glimmar det! Då trycker man k:Space'], met: ['AMINA', 'En unge klarar det. Du är alltså sämre.'], go: ['GUNILLA', 'Tryck k:Space och försvinn. Du luktar.'] };
 export const tipLines = SAY;
 export const PLACE = { at: [-46.5, 20.8], turn: 3.93, side: .55 }; const REST = 1.6, WAIT = .35; let due = null, T = null;
@@ -64,7 +64,7 @@ const go = s => { T.st = s; T.t = 0; };
 const CROSS = V(-.62, .78, .12).normalize(), Z = V(0, 0, 1), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), tip = V();
 function pose(dt, real = dt) {
   const { e, r, h, b, s, c } = T, [x, z] = PLACE.at, swing = e.st === 'swing'; r.root.position.copy(e.p); r.root.rotation.y = e.a; lighten(e);
-  animate(r, { speed: 0, dt, wind: 0, swing: 0, combo: 3, two: !!e.boss, zombie: e.kind === 'ra' || e.kind === 'polis' }); raPose(e, dt); weigh(e, dt); if (e.kind === 'vagnvakt') vakta(e, dt); if (e.kind === 'styrelsen') styra(e, dt); if (e.kind === 'grannfru') yxan(e, dt); r.dirty = true;
+  animate(r, { speed: 0, dt, wind: 0, swing: 0, combo: 3, two: !!e.boss, zombie: e.kind === 'ra' || e.kind === 'polis', e, kil: b && T.way === 'kil', gap: T.way === 'kil' && b?.hit && b.t - b.hit < .5 }); if (e.kind !== 'galt') { raPose(e, dt); weigh(e, dt); } if (e.kind === 'vagnvakt') vakta(e, dt); if (e.kind === 'styrelsen') styra(e, dt); if (e.kind === 'grannfru') yxan(e, dt); r.dirty = true;
   const w = b ? sm(b.t / .09) * (1 - sm((T.leap - .8) / .2)) : 0, d = b?.hit ? b.t - b.hit : 0; h.root.position.set(x - s * T.back, T.y, z - c * T.back); h.root.rotation.y = PLACE.turn;
   animate(h, { speed: !b && T.back > .05 ? 2 : 0, dt, left: 1, idle: 0, ev: b && T.leap < 1 ? T.leap : 0, evk: 0, evb: b && T.leap < 1 ? { w, j: b.hit ? Math.min(1, d / .03) * Math.exp(-Math.max(0, d - .03) * 9) : 0, st: T.way, x: 1, v: b.hit ? sm(d / .12) : 0, t: b.t, c: w } : null }); h.dirty = true;
   bat.rotation.set(-.15, 0, 0); if (w > 0) { h.root.updateMatrixWorld(true); h.torso.getWorldQuaternion(q1); h.handL.getWorldQuaternion(q2).invert(); q3.setFromUnitVectors(Z, CROSS).premultiply(q1).premultiply(q2); bat.quaternion.slerp(q3, w); h.dirty = true; } // the club across, as in hands.js
@@ -78,7 +78,7 @@ export const tipCam = () => cam;
 function piece(c, el, f, src) { const a = src.width / src.height, b = el.clientWidth / Math.max(1, el.clientHeight) || 1.78, w = Math.min(src.width, src.height * b), h = w / b; c.aspect = a; c.fov = 2 * Math.atan(Math.tan(f / 2) * src.height / h) * 180 / Math.PI; c.updateProjectionMatrix(); c.updateMatrixWorld(); return [(src.width - w) / 2, (src.height - h) / 2, w, h]; }
 function copy(el, src, p) { const d = Math.min(2, devicePixelRatio || 1), w = Math.round(el.clientWidth * d), h = Math.round(el.clientHeight * d); if (!w || !h) return; if (el.width !== w || el.height !== h) { el.width = w; el.height = h; } const g = el.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, ...p, 0, 0, w, h); }
 export function aimTips() {
-  const { e, s, c, near } = T, [x, z] = PLACE.at, H = Math.max(2.6, e.h * 1.24), d = H * 1.18 / 2 / Math.tan(FOV / 2) + .6, a = PLACE.turn + Math.PI / 2 + PLACE.side, f = { stins: 1.05, vagnvakt: .85 }[e.kind] || .66, mx = x + s * near * f, mz = z + c * near * f; /* room for what he has behind him */ cam.position.set(mx + Math.sin(a) * d, T.y + H * .42, mz + Math.cos(a) * d); cam.lookAt(mx, T.y + H * .47, mz);
+  const { e, s, c, near } = T, [x, z] = PLACE.at, H = Math.max(2.6, e.h * 1.24), d = H * 1.18 / 2 / Math.tan(FOV / 2) + .6, a = PLACE.turn + Math.PI / 2 + PLACE.side, f = { stins: 1.05, vagnvakt: .85, galt: 1.1 }[e.kind] || .66, mx = x + s * near * f, mz = z + c * near * f; /* room for what he has behind him */ cam.position.set(mx + Math.sin(a) * d, T.y + H * .42, mz + Math.cos(a) * d); cam.lookAt(mx, T.y + H * .47, mz);
   const o = W.totems[0], X = (o.x + o.x2) / 2, Z_ = (o.z + o.z2) / 2, y = groundY(X, Z_), g = Math.atan2(o.sx - o.x, o.sz - o.z) + .12; duo.position.set(X + Math.sin(g) * 3.6, y + 1.5, Z_ + Math.cos(g) * 3.6); duo.lookAt(X, y + 1.42, Z_); return cam.position;
 }
 // see(camera) draws the town from there; src is the surface it lands on

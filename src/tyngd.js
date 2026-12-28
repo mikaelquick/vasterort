@@ -7,7 +7,7 @@ import { BLOWS, raHit, raHeavy, raGround, raRow, raReach, raArc, raHop, raCue, c
 import { send } from './kombo.js';
 import { path } from './hugg.js';
 const R = Math.random, DUST = '#8a7a68', STONE = '#6a6670', ang = a => Math.atan2(Math.sin(a), Math.cos(a)), lim = (v, m) => Math.max(-m, Math.min(m, v));
-const CH = { lean: .5, roll: .4, fwd: .42, side: .3, dip: .3, twist: .7, nod: .6 }, KEYS = Object.keys(CH), HEFT = { chef: 1.35, ra: 1.1, polis: 1, vagnvakt: .95, stins: .85, styrelsen: .88, grannfru: 1.15 }; // how far each may go, and how quick he is: the big ones are slower to stop
+const CH = { lean: .5, roll: .4, fwd: .42, side: .3, dip: .3, twist: .7, nod: .6 }, KEYS = Object.keys(CH), HEFT = { chef: 1.35, ra: 1.1, polis: 1, vagnvakt: .95, stins: .85, styrelsen: .88, grannfru: 1.15, galt: .8 }; // how far each may go, and how quick he is: the big ones are slower to stop
 const state = e => e.boss ? e.act : e.st, blowOf = e => e.mv?.[e.n], body = e => e.r.tw ||= { x: Object.fromEntries(KEYS.map(k => [k, 0])), v: Object.fromEntries(KEYS.map(k => [k, 0])), d: null, foot: 0, tired: 0 };
 // what was put on him last time is taken off before his pose is worked out again
 export function lighten(e) { const w = e.r.tw, r = e.r; if (!w?.d) return; const d = w.d; r.body.position.y -= d.y; r.torso.rotation.y -= d.tw; r.head.rotation.x -= d.nod; [r.lR, r.lL].forEach((l, i) => { const m = i === d.b ? .5 : 1; l.rotation.x -= d.lx * m; l.rotation.z -= d.lz; l.f.rotation.x -= d.kn * m; }); w.d = null; }
