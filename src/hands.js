@@ -6,7 +6,7 @@ const V = (...a) => new THREE.Vector3(...a), Q = (...a) => new THREE.Quaternion(
 // places as seen from r.back, between the shoulder blades
 const BACK = [V(.2, .33, -.04), Q(1.66, -.36, 0)], ARM = [V(.27, -.06, -.02), Q(.22, -.1, 0)];
 const M = new THREE.Matrix4(), p = V(), q = new THREE.Quaternion(), s = V(), tp = V(), tq = new THREE.Quaternion();
-export const longGun = g => g === 'shotgun' || g === 'gevar' || g === 'studsare' || g === 'armborst' || g === 'pilbage' || g === 'minigun'; // both hands
+export const longGun = g => g === 'shotgun' || g === 'gevar' || g === 'armborst' || g === 'pilbage' || g === 'minigun'; // both hands. The elk rifle he holds in one: the other keeps the club
 export const hold = { out: 0, back: 1, wait: 0, drew: false, over: 0 }; // out: how far it is from the hand, back: how much of that is the back and not the arm
 const go = (a, b, d) => a < b ? Math.min(b, a + d) : Math.max(b, a - d);
 export const putAway = () => { hold.out = hold.back = 1; hold.wait = .15; };
