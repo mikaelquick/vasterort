@@ -6,7 +6,7 @@ import { rayWalls } from './world.js';
 import { BLOWS, raHit, raHeavy, raGround, raRow, raReach, raArc, raHop, raCue, coil } from './skogsra.js';
 import { send } from './kombo.js';
 const R = Math.random, DUST = '#8a7a68', STONE = '#6a6670', ang = a => Math.atan2(Math.sin(a), Math.cos(a)), lim = (v, m) => Math.max(-m, Math.min(m, v));
-const CH = { lean: .5, roll: .4, fwd: .42, side: .3, dip: .3, twist: .7, nod: .6 }, KEYS = Object.keys(CH), HEFT = { chef: 1.35, ra: 1.1, polis: 1, vagnvakt: .95, stins: .85 }; // how far each may go, and how quick he is: the big ones are slower to stop
+const CH = { lean: .5, roll: .4, fwd: .42, side: .3, dip: .3, twist: .7, nod: .6 }, KEYS = Object.keys(CH), HEFT = { chef: 1.35, ra: 1.1, polis: 1, vagnvakt: .95, stins: .85, styrelsen: .88 }; // how far each may go, and how quick he is: the big ones are slower to stop
 const state = e => e.boss ? e.act : e.st, blowOf = e => e.mv?.[e.n], body = e => e.r.tw ||= { x: Object.fromEntries(KEYS.map(k => [k, 0])), v: Object.fromEntries(KEYS.map(k => [k, 0])), d: null, foot: 0, tired: 0 };
 // what was put on him last time is taken off before his pose is worked out again
 export function lighten(e) { const w = e.r.tw, r = e.r; if (!w?.d) return; const d = w.d; r.body.position.y -= d.y; r.torso.rotation.y -= d.tw; r.head.rotation.x -= d.nod; [r.lR, r.lL].forEach((l, i) => { const m = i === d.b ? .5 : 1; l.rotation.x -= d.lx * m; l.rotation.z -= d.lz; l.f.rotation.x -= d.kn * m; }); w.d = null; }
@@ -36,7 +36,7 @@ export function jolt(e, from, d, by) {
   w.v.lean -= f * k * 1.5; w.v.roll += s * k * 1.7; w.v.fwd -= f * k * 1.1; w.v.side -= s * k * 1.1; w.v.nod -= k * 1.8 * (f > 0 ? 1 : -1); w.v.twist += (P.combo === 2 ? 1 : -1) * k * 1.6; if (big) { w.v.dip += 2; burst(e.p.clone().setY(e.p.y + .08), 16, DUST, 3.6, .11, 1.4, .6, 3); }
 }
 // ---- he misses
-const TUGS = [.82, .42], stands = e => 'PTHDOB'.includes(blowOf(e)), at = (e, l = e.rad + 1.3) => e.p.clone().set(e.p.x + Math.sin(e.a) * l, e.p.y + .1, e.p.z + Math.cos(e.a) * l);
+const TUGS = [.82, .42], stands = e => 'PTHDOBd'.includes(blowOf(e)), at = (e, l = e.rad + 1.3) => e.p.clone().set(e.p.x + Math.sin(e.a) * l, e.p.y + .1, e.p.z + Math.cos(e.a) * l);
 // end: it was the last of the row. The last boss only shows it in his body, his fight has a clock of its own
 export function missed(e, way, x, end, sit) {
   const w = body(e), k = blowOf(e); if (!raRow(e) || !k || e.st === 'dead') return; w.v.lean += 2.2; w.v.fwd += 1.6; if (!end || e.boss) return;

@@ -5,6 +5,7 @@ import { sketch } from './textures.js';
 import { signTexture } from './textures.js';
 import { tiles } from './store.js';
 import { ROOMS } from './rooms.js';
+import { PRESS, inPress } from './pressbyran.js';
 import { isFree } from './world.js';
 import { buildPlatform, FAR } from './perrong.js';
 import { buildHall, HIGH, paid } from './sparrhall.js';
@@ -21,7 +22,7 @@ export function metroY(x, z, y) {
   if (t < T.stairs) return Math.abs(a - T.st) <= 1.55 && (low || t < 8.8) ? -T.d * t / T.stairs : 0;
   if (t < T.open && !low) return 0; const d = Math.max(T.edge - a, a - T.out); return -T.d - Math.min(1, Math.max(0, d / .5)) * .9;
 }
-export function metroZone(x, z, y = 0) { const [t, s] = trenchLocal(x, z), a = Math.abs(s); if (y > -1.8 && t > SIDE.t0 && t < SIDE.t1 && a >= 3.6 && s > SIDE.w && s < SIDE.e) return s > 0 ? 'mge' : 'mgw'; if (y < -1.8 && t > 0 && t < FAR.end + .5 && a < T.w + .2) return 'mlow'; if (a > 9.1) return null; return t > T.a && t < T.b + .1 ? paid(t, s) ? s > 0 ? 'mr' : 'ml' : 'mhall' : null; }
+export function metroZone(x, z, y = 0) { const [t, s] = trenchLocal(x, z), a = Math.abs(s); if (y > -1.8 && t > SIDE.t0 && t < SIDE.t1 && a >= 3.6 && s > SIDE.w && s < SIDE.e) return s > 0 ? 'mge' : 'mgw'; if (y < -1.8 && t > 0 && t < FAR.end + .5 && a < T.w + .2) return 'mlow'; if (y > -1.8 && inPress(t, s)) return 'mhall'; if (a > 9.1) return null; return t > T.a && t < T.b + .1 ? paid(t, s) ? s > 0 ? 'mr' : 'ml' : 'mhall' : null; }
 // where the ceiling is, or null under the open sky
 export const metroCeil = (x, z, y) => { const q = metroZone(x, z, y), t = trenchLocal(x, z)[0]; return !q ? null : q !== 'mlow' ? t > HIGH && Math.abs(trenchLocal(x, z)[1]) < 9 ? 6.4 : 3.45 : t > FAR.s1 - 1.5 ? -5.86 : t > T.len ? -1.2 : t > T.open ? Math.abs(Math.abs(trenchLocal(x, z)[1]) - 4.65) < 3.3 ? -1.05 : null : t > 9 ? -1.2 : 3.45; };
 export const METRO = 63800, metroGaps = (i, len) => ({ 0: [[len - 3, len]], 1: [[0, 3]], 2: [[len - 2, len]], 3: [[0, 2]], 4: [[len - 3, len]], 5: [[0, 3]], 6: [[len - 3.9, len]] })[i] || [];
@@ -35,26 +36,28 @@ export function buildMetro(W, scene, Batch, addSeg, addCircle, bark, sign) {
   const own = (t, y, s, face, w, text, o) => { const [x, z] = P(t, s), dir = { a: [-T.ux, -T.uz], b: [T.ux, T.uz], r: [-T.uz, T.ux], l: [T.uz, -T.ux] }[face]; return sign(x, y, z, Math.atan2(...dir), w, text, o); }; // a: read when walking towards the buses
   const white = [.9, .9, .88], dark = [.13, .13, .15], steel = [.6, .62, .65], navy = [.07, .11, .26], salmon = [.86, .5, .42], yellow = [.95, .75, .08];
   // ---- the hall
-  slab(F, T.a, -9, 0, 9, .03); slab(F, 0, -4.7, T.b, 4.7, .03); for (const q of [-1, 1]) slab(F, 0, Math.min(7.7 * q, 9 * q), T.b, Math.max(7.7 * q, 9 * q), .03);
+  slab(F, T.a, -3.6, 0, 9, .03); slab(F, PRESS.t1, -9, 0, -3.6, .03); /* the shop has a floor of its own */ slab(F, 0, -4.7, T.b, 4.7, .03); for (const q of [-1, 1]) slab(F, 0, Math.min(7.7 * q, 9 * q), T.b, Math.max(7.7 * q, 9 * q), .03);
   bx((T.a + HIGH) / 2, 3.55, 0, HIGH - T.a, .1, 18, [.2, .2, .22]); for (let t = -28; t < HIGH; t += 3.1) bx(t, 3.38, 0, .2, .3, 18, [.07, .07, .09]);
   for (const q of [-1, 1]) {
-    for (const [a, b] of [[T.a, SIDE.t0], [SIDE.t1, T.b]]) { bx((a + b) / 2, 1.75, 9 * q, b - a, 3.5, .14, white); seg(a, 8.95 * q, b, 8.95 * q, -.3, 4); } for (const t of [T.a + .12, T.b - .1]) { bx(t, 1.75, 6 * q, .14, 3.5, 6, white); bx(t, 1.25, 3 * q, .3, 2.5, .16, navy); }
+    for (const [a, b] of [[q < 0 ? PRESS.t1 : T.a, SIDE.t0], [SIDE.t1, T.b]]) { bx((a + b) / 2, 1.75, 9 * q, b - a, 3.5, .14, white); seg(a, 8.95 * q, b, 8.95 * q, -.3, 4); } for (const t of [T.a + .12, T.b - .1]) { if (q > 0 || t > 0) bx(t, 1.75, 6 * q, .14, 3.5, 6, white); bx(t, 1.25, 3 * q, .3, 2.5, .16, navy); }
     // outside, beside both doors: blue tiles below, lit glass above
-    for (const t of [T.a + .02, T.b]) { bx(t, .45, 6 * q, .1, .9, 6, navy); bx(t, 3.3, 6 * q, .1, .5, 6, dark); for (let i = 0; i < 3; i++) { bx(t, 1.97, (4 + i * 2) * q, .1, 2.15, 1.9, [[.85, .72, .45], [.5, .62, .68], [.8, .7, .5]][i], G); bx(t, 1.97, (3.05 + i * 2) * q, .14, 2.2, .1, dark); } }
+    for (const t of [T.a + .02, T.b]) { if (q < 0 && t < 0) continue; bx(t, .45, 6 * q, .1, .9, 6, navy); bx(t, 3.3, 6 * q, .1, .5, 6, dark); for (let i = 0; i < 3; i++) { bx(t, 1.97, (4 + i * 2) * q, .1, 2.15, 1.9, [[.85, .72, .45], [.5, .62, .68], [.8, .7, .5]][i], G); bx(t, 1.97, (3.05 + i * 2) * q, .14, 2.2, .1, dark); } }
     // closed kiosks along the passage, then the barriers, then a glass wall beside the stairs
-    for (const [a, b] of [[T.a, SIDE.t0]]) { const m = (a + b) / 2, w = b - a; bx(m, 1.75, 3.7 * q, w, 3.5, .16, [.72, .72, .7]); bx(m, .5, 3.6 * q, w, 1, .05, navy); seg(a, 3.6 * q, b, 3.6 * q, -.3, 4); } bx(SIDE.t0 - .06, 1.75, 6.3 * q, .12, 3.5, 5.4, white); seg(SIDE.t0, 3.6 * q, SIDE.t0, 9 * q, -.3, 4); for (let t = -30; t < SIDE.t0; t += .3) bx(t, 3.05, 3.6 * q, .13, .84, .06, [.86, .86, .83]); bx(-21.3, 2.62, 3.58 * q, 17.8, .1, .1, [.07, .07, .09]); for (const t of [-23.2, -16.2, SIDE.t0]) bx(t, 1.75, 3.52 * q, .2, 3.5, .2, [.07, .07, .09]);
+    for (const [a, b] of [[q < 0 ? PRESS.t1 : T.a, SIDE.t0]]) { const m = (a + b) / 2, w = b - a; bx(m, 1.75, 3.7 * q, w, 3.5, .16, [.72, .72, .7]); bx(m, .5, 3.6 * q, w, 1, .05, navy); seg(a, 3.6 * q, b, 3.6 * q, -.3, 4); } bx(SIDE.t0 - .06, 1.75, 6.3 * q, .12, 3.5, 5.4, white); seg(SIDE.t0, 3.6 * q, SIDE.t0, 9 * q, -.3, 4); for (let t = q < 0 ? PRESS.t1 + .2 : -30; t < SIDE.t0; t += .3) bx(t, 3.05, 3.6 * q, .13, .84, .06, [.86, .86, .83]); bx(q < 0 ? (PRESS.t1 + SIDE.t0) / 2 : -21.3, 2.62, 3.58 * q, q < 0 ? SIDE.t0 - PRESS.t1 : 17.8, .1, .1, [.07, .07, .09]); for (const t of [-23.2, -16.2, SIDE.t0]) bx(t, 1.75, 3.52 * q, .2, 3.5, .2, [.07, .07, .09]);
     bx(3.8, .5, 3.6 * q, 10.6, 1, .05, [.75, .9, .92], C); bx(3.8, 1.04, 3.6 * q, 10.6, .07, .09, steel); for (let t = -1.4; t < 9.2; t += 2.1) bx(t, .52, 3.6 * q, .08, 1.04, .08, steel); seg(-1.5, 3.6 * q, T.b, 3.6 * q, -.3, 1.05, false);
     // stairs
     for (let i = 0; i < 24; i++) bx((i + .5) * .4, -D * (i + 1) / 24 - .25, T.st * q, .42, .6, 3, i % 2 ? [.5, .5, .5] : [.44, .44, .45]); for (const s of [4.7, 7.7]) { bx(T.stairs / 2, -D / 2 - .4, s * q, T.stairs, D + .8, .12, white); bx(T.b / 2, .5, s * q, T.b, .95, .04, [.75, .9, .92], C); bx(T.b / 2, 1.02, s * q, T.b, .07, .08, steel); bx(T.stairs / 2, -D / 2 + .95, (s + (s < 6 ? .12 : -.12)) * q, Math.hypot(T.stairs, D), .07, .07, dark, S, -Math.atan2(D, T.stairs)); seg(0, s * q, T.stairs, s * q, -7, 1.05, false); }
     bx(T.b + .1, -.6, T.st * q, .2, 1.2, 3.1, white);
   }
-  // Pressbyrån and the flowers still have light on, the kiosk after them is shuttered, then the ticket window
+  // the wall on both sides of the door to Pressbyrån, and over it
+  for (const [a, b, y] of [[T.a - .4, -28.3, -.3], [-28.3, -25.9, 2.5], [-25.9, PRESS.t1, -.3]]) seg(a, -3.6, b, -3.6, y, 4);
+  // the flowers still have light on, the kiosk after them is shuttered, then the ticket window
   for (const q of [-1, 1]) {
-    bx(-26.6, 1.8, 3.6 * q, 4.6, 1.5, .05, q < 0 ? [.8, .68, .42] : [.5, .56, .42], G); for (let y = 0; y < 3; y++) { bx(-26.6, 1.25 + y * .45, 3.52 * q, 4.5, .04, .16, [.3, .28, .26]); for (let i = 0; i < 17; i++) { const n = (i * 7 + y * 5) % 11, h = .16 + n % 4 * .04; if (n !== 3 && n !== 8) bx(-28.6 + i * .25, 1.27 + y * .45 + h / 2, 3.52 * q, .15, h, .1, q < 0 ? [[.85, .2, .15], [.95, .75, .1], [.15, .3, .65], [.9, .9, .85]][n % 4] : [[.85, .25, .4], [.95, .8, .3], [.6, .35, .75], [.25, .5, .25]][n % 4]); } }
-    if (q < 0) bx(-26.6, 1.12, 3.46 * q, 4.6, .24, .03, yellow); for (const t of [-28.9, -26.6, -24.3]) bx(t, 1.8, 3.46 * q, .07, 1.6, .07, steel);
+    if (q > 0) { bx(-26.6, 1.8, 3.6 * q, 4.6, 1.5, .05, [.5, .56, .42], G); for (let y = 0; y < 3; y++) { bx(-26.6, 1.25 + y * .45, 3.52 * q, 4.5, .04, .16, [.3, .28, .26]); for (let i = 0; i < 17; i++) { const n = (i * 7 + y * 5) % 11, h = .16 + n % 4 * .04; if (n !== 3 && n !== 8) bx(-28.6 + i * .25, 1.27 + y * .45 + h / 2, 3.52 * q, .15, h, .1, [[.85, .25, .4], [.95, .8, .3], [.6, .35, .75], [.25, .5, .25]][n % 4]); } }
+    for (const t of [-28.9, -26.6, -24.3]) bx(t, 1.8, 3.46 * q, .07, 1.6, .07, steel); }
     for (let y = 1.1; y < 2.55; y += .12) bx(-20, y, 3.56 * q, 4.8, .09, .07, [.5, .5, .52]); bx(-14.3, 1.8, 3.58 * q, 3, 1.4, .05, q < 0 ? [.62, .58, .46] : [.2, .22, .26], q < 0 ? G : S); bx(-14.3, 1.8, 3.5 * q, .07, 1.4, .07, steel); bx(-14.3, 1.08, 3.5 * q, 3, .07, .24, steel);
   }
-  own(-26, 2.95, -3.55, 'r', 3.6, '', { logo: 'pressbyran', bg: 1, em: .5 }); own(-26, 2.95, 3.55, 'l', 3.4, 'BLOMMOR', { bg: '#1d6b3a', fg: '#ffffff', em: .5 }); own(-14.3, 2.95, -3.55, 'r', 2.8, 'BILJETTER', { bg: '#101c3a', fg: '#ffffff', font: 'bold 60px Arial', em: .6 });
+  own(-27.1, 2.96, -3.46, 'r', 3.4, '', { logo: 'pressbyran', bg: 1, em: .8 }); own(-26, 2.95, 3.55, 'l', 3.4, 'BLOMMOR', { bg: '#1d6b3a', fg: '#ffffff', em: .5 }); own(-14.3, 2.95, -3.55, 'r', 2.8, 'BILJETTER', { bg: '#101c3a', fg: '#ffffff', font: 'bold 60px Arial', em: .6 });
   for (const t of [-23, -17]) for (const q of [-1, 1]) { bx(t, .8, 3.3 * q, .7, 1.6, .5, q > 0 ? navy : [.1, .2, .5]); bx(t, 1.25, 3.04 * q, .45, .35, .03, [.4, .9, 1.1], G); solid(t - .35, 3.04 * q, t + .35, 3.6 * q, -.3, 1.6); }
   own(-24, 2.75, 0, 'b', 3.6, 'Vällingby centrum', { bg: '#101c3a', fg: '#ffffff', font: 'bold 44px Arial', em: .7 });
   for (let t = -27; t < HIGH; t += 5) for (const s of [-1.7, 1.7]) { const [x, z] = P(t, s); S.cyl(x, 2.98, z, .07, .38, .34, 12, [.34, .35, .37]); G.cyl(x, 2.8, z, .32, .32, .03, 12, [1.6, 1.4, 1]); bx(t, 3.3, s, .03, .5, .03, dark); }

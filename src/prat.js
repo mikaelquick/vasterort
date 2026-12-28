@@ -452,6 +452,8 @@ export const DODAV = book({
     Butikschefen gjorde köttfärs av dig.|Och ni satte ihop mig?|Ungefär. Räkna inte tårna.`,
   vagnvakt: `Påkörd av en kundvagn. I din ålder.|Det var fem stycken!|Då kunde du ha handlat.
     Vagnvakten tog dig. För en tia.|Jag hade ingen tia.|Nej. Och nu har du inga ben.`,
+  styrelsen: `Styrelsen röstade om dig. Tre mot noll.|Fick jag inte rösta?|Du var död. Det räknas som frånvaro.
+    En bil i huvudet. Du som inte ens har körkort.|Den kom uppifrån!|Den var felparkerad. Precis som du.`,
   stins: `Stinsen tog dig. Du missade tåget också.|Vilket tåg?|Det till himlen. Vi drog av dig.
     Dödad med en spade. Han hade börjat gräva.|Ni hann i tid?|Vi övervägde att låta honom bli klar.`,
   hund: `Du dog av en hund.|Den var stor.|Den viftade på svansen när vi hämtade dig.`,
@@ -522,4 +524,4 @@ export const STAT = book({
   kvar: `{b} har {p} procent kvar. Du har noll.|Jag tog en del i alla fall.|Han kallar det för ett bad.
     Du fick in {h}. Han träffade bättre.|Hur mycket är kvar av honom?|{p} procent. Av dig fick vi leta.`
 });
-export const TAL = 'noll en två tre fyra fem sex sju åtta nio tio elva tolv'.split(' '), VEM = { polis: 'Polisen', ra: 'Skogsrået', chef: 'Chefen', vagnvakt: 'Vagnvakten', stins: 'Stinsen' };
+export const TAL = 'noll en två tre fyra fem sex sju åtta nio tio elva tolv'.split(' '), VEM = { polis: 'Polisen', ra: 'Skogsrået', chef: 'Chefen', vagnvakt: 'Vagnvakten', styrelsen: 'Styrelsen', stins: 'Stinsen' };

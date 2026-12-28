@@ -4,6 +4,7 @@
 import { G, P, burst, shoot, sfx_ as sfx } from './game.js';
 import { raBegin, raAngry } from './skogsra.js';
 import { weapon } from './characters.js';
+import { gang } from './styrelsen.js';
 const R = Math.random, ang = a => Math.atan2(Math.sin(a), Math.cos(a)), LEAF = ['#6f8f2e', '#b8742a', '#4e6b22', '#c89a3a'];
 export const leaves = (p, n, sp = 5) => { for (let i = 0; i < n; i++) burst(p.clone().setY(p.y + .3 + R() * 2.6), 2, LEAF[i & 3], sp, .16, 2.4, 1.3, 2.4); };
 const turn = (e, a, b) => { if ((e.sw = (e.sw || 0) - G.dtE) < 0 || e.stuck > 0) { e.sw = a + R() * b; e.dir = e.stuck > 0 ? -(e.dir || 1) : R() < .5 ? 1 : -1; e.stuck = Math.min(e.stuck, 0); } return e.dir; };
@@ -24,6 +25,7 @@ export function steg(e, d, to, speed, dt, free) {
   }
   if (k === 'polis') { if (behind && d < 4.6 && e.cd < 1.2 && !(e.lj > 0)) { raBegin(e, d, 'E'); e.lj = 2.4; } return speed; }
   if (k === 'vagnvakt') { if (e.cd > .5 && d < 6.5) { e.lat = turn(e, 1.4, 1.6) * 1.6; return -3.4; } return speed; }
+  if (k === 'styrelsen') return gang(e, d, speed, dt);
   return speed;
 }
 // Stinsen: only between his blows, and only while he stands on his own legs
@@ -32,4 +34,4 @@ export const smyg = (e, d, dt) => { G.dtE = dt; e.lat = d < 8 && d > 2.4 ? turn(
 export const again = (e, d) => { if (e.kind !== 'polis' || !raAngry(e) || (e.runs = (e.runs || 0) + 1) > 2 || d > 24 || P.dead) { e.runs = 0; return false; } e.st = 'wind'; e.t = 0; e.snap = false; e.rush = true; e.mv = null; e.wind = .62; sfx('stomp', d * .3); return true; };
 export function knives(e) { const n = raAngry(e) ? [-.17, 0, .17] : [0], a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), d = Math.hypot(P.p.x - e.p.x, P.p.z - e.p.z); for (const o of n) { const m = weapon.kniv(); m.scale.setScalar(1.5); shoot(e, e.p.x + Math.sin(a + o) * d, P.p.y + 1.15, e.p.z + Math.cos(a + o) * d, { m, sp: 19, dmg: 2 }); } }
 // what flies when you get the better of one of them
-export const flavour = (e, p) => { if (e.kind === 'ra') leaves(e.p, 9, 4); else if (e.kind === 'polis') { burst(p, 22, [.4, 1, 4], 8, .035, 3, .5, 5); } else if (e.kind === 'chef') burst(p, 20, [2.6, 2.8, 3.2], 9, .025, 2, .4, 7); else if (e.kind === 'vagnvakt') { burst(p, 16, [3, 2.1, .4], 6, .075, 5, 1, 12); sfx('coin'); } else if (e.kind === 'stins') burst(p, 24, [4, 1.3, .2], 9, .04, 4, .7, 6); };
+export const flavour = (e, p) => { if (e.kind === 'ra') leaves(e.p, 9, 4); else if (e.kind === 'polis') { burst(p, 22, [.4, 1, 4], 8, .035, 3, .5, 5); } else if (e.kind === 'chef') burst(p, 20, [2.6, 2.8, 3.2], 9, .025, 2, .4, 7); else if (e.kind === 'vagnvakt') { burst(p, 16, [3, 2.1, .4], 6, .075, 5, 1, 12); sfx('coin'); } else if (e.kind === 'styrelsen') burst(p, 22, [2.6, 2.6, 2.4], 6, .09, 4, 1.1, 4); else if (e.kind === 'stins') burst(p, 24, [4, 1.3, .2], 9, .04, 4, .7, 6); };

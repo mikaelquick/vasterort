@@ -2,7 +2,8 @@
 // Far away one of them is only a point on a line and costs nothing. The figure exists when you are near, and the ways are looked for a little at a time, never all in one picture.
 import { human, figure, retire, animate, weapon } from './characters.js';
 import { ROOMS, roomWorld } from './rooms.js';
-import { collide, isFree, groundY } from './world.js';
+import { collide, isFree as outdoors, groundY } from './world.js';
+import { T, trenchLocal } from './metro.js';
 import { inCar } from './lures.js';
 import { folk } from './people.js';
 import { ARMED } from './prat.js';
@@ -28,6 +29,8 @@ export const walkLines = [...WHO, ...HEIR, { say: THANKS }].flatMap(w => w.say.f
 export const walkers = [];
 // ---- the ways between the shops: a grid of one metre that is only looked at where somebody needs it
 const X0 = -110, Z0 = -130, W = 330, H = 380, cell = new Uint8Array(W * H), ways = new Map(), at = (x, z) => { const i = Math.round(x - X0), j = Math.round(z - Z0); return i < 1 || j < 1 || i >= W - 1 || j >= H - 1 ? -1 : j * W + i; }, px = k => k % W + X0, pz = k => (k / W | 0) + Z0;
+// on the street, or in the passage of the tunnelbana as far as Pressbyrån: that one lies inside a house, and nothing else in there is any of their business
+const isFree = (x, z, r) => { if (outdoors(x, z, r)) return true; const [t, s] = trenchLocal(x, z); if (t < T.a - 6 || t > -20 || Math.abs(s) > 4) return false; const p = { x, y: 0, z }; collide(p, r); return Math.hypot(p.x - x, p.z - z) < .02; };
 const open = k => k >= W && k < W * (H - 1) && k % W > 0 && k % W < W - 1 && /* over the edge the next row begins, on the other side of town */ (cell[k] ||= isFree(px(k), pz(k), .45) && isFree(px(k) + .11, pz(k) + .06, .4) /* right in the middle of a pole nothing pushes you away */ && !inCar(px(k), pz(k), .6) ? 1 : 2) === 1;
 const room = (x, z) => isFree(x, z, .4) && !inCar(x, z, .55); // exactly here, not only in the middle of the square
 // halfway between two squares. It is asked for over and over, so the answer is kept

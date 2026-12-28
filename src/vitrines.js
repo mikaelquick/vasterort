@@ -1,5 +1,6 @@
 // Something walks behind some of the shop windows. A person, a dead one or a ghost? It moves gracefully, stops, goes down on all fours, and it has seen you.
 // Each one is a skeleton in two dimensions, worked out here and drawn as one soft shadow by the shader.
+import { cutBy, lotGaps } from './pressbyran.js';
 import * as THREE from 'three';
 import { rng } from './textures.js';
 import { FOG } from './sky.js';
@@ -52,15 +53,15 @@ const FS = `varying vec2 p; varying float d; uniform vec4 S[${N}]; uniform vec2 
     float g=smoothstep(.012,-.012,m); vec2 f=vec2(abs(p.x-eye.x),p.y-eye.y); float w=smoothstep(.021,.011,length(vec2(f.x-eye.z,f.y)*vec2(1.,1.25)))*look; float al=g*solid; if(al<.01) discard; vec3 c=mix(vec3(.028,.012,.03),vec3(1.05,.95,.7),w); gl_FragColor=vec4(mix(c,fog,(1.-exp(-d*d*.00011))*.8),al); }`;
 export function buildVitrines(W, scene, lit, { isFree, BOUNDS, inBuilding }) {
   const r = rng(909), all = [];
-  for (const { a, q, n, c, o, gaps, shut } of W.fronts) { if (shut) continue; // rows of whole windows with light in most of them, no door in the way and room to stand in front
+  for (const F of W.fronts) { const { a, q, n, c, o, gaps, shut } = F; if (shut) continue; // rows of whole windows with light in most of them, no door in the way and room to stand in front
     const len = Math.hypot(q[0] - a[0], q[1] - a[1]), bay = len / c; if (bay < 3.2) continue; for (const m of [5, 4, 3]) for (let i = 0; i + m <= c; i++) {
-      const t0 = i * bay, t1 = t0 + m * bay, on = Array.from({ length: m }, (_, j) => lit[((Math.round(o * 8) + c - 1 - i - j) % 8 + 8) % 8]).filter(Boolean).length; if (on < m - 1 || gaps.some(([g, h]) => h > t0 - .1 && g < t1 + .1)) continue; const at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len]; if (![.1, .5, .9].every(f => { const [x, z] = at(L(t0, t1, f)); return [1.2, 3.5, 6].every(s => { const X = x + n[0] * s, Z = z + n[1] * s; return X > BOUNDS.x0 && X < BOUNDS.x1 && Z > BOUNDS.z0 && Z < BOUNDS.z1 && !inBuilding(X, Z) && (s < 3 || isFree(X, Z, .3)); }); })) continue;
-      const [x, z] = at((t0 + t1) / 2); all.push({ x, z, n, bay, w: m * bay, m, q: r() - m * .15 });
+      const t0 = i * bay, t1 = t0 + m * bay, on = Array.from({ length: m }, (_, j) => lit[((Math.round(o * 8) + c - 1 - i - j) % 8 + 8) % 8]).filter(Boolean).length; if (on < m - 1 || cutBy(lotGaps(F), t0 - .1, t1 + .1)) continue; const at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len]; if (![.1, .5, .9].every(f => { const [x, z] = at(L(t0, t1, f)); return [1.2, 3.5, 6].every(s => { const X = x + n[0] * s, Z = z + n[1] * s; return X > BOUNDS.x0 && X < BOUNDS.x1 && Z > BOUNDS.z0 && Z < BOUNDS.z1 && !inBuilding(X, Z) && (s < 3 || isFree(X, Z, .3)); }); })) continue;
+      const [x, z] = at((t0 + t1) / 2); all.push({ x, z, n, bay, w: m * bay, m, no: cutBy(gaps, t0 - .1, t1 + .1), q: r() - m * .15 });
     }
   }
   // a couple around the square, the rest far apart
   const S = [], near = p => Math.hypot(p.x + 35, p.z - 5) < 75; all.sort((p, q) => p.q - q.q); for (const [ok, max, gap] of [[near, 3, 30], [() => true, 8, 38]]) for (const p of all) if (S.length < max && ok(p) && S.every(q => Math.hypot(p.x - q.x, p.z - q.z) > gap)) S.push(p);
-  W.vitrines = S.map((p, i) => {
+  W.vitrines = S.filter(p => !p.no).map((p, i) => {
     const u = { S: { value: Array.from({ length: N }, () => new THREE.Vector4(0, -9, 0, -9)) }, R: { value: Array.from({ length: N }, () => new THREE.Vector2(.001, .001)) }, eye: { value: new THREE.Vector3() }, look: { value: 0 }, fog: { value: FOG }, bay: { value: p.bay }, size: { value: new THREE.Vector2(p.w, H) }, solid: { value: 1 } };
     const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w, H), new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false })); m.position.set(p.x + p.n[0] * .05, Y0 + H / 2, p.z + p.n[1] * .05); m.rotation.y = Math.atan2(p.n[0], p.n[1]); scene.add(m);
     const k = KINDS[i % KINDS.length]; u.solid.value = k.a; return { ...p, wx: p.x, wz: p.z, x: -9, k, m, u, r: rng(400 + i), st: 'gone', wait: 1 + r() * 6, dir: 1, face: 1, low: 0, c: 0, ph: 0, t: r() * 50, sp: 0, mv: 0, look: 0, hand: 0, tilt: 0, left: 0 };

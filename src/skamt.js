@@ -18,7 +18,7 @@ function sheet() {
 let T = null; const L = [], LOW = ['espresso', 'synsam', 'specsavers', 'tiger', 'kicks', 'pressbyran']; // there something hangs in front
 // what the shop has. bx: u y v w h d colour batch, tube: round things
 const GREY = [.62, .64, .68], DARK = [.12, .12, .14], WHITE = [1.02, 1, .96], THING = {
-  pressbyran({ bx, line }) { line(0, 3.4, 3.2, 1.6); bx(0, 3.4, 3.2, 1.9, .3, .42, [.92, .66, .34]); for (const s of [-1, 1]) bx(s * 1, 3.4, 3.2, .16, .22, .32, [.86, .58, .28]); bx(0, 3.55, 3.2, 2.3, .2, .2, [.78, .24, .12]); for (let i = 0; i < 8; i++) bx(-.9 + i * .26, 3.67, 3.2 + (i % 2 ? .05 : -.05), .28, .04, .07, [1, .8, .1]); },
+  pressbyran({ bx, line }) { const U = 1.9, V = 4.6, Y = 2.62; line(U, Y, V, 1.6); bx(U, Y, V, 1.7, .28, .4, [.92, .66, .34]); for (const s of [-1, 1]) bx(U + s * .9, Y, V, .16, .2, .3, [.86, .58, .28]); bx(U, Y + .14, V, 2.1, .19, .19, [.78, .24, .12]); for (let i = 0; i < 8; i++) bx(U - .8 + i * .23, Y + .25, V + (i % 2 ? .05 : -.05), .25, .04, .07, [1, .8, .1]); },
   espresso({ bx, tube, line }) { line(0, 3.7, 3, .8); tube(0, 3.2, 3, .62, .4, .8, WHITE); tube(0, 3.58, 3, .56, .56, .06, [.2, .1, .05]); bx(.78, 3.25, 3, .34, .1, .1, WHITE); bx(.92, 3.1, 3, .1, .36, .1, WHITE); tube(0, 2.76, 3, .95, .8, .07, WHITE); },
   kjell({ bx, r, lo, hi, H }) { const C = [[.9, .2, .1], [.1, .3, .8], [.95, .8, .1], DARK, [.2, .6, .3], WHITE]; for (let i = 0; i < 26; i++) { let v; const u = lo + .5 + r() * (hi - lo - 1), l = .5 + r() * 1.5; v = 1 + r() * 4; bx(u, H - l / 2 - .06, v, .035, l, .035, C[i % 6]); if (i % 3 === 0) bx(u, H - l - .08, (r(), v), .12, .1, .16, DARK); } },
   gina({ bx, tube, solid, d, hi }) { for (let i = 0; i < 3; i++) { const u = hi - 1.1 - i * 1.1, v = d - .75, c = [[.8, .1, .3], [.1, .1, .14], [.9, .8, .6]][i]; tube(u, .06, v, .26, .3, .12, GREY); bx(u - .09, .55, v, .13, .9, .14, WHITE); bx(u + .09, .55, v, .13, .9, .14, WHITE); bx(u, 1.25, v, .42, .62, .24, c); bx(u, .92, v, .46, .3, .28, c); if (i !== 1) bx(u - .29, 1.25, v, .1, .6, .12, WHITE); bx(u + .29, i ? 1.25 : 1.7, v, .1, .6, .12, WHITE); if (i !== 2) tube(u, 1.75, v, .1, .12, .26, WHITE); } solid(hi - 3.6, d - 1.05, hi - .75, d - .45, 1.7); },
@@ -38,7 +38,7 @@ function specs({ bx, line }, c) { line(-.75, 3.6, 3, 1.3); line(.75, 3.6, 3, 1.3
 // kit: bx, solid, SH, G, P, ang, H, lo, hi of the room
 export function furnishOwn(R, { bx, solid, SH, glow, P, ang, H, lo, hi }) {
   const say = (i, u, y, v, w) => { const h = w / 4, [x, z] = P(u, v); L.push([i, x, y, z, w, h, R.nx, R.nz, R.ux, R.uz]); };
-  if (R.kind === 'port') { say(KEYS.length + R.n % NOTE.length, .45, 1.95, R.d - .03, 2.1); return; } const f = THING[R.logo]; if (!f) return; const i = KEYS.indexOf(R.logo); if (i >= 0) say(i, R.wide ? (lo + hi) / 2 : 0, LOW.includes(R.logo) ? 2.8 : H - .85, R.d - .04, Math.min(5.4, hi - lo - .8));
+  if (R.kind === 'port') { say(KEYS.length + R.n % NOTE.length, .45, 1.95, R.d - .03, 2.1); return; } const f = THING[R.logo]; if (!f) return; const i = KEYS.indexOf(R.logo); if (i >= 0) say(i, R.wide ? (lo + hi) / 2 : 0, LOW.includes(R.logo) ? Math.min(2.8, H - .8) : H - .85, R.d - .04, Math.min(5.4, hi - lo - .8));
   f({ bx, solid, say, glow, H, lo, hi: Math.min(hi, 3.35) /* beside the till, where the wall is bare */, d: R.d, r: rng(800 + R.n), line: (u, y, v, l) => bx(u, y + (H - y) / 2, v, .025, H - y, .025, DARK), tube: (u, y, v, r0, r1, h, c, rx = 0, rz = 0) => { const [x, z] = P(u, v); SH.cyl(x, y, z, r0, r1, h, 14, c, rx, ang, rz); } });
 }
 export function hangSigns(W, scene, Batch) {

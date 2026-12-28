@@ -7,11 +7,12 @@ import { roofEdges } from './tillfallen.js';
 import { TRAPPAN } from './torget.js';
 import { animate } from './characters.js';
 import { sfx } from './audio.js';
+import { ordet } from './styrelsen.js';
 import { ui } from './ui.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), R = Math.random, L = (a, b, k) => a + (b - a) * k, sm = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-const WORDS = { polis: ['Legitimation. Ingen? Då blir det batong.', 'Skriv i rapporten att jag vann.'], ra: ['Det var du som pissade på mitt träd.', 'Rör inte mina kantareller.'], chef: ['Medlemskort? Nej. Då hamnar du i charken.', 'Glöm inte kvittot.'], stins: ['Biljetten, tack. Jaså. En plankare.', 'Alla tåg är inställda.'], vagnvakt: ['Har du en tia? Inte? Då kör jag på dig.', 'Ställ tillbaka vagnen. Där du tog den.'] };
+const WORDS = { polis: ['Legitimation. Ingen? Då blir det batong.', 'Skriv i rapporten att jag vann.'], ra: ['Det var du som pissade på mitt träd.', 'Rör inte mina kantareller.'], chef: ['Medlemskort? Nej. Då hamnar du i charken.', 'Glöm inte kvittot.'], stins: ['Biljetten, tack. Jaså. En plankare.', 'Alla tåg är inställda.'], vagnvakt: ['Har du en tia? Inte? Då kör jag på dig.', 'Ställ tillbaka vagnen. Där du tog den.'], styrelsen: ['Du har tvättat efter klockan nio. Vi har röstat.', 'Mötet är avslutat.'] };
 const PACE = 2.9, count = l => l.split(' ').length, last = k => 'l_' + k, met = k => 'f_' + k; let end = null, o = new THREE.Object3D(), M = new THREE.Matrix4(); let F = null, cue = null, sure = false;
-const WILD = ['polis', 'ra', 'vagnvakt']; // they walk about in the open and may have heard you from far away
+const WILD = ['polis', 'ra', 'vagnvakt', 'styrelsen']; // they walk about in the open and may have heard you from far away
 export const film = () => F;
 // ask for one; it starts as soon as the player stands on his own feet. Checks run without them unless they set G.films
 // hit: he has been shot from far off, or from where he cannot be seen. Then it comes all the same, before he does
@@ -36,7 +37,7 @@ function fallen() { const e = F.e; F = null; ui.bubble(null); G.mode = 'play'; P
 const face = V(0, 0, 0);
 function updLast(dt) {
   const e = F.e, t = F.t += dt, h = e.h, k = sm(t / .7); if (t >= F.long) return fallen(); if (t > .45 && !F.land) { F.land = 1; F.shake = .4; sfx('thud'); burst(V(e.p.x, e.p.y + .1, e.p.z), 18, '#8a8c94', 4, .13, 2, 1, 4); }
-  for (const q of enemies) if (q !== e) q.r.root.visible = false; P.r.root.visible = false; e.a = F.to; e.r.root.visible = true; e.r.root.position.copy(e.p); e.r.root.rotation.y = e.a; animate(e.r, { speed: 0, dt, kneel: true, jaw: speak(e, t - .9), hurt: .25 * (1 - k) }); e.r.head.rotation.x = L(e.r.head.rotation.x, -.12 + Math.sin(t * 1.7) * .06, k); e.r.head.rotation.z = F.side * .16 * k; e.r.dirty = true; e.r.root.updateMatrixWorld(true); e.r.head.getWorldPosition(face);
+  for (const q of enemies) if (q !== e) q.r.root.visible = false; P.r.root.visible = false; e.a = F.to; e.r.root.visible = true; e.r.root.position.copy(e.p); e.r.root.rotation.y = e.a; animate(e.r, { speed: 0, dt, kneel: true, jaw: speak(e, t - .9), hurt: .25 * (1 - k) }); if (e.kind === 'styrelsen') ordet(e.r, e.r.jaw.rotation.x, F.word || 0); e.r.head.rotation.x = L(e.r.head.rotation.x, -.12 + Math.sin(t * 1.7) * .06, k); e.r.head.rotation.z = F.side * .16 * k; e.r.dirty = true; e.r.root.updateMatrixWorld(true); e.r.head.getWorldPosition(face);
   const d = L(h * .7 + 1.2, h * .22 + 1.45, sm(t / 1.6)), a = F.to + F.side * .32, c = V(face.x + Math.sin(a) * d, face.y - h * .02, face.z + Math.cos(a) * d), m = face.clone(); m.y -= h * .035; F.shake = Math.max(0, (F.shake || 0) - dt * 1.3); const p = clear(m, c); if (!F.turn && k > .5 && p.distanceTo(m) < d * .85) { F.turn = 1; F.side *= -1; } /* a shelf in the way: from the other side */ if (!F.dim) { F.dim = 1; scene.traverse(l => { if (l.isPointLight && l.intensity && l.position.distanceTo(face) < 4) l.intensity *= .2; }); } /* his own torch would burn the face out */ p.y = Math.max(p.y + (R() - .5) * F.shake * .3, groundY(p.x, p.z, e.p.y) + .2); look(p, m, F.side * .07); lens(42);
 }
 function finish() { const e = F.e; F.D = null; ui.bubble(null); e.p.copy(F.end); e.a = F.to; e.cd = 1.2; e.st = e.boss ? 'chase' : e.st === 'idle' ? 'chase' : e.st; e.last ||= P.p.clone(); e.rush = e.leap = false; if (['wind', 'swing', 'rush'].includes(e.st)) e.st = 'chase'; const b = G.getBoss(); if (e.boss && b) { b.intro = .3; b.cd = 1.4; } P.inv = Math.max(P.inv, 1); F = null; G.mode = 'play'; G.cam.fov = 62; G.cam.updateProjectionMatrix(); }
@@ -74,7 +75,7 @@ export function updFilm(dt) {
   if (n === 0) { // he comes, step by heavy step
     { const k = Math.min(1, t / 1.9); e.p.lerpVectors(F.from, F.end, k); speed = F.back / 1.9; if ((F.step -= dt) < 0 && F.back) { F.step = .48; F.shake = .16; sfx('thud'); burst(V(e.p.x, F.end.y + .08, e.p.z), 8, e.boss ? '#d8d8e0' : ra ? '#4a5a2a' : '#8a8c94', 3, .12, 1.6, .8, 3); } }
   } else { e.p.copy(F.end); if (n === 1 && first) sfx(e.kind === 'polis' ? 'pant' : 'growl'); if (n === 2) { wind = sm(q * 3) * (1 - sm(q * 4 - 3)); if (first) { sfx('roar'); if (e.boss) sfx('bell'); } if (q < .75) F.shake = Math.max(F.shake || 0, .22); } }
-  e.a = F.to; e.r.root.visible = true; e.r.root.position.copy(e.p); e.r.root.rotation.y = e.a; animate(e.r, { speed, dt, wind, jaw, zombie: n === 0 && e.kind !== 'chef' && e.kind !== 'vagnvakt' && !e.boss, two: e.boss, combo: 3 }); if (n === 1) { e.r.head.rotation.z = Math.sin(t * 2.2) * .28; e.r.head.rotation.y = F.side * .25; }
+  e.a = F.to; e.r.root.visible = true; e.r.root.position.copy(e.p); e.r.root.rotation.y = e.a; animate(e.r, { speed, dt, wind, jaw, zombie: n === 0 && e.kind !== 'chef' && e.kind !== 'vagnvakt' && !e.boss, two: e.boss, combo: 3 }); if (e.kind === 'styrelsen') ordet(e.r, n === 1 ? jaw : e.r.jaw.rotation.x, F.word || 0); if (n === 1) { e.r.head.rotation.z = Math.sin(t * 2.2) * .28; e.r.head.rotation.y = F.side * .25; }
   const at = (f, s, u) => V(F.end.x + Math.sin(F.to) * f + Math.cos(F.to) * s, F.end.y + u, F.end.z + Math.cos(F.to) * f - Math.sin(F.to) * s), mid = V(F.end.x, F.end.y + h * .5, F.end.z); let c, l, fov = 50, roll = 0;
   if (n === 0) { c = at(h * .75 + .7, F.side * h * .5, .35); l = V(e.p.x, F.end.y + L(.4, h * .75, sm(q)), e.p.z); fov = 62; roll = F.side * .06; }
   else if (n === 1) { const d = L(h * .5 + 1, h * .38 + .8, q); c = at(d, F.side * d * .35, h * .95); l = at(0, 0, h * .93); fov = 40; roll = -F.side * .1; }

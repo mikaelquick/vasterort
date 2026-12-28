@@ -1,5 +1,6 @@
 // The shop windows. Most stand as they were left, but some have the curtains drawn, planks nailed up or the shutter down, and someone moves behind them.
 // A few are smashed: a real hole in the wall with a room behind it, and one of the dead inside (dwellers.js).
+import { cutBy, lotGaps } from './pressbyran.js';
 import * as THREE from 'three';
 import { rng, tex, penOf, shade, sketch } from './textures.js';
 const TAU = Math.PI * 2, INK = '#17131f', Y0 = .475, Y1 = 3.135, HALF = .4375, CW = 512, CH = 384;
@@ -33,7 +34,7 @@ function atlas() {
 export function buildWindows(W, scene, Batch, lit, put, { addSeg, isFree, inBuilding, inPoly, BOUNDS, ROOMS, byId, METRO }) {
   const r = rng(2611), all = [], cuts = new Map();
   W.fronts.forEach((F, f) => { const { a, q, n, c, o, gaps, id, shut } = F, len = Math.hypot(q[0] - a[0], q[1] - a[1]), bay = len / c, d = [(q[0] - a[0]) / len, (q[1] - a[1]) / len]; if (shut || bay < 3 || bay > 5.2) return;
-    for (let i = 0; i < c; i++) { const t = (i + .5) * bay, x = a[0] + d[0] * t, z = a[1] + d[1] * t, h = bay / 2; if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1 || gaps.some(([g, k]) => k > t - h + .05 && g < t + h - .05) || inBuilding(x + n[0] * 1.4, z + n[1] * 1.4)) continue;
+    for (let i = 0; i < c; i++) { const t = (i + .5) * bay, x = a[0] + d[0] * t, z = a[1] + d[1] * t, h = bay / 2; if (x < BOUNDS.x0 || x > BOUNDS.x1 || z < BOUNDS.z0 || z > BOUNDS.z1 || cutBy(lotGaps(F), t - h + .05, t + h - .05) || inBuilding(x + n[0] * 1.4, z + n[1] * 1.4)) continue;
       if (W.vitrines.some(v => v.n[0] * n[0] + v.n[1] * n[1] > .9 && Math.hypot(v.wx - x, v.wz - z) < v.w / 2 + h - .1)) continue; const at = (u, v) => [x + d[0] * u - n[0] * v, z + d[1] * u - n[1] * v];
       const deep = id !== METRO && [-h, 0, h].every(u => [.15, 1, 2.3].every(v => inPoly(...at(u, v), byId[id].p))) && !ROOMS.some(R => Math.hypot(R.x - x, R.z - z) < 9) && isFree(...at(0, -1.6), .5) && isFree(...at(0, -3.4), .5);
       all.push({ F, f, i, x, z, n, d, t, bay, at, deep, on: lit[((Math.round(o * 8) + c - 1 - i) % 8 + 8) % 8], q: r() }); } });
@@ -55,7 +56,7 @@ export function buildWindows(W, scene, Batch, lit, put, { addSeg, isFree, inBuil
   // the rest: about every third window, neighbours often alike, as if it were the same shop
   let was = null; const BAG = [0, 0, 0, 1, 1, 1, 2, 2, 3, 4, 4, 5, 6]; for (const p of all) { if (p.kind !== undefined) { was = null; continue; } const same = was && was.f === p.f && was.i === p.i - 1; if (r() < (same ? .5 : .27)) { p.kind = same && r() < .6 && was.kind !== 6 ? was.kind : BAG[r() * BAG.length | 0]; was = p; } }
   for (const F of W.fronts) put(F, cuts.get(F) || []);
-  const v = [], nn = [], uv = [], k = [], e = [], ix = [], L = all.filter(p => p.kind !== undefined); L.forEach((p, i) => { for (const [U, V] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const [x, z] = p.at(-U * p.bay * HALF, -.03); v.push(x, Y0 + V * (Y1 - Y0), z); nn.push(p.n[0], 0, p.n[1]); uv.push((U + 1) / 2, V); k.push(p.kind, p.q, p.kind === 3 || p.kind === 6 || r() < .72 ? 1 : 0); e.push(p.x, 1.8, p.z); } const j = i * 4; ix.push(j, j + 1, j + 2, j, j + 2, j + 3); });
+  const v = [], nn = [], uv = [], k = [], e = [], ix = [], L = all.filter(p => p.kind !== undefined && !cutBy(p.F.gaps, p.t - p.bay / 2 + .05, p.t + p.bay / 2 - .05)); L.forEach((p, i) => { for (const [U, V] of [[-1, 0], [1, 0], [1, 1], [-1, 1]]) { const [x, z] = p.at(-U * p.bay * HALF, -.03); v.push(x, Y0 + V * (Y1 - Y0), z); nn.push(p.n[0], 0, p.n[1]); uv.push((U + 1) / 2, V); k.push(p.kind, p.q, p.kind === 3 || p.kind === 6 || r() < .72 ? 1 : 0); e.push(p.x, 1.8, p.z); } const j = i * 4; ix.push(j, j + 1, j + 2, j, j + 2, j + 3); });
   const g = new THREE.BufferGeometry(), A = (n, a, s) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); A('position', v, 3); A('normal', nn, 3); A('uv', uv, 2); A('kind', k, 3); A('mid', e, 3); g.setIndex(ix);
   const [map, glow] = atlas(), uT = { value: 0 }, mt = new THREE.MeshLambertMaterial({ map, alphaTest: .5 });
   mt.onBeforeCompile = s => { Object.assign(s.uniforms, { uT, tL: { value: glow } }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 kind, mid; varying vec3 vK; varying float vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\n vK = kind; vD = distance(cameraPosition, mid);');
