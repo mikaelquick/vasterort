@@ -7,7 +7,7 @@ import { sfx } from './audio.js';
 export const BANA = { at: [-26, 15], a: Math.PI * 1.5 };
 export const STEG = [
   { k: 'run', keys: 'k:W k:A k:S k:D k:Shift', act: 8, end: 23, say: ['GUNILLA', 'Så här går man: k:W k:A k:S k:D'], now: ['AMINA', 'Håll in k:Shift så springer du. Typ.'] },
-  { k: 'jump', keys: 'k:Shift k:F', act: 9, end: 23, say: ['GUNILLA', 'Nu ska du hoppa. Försök lyfta båda fötterna.'], now: ['GUNILLA', 'Tryck k:F så hoppar du.'] },
+  { k: 'jump', keys: 'k:Shift k:F m:4', act: 9, end: 23, say: ['GUNILLA', 'Hoppa med k:F eller m:4'], now: ['AMINA', 'Bara coola använder m:4 så du tar väl k:F'] },
   { k: 'slide', keys: 'k:Shift k:C', act: 9, end: 23, say: ['AMINA', 'Sedan glider man. Byxorna är ändå fula.'], now: ['AMINA', 'Tryck k:C när du springer.'] }
 ];
 export const NASTA = ['GUNILLA', 'Fattat, sengångare? Tryck k:Space'], FART = [4.6, 8.2], TUNG = 15, HOPP = 5.5, GLID = .8;

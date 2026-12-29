@@ -69,7 +69,7 @@ function gabbe(g) {
 const near = [], FAR = 32;
 // only what you could read is drawn: close by, on your level and seen from the front
 export function showKlotter(c) { for (const q of near) { const X = c.x - q.x, Z = c.z - q.z; q.m.visible = X * X + Z * Z < (q.far || FAR) ** 2 && Math.abs(c.y - q.y) < 7 && X * q.nx + Z * q.nz > 0; } }
-export const GABBE = [-33.34, -1.86, -260.33, -.972, .234, 5.6];
+export const GABBE = [-74.8, 6.75, 59.46, -.7, .714, 4.1];
 // the middle of each, which way the wall looks, how wide
 export const NICLAS = [-98.85, 5, -11.3, -.4987, -.8668, 2.4], HAMPUS = [164.65, 1.42, -93.8, .681, .7325, 5.3], BIG = [[gabbe, GABBE], [niclas, NICLAS], [hampus, HAMPUS]];
 export function buildKlotter(scene, Batch) {

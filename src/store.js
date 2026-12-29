@@ -6,7 +6,7 @@ import { Batch, addSeg } from './world.js';
 import { rng, tex, signTexture, penOf } from './textures.js';
 import { logoTexture } from './logos.js';
 import { shelfTex, candyTex, picTex, PICS } from './varor.js';
-const O = [17, -62.9], U = [-.719, -.695], V = [.695, -.719]; export const DEEP = -4.5;
+const O = [17, -62.9], U = [-.719, -.695], V = [.695, -.719]; export const DEEP = -5.2;
 export const storeLocal = (x, z) => { const dx = x - O[0], dz = z - O[1]; return [dx * U[0] + dz * U[1], dx * V[0] + dz * V[1]]; };
 export const storeWorld = (u, v) => [O[0] + U[0] * u + V[0] * v, O[1] + U[1] * u + V[1] * v];
 export const WAY = 5.8, DOORS = { 5: [WAY - 3, WAY + 3], 3: [79.2, 82.2] }; // wall index of building 77704 -> opening along that wall

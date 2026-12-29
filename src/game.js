@@ -30,6 +30,7 @@ import { onAre, trappWay } from './arevagen.js';
 import { onLan } from './langan.js';
 import { solWay } from './solhojd.js';
 import { lagWay } from './lagahus.js';
+import { updTeg } from './tegel.js';
 import { begin as rhythm } from './takt.js';
 import { onKir, onPit, kirAt, PIT } from './bracke.js';
 import { onOst, ostAt, ostFall } from './oster.js';
@@ -1697,7 +1698,7 @@ const WALLGAP = .5; // how far from the wall he runs
 function wallAt(r) { const q = nearWall(P.p.x, P.p.z, P.p.y + P.hop, P.p.y + P.hop + .9, r); return q && Math.atan2(q.x, q.z); }
 function wallKick() {
   const j = P.jump;
-  if (j.k === 'grind') return offRail(5.2);
+  if (j.k === 'grind') return j.lift === undefined ? hopRail() : undefined;
   if (j.k === 'pole') return offPole(true);
   if (j.k !== 'jump' || j.smash) return;
   if (j.fell && j.t < .17 && P.st >= 8) {
@@ -1988,7 +1989,7 @@ function updClimb(dt, j) {
 }
 function updGrind(dt, j) {
   const r0 = onRail(j.R, j.s);
-  j.v = clamp(j.v + (-r0.dy * 15 - .6) * dt, j.R.town ? 9 : 6, 14);
+  if (j.lift === undefined) j.v = clamp(j.v + (-r0.dy * 15 - .6) * dt, j.R.town ? 9 : 6, 14);
   j.s += j.v * dt;
   const r = onRail(j.R, j.s), k = Math.max(0, 1 - j.t / .2), a = Math.atan2(r.dx, r.dz);
   P.v.x = (r.x + j.ox * k - P.p.x) / dt;
@@ -1996,12 +1997,43 @@ function updGrind(dt, j) {
   j.y = r.y + j.oy * k;
   j.a = a;
   j.dy = r.dy;
+  if (j.lift !== undefined) {
+    /* off the rail and over it: he follows it through the air and comes down on it again, unless he steers to the side */
+    const m = moveDir();
+    if (j.vu < RAILUP - 3 && Math.abs(m.x * r.dz - m.z * r.dx) > .75) { j.y += j.lift; return offRail(clamp(j.vu, .5, 4)); }
+    j.vu -= 15 * dt;
+    j.lift += (j.vu - r.dy * j.v) * dt;
+    j.air.vy = j.vu;
+    if (j.lift > 0 || j.vu > 0) { j.y += Math.max(0, j.lift); if (j.s >= j.R.l) offRail(clamp(j.vu, .5, 4)); return; }
+    delete j.lift;
+    delete j.air;
+    P.dip = .35;
+    P.tripped = new Set();
+    trick('rail');
+    sfx('slide');
+    sfx('parry');
+    burst($V(r.x, r.y + .03, r.z), 9, [3.4, 2, .5], 4.2, .03, 3, .4, 6);
+  }
   if (R() < dt * 70) burst($V(r.x, r.y + .03, r.z), 2, [3.4, 2, .5], 3.4, .03, 3, .35, 6);
   if ((j.sf = (j.sf || 0) + dt) > .34) { j.sf = 0; sfx('slide'); hear(P.p, 9, .3); }
   tripAll();
   if (j.s >= j.R.l) offRail(3.4);
 }
 // off the rail with the speed he has, a little to the side if you steer
+// F on a rail: up in the air and down on the same rail, as on a board. If there is too little of it left, or he steers to the side, he jumps off it instead
+const RAILUP = 6.6;
+function hopRail() {
+  const j = P.jump, r = onRail(j.R, j.s), e = onRail(j.R, j.R.l), m = moveDir(), left = j.R.l - j.s, dy = left > 1 ? (e.y - r.y) / left : 0;
+  let v = j.v;
+  const far = () => v * (RAILUP - dy * v) / 7.5;
+  while (far() > left - 1.8 && v > 6) v -= .25;
+  if (far() > left - 1.8 || Math.abs(m.x * r.dz - m.z * r.dx) > .6) return offRail(5.2);
+  j.v = v;
+  j.lift = .01;
+  j.vu = RAILUP;
+  j.air = { k: 'jump', vy: RAILUP, wall: 0 };
+  sfx('swing');
+}
 function offRail(up) {
   const j = P.jump, r = onRail(j.R, j.s), m = moveDir();
   let x = r.dx + m.x * .7, z = r.dz + m.z * .7;
@@ -2251,7 +2283,7 @@ function updPlayer(dt) {
   P.r.root.position.y += P.hop || 0;
   P.r.root.rotation.y = P.a - (((P.look || P.move) === 'varv' || rund(P.look)) && P.swing > 0 ? (q => q * q * (3 - 2 * q))(clamp(P.look ? ((rund(P.look) ? beatAt(P.swing, landAt(), 1) : P.swing) - .04) / .42 : (P.swing - .12) / .66, 0, 1)) * TAU * (rund(P.look) || 1) : 0) + (P.leap > 0 ? whirl(P.glid) : 0);
   const flat = P.how === 'dive';
-  animate(P.r, { hop: P.hop || 0, ev: P.leap > 0 && !flat ? P.leap : 0, evk: P.ev, evb: P.guard = P.leap > 0 && !flat && P.how === 'duck' ? P.glid ? glid() : P.blk ? guard() : null : null, dive: P.leap > 0 && flat ? P.leap : 0, to: P.leap > 0 ? angd(P.a, P.la) : 0, speed: P.leap > 0 ? flat ? 0 : speed * P.go : P.jump && !P.jump.wall ? 0 : speed, air: P.jump, t: G.t, dip: P.dip, dt, eat: P.eat, gurn: P.eat ? Math.min(1, P.eat * 9, (1 - P.eat) * 9) : 0, idle: P.still = speed < .1 && !P.eat && !P.crouch && !G.aiming && !P.swing && !P.roll && !P.dead && !P.grab && !(P.leap > 0) && !P.jump && !P.rel ? Math.min(1, (P.still || 0) + dt * .6) : 0, crouch: P.crouch && !P.grab, aim: pipa() || P.salva || !!P.grab, two: P.grab ? true : longGun(P.gun) && (pipa() || P.salva), left: 1, armed: inR, prop: P.prop, over: hold.over, rk: P.rk, bow, spin: P.spin > 0 ? Math.min(1, P.spin * 8, (.55 - P.spin) * 12) : 0, slide: P.slide > 0, rel: P.rel > 0 ? 1 - P.rel / P.relT : 0, pitch: P.salva ? down(P.glid) - P.kick * .25 : -P.pitch - .1 - P.kick * .25, swing: P.swing, move: P.swing > 0 ? P.look || P.move : null, hard: P.look === 'haka' ? 2 : P.hard, land: landAt(), on: !!P.ask, runs: P.sweep, combo: hold.drew ? 3 : P.combo, roll: P.roll, park: P.park, dead: P.dead, hurt: P.hurt * .4 });
+  animate(P.r, { hop: P.hop || 0, ev: P.leap > 0 && !flat ? P.leap : 0, evk: P.ev, evb: P.guard = P.leap > 0 && !flat && P.how === 'duck' ? P.glid ? glid() : P.blk ? guard() : null : null, dive: P.leap > 0 && flat ? P.leap : 0, to: P.leap > 0 ? angd(P.a, P.la) : 0, speed: P.leap > 0 ? flat ? 0 : speed * P.go : P.jump && !P.jump.wall ? 0 : speed, air: P.jump?.air || P.jump, t: G.t, dip: P.dip, dt, eat: P.eat, gurn: P.eat ? Math.min(1, P.eat * 9, (1 - P.eat) * 9) : 0, idle: P.still = speed < .1 && !P.eat && !P.crouch && !G.aiming && !P.swing && !P.roll && !P.dead && !P.grab && !(P.leap > 0) && !P.jump && !P.rel ? Math.min(1, (P.still || 0) + dt * .6) : 0, crouch: P.crouch && !P.grab, aim: pipa() || P.salva || !!P.grab, two: P.grab ? true : longGun(P.gun) && (pipa() || P.salva), left: 1, armed: inR, prop: P.prop, over: hold.over, rk: P.rk, bow, spin: P.spin > 0 ? Math.min(1, P.spin * 8, (.55 - P.spin) * 12) : 0, slide: P.slide > 0, rel: P.rel > 0 ? 1 - P.rel / P.relT : 0, pitch: P.salva ? down(P.glid) - P.kick * .25 : -P.pitch - .1 - P.kick * .25, swing: P.swing, move: P.swing > 0 ? P.look || P.move : null, hard: P.look === 'haka' ? 2 : P.hard, land: landAt(), on: !!P.ask, runs: P.sweep, combo: hold.drew ? 3 : P.combo, roll: P.roll, park: P.park, dead: P.dead, hurt: P.hurt * .4 });
   carry();
   showBow(dt, bow);
   kjol();
@@ -2273,7 +2305,7 @@ function updPlayer(dt) {
   const need = rm > .01 ? bada(pv, ty, cy, sy, rm) : 0;
   D = lerp(D, need, rm);
   f = rayWalls(pv.x, pv.y, pv.z, pv.x + ty.x * (D + .4), pv.y + ty.y * (D + .4), pv.z + ty.z * (D + .4), true);
-  const want = Math.max(.5, Math.min((D + .4) * f - .4, P.room && ty.y > .02 ? (headroom(P.room) - .22 - pv.y) / ty.y : 99)); /* never up through the ceiling of a shop */ P.dist = want < P.dist ? want : lerp(P.dist, want, Math.min(1, dt * 7));
+  const want = Math.max(.5, Math.min((D + .4) * f - .4, P.room && ty.y > .02 ? (headroom(P.room) + (P.room.y0 || 0) - .22 - pv.y) / ty.y : 99)); /* never up through the ceiling of a shop */ P.dist = want < P.dist ? want : lerp(P.dist, want, Math.min(1, dt * 7));
   P.high = lerp(P.high || 0, wide * (1 - rm), Math.min(1, dt * 7));
   cam.position.copy(pv).addScaledVector(ty, P.dist);
   cam.position.y = Math.max(cam.position.y, groundY(cam.position.x, cam.position.z, P.p.y) + .25) + P.high * 1.9;
@@ -2288,7 +2320,7 @@ function updPlayer(dt) {
       const h = ceilAt(P.p.x, P.p.z, P.p.y), h2 = ceilAt(cam.position.x, cam.position.z, P.p.y);
       if (h !== null || (h2 !== null && P.p.y < -1.8)) cam.position.y = Math.min(cam.position.y, Math.min(h ?? 99, h2 ?? 99) - .22);
     }
-    if (P.room) cam.position.y = Math.min(cam.position.y, (P.room.y0 || 0) + 2.68);
+    if (P.room) cam.position.y = Math.min(cam.position.y, (P.room.y0 || 0) + (P.room.flat ? headroom(P.room) - .22 : 2.68));
   } P.r.root.visible = P.dist > .9 && !(G.kikar > .5);
   // the nearest thing to interact with
   let best = 2.6;
@@ -2630,6 +2662,20 @@ const carAhead = e => {
   });
 };
 const BIG = ['polis', 'jatte', 'ra', 'vagnvakt', 'styrelsen', 'grannfru', 'galt']; // too wide to slip past a car
+// red when he is hit, gold when he stands open. It has to fade also in a film and while he is hidden or makes his last charge, or he stays red all through it
+const glow = (e, dt) => {
+  e.fl = Math.max(0, (e.fl || 0) - dt * 6);
+  e.lit = e.fl > 0 || e.open > 0;
+  flash(e.r, e.fl * .5, e.open > 0 ? Math.min(1, e.open * 2) * (.6 + .2 * Math.sin(G.t * 14)) * (1 - Math.min(1, e.fl * 1.6)) /* red for every hit, also when he is gold */ : 0, e.rays ? e.rays * (.8 + .2 * Math.sin(G.t * 2.2 + e.rays * 40)) : 0);
+};
+// a film stops everything that otherwise lets the red and the gold go out, on him, on them and over the whole picture
+const slockna = dt => {
+  for (const e of enemies) if (e.lit || e.fl > 0) { e.open = Math.max(0, (e.open || 0) - dt * 3); glow(e, dt); }
+  if (!(P.gold > 0 || P.hurt > 0)) return;
+  P.gold = Math.max(0, (P.gold || 0) - dt * 3);
+  P.hurt = Math.max(0, P.hurt - dt * 3);
+  flash(P.r, P.hurt * .5, P.gold ** 2);
+};
 function updEnemies(dt) {
   let hot = 0, atk = 0;
   frame++;
@@ -2644,7 +2690,7 @@ function updEnemies(dt) {
     e.lat = 0;
     if (e.frozen) { rot(e); continue; }
     if (!vis && !e.boss && !e.own && (e.st === 'idle' || d > 90)) continue;
-    if (e.andas > 0) e.andas -= dt; if (e.gom && (e.kind === 'galt' ? svin : e.kind === 'grannfru' ? frun : porten)(e, full)) continue;
+    if (e.andas > 0) e.andas -= dt; if (e.gom && e.lit) { e.open = Math.max(0, (e.open || 0) - full); glow(e, full); } if (e.gom && (e.kind === 'galt' ? svin : e.kind === 'grannfru' ? frun : porten)(e, full)) continue;
     dt = full;
     if (e.r.mesh) {
       e.r.mesh.castShadow = d < 34;
@@ -2653,9 +2699,8 @@ function updEnemies(dt) {
     } // far away and calm: a quarter of the updates
     e.cd -= dt;
     e.bar = (e.bar || 0) - dt;
-    e.fl = Math.max(0, (e.fl || 0) - dt * 6);
     if (e.open > 0) e.open -= dt;
-    flash(e.r, e.fl * .5, e.open > 0 ? Math.min(1, e.open * 2) * (.6 + .2 * Math.sin(G.t * 14)) * (1 - Math.min(1, e.fl * 1.6)) /* red for every hit, also when he is gold */ : 0, e.rays ? e.rays * (.8 + .2 * Math.sin(G.t * 2.2 + e.rays * 40)) : 0);
+    glow(e, dt);
     if (e.tired > 0) {
       e.tired -= dt;
       if (e.st !== 'dead' && R() < dt * 16) burst($V(e.p.x + Math.sin(e.a) * .5 + (R() - .5) * .5, e.p.y + e.h * .72, e.p.z + Math.cos(e.a) * .5 + (R() - .5) * .5), 1, '#a8d8ff', 1.2, .07, 2, .7, 7);
@@ -3575,6 +3620,7 @@ function ambience(dt) {
   updGab(dt);
   updBaron(dt);
   updJm();
+  updTeg(dt);
   updFest(dt, f);
   updPeople(dt, f);
   updWalkers(dt, f);
@@ -3640,7 +3686,7 @@ export function step(dt) {
   if (hitstop > 0) { hitstop -= dt; dt *= .08; }
   if (G.hunt?.slow < 1 && G.mode === 'play') dt *= G.hunt.slow; // in training it waits for you
   tipDue(real); if (G.mode === 'tips') { updTips(real); audio.rate = 1; ambience(real); return; }
-  filmDue(); if (G.mode === 'film') { updFilm(dt); audio.rate = 1; ambience(dt); return; }
+  filmDue(); if (G.mode === 'film') { slockna(dt); updFilm(dt); audio.rate = 1; ambience(dt); return; }
   // sliding slows the world down, and you a little less
   if (G.mode === 'play' && P.hard && (P.hard < 2 || P.slowly) && P.swing > 0 && P.swing < .6 || (G.mode === 'play' && P.jump?.e && P.jump.q > .34 && P.jump.q < .74)) G.sm = G.sm > .5 ? Math.max(.5, G.sm - dt * 4) : Math.min(.5, (G.sm || 0) + dt * 9);
   else G.sm = clamp((G.sm || 0) + dt * (G.mode === 'play' && (P.slide > 0 || (P.leap > 0 && P.how !== 'step' && !(P.how === 'duck' && P.leap > (P.blk || P.glid?.k === 'surf' ? .75 : .65)))) ? P.leap > 0 ? 14 : 8 : -4), 0, 1);

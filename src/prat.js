@@ -184,6 +184,13 @@ export const OWN = book({
     Vi säljer fyrverkerier.|Till nyår?|Till vad du vill. Jag frågar inte.`,
   'jmtobak:1': `Jag har druckit elva energidryckar.|Hur känns det?|Jag kan höra kylskåpet tänka.
     Rör inte de sura.|Är de dina?|De är de enda som bryr sig om mig.`,
+  'tegel:0': `Välkommen till Tegelhögen. Skor på.|Är det öppet?|Vi har aldrig stängt. Vi hann inte.
+    Du är lite gammal för en ungdomsgård.|Jag är ung i kroppen.|Jag ser hur du går.
+    Pensionärerna hade pingis när det började.|Hur gick det för dem?|De vann.
+    Vill du ha en macka?|Vad är det på?|Hopp.`,
+  'tegel:1': `Sparka på bollen.|Räknas mål?|Målet står på scenen. Tänk själv.
+    Vi har en låt på gång i studion.|Vad handlar den om?|Västerort. Och zombies. Mest Västerort.
+    Jag är målvakt.|Du står mitt i salen.|Därför har vi aldrig vunnit.`,
   'baron:0': `Han har skrikit sedan nittiotvå.|Om vad?|Först om räkor.
     Vi har en öl kvar.|Då tar jag den.|Den är hans. Prova, om du vågar.
     Jag är egentligen skådis.|Vad har du spelat?|Nöjd.
@@ -307,6 +314,7 @@ export const TIP = book({
   interflora: `Rör inte blommorna.|Något tips?|De blinda ser inget men hör allt. Så håll tyst.`,
   olearys: `Du får inget att dricka.|Hur slår man Stinsen?|Parera tills han går ner på knä. Sen har du bråttom.`,
   jmtobak: `Det kostar 5,99 hektot.|Världen har gått under.|Då blir det 6,99.`,
+  tegel: `Skriv upp dig på listan.|Något tips?|Göm dig inte på scenen. Där syns man. Det är hela idén.`,
   baron: `Bry dig inte om honom.|Är han alltid så där?|Nej. Idag är han på bra humör.`,
   nostalgi: `Fingrarna bort från hyllan.|Har du något att slå med?|Det ligger skräp på stan. Ta ett, lämna ditt. Jag städar inte.`,
   clas: `Vi har rast. Alltid.|Något tips?|Slå på en bil så tjuter larmet. Då springer de dit, inte hit.`,

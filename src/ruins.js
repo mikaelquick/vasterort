@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { rng, tex } from './textures.js';
 import { FOG } from './sky.js';
-import { sides } from './stangsel.js';
+import { sides, VY } from './stangsel.js';
 import { ROOMS, roomLocal, roomWorld } from './rooms.js';
 // dir: the side that is gone, off: how far in the damage starts (m from the middle), slope: how steep, base: storeys left standing
 export const RUINS = {
@@ -61,9 +61,9 @@ export function buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBu
   // in the park only a thin fence, so that you see what is behind it
   const mesh = (x0, z0, x1, z1, nx, nz) => { const l = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(l / 3)), ry = Math.atan2(z0 - z1, x1 - x0), w = l / n; for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t + nx * .4, z = z0 + (z1 - z0) * t + nz * .4; if (inBuilding(x, z, .4)) continue; const px = x - (x1 - x0) / l * w / 2, pz = z - (z1 - z0) / l * w / 2; B('metal').box(px, 1.05, pz, .07, 2.1, .07, ry, [.6, .62, .66]); B('concrete').box(px, .09, pz, .7, .18, .34, ry + 1.57, [.8, .78, .75]); for (const y of [.18, 2.02]) B('metal').box(x, y, z, w, .04, .04, ry, [.6, .62, .66]); for (let k = 1; k < 8; k++) B('dark').box(x + (x1 - x0) / l * (k / 8 - .5) * w, 1.1, z + (z1 - z0) / l * (k / 8 - .5) * w, .014, 1.84, .014, ry, [2, 2, 2.2]); for (const y of [.65, 1.1, 1.55]) B('dark').box(x, y, z, w, .014, .014, ry, [2, 2, 2.2]);
     if (i % 4 === 2) { const a = Math.atan2(-nx, -nz), h = .42, rx = Math.cos(a), rz = -Math.sin(a), X = x - nx * .06, Z = z - nz * .06; warn.quad([X - rx * h, .75, Z - rz * h], [X + rx * h, .75, Z + rz * h], [X + rx * h, 1.59, Z + rz * h], [X - rx * h, 1.59, Z - rz * h], 0, 0, 1, 1, [-nx, 0, -nz]); } } };
-  const side = (x0, z0, x1, z1, nx, nz) => { if (x0 > 88 && z0 < -150 && x1 > 100) return mesh(x0, z0, x1, z1, nx, nz); const l = Math.hypot(x1 - x0, z1 - z0), n = Math.round(l / 3), ry = Math.atan2(z0 - z1, x1 - x0); for (let i = 0; i < n; i++) {
-    const t = (i + .5) / n, x = x0 + (x1 - x0) * t + nx * .75, z = z0 + (z1 - z0) * t + nz * .75, [mt, ms] = trenchLocal(x, z); if (inBuilding(x, z, .4) || onHill(x, z, 1) || (Math.abs(ms) < 11 && mt > T.open - 4 && mt < T.len + 4)) continue; const c = i % 2 ? [.85, .82, .8] : [1, .32, .22];
-    B('concrete').box(x, .2, z, 2.9, .4, .8, ry, [.7, .68, .66]); B('concrete').box(x, .65, z, 2.85, .6, .36, ry + (r() - .5) * .04, c); const X = x + nx * .7, Z = z + nz * .7; B('metal').box(X, 1.5, Z, .08, 3, .08, 0, [.6, .62, .66]); for (const y of [1.3, 2.1, 2.9]) B('dark').box(X, y, Z, 3, .035, .035, ry, [2, 2, 2.2]);
+  const side = (x0, z0, x1, z1, nx, nz) => { if (x0 > 88 && z0 < -150 && x1 > 100) return mesh(x0, z0, x1, z1, nx, nz); const view = x0 === VY[0] && x1 === VY[2]; const l = Math.hypot(x1 - x0, z1 - z0), n = Math.round(l / 3), ry = Math.atan2(z0 - z1, x1 - x0); for (let i = 0; i < n; i++) {
+    const t = (i + .5) / n, x = x0 + (x1 - x0) * t + nx * .75, z = z0 + (z1 - z0) * t + nz * .75, [mt, ms] = trenchLocal(x, z); if (inBuilding(x, z, view ? -.2 : .4) || onHill(x, z, 1) || (Math.abs(ms) < 11 && mt > T.open - 4 && mt < T.len + 4)) continue; const c = i % 2 ? [.85, .82, .8] : [1, .32, .22];
+    B('concrete').box(x, .2, z, 2.9, .4, .8, ry, [.7, .68, .66]); B('concrete').box(x, .65, z, 2.85, .6, .36, ry + (r() - .5) * .04, c); if (view) continue; const X = x + nx * .7, Z = z + nz * .7; B('metal').box(X, 1.5, Z, .08, 3, .08, 0, [.6, .62, .66]); for (const y of [1.3, 2.1, 2.9]) B('dark').box(X, y, Z, 3, .035, .035, ry, [2, 2, 2.2]);
     if (i % 7 === 3) { const a = Math.atan2(-nx, -nz), h = .75, rx = Math.cos(a), rz = -Math.sin(a), px = X - nx * .08, pz = Z - nz * .08; warn.quad([px - rx * h, 1.35, pz - rz * h], [px + rx * h, 1.35, pz + rz * h], [px + rx * h, 2.85, pz + rz * h], [px - rx * h, 2.85, pz - rz * h], 0, 0, 1, 1, [-nx, 0, -nz]); }
     const d = 3.5 + r() * 4, s = 1.6 + r() * 2.6; if (!inBuilding(x + nx * d, z + nz * d, 2) && !onHill(x + nx * d, z + nz * d, 4)) B('concrete').box(x + nx * d, s * .35, z + nz * d, s * 1.5, s, s, r() * 6, [.5, .46, .48], 1, (r() - .5) * 1.1, (r() - .5) * 1.1); } };
   sides(side);

@@ -2,7 +2,7 @@
 (() => {
   const G = __blod, P = G.P, o = {}, bad = o.bad = [], R = G.ROOMS.find(r => r.logo === 'jmtobak'); G.manual = true; G.films = false; if (!R) return JSON.stringify({ bad: ['BAD no shop'] });
   const at = (u, v) => G.roomWorld(R, u, v), loc = () => G.roomLocal(R, P.p.x, P.p.z), fresh = (u, v) => { G.begin(false); G.keys = {}; G.S.q.met = 1; P.v.set(0, 0, 0); const [x, z] = at(u, v); P.p.set(x, 0, z); G.stream(true); for (const e of G.enemies) e.p.set(9000, 0, 9000); };
-  if (R !== G.ROOMS.at(-1)) bad.push('BAD not last, the others have changed numbers'); if (G.W.signs.filter(s => s.k === 'jmtobak').length !== 1) bad.push('BAD signs');
+  if (R !== G.ROOMS.at(-2)) bad.push('BAD not last, the others have changed numbers'); if (G.W.signs.filter(s => s.k === 'jmtobak').length !== 1) bad.push('BAD signs');
   // on foot from the street
   const go = (...l) => { for (const [u, v] of l) { for (let i = 0; i < 240; i++) { const [a, b] = loc(); if (Math.hypot(a - u, b - v) < .25) break; const [x, z] = at(u, v), dx = x - P.p.x, dz = z - P.p.z; P.yaw = Math.atan2(-dx, -dz); G.keys.KeyW = true; for (const e of G.enemies) e.p.set(9000, 0, 9000); G.step(1 / 60); } } G.keys = {}; const [a, b] = loc(); return [a, b]; };
   for (const [n, l] of [['sweets', [[0, -2], [.2, 1.2], [.9, 3], [1.25, 5.5]]], ['fridges', [[0, -2], [.2, 1], [3.6, 1], [4.3, 4], [4.6, 5]]], ['fireworks', [[0, -2], [.2, 1], [3.6, 1], [5.2, 2]]]]) { fresh(0, -3.5); const [a, b] = go(...l), e = l.at(-1), d = Math.hypot(a - e[0], b - e[1]); (o.walk ||= {})[n] = d.toFixed(2); if (d > .4) bad.push('BAD cannot reach ' + n + ' ' + [a.toFixed(1), b.toFixed(1)]); if (P.room !== R || P.p.y < -.1 || G.zoneOf(P.p) !== 'out') bad.push('BAD where ' + [P.room?.logo, P.p.y, G.zoneOf(P.p)]); }

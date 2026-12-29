@@ -6,18 +6,19 @@ import { SHOPS } from './logos.js';
 import { rng } from './textures.js';
 import { METRO } from './metro.js';
 import { GARAGE, doorOk } from './garage.js';
-import { LANGA, doors } from './vittangi.js';
+import { LANGA, TEG, doors } from './vittangi.js';
 import { widen } from './butiker.js';
 import { kindOf } from './fronts.js';
 import { planBaron, buildBaron } from './baronen.js';
 import { planJm, buildJm, JMH } from './jmtobak.js';
 import { COOP } from './coophuset.js';
+import { planTeg, buildTeg, tegTak } from './tegel.js';
 import { planPress, buildPress, oldFront, PRESS } from './pressbyran.js';
 import { buildOlearys } from './olearys.js';
 import { furnishOwn, hangSigns } from './skamt.js';
 // O'Learys has the whole ground floor under the box of teak: the door is by one end, and the windows go on along the next wall
 const HALL = { lo: -20.3, hi: 3.1, w: 23.4, d: 11, far: 600, also: [1, 2.6, 18.9] };
-export const ROOMS = [], DOOR_H = 2.5, HIGH = 3.6, TALL = 5, TILL = 4.7, headroom = R => R.logo === 'baron' ? 3.3 : R.logo === 'pressbyran' ? PRESS.high : R.logo === 'jmtobak' ? JMH : R.kind === 'port' ? 2.9 : R.logo === 'olearys' ? HIGH : TALL; // a shop has more air over it than a stairwell
+export const ROOMS = [], DOOR_H = 2.5, HIGH = 3.6, TALL = 5, TILL = 4.7, headroom = R => R.logo === 'baron' ? 3.3 : R.logo === 'pressbyran' ? PRESS.high : R.logo === 'jmtobak' ? JMH : R.logo === 'tegel' ? tegTak() : R.kind === 'port' ? 2.9 : R.logo === 'olearys' ? HIGH : TALL; // a shop has more air over it than a stairwell
 export const roomAt = (x, z) => { for (const R of ROOMS) { const dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > (R.far || 60) || R.gone) continue; const v = -(dx * R.nx + dz * R.nz), u = dx * R.ux + dz * R.uz; if (v > 0 && v < R.d && u > (R.lo ?? -R.w / 2) && u < (R.hi ?? R.w / 2)) return R; } return null; };
 export const roomWorld = (R, u, v) => [R.x + R.ux * u - R.nx * v, R.z + R.uz * u - R.nz * v];
 export const roomLocal = (R, x, z) => { const dx = x - R.x, dz = z - R.z; return [dx * R.ux + dz * R.uz, -(dx * R.nx + dz * R.nz)]; };
@@ -34,10 +35,10 @@ export function planRooms(MAP, ids, inPoly, inBuilding, ok) {
   for (const k of OPEN) { const s = SHOPS.findIndex(s => s[0] === k), [, x, z, sw] = SHOPS[s]; let best = k === 'pressbyran' ? planPress(byId[METRO]) : null, bd = best ? 0 : 16; if (!best) for (const id of ids) { const b = byId[id]; if (!b || id === 77704) continue; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.4; t < l - 3.3; t += 1) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l, d = Math.hypot(X - x, Z - z); if (d >= bd) continue; const R = fits(b, i, t, 6.2, 5.8); if (R) { bd = d; best = R; } } }); } if (best && k === 'olearys') Object.assign(best, HALL); if (best) add(best, { kind: 'shop', logo: k, s, sw, dw: 2.4 }); }
   for (const b of MAP.buildings) { if (!HOUSES.includes(b.s) || b.h < 5) continue; const c = []; b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); for (let t = 3.1; t < l - 3; t += 2) { const X = a[0] + (q[0] - a[0]) * t / l, Z = a[1] + (q[1] - a[1]) * t / l; if (ok(X, Z)) c.push([Math.hypot(X, Z + 20), i, t]); } }); if (b.id === LANGA) c.splice(0, c.length, ...doors(b.p).filter(q => ok(q[0], q[1])).map(q => [Math.hypot(q[0], q[1] + 20), q[4], q[5]])); /* here the way in is one of its own doors */ c.sort((x, y) => x[0] - y[0]);
     let n = 0; for (const [, i, t] of c) { if (n >= 2) break; const R = fits(b, i, t, 5.4, 5.8); if (R && !ROOMS.some(o => o.kind === 'port' && Math.hypot(o.x - R.x, o.z - R.z) < 26)) { add(R, { kind: 'port', dw: 1.9 }); n++; } } }
-  planBaron(byId[METRO], SHOPS.findIndex(s => s[0] === 'baron')); planJm(byId[COOP], SHOPS.findIndex(s => s[0] === 'jmtobak')); widen(ROOMS, byId, inPoly, roomWorld, roomLocal, (R, t) => R.b !== GARAGE || doorOk(R.i, t, false)); return ROOMS; // last, so that the others keep their numbers
+  planBaron(byId[METRO], SHOPS.findIndex(s => s[0] === 'baron')); planJm(byId[COOP], SHOPS.findIndex(s => s[0] === 'jmtobak')); planTeg(byId[TEG]); widen(ROOMS, byId, inPoly, roomWorld, roomLocal, (R, t) => R.b !== GARAGE || doorOk(R.i, t, false)); return ROOMS; // last, so that the others keep their numbers
 }
 // door openings along one wall, as [from, to]
-export const gapsOf = (id, i, glass) => ROOMS.filter(R => R.b === id && !R.gone && (R.i === i || (glass && R.also?.[0] === i))).map(R => { if (glass && R.also) return R.i === i ? [R.t - 2.95, R.t + 2.95] : R.also.slice(1); if (glass && R.lo) return [R.t + R.lo, R.t + R.hi]; const w = (glass && R.logo && R.b !== METRO ? R.w - .3 : R.dw) / 2; return [R.t - w, R.t + w]; }).sort((a, b) => a[0] - b[0]);
+export const gapsOf = (id, i, glass) => ROOMS.filter(R => R.b === id && !R.gone && (R.i === i || (glass && R.also?.[0] === i))).map(R => { if (R.gap) return [R.t - R.gap / 2, R.t + R.gap / 2]; if (glass && R.also) return R.i === i ? [R.t - 2.95, R.t + 2.95] : R.also.slice(1); if (glass && R.lo) return [R.t + R.lo, R.t + R.hi]; const w = (glass && R.logo && R.b !== METRO ? R.w - .3 : R.dw) / 2; return [R.t - w, R.t + w]; }).sort((a, b) => a[0] - b[0]);
 
 // what fills the shop on both sides of the counter: rails of clothes and tables with folded piles, or shelves with goods, and shelves along the wall at the back
 function furnish(R, { bx, solid, goods, G, look }) {
@@ -51,20 +52,22 @@ function furnish(R, { bx, solid, goods, G, look }) {
     bx(u, TALL - .05, d * .55, Math.min(1.4, l - .4), .08, .3, [.9, .95, 1], G); } }
 }
 
-export function buildRooms(W, scene, Batch, addSeg, sign) {
+export function buildRooms(W, scene, Batch, addSeg, sign, addCircle) {
   const S = new Batch(), SH = new Batch(), GL = new Batch(), G = new Batch(), r = rng(77), all = ['#c4122f', '#1d5fae', '#f0c51e', '#2e8b45', '#e8e4d8', '#e8791c', '#6a2a7a', '#18a0a8'].map(c => new THREE.Color(c).toArray());
   const doorM = [THREE.BackSide, THREE.FrontSide].map(side => new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, side })), geo = {}; /* the far side first and then the near one, for the glass in them. With one material for both three.js does the same, but works out its programs anew for every door in every picture */
   for (const [k, w, col] of [['port', 1.9, [.34, .2, .1]], ['shop', 2.4, [.13, .13, .14]]]) { // two leaves of glass in a frame; alpha is stored per vertex
     const g = new Batch(), A = [], bx = (x, y, z, a, b, c, col, al) => { const n = g.p.length; g.box(x, y, z, a, b, c, 0, col); for (let i = n; i < g.p.length; i += 3) A.push(al); }, L = w / 2;
     bx(L / 2, 1.25, 0, L - .24, 2.1, .02, k === 'port' ? [.3, .36, .36] : [.6, .72, .74], k === 'port' ? .42 : .16); for (const x of [.07, L - .07]) bx(x, 1.24, 0, .14, 2.46, .07, col, 1); for (const y of [.14, 2.4]) bx(L / 2, y, 0, L, .22, .07, col, 1); if (k === 'port') bx(L / 2, .95, 0, L, .12, .07, col, 1); bx(L - .16, 1.1, .07, .05, .4, .05, [.8, .7, .4], 1);
     const m = g.mesh(doorM[1], false).geometry, c = m.attributes.color, q = new Float32Array(A.length * 4); for (let i = 0; i < A.length; i++) q.set([c.getX(i), c.getY(i), c.getZ(i), A[i]], i * 4); m.setAttribute('color', new THREE.BufferAttribute(q, 4)); m.addGroup(0, Infinity, 0); m.addGroup(0, Infinity, 1); geo[k] = m; }
+  { const g = new Batch(), n = () => g.box(.6, 1.24, 0, 1.2, 2.46, .06, 0, [.5, .28, .13]); n(); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) g.box(.14 + i * .184, 1.36, s * .034, .168, 2.02, .014, 0, i % 2 ? [.68, .4, .19] : [.63, .37, .17]); for (const s of [-1, 1]) { g.box(.6, .24, s * .036, 1.1, .34, .014, 0, [.16, .17, .19]); g.box(1.08, 1.12, s * .07, .035, .34, .05, 0, [.4, .42, .45]); } const m = g.mesh(doorM[1], false).geometry, c = m.attributes.color, q = new Float32Array(c.count * 4); for (let i = 0; i < c.count; i++) q.set([c.getX(i), c.getY(i), c.getZ(i), 1], i * 4); m.setAttribute('color', new THREE.BufferAttribute(q, 4)); m.addGroup(0, Infinity, 0); m.addGroup(0, Infinity, 1); geo.ek = m; } // oak all through, with a plate of steel at the foot
   // the door: always blocks the dead until it has been smashed
-  const door = (R, ang, P) => { R.seg = addSeg(...P(-R.dw / 2, .02), ...P(R.dw / 2, .02), -.3, DOOR_H); R.seg.door = R.seg.port = true; R.leaf = [-1, 1].map(k => { const g = new THREE.Group(), m = new THREE.Mesh(geo[R.kind], doorM), [x, z] = P(k * R.dw / 2, .02); g.position.set(x, 0, z); g.rotation.y = ang; m.scale.x = -k * (R.lo && !R.wide ? R.dw / 2.4 : 1); m.renderOrder = 4; g.add(m); scene.add(g); return { g, m, k }; }); };
+  const door = (R, ang, P) => { R.seg = addSeg(...P(-R.dw / 2, .02), ...P(R.dw / 2, .02), -.3, DOOR_H); R.seg.door = R.seg.port = true; R.leaf = [-1, 1].map(k => { const g = new THREE.Group(), m = new THREE.Mesh(geo[R.door || R.kind], doorM), [x, z] = P(k * R.dw / 2, .02); g.position.set(x, 0, z); g.rotation.y = ang; m.scale.x = -k * (R.lo && !R.wide ? R.dw / 2.4 : 1); m.renderOrder = 4; g.add(m); scene.add(g); return { g, m, k }; }); };
   for (const R of ROOMS) {
     if (R.gone) { R.leaf = []; R.seg = {}; continue; } // under the hill
     const ang = -Math.atan2(R.uz, R.ux), P = (u, v) => roomWorld(R, u, v), port = R.kind === 'port', H = headroom(R), look = LOOK[R.logo] || [], press = R.logo === 'pressbyran', glass = !port && (R.b !== METRO || press), bx = (u, y, v, w, h, d, col, B = port ? S : SH) => { const [x, z] = P(u, v); B.box(x, y, z, w, h, d, ang, col); }, w = R.w / 2, lo = R.lo ?? -w, hi = R.hi ?? w, mid = (lo + hi) / 2, wide = hi - lo, seg = (a, b, c, d, y1 = 4, cam = true) => addSeg(...P(a, b), ...P(c, d), -.3, y1, cam), solid = (a, b, c, d, h) => { seg(a, b, c, b, h, h > 1.3); seg(c, b, c, d, h, h > 1.3); seg(c, d, a, d, h, h > 1.3); seg(a, d, a, b, h, h > 1.3); };
     if (R.logo === 'baron') { buildBaron(W, scene, Batch, addSeg); door(R, ang, P); continue; }
     if (R.logo === 'jmtobak') { buildJm(W, scene, Batch, addSeg); door(R, ang, P); continue; }
+    if (R.logo === 'tegel') { buildTeg(W, scene, Batch, addSeg, addCircle); door(R, ang, P); continue; }
     if (R.logo === 'olearys') { buildOlearys(W, scene, Batch, addSeg, R); door(R, ang, P); continue; }
     const tone = port ? [[.36, .52, .44], [.6, .46, .26], [.36, .46, .6], [.62, .36, .3]][R.n % 4] : look[0] || [.86, .85, .82], upper = port ? [.84, .82, .74] : tone, f1 = port ? [.52, .5, .46] : [.62, .52, .4], f2 = port ? [.2, .2, .22] : [.56, .46, .35];
     const goods = (look[2] || []).map(c => new THREE.Color(c).toArray()); if (!goods.length) goods.push(...all);

@@ -54,6 +54,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/aronsson.js` | Albert Aronssons torg bakom Trappan: gräset vid trappan, klippta lindar och bänkar längs kyrkan, kyrkans fönsterband, två träd och ingången till dansskolan |
 | `src/vittplan.js` | Vittangiplan: den plana gården, granitmuren med röda portar och räcke som håller upp parkeringen, och husets baksida i samma sten |
 | `src/gulls.js` | Zombiemåsarna: cirklar, dyker och tar dina piller |
+| `src/tegel.js` | Ungdomsgården Tegelhögen på Vittangigatan 22 efter stadens foton, med dörren åt parkeringen: foajé med pingisbord och datorer, salen med scen, studion och trumrummet. Bollen går att sparka på (testas av `/check148.js`) |
 | `src/jmtobak.js` | J.M. Tobak & Godis på Pajalagatan efter foton, som man kan gå in i: kylskåp, lösgodis, disk, fyrverkerier. Coops tak är sänkt under butiken (testas av `/check89.js`) |
 | `src/sorter.js` | Fem zombiesorter som hör hemma på var sitt ställe: plankaren i tunnelbanan hoppar över spärrar och bilar, kassörskan i Coop kastar varor, en ligger under parkerade bilar och tar tag i benet, svampplockaren i skogen ser ut som en buske, ordningsvakten vid torget har en sköld som flyger av honom om man slår underifrån |
 | `src/fler.js` | Tre zombiesorter till: rullatortanten på Vällingbyplan har en rullator som stoppar skott framifrån men inte i huvudet, slår man på den flyger den iväg och hon ramlar. Elsparkcyklisten på Ångermannagatan kommer i full fart och kör omkull om man kliver åt sidan. Fyllot utanför Baronen slår när han själv inte vet, träffar ibland andra zombier och ramlar ibland (testas av `/check98.js`) |
@@ -61,7 +62,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/igen.js` | När allt är klart kan tanterna väcka zombierna igen, och bossarna om man vill. Minigun, vapen och dagsljus finns kvar, festen väntar tills de somnar om (testas av `/check99.js`) |
 | `src/icons.js` | Bildspråket: allt som visas är bilder i stället för ord. Det folk säger är kort, otrevlig svenska |
 | `src/knappar.js` | Kontroller: vilken tangent som gör vad, ändras från startsidan och pausmenyn och sparas för sig. Resten av spelet känner bara de tangenter det skrevs med; det översätts på vägen in och i tangentbilderna. Hjälp med alla knep ligger bredvid. Till startsidan går utan omladdning (testas av `/check105.js`) |
-| `src/film.js` | Bossarnas entréer med en replik och deras sista ord, en gång var, går att hoppa över. Stinsen kommer över taket på närmaste hus, talar från kanten och hoppar ner (testas av `/check102.js`). Entrén kommer också direkt om man träffar bossen på långt håll (testas av `/check58.js` och `/check100.js`) |
+| `src/film.js` | Bossarnas entréer med en replik och deras sista ord, en gång var, går att hoppa över. Stinsen kommer över taket på närmaste hus, talar från kanten och hoppar ner (testas av `/check102.js`). Entrén kommer också direkt om man träffar bossen på långt håll (testas av `/check58.js` och `/check100.js`). Rött och guld slocknar också medan en film går (`slockna` i `game.js`, testas av `/check149.js`) |
 | `src/areas.js` | Områdena: torget, affären, stationen, polisen och skogen, med egna fiender |
 | `src/drawn.js` | Tecknade detaljer i ansiktena: ärr, rynkor, tänder och hårstrån |
 | `src/faces.js` | Munnar, tänder, tungor och ögon, och grimaserna i samtalen |
@@ -124,7 +125,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/people.js` | De levande i butikerna: personal och kunder |
 | `src/fronts.js` | Skyltfönstren (åtta sorters butiker), skyltbanden, skyltarna under taken och Kfems fasader, efter Street View |
 | `src/sparrhall.js` | Spärrhallen efter foto: hög hall med svart stål, spärrarna och de blå tavlorna |
-| `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita, och Gabbes stora målning på muren i backen på Ångermannagatan. Sätter också upp de två i `src/malningar.js` |
+| `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita, och Gabbes stora målning på stenmuren vid parkeringen, mitt emot dörren till Tegelhögen. Sätter också upp de två i `src/malningar.js` |
 | `src/malningar.js` | Två stora målningar till av vänner, var och en med egen stil: Niclas i krom, liten, på baksidan av Trappan, Hampus i grön skrivstil på den mörka gaveln vid pergolan i nordost (testas av `/check117.js`) |
 | `src/dack.js` | Parkeringen under bussarna, mellan gångtunneln och perrongen |
 | `src/perrong.js` | Perrongerna i tunnelbanan efter foton: mittspåret, pelarna, skyltarna, trapporna till Lyckselevägen (blockerat), klottret |
@@ -135,7 +136,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/grimsta.js` | Utsikten från Årevägen som man ser men aldrig når: Vällingby rondell med stolpen och den röda ringen, Grimsta krog, Grimsta torg, Daisy's, St1 och ÖoB, på sina riktiga platser (OpenStreetMap) och höjder (`data/rondell.json`). Marken är en enda målad bild, allt ritas i nio omgångar (testas av `/check111.js`) |
 | `src/tips.js` | Tipset om att parera: första gången en boss träffar och man aldrig har parerat stannar spelet, och Gunilla och Amina visar i en pratbubbla hur samma boss slår, vapnet glimmar och mellanslag trycks ned. Ritas direkt av spelet, ingen film. En gång per sparat spel, aldrig i bossjakten, och går att stänga av under Tips i pausmenyn (`tools/check112.js`) |
 | `src/olearys.js` | O'Learys: entrén med det sneda taket, uteserveringen och insidan |
-| `src/backen.js` | Ångermannagatan förbi 170 och 172: backen, husen och murarna runt den och avspärrningen längst ner |
+| `src/backen.js` | Ångermannagatan förbi 170 och 172: backen, husen och murarna runt den. Den är avspärrad redan vid Kirunagatan och är bara utsikt, i riktig lutning efter Lantmäteriet (testas av `/check46.js`) |
 | `src/call.js` | Samtalet från tjejerna efter tredje bossen: signalen, svaret och den delade bilden |
 | `src/walkers.js` | De fyra beväpnade som går mellan butikerna: vägarna, besöken, småpratet och replikerna |
 | `src/duell.js` | När någon av de beväpnade skjuter: jakten, flykten, döden och ersättaren (testas av `/check50.js`) |
