@@ -1,7 +1,7 @@
-// Dead, and awake again beside the one he last saved with: they fetched him back, and now he has to hear about it. The lines are in prat.js, dealt like cards.
+// Dead, and awake again beside the one he last saved with, or whoever is nearest when a boss did it, or Korv-Göte (S.kiosk; hem in game.js): they fetched him back, and now he has to hear about it. The lines are in prat.js, dealt like cards.
 // Against a boss they keep the score: how many times running (S.q.dog, forgotten when the boss is dead), and what he did with this one.
 import { HOSTS } from './women.js';
-import { DOD, DODAV, RAD, REDAN, STAT, TAL, VEM } from './prat.js';
+import { DOD, DODAV, DODGRILL, DODVIK, RAD, REDAN, STAT, TAL, VEM } from './prat.js';
 import { G, P, enemies } from './game.js';
 import { tipHome } from './tips.js';
 const SOON = 70, decks = new Map(); let last = -1e9, score = null;
@@ -25,9 +25,9 @@ const cap = s => s[0].toUpperCase() + s.slice(1), num = n => TAL[n] || '' + n;
 export function fill(l, q) { const o = { b: VEM[q.k], n: num(q.n), N: cap(num(q.n)), h: q.h === 1 ? 'en träff' : num(q.h) + ' träffar', s: num(q.s), p: num(q.p), P: cap(num(q.p)) }, f = s => cap(s.replace(/\{(\w)\}/g, (_, k) => o[k])); return l.map(x => Array.isArray(x) ? [x[0], f(x[1])] : f(x)); }
 // not in the boss hunt: there he wants to go again at once
 export function welcome() {
-  const t = G.stats.time, soon = t - last < SOON && t >= last, q = score; last = t; score = null; if (G.hunt || G.mode !== 'play' || tipHome()) return; const i = G.S.totem, own = DODAV[P.killer]; P.killer = null; let l = advice(q);
-  if (l); else if (q) { const c = kinds(q); l = q.n < 2 && q.h && own && Math.random() < .3 ? [...deal(own)] : fill(deal(STAT[c[Math.random() * c.length | 0]]), q); } else l = soon ? [deal(REDAN)] : [...deal(own && Math.random() < .45 ? own : DOD[i])];
-  if (!i && l.length > 2) l[2] = ['AMINA', l[2]]; G.ui.talk(HOSTS[i].who, l);
+  const t = G.stats.time, soon = t - last < SOON && t >= last, q = score; last = t; score = null; if (G.hunt || G.mode !== 'play' || tipHome()) return; const i = G.S.totem, kiosk = G.S.kiosk, own = DODAV[P.killer]; P.killer = null; let l = advice(q);
+  if (l); else if (q) { const c = kinds(q); l = q.n < 2 && q.h && own && Math.random() < .3 ? [...deal(own)] : fill(deal(STAT[c[Math.random() * c.length | 0]]), q); } else l = soon ? [deal(REDAN)] : [...deal(own && Math.random() < .45 ? own : kiosk ? G.jag() === 'gote' ? DODVIK : DODGRILL : DOD[i])];
+  if (!i && !kiosk && l.length > 2) l[2] = ['AMINA', l[2]]; G.ui.talk(kiosk ? 'KORV-GÖTE' : HOSTS[i].who, l);
 }
 export const forget = () => { falls = []; since = 9; did = {}; told = ''; }; // another game
-export const dod = { can, forget, told: () => told, RAD, DOD, DODAV, REDAN, STAT, VEM, welcome, fallen, fill, kinds, score: () => score };
+export const dod = { DODGRILL, DODVIK, can, forget, told: () => told, RAD, DOD, DODAV, REDAN, STAT, VEM, welcome, fallen, fill, kinds, score: () => score };

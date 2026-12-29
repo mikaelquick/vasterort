@@ -442,6 +442,21 @@ talk(`Jag drog dig ur döden. Det tog hela lunchen.|Tack.|Du är skyldig mig en 
   Tredje gången gillt, brukar man säga.|Är det tredje gången?|Jag slutade räkna. Och bry mig.
   Jag bad förfäderna om en hjälte.|Och fick mig?|De har börjat skämta med mig.
   Du såg så fridfull ut som död.|Varför väckte du mig då?|Avund.`)];
+// in front of the hatch: Korv-Göte himself, and the one who has taken over for him when you are Göte
+export const DODGRILL = talk(`Du låg och dog framför min lucka.|Tack för att du drog hit mig.|Du skrämde kunderna. Alla noll.
+  Jag väckte dig med stekspaden.|Därför luktar jag lök?|Nej, så luktade du innan.
+  Du var död i fyra minuter.|Ringde du ambulansen?|Jag har korv på grillen. Man prioriterar.
+  Vakna. Du ligger på min senapslinje.|Din vad?|Kön. Ställ dig i den eller gå.
+  Jag gav dig mun mot mun.|Med senap?|Var glad att det inte var ketchup.
+  Döden kom förbi och köpte en läsk.|Och mig då?|Dig lämnade han i pant.
+  Du dog nära min grill. Det drar ner betyget.|Förlåt.|En stjärna. Det stod så om dig också.
+  Jag trodde du var en köttbit.|Vad fick dig att ändra dig?|Du såg för seg ut.`),
+DODVIK = talk(`Chefen! Du låg död på uteserveringen.|Hur går det med grillen?|Bättre när du var död.
+  Jag väckte dig med friteringskorgen.|Det förklarar rutorna i ansiktet.|De klär dig.
+  Du dog mitt i lunchrusningen.|Kom det någon?|En hund. Den sniffade och gick.
+  Får jag ut lönen nu när du lever?|Nej.|Då skulle jag ha låtit dig ligga.
+  Du var borta. Jag höjde priserna.|Och kunderna?|De dog också.`);
+
 // what killed him, if it is something to be ashamed of
 export const DODAV = book({
   polis: `Slagen av en polis med batong. Klassiskt.|Han är fyra meter lång!|Därför syns han på håll, geni.
