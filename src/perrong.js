@@ -1,5 +1,6 @@
 // The platforms of Vällingby after photos from 2018 and 2026 and OpenStreetMap 1505607604/5: one track in the middle where trains turn, a broad platform on each side and the tracks to town and to Hässelby along green tiled walls.
 // Casimir Djuric's square trees of concrete first, then round pillars of pink tiles where the parking under the buses lies open beside the track. At the far end stairs go down to the small ticket hall at Lyckselevägen; you can look out, but the way is blocked.
+import { sank } from './hojd.js';
 import * as THREE from 'three';
 import { sketch, tex } from './textures.js';
 import { tiles } from './store.js';
@@ -145,4 +146,4 @@ export function buildPlatform(W, scene, Batch, addSeg, addCircle, bark) {
   scene.add(W.platform = K.done());
 }
 // nothing down here is drawn unless you are near it
-export function showPlatform(W, c) { if (!W.platform) return; const [t, s] = trenchLocal(c.x, c.z); W.platform.visible = c.y < -1 || t > -45 && t < 215 && Math.abs(s) < 60; }
+export function showPlatform(W, c) { if (!W.platform) return; const [t, s] = trenchLocal(c.x, c.z); W.platform.visible = c.y - sank(c.x, c.z) < -1 || t > -45 && t < 215 && Math.abs(s) < 60; }

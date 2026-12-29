@@ -1,5 +1,6 @@
 // Something walks behind some of the shop windows. A person, a dead one or a ghost? It moves gracefully, stops, goes down on all fours, and it has seen you.
 // Each one is a skeleton in two dimensions, worked out here and drawn as one soft shadow by the shader.
+import { sank } from './hojd.js';
 import { cutBy, lotGaps } from './pressbyran.js';
 import * as THREE from 'three';
 import { rng } from './textures.js';
@@ -66,5 +67,5 @@ export function buildVitrines(W, scene, lit, { isFree, BOUNDS, inBuilding }) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w, H), new THREE.ShaderMaterial({ uniforms: u, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false })); m.position.set(p.x + p.n[0] * .05, Y0 + H / 2, p.z + p.n[1] * .05); m.rotation.y = Math.atan2(p.n[0], p.n[1]); scene.add(m);
     const k = KINDS[i % KINDS.length]; u.solid.value = k.a; return { ...p, wx: p.x, wz: p.z, x: -9, k, m, u, r: rng(400 + i), st: 'gone', wait: 1 + r() * 6, dir: 1, face: 1, low: 0, c: 0, ph: 0, t: r() * 50, sp: 0, mv: 0, look: 0, hand: 0, tilt: 0, left: 0 };
   });
-  W.update.push(W.vitrineStep = dt => { const P = W.you; if (!P) return; for (const o of W.vitrines) { const dx = P.x - o.wx, dz = P.z - o.wz, d = Math.hypot(dx, dz), out = dx * o.n[0] + dz * o.n[1]; o.m.visible = d < 60 && out > 0 && P.y > -2; if (!o.m.visible) continue; live(o, Math.min(dt, .05), o.r, dx * o.n[1] - dz * o.n[0] + o.w / 2, out); if (o.st === 'gone') { o.m.visible = false; continue; } pose(o, o.u.S.value, o.u.R.value); o.u.eye.value.set(o.head[0], o.head[1], o.k.head * .36); o.u.look.value = o.look; } });
+  W.update.push(W.vitrineStep = dt => { const P = W.you; if (!P) return; for (const o of W.vitrines) { const dx = P.x - o.wx, dz = P.z - o.wz, d = Math.hypot(dx, dz), out = dx * o.n[0] + dz * o.n[1]; o.m.visible = d < 60 && out > 0 && P.y - sank(P.x, P.z) > -2; if (!o.m.visible) continue; live(o, Math.min(dt, .05), o.r, dx * o.n[1] - dz * o.n[0] + o.w / 2, out); if (o.st === 'gone') { o.m.visible = false; continue; } pose(o, o.u.S.value, o.u.R.value); o.u.eye.value.set(o.head[0], o.head[1], o.k.head * .36); o.u.look.value = o.look; } });
 }

@@ -1,6 +1,7 @@
 // J.M. Tobak & Godis, Pajalagatan 52, after photographs from 2018 to 2020: red letters on the window, a blue band, yellow flags, orange strips along the foot of the panes, signs on the pavement and a grey box by the door.
 // Inside peach coloured tiles, pale yellow walls, four fridges in a corner with the Swedish flag above them, black boxes of loose sweets, a round grey counter with tobacco behind it, balloons, and a shelf of fireworks.
 // Coop lies right under the floor, with its ceiling lowered here (JM in store.js).
+import { sank } from './hojd.js';
 import * as THREE from 'three';
 import { tex, sketch, rng } from './textures.js';
 import { shelfTex, candyTex } from './varor.js';
@@ -89,4 +90,4 @@ export function buildJm(W, scene, Batch, addSeg) {
   const lamp = (u, y, v, c, i, on) => { const [x, z] = at(u, v); W.lamps.push({ x, y, z, c, i, f: 4, on }); }, inn = () => W.room === R; lamp(1.4, 2.7, 3.6, 0xfff0d0, 7, inn); lamp(4.6, 2.2, 4.6, 0xcfe8ff, 5, inn); lamp(3, 2.6, -1.4, 0xffe0b0, 8);
 }
 // seen from Coop, which lies under it, it is not there at all
-export function updJm() { if (!group) return; const d = Math.hypot(P.p.x - R.x, P.p.z - R.z); group.visible = d < G.far + 15 && P.p.y > -2; if (jobs.length && d < 55) jobs.shift()(); }
+export function updJm() { if (!group) return; const d = Math.hypot(P.p.x - R.x, P.p.z - R.z); group.visible = d < G.far + 15 && P.p.y - sank(P.p.x, P.p.z) > -2; if (jobs.length && d < 55) jobs.shift()(); }

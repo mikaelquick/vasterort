@@ -1,5 +1,6 @@
 // The dead who are stuck inside the smashed shop windows. They stand with their back to the street until they hear you, then they come up to the hole and reach out.
 // Sneak past and they never notice. They cannot get out, but they can be shot, and beaten through the hole when you stand close to it.
+import { sank } from './hojd.js';
 import { human, figure, retire, animate, flash, SKINS } from './characters.js';
 import { sfx } from './audio.js';
 import { G, scene, P, burst } from './game.js';
@@ -15,7 +16,7 @@ export function slaDwellers(r, arc, d) {
 }
 let n = 0; export function updDwellers(dt) {
   n++; for (const e of dwellers) {
-    const D = e.D, dx = P.p.x - D.x, dz = P.p.z - D.z, d = Math.hypot(dx, dz), front = dx * D.n[0] + dz * D.n[1] > -.5, seen = d < 60 && front && P.p.y > -2;
+    const D = e.D, dx = P.p.x - D.x, dz = P.p.z - D.z, d = Math.hypot(dx, dz), front = dx * D.n[0] + dz * D.n[1] > -.5, seen = d < 60 && front && P.p.y - sank(P.p.x, P.p.z) > -2;
     if (!seen) { if (e.r) { scene.remove(e.r.root); retire(e.r); e.r = null; } continue; }
     if (!e.r) { e.r = figure('gast' + e.skin, () => human(SKINS.gast[e.skin])); e.r.mesh.castShadow = false; e.r.ph = e.ph; scene.add(e.r.root); }
     const quiet = (P.r.cr || 0) > .5, vis = G.mode === 'play' && !P.dead; e.keep = Math.max(0, (e.keep || 0) - dt); if (e.st === 'stand' && vis && d < (quiet ? 1.6 : 6.5)) { e.st = 'reach'; sfx('groan', d); } else if (e.st === 'reach' && !e.keep && (d > 11 || !vis)) e.st = 'stand';

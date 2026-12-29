@@ -1,5 +1,6 @@
 // The boar on the parking behind Kirunaplan. All that is told is that something lives there. You walk in among the cars, there is a squeal from above, a shadow on the asphalt that grows, and then he is there.
 // He is an animal: he charges, he bites two and three times running, he throws you up with his tusks, and he rears and comes down so that the ground goes in a ring. Everybody else keeps away from him, and those who stand under him when he lands have no choice.
+import { sank } from './hojd.js';
 import * as THREE from 'three';
 import { groundY, isFree, rayWalls } from './world.js';
 import { animate } from './characters.js';
@@ -21,7 +22,7 @@ export function gomGalt(e) { e.gom = 1; e.gone = 1; e.lurk = 1; e.gt0 = 0; e.r.r
 export const slappGalt = e => { if (!e.gom) return; e.gom = 0; e.gone = 0; e.lurk = 0; e.p.copy(e.home); e.r.root.visible = true; e.r.root.position.copy(e.p); shade(e, 0); };
 // in the boss hunt he comes the same way, but where he was told
 export const uppifran = e => { e.gom = 2; e.gone = 1; e.gt0 = 0; e.r.root.visible = false; e.home.y = groundY(e.home.x, e.home.z); e.p.copy(e.home).y += HIGH; sfx('gaFall', 6); };
-export const inne = () => !P.dead && !P.room && !P.grab && P.p.y < 1.4 && P.p.y > -1 && Math.hypot(P.p.x - HEM[0], P.p.z - HEM[1]) < NEAR;
+export const inne = () => !P.dead && !P.room && !P.grab && P.p.y - sank(P.p.x, P.p.z) < 1.4 && P.p.y - sank(P.p.x, P.p.z) > -1 && Math.hypot(P.p.x - HEM[0], P.p.z - HEM[1]) < NEAR;
 // down he comes: the asphalt breaks, and whoever is near goes flying. Not you: you were warned, and only right under him does it hurt
 function ner(e, film) {
   e.p.copy(e.home); const d = e.p.distanceTo(P.p), y = e.p.y; quake(1.2); sfx('thud', d * .2); sfx('bang', d * .2); sfx('burst', d * .2); const m = e.mv, n = e.n; e.mv = 'r'; e.n = 0; e.blk = false; impact(e, d * .5); e.mv = m; e.n = n; wave(e.p.x, y, e.p.z, 9, 0);

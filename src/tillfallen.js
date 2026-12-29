@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { G, P, scene, enemies } from './game.js';
 import { collide, groundY, rayWalls, isFree, inPoly } from './world.js';
 import { spanare, vagn, animate } from './characters.js';
-import { roofLift } from './hojd.js';
+import { roofLift, sank } from './hojd.js';
 import { TRAPPAN } from './torget.js';
 import { lane } from './around.js';
 import { sfx } from './audio.js';
@@ -58,6 +58,6 @@ function updCart(dt) {
 // quiet, outdoors, nobody after him, and then only now and again
 export function updOdd(dt) {
   if (odd.man) updMan(dt); if (odd.cart) updCart(dt); if (G.mode !== 'play' || G.hunt || odd.man || odd.cart) return; if ((odd.wait -= dt) > 0) return;
-  odd.wait = 9; if (P.room || P.dead || P.p.y < -1 || G.zoneOf(P.p) !== 'out' || !G.S.q.met || enemies.some(e => e.st === 'chase' && e.p.distanceTo(P.p) < 50) || R() > .12) return;
+  odd.wait = 9; if (P.room || P.dead || P.p.y - sank(P.p.x, P.p.z) < -1 || G.zoneOf(P.p) !== 'out' || !G.S.q.met || enemies.some(e => e.st === 'chase' && e.p.distanceTo(P.p) < 50) || R() > .12) return;
   if ((R() < .72 && odd.last !== 'man') || odd.last === 'cart' ? sendMan() : sendCart()) odd.wait = 420 + R() * 500;
 }

@@ -1,5 +1,6 @@
 // Four of the living who dare to be out: each with a gun, on the way from one shop to another. They go in, talk for a while with somebody in there, and go on.
 // Far away one of them is only a point on a line and costs nothing. The figure exists when you are near, and the ways are looked for a little at a time, never all in one picture.
+import { sank } from './hojd.js';
 import { human, figure, retire, animate, weapon } from './characters.js';
 import { ROOMS, roomWorld } from './rooms.js';
 import { collide, isFree as outdoors, groundY } from './world.js';
@@ -40,7 +41,7 @@ const clear = (x, z, r) => { const p = { x, y: 0, z }; collide(p, r); return Mat
 // straight out through the door until there is room to turn
 // where the dead are. One of them he sneaks past, but he goes a long way round a crowd: every step near them costs as much as many others
 const CROWD = 3, NEARBY = 8; let foes = [];
-const count = () => { const S = G.S, l = []; for (const e of enemies) if (e.st !== 'dead' && e.kind !== 'mas' && e.p.y > -2) l.push([e.p.x, e.p.z]); for (const s of G.spots) if (!s.e && !S.dead[s.id] && !s.zone && s.y > -2 && s.kind !== 'mas') l.push([s.x, s.z]); foes = l; };
+const count = () => { const S = G.S, l = []; for (const e of enemies) if (e.st !== 'dead' && e.kind !== 'mas' && e.p.y - sank(e.p.x, e.p.z) > -2) l.push([e.p.x, e.p.z]); for (const s of G.spots) if (!s.e && !S.dead[s.id] && !s.zone && s.y - sank(s.x, s.z) > -2 && s.kind !== 'mas') l.push([s.x, s.z]); foes = l; };
 export const crowd = (x, z, r = NEARBY) => { let n = 0; for (const f of foes) { const a = f[0] - x, b = f[1] - z; if (a * a + b * b < r * r) n++; } return n; };
 const toll = (k, memo) => { let c = memo.get(k); if (c === undefined) { const n = crowd(px(k), pz(k), 9.5); c = n > 1 ? n * n * 1.3 : n * .8; memo.set(k, c); } return c; };
 // how bad the worst place on a line is, for the next so many metres
@@ -129,7 +130,7 @@ export function updWalkers(dt, eye) {
         if (w.path && !w.stop) for (const q of [w.last, w.plan]) if (Math.hypot(w.x - q.x, w.z - q.z) < 1.5) q.pass = .5; }
     }
     // the body, only when you are near enough to see it
-    const ex = eye.x - w.x, ez = eye.z - w.z, d = Math.hypot(ex, ez), q = w.at === 'in' ? w.R : null, seen = d < (q ? 38 : 58) && eye.y > -2 && (!q || (eye.x - q.x) * q.nx + (eye.z - q.z) * q.nz > -6.5); if (w.dead > 63) { if (w.r) drop(w); continue; } if (!w.r) { if (!seen) continue; make(w); } else if (d > 66) { drop(w); continue; }
+    const ex = eye.x - w.x, ez = eye.z - w.z, d = Math.hypot(ex, ez), q = w.at === 'in' ? w.R : null, seen = d < (q ? 38 : 58) && eye.y - sank(eye.x, eye.z) > -2 && (!q || (eye.x - q.x) * q.nx + (eye.z - q.z) * q.nz > -6.5); if (w.dead > 63) { if (w.r) drop(w); continue; } if (!w.r) { if (!seen) continue; make(w); } else if (d > 66) { drop(w); continue; }
     w.r.root.visible = seen; w.acc = (w.acc || 0) + dt; w.use.x = w.x; w.use.z = w.z; if (!seen) continue;
     if (w.dead) { const t = Math.min(.12, w.acc); w.acc = 0; w.r.root.rotation.y = w.a; w.r.root.position.set(w.x, w.y - Math.max(0, w.dead - 60) * .4, w.z); animate(w.r, { speed: 0, dt: t, dead: Math.min(1, w.dead * 2.4) }); continue; }
     if (near < .7 && near > .01 && level) { P.p.x += dx / near * (.7 - near); P.p.z += dz / near * (.7 - near); }

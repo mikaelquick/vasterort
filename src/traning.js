@@ -1,5 +1,6 @@
 // The dojo: Gunilla and Amina in ninja clothes teach you to meet the blows of the bosses, one chapter at a time, against somebody who really strikes.
 // It is the boss hunt underneath (hunt.js): the same town but empty, nothing saved except which chapters you have got through, and nobody dies.
+import { sank } from './hojd.js';
 import * as THREE from 'three';
 import { G, P, enemies, spawn, burst, scene, unspawn, sfx_ as sfx } from './game.js';
 import { isFree, groundY, rayWalls } from './world.js';
@@ -95,7 +96,7 @@ export function updTraning(dt) {
   h.air = P.jump?.k === 'lunge' ? 'lunge' : P.jump?.smash ? 'smash' : P.jump || P.swing > 0 && h.air ? h.air : null; if (K.gun) G.S.ammo = Math.max(G.S.ammo, 24);
   if (h.step !== 'go') return; if (K.move) return moving(h, K);
   if (!h.e || !enemies.includes(h.e)) { if ((h.wait -= real) > 0) return; h.wait = .5; return enter(h, K); }
-  if (Math.hypot(P.p.x - FROM[0], P.p.z - FROM[1]) > 24 || P.p.y < -.5 || P.room) { leave(h); stand(); h.wait = .6; return; } // you do not leave a lesson
+  if (Math.hypot(P.p.x - FROM[0], P.p.z - FROM[1]) > 24 || P.p.y - sank(P.p.x, P.p.z) < -.5 || P.room) { leave(h); stand(); h.wait = .6; return; } // you do not leave a lesson
   if (h.got === 1) { h.got = 2; point(h, K); if (h.step !== 'go') return; if (K.free) h.gone = G.t + .9; }
   if (K.free) { P.st = Math.max(P.st, 40); h.e.hp = h.e.max; if (h.got && G.t > h.gone) { leave(h); h.wait = .7; } return; }
   if (h.got && !(P.leap > 0) && !P.swing) h.got = 0; // once for every dive and every blow
@@ -114,7 +115,7 @@ function moving(h, K) {
   P.st = Math.max(P.st, 40); if (K.move === 'wall' && P.jump?.wt > .35 && h.on !== P.jump) { h.on = P.jump; h.got = 1; }
   if (h.got) { h.got = 0; h.told = G.t; point(h, K); if (K.back) h.home = G.t + 2.6; if (h.step !== 'go') return; }
   if (G.t - h.told > 11) { h.told = G.t; ui.toast(K.tip, 5); } // the picture of it, again if it does not go well
-  if (Math.hypot(P.p.x - FROM[0], P.p.z - FROM[1]) > (K.back ? 45 : 26) || P.p.y < -.5 || P.room || (h.home && G.t > h.home && !P.jump)) { h.home = 0; puff(P.p.x, P.p.z); stand(); puff(P.p.x, P.p.z); }
+  if (Math.hypot(P.p.x - FROM[0], P.p.z - FROM[1]) > (K.back ? 45 : 26) || P.p.y - sank(P.p.x, P.p.z) < -.5 || P.room || (h.home && G.t > h.home && !P.jump)) { h.home = 0; puff(P.p.x, P.p.z); stand(); puff(P.p.x, P.p.z); }
 }
 // ---- kept with the settings on this computer, one bit for each chapter
 const done = k => { G.set.kap = (G.set.kap || 0) | 1 << k; G.keep?.(); }; export const klar = k => !!((G.set.kap || 0) >> k & 1);

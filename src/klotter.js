@@ -41,7 +41,7 @@ const L = [
   [62.33, -2.5, -88.69, -.68, -.733, 1.5, INK, 'MAMMA SA DET BLIR BÄTTRE|MAMMA LJUGER', 0],
   [72.05, -2.5, -97.7, -.68, -.733, 1.4, BLACK, 'JAG SMAKAR BROCCOLI|ÄT NÅN ANNAN', 'tongue'],
   [69.99, -2.5, -108.75, .68, .733, 1.6, CHALK, 'JAG ÄR BÄST I VÄLLINGBY|RESTEN ÄR DÖDA', 'star'],
-  [92.73, -1, -129.82, .68, .733, 1.2, CHALK, 'SNART HELG|VAD DET NU ÄR', 0] ];
+  [92.73, -2.9, -129.82, .68, .733, 1.2, CHALK, 'SNART HELG|VAD DET NU ÄR', 0] ];
 export const SCRIBBLES = L;
 const COLS = 4, CW = 512, CH = 288;
 // the hand: no two letters alike, the line wanders, and some strokes are gone over twice

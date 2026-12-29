@@ -1,5 +1,6 @@
 // Once in a long while one of the armed ones makes up his mind, or is seen first. If that was the only one it ends there. If others heard the shot they come, and then he runs for a door, turns, shoots and loads as well as he can.
 // He is no better than you: the same gun, the same pause between shots, the same time to load, and as many blows as somebody who has found a heart or two. You mostly see it from far away. Never more than one at a time.
+import { sank } from './hojd.js';
 import { G, P, enemies, burst, muffle, decal, trace, alertE, GUN } from './game.js';
 import { rayWalls } from './world.js';
 import { sfx } from './audio.js';
@@ -54,6 +55,6 @@ export function duelStep(w, dt, stride, back) {
 // ---- when: seldom, only while you are out in the street with nothing better to do, and not right beside you
 export function begin(w, e, seen) { Object.assign(duel, { w, mark: e, foes: [], t: 0, calm: 0, shots: 0, kills: 0, wait4: !!seen }); if (w.hp === undefined || w.hp < 1) fresh(w); w.clip = full(w); w.rel = w.cd = w.inv = w.shook = w.aim = w.run = w.lost = 0; w.duel = 1; w.re = null; w.stop = false; w.fear = false; }
 export function updDuel(dt, l) {
-  const D = duel; if (D.w || (G.manual && !G.duels) || G.mode !== 'play' || (D.wait -= dt) > 0) return; D.wait = 1; if (P.dead || P.p.y < -.8 || G.hot > .3 || G.zoneOf(P.p) !== 'out') return;
+  const D = duel; if (D.w || (G.manual && !G.duels) || G.mode !== 'play' || (D.wait -= dt) > 0) return; D.wait = 1; if (P.dead || P.p.y - sank(P.p.x, P.p.z) < -.8 || G.hot > .3 || G.zoneOf(P.p) !== 'out') return;
   for (const w of l) { const d = far(w); if (!w.r || w.flag || w.dead || d < 18 || d > 55 || [w.last, w.plan].some(q => q && Math.hypot(q.x - w.x, q.z - w.z) < 14)) continue; let b = null, m = 14; for (const e of enemies) if (ordinary(e)) { const k = Math.hypot(e.p.x - w.x, e.p.z - w.z); if (k > 3.5 && k < m && far(e.p) > 12 && sees(w, e)) { m = k; b = e; } } if (b) return begin(w, b, R() < .3); }
 }

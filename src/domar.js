@@ -3,12 +3,15 @@
 // boss: head pitch, yaw, roll, chest pitch, yaw, roll, arms thrown out, turned round, pushed back, sunk. kam: angle, distance, height, what height it looks at, width of the picture, how far forward it looks.
 // 'in': faster and faster until it hits. slow: from, to, how much of the time is left. What sits in him stays there (sitt), and a wound (sar) as well
 import * as THREE from 'three';
-import { weapon, vagnrad, part, rosett } from './characters.js';
+import { weapon, vagnrad, part, rosett, lossMossa, lossHalsduk } from './characters.js';
 import { bete } from './galt.js';
 import { sfx_ as sfx } from './game.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = (a, b, q) => a + (b - a) * q;
 const mot = (a, b, u, l) => { const n = Math.hypot(a, b, u); return [a / n * l, b / n * l, u / n * l]; };
 const AXEL = c => { const a = c.pt(c.r.torso, .24, .56, .02), d = mot(-1, .14, -.28, 1); return [a[0] - d[0] * 1.98, a[1] - d[1] * 1.98, a[2] - d[2] * 1.98 + .5, ...d]; }; // the edge of the great axe in her shoulder
+// he is so tall that he has to be pulled down to you by what you hold
+const DRAGEN = [[.38, [.15, 0, 0, .35, 0, 0, .1, 0, .1, .1]], [.6, [.2, 0, .06, .5, 0, 0, .1, 0, .1, .12]], [.8, [.5, .1, -.2, .68, 0, 0, .3, 0, 0, .15], 'in'], [1, [.2, -.1, .12, .52, 0, 0, .15, 0, .05, .12]], [1.31, [.6, .1, -.25, .78, 0, 0, .35, 0, 0, .15], 'in'], [1.45, [-.6, -.3, .35, -.3, .15, 0, 1.1, 0, .3, 0], 'ut'], [1.8, [.15, .1, -.1, .2, 0, 0, .5, 0, .35, 0]], [2.1, [-.1, 0, 0, .05, 0, 0, .3, 0, .35, 0]]];
+const DRAGKAM = [[0, [1.2, 6.4, 1.8, 1.8, 54, .8]], [.6, [1.15, 5.4, 1.4, 1.6, 50, 1.5]], [1.28, [1.05, 4.6, 1.2, 1.6, 46, 1.7]], [1.52, [1.1, 6, 1.4, 1.8, 52, 1.8]], [2.1, [1.1, 6.4, 1.5, 1.7, 54, 1.9]]];
 export const DOM = {
   // Polisen: his own truncheon, wrung out of his hand and once over his jaw with it. And then, while he looks on, over your knee: he gets the stump back, and that is what he has to fight with from now on
   polis: { end: 2.75, slow: [[1.2, 1.27, .5], [1.28, 1.36, .3], [1.92, 2.02, .5], [2.06, 2.16, .2]], tag: r => r.hand.children[0], prop: () => weapon.baton(), size: 1.95, slapp: .72, grepp: [.02, .16],
@@ -50,7 +53,7 @@ export const DOM = {
     kam: [[0, [1.2, 6.2, 1.8, 1.7, 54, .5]], [.6, [.8, 5.8, 2.3, 2.3, 50, 1.2]], [1.13, [.62, 5.2, 2.6, 2.5, 46, 1.3]], [2.04, [.5, 4.8, 2.7, 2.5, 44, 1.3]], [2.55, [1.1, 7.2, 1.8, 2.5, 56, 1.4]], [3.3, [.5, 7.6, 2.2, 1.6, 62, 1.5]]],
     hugg: [[.6, 'grab'], [1.13, 'slag', r => r.head], [1.53, 'slag', r => r.head], [2.04, 'dod', r => r.head]], efter: (r, n) => { const o = [r.ogR, r.ogL][n % 2]; o.scale.setScalar(.001); r.slackt = o; }, sar: (r, n) => [[r.headR, r.headL][n % 2], [.09, -.09][n % 2], .24, .1, .09] },
   // Grannfrun: a foot against her chest, both hands in her bow, once, twice, and it comes off with what it was tied in
-  grannfru: { end: 2.05, slow: [[1.26, 1.36, .3]], tag: r => r.bow, prop: () => rosett(), size: 1.42, slapp: 1.3, dolj: true, slang: 1, fram: 1,
+  grannfru: { end: 2.05, slow: [[1.26, 1.36, .3]], tag: r => r.bow, prop: () => rosett(), size: 1.42, slapp: 1.3, dolj: true, slang: 1, fram: [.36, .5, 1.42, 2.6, 1.8, 0],
     vapen: [[1.3, c => c.eget], [1.5, [2.3, -.1, 1.95, ...mot(.3, 0, 1, 1)], 'ut'], [2.05, [2.2, 0, 1.55, ...mot(-.1, 0, 1, 1)]]],
     gubbe: [[.35, [1.75, -.3, 0, 0, .2, .3]], [.58, [1.5, 0, 0, 0, .3, .35]], [.76, [1.72, 0, 0, 0, .3, -.3], 'in'], [.95, [1.5, 0, 0, 0, .35, .35]], [1.28, [1.8, 0, 0, 0, .25, -.55], 'in'], [1.42, [2.3, 0, 0, 0, .45, -.45], 'ut'], [1.75, [2.5, 0, 0, 0, .3, .2]], [2.05, [2.5, 0, 0, 0, 0, 0]]],
     boss: [[.4, [.1, 0, 0, .1, 0, 0, 0, 0, 0, 0]], [.58, [.15, 0, .1, .2, 0, 0, .1, 0, 0, 0]], [.78, [.55, .1, -.25, .5, 0, 0, .3, 0, 0, 0], 'in'], [.95, [.2, -.1, .15, .25, 0, 0, .15, 0, 0, 0]], [1.29, [.75, .1, -.3, .6, 0, 0, .35, 0, 0, 0], 'in'], [1.42, [-.7, -.3, .35, -.5, .15, 0, 1.1, 0, .25, 0], 'ut'], [1.75, [.1, .1, -.1, .1, 0, 0, .5, 0, .3, 0]], [2.05, [-.2, 0, 0, -.05, 0, 0, .3, 0, .3, 0]]],
@@ -65,8 +68,19 @@ export const DOM = {
     fotter: [[3.08, 3.38, c => [c.w(c.r.torso, -.04, .24, .2), null]]],
     kam: [[0, [1.2, 5.4, 1.5, 1.3, 54, .7]], [.6, [1.15, 5.4, 1.4, 1.2, 50, 1]], [1.2, [.95, 6.2, 1.2, 1.4, 54, 1.5]], [1.6, [1.05, 4.6, 1.1, 1.3, 46, 1.2]], [2.15, [1.15, 6, .8, 1.5, 54, 1.5]], [2.52, [1.15, 6.4, .7, 2.1, 56, 1.3]], [2.84, [1.1, 4.4, 1, 1.4, 44, 1]], [3.42, [1, 4.8, 1.3, 1.3, 48, 1.2]], [3.95, [.8, 5.8, 1.6, 1.4, 54, 1.5]]],
     hugg: [[.38, 'grab'], [.8, 'ben', r => r.hand], [1.1, 'sving'], [1.52, 'slag', r => r.torso, .4, .2], [2.78, 'dod', r => r.torso], [3.38, 'slag', r => r.torso]], sar: r => [r.torso, .22, .6, .05, .13] },
-  // Stinsen: his staff out of his hand and down through his foot, so that he is nailed there. Then a knee in his face
-  stins: { end: 3.35, slow: [[1.33, 1.46, .2], [2.13, 2.24, .2]], tag: r => r.staff, prop: () => weapon.spade(), size: 2.35, slapp: .8, grepp: [-.06, .16],
+  // Stinsen: he is dragged down by his own cap, once, twice, and there he sits with four hairs on his head. The next time it is the scarf
+  stins: { end: 2.1, slow: [[1.28, 1.38, .3]], tag: r => r.mossa, prop: () => lossMossa(), size: 2.35, slapp: 1.32, dolj: true, slang: 1, fram: [.05, .66, 1.5, 3.7, 2.9, .36],
+    vapen: [[1.32, c => c.eget], [1.52, [3, -.1, 2.1, ...mot(.35, 0, 1, 1)], 'ut'], [2.1, [2.95, 0, 1.45, ...mot(-.1, 0, 1, 1)]]],
+    gubbe: [[.38, c => [c.eget[0] + .75, -.2, 0, 0, .2, -.2]], [.6, c => [c.eget[0] + .62, 0, 0, 0, .1, .15]], [.8, c => [c.eget[0] + .7, 0, 0, 0, .3, -.35], 'in'], [1, c => [c.eget[0] + .62, 0, 0, 0, .25, .2]], [1.3, c => [c.eget[0] + .75, 0, 0, 0, .35, -.6], 'in'], [1.45, [3.35, 0, 0, 0, .5, -.45], 'ut'], [1.8, [3.4, 0, 0, 0, .3, .2]], [2.1, [3.4, 0, 0, 0, 0, 0]]],
+    boss: DRAGEN, hander: [[.4, 1.32, c => [-1, 1].map(k => c.w(c.r.mossa, k * .17, 0, -.02))], [1.32, 2.2, c => [-1, 1].map(k => c.w(c.F.prop, k * .15, 0, -.03))]],
+    kam: DRAGKAM, hugg: [[.44, 'grab'], [.78, 'ryck', r => r.head, .3], [1.32, 'ben', (r, c) => c.tagg]] },
+  stins2: { end: 2.1, slow: [[1.28, 1.38, .3]], tag: r => r.duk, prop: () => lossHalsduk(), size: 1.5, slapp: 1.32, dolj: true, slang: 1, fram: [.3, .42, 1.85, 3.1, 2.3, 0],
+    vapen: [[1.32, c => c.eget], [1.52, [3, -.1, 2.2, ...mot(.35, 0, 1, 1)], 'ut'], [2.1, [2.95, 0, 1.75, ...mot(-.1, 0, 1, 1)]]],
+    gubbe: [[.38, c => [c.eget[0] + 1.05, -.2, 0, 0, .2, -.2]], [.6, c => [c.eget[0] + .95, 0, 0, 0, .1, .15]], [.8, c => [c.eget[0] + 1.02, 0, 0, 0, .3, -.35], 'in'], [1, c => [c.eget[0] + .95, 0, 0, 0, .25, .2]], [1.3, c => [c.eget[0] + 1.05, 0, 0, 0, .35, -.6], 'in'], [1.45, [3.35, 0, 0, 0, .5, -.45], 'ut'], [1.8, [3.4, 0, 0, 0, .3, .2]], [2.1, [3.4, 0, 0, 0, 0, 0]]],
+    boss: DRAGEN, hander: [[.4, 1.32, c => [-1, 1].map(k => c.w(c.r.duk, k * .12, -.24, -.02))], [1.32, 2.2, c => [c.w(c.F.prop, 0, 0, -.02), c.w(c.F.prop, 0, 0, -.3)]]],
+    kam: DRAGKAM, hugg: [[.44, 'grab'], [.78, 'ryck', r => r.torso, .6, .2], [1.32, 'ben', (r, c) => c.tagg]] },
+  // and when there is nothing left to take: his staff out of his hand and down through his foot, so that he is nailed there. Then a knee in his face
+  stins3: { end: 3.35, slow: [[1.33, 1.46, .2], [2.13, 2.24, .2]], tag: r => r.staff, prop: () => weapon.spade(), size: 2.35, slapp: .8, grepp: [-.06, .16],
     vapen: [[.4, c => c.eget], [.8, [1.2, -1.9, 1.3, ...mot(-.3, .4, .8, 1)]], [1.15, [1.12, -.62, 2.35, ...mot(.1, -.12, 1, 1)]], [1.38, [1, -.36, 1.34, ...mot(.08, -.06, 1, 1)], 'in'], [3.35, [1, -.36, 1.34, ...mot(.08, -.06, 1, 1)]]],
     gubbe: [[.35, [.9, -1.6, 0, -.9, .2, .3]], [.8, [1.5, -2, 0, -.7, .1, -.4]], [1.15, [1.62, -.75, .55, -.2, .4, -.3], 'ut'], [1.38, [1.62, -.72, 0, -.2, .45, .5], 'in'], [1.62, [1.75, -.7, 0, -.2, .2, .1]], [1.88, [2.6, .05, 0, 0, .5, .4]], [2.17, [1.78, .05, 1.35, 0, 1, -.1], 'in'], [2.36, [1.95, .05, 1.35, 0, .8, -.2]]],
     boss: [[.4, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [.78, [.1, .3, 0, .1, .4, .1, 0, 0, 0, 0]], [.9, [-.2, -.2, 0, -.15, 0, 0, .4, 0, 0, 0]], [1.36, [.1, 0, 0, 0, 0, 0, .1, 0, 0, 0]], [1.46, [-.7, 0, 0, -.5, 0, .1, .9, 0, 0, 0], 'ut'], [1.95, [.2, 0, 0, .3, 0, 0, .2, 0, 0, .05]], [2.15, [.2, 0, 0, .35, 0, 0, .1, 0, 0, .05]], [2.26, [-1, .2, .2, -.55, .1, .1, 1, 0, .1, 0], 'ut'], [2.9, [.1, .1, .1, .1, 0, 0, .2, 0, .1, 0]]],

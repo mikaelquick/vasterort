@@ -35,7 +35,7 @@ import { KONTOR, HILL, backY, backHole, backGround, onHill, kontorFacade, buildB
 import { inside, FENCE, HALLS } from './stangsel.js';
 import { onOst, ostY, ostHole, ostGround, ostCut, ostSink, buildOster } from './oster.js';
 import { onPit, onKir, onDeck, bracY, bracHoles, bracGround, bracCut, bracSink, buildBracke } from './bracke.js';
-import { plan, level, raise, feet, hillY, lift } from './hojd.js';
+import { plan, level, raise, feet, hillY, lift, sank } from './hojd.js';
 import { solPaint, drawSol } from './solhojd.js';
 import { thin, squares } from './latt.js';
 import { drawLaga, tint } from './lagahus.js';
@@ -78,7 +78,7 @@ export function collide(p, r, wallsOnly, doors = 0, air = 0) { // air: how high 
       const ex = p.x - s.ax - dx * t, ez = p.z - s.az - dz * t, d = Math.hypot(ex, ez);
       if (d < r && d > 1e-5) { p.x += ex / d * (r - d); p.z += ez / d * (r - d); hit = true; }
     }
-    if (!wallsOnly) for (const c of circGrid.get(key(i, j)) || []) { if (c.lo !== p.y < -2 || ((air || p.high) && air + (p.high || 0) + .3 >= c.h)) continue; const ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez), R = r + c.r; if (d < R && d > 1e-5) { p.x += ex / d * (R - d); p.z += ez / d * (R - d); hit = true; } }
+    if (!wallsOnly) for (const c of circGrid.get(key(i, j)) || []) { if (c.lo !== p.y - sank(p.x, p.z) < -2 || ((air || p.high) && air + (p.high || 0) + .3 >= c.h)) continue; const ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez), R = r + c.r; if (d < R && d > 1e-5) { p.x += ex / d * (R - d); p.z += ez / d * (R - d); hit = true; } }
   }
   return hit;
 }

@@ -1,4 +1,5 @@
 // The living animals: a few ordinary gulls that hang about where gulls like to be, and once in a blue moon a rat. Nobody is hurt by them and they only exist while you are close.
+import { sank } from './hojd.js';
 import * as THREE from 'three';
 import { G, P, scene, enemies } from './game.js';
 import { collide, groundY, rayWalls, isFree } from './world.js';
@@ -14,7 +15,7 @@ export function buildWild(W) { W.fountains.forEach((f, i) => HAUNTS.unshift({ x:
 const drop = o => { scene.remove(o.r.root); o.r.root.traverse(m => { if (m.isMesh && m.material.vertexColors) { m.geometry.dispose(); m.material.dispose(); } }); };
 export function clearWild() { for (const g of wild.gulls) drop(g); wild.gulls.length = 0; if (wild.rat) drop(wild.rat); wild.rat = null; for (const h of HAUNTS) h.near = false; look = 0; ratT = 40; }
 export function land(h, n = 2 + (R() * 4 | 0)) {
-  for (let i = 0; i < n; i++) { let x, z, y = 0, rim = false; for (let k = 0; k < 12; k++) { const a = R() * 6.283; rim = !!h.rim && R() < .4; const d = rim ? h.rim : (h.rim ? h.rim + 1 : 0) + R() * (h.r - (h.rim || 0)); x = h.x + Math.cos(a) * d; z = h.z + Math.sin(a) * d; y = rim ? .6 : groundY(x, z); if ((rim || isFree(x, z, .35)) && !wild.gulls.some(g => Math.hypot(g.p.x - x, g.p.z - z) < .9)) break; x = null; } if (x === null) continue;
+  for (let i = 0; i < n; i++) { let x, z, y = 0, rim = false; for (let k = 0; k < 12; k++) { const a = R() * 6.283; rim = !!h.rim && R() < .4; const d = rim ? h.rim : (h.rim ? h.rim + 1 : 0) + R() * (h.r - (h.rim || 0)); x = h.x + Math.cos(a) * d; z = h.z + Math.sin(a) * d; y = rim ? groundY(x, z) + .6 : groundY(x, z); if ((rim || isFree(x, z, .35)) && !wild.gulls.some(g => Math.hypot(g.p.x - x, g.p.z - z) < .9)) break; x = null; } if (x === null) continue;
     const r = gull(1); scene.add(r.root); wild.gulls.push({ r, h, rim, p: new THREE.Vector3(x, y, z), v: new THREE.Vector3(), a: R() * 6.283, st: 'stand', t: R() * 4, sp: 0, peck: 0, want: R() * 6.283, up: 0, fear: -1 }); }
 }
 const flush = (g, d) => { if (g.st !== 'fly' && g.fear < 0) g.fear = d; };
@@ -50,4 +51,4 @@ function updRat(dt) {
   if (o.wait > 0) o.wait = d < 4 ? 0 : o.wait - dt; else if ((o.stop -= dt) < 0) { o.stop = 1.4 + R() * 2; if (d > 5) o.wait = .5 + R() * 1.1; }
   const s = o.wait > 0 ? 0 : Math.min(l, 4.6 * dt), up = o.r.up += ((o.wait > 0 ? 1 : 0) - o.r.up) * Math.min(1, dt * 9); o.p.x += dx / l * s; o.p.z += dz / l * s; o.r.root.position.copy(o.p); o.r.root.rotation.y = o.a + (s ? Math.sin(o.t * 9) * .12 : Math.sin(o.t * 2.2) * .3); o.r.body.rotation.x = -up * .75; o.r.body.position.y = .085 + up * .05 + (s ? Math.abs(Math.sin(o.t * 26)) * .025 : 0); o.r.tail.forEach((q, i) => q.rotation.y = Math.sin(o.t * (s ? 14 : 3) - i * .9) * .3);
 }
-export function updWild(dt) { const out = G.mode !== 'title' && !P.room && P.p.y > -1 && G.zoneOf(P.p) === 'out'; updGulls(dt, out); updRat(dt); }
+export function updWild(dt) { const out = G.mode !== 'title' && !P.room && P.p.y - sank(P.p.x, P.p.z) > -1 && G.zoneOf(P.p) === 'out'; updGulls(dt, out); updRat(dt); }

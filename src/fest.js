@@ -1,5 +1,6 @@
 // When the last boss is dead the town is glad. Everybody alive comes to the square: all who were in the shops, the four with guns, the guard, Korv-Göte and the women from the other lanterns. There they stand in a ring round a breakdance contest, or two and two, dancing or gossiping. Gunilla and Amina live right beside it and dance where they stand.
 // They walk the same ways as the four who go between the shops. Far away nobody has a body, and only one at a time looks for a way.
+import { sank } from './hojd.js';
 import * as THREE from 'three';
 import { human, figure, retire, animate, SKINS } from './characters.js';
 import { roomWorld, ROOMS } from './rooms.js';
@@ -102,7 +103,7 @@ export function updFest(dt, eye) {
       else { if (!mine) f.a = facing(f); else speed = F.v || 0; }
     }
     // the body
-    const ex = eye.x - f.x, ez = eye.z - f.z, d = Math.hypot(ex, ez), seen = d < 62 && eye.y > -2; if (F.st === 'wait' && !f.walker && !f.npc) { /* he is still in there, and nobody has to see him leave through a wall */ if (d > 40) { if (f.r) strip(f); continue; } }
+    const ex = eye.x - f.x, ez = eye.z - f.z, d = Math.hypot(ex, ez), seen = d < 62 && eye.y - sank(eye.x, eye.z) > -2; if (F.st === 'wait' && !f.walker && !f.npc) { /* he is still in there, and nobody has to see him leave through a wall */ if (d > 40) { if (f.r) strip(f); continue; } }
     if (!f.r) { if (!seen) continue; if (f.walker) armed(f); else { f.r = figure('folk:' + f.skin, () => human(SKINS[f.skin])); f.r.mesh.material.emissive.setRGB(.07, .065, .055); f.r.ph = f.ph; f.r.root.rotation.y = f.a; scene.add(f.r.root); } } else if (d > 70) { strip(f); continue; } if (f.r.gun) f.r.gun.scale.setScalar(.001); /* both hands are needed here */
     f.r.root.visible = seen; f.acc = (f.acc || 0) + dt; f.use.x = f.x; f.use.z = f.z; f.fear = fest.fear; if (!seen) continue; const dx = P.p.x - f.x, dz = P.p.z - f.z, near = Math.hypot(dx, dz); if (near < .62 && near > .01 && Math.abs(P.p.y - (f.y || 0)) < 1.5) { P.p.x += dx / near * (.62 - near); P.p.z += dz / near * (.62 - near); }
     if (!mine && !talking(f) && (n + (f.i || 0)) % (d < 16 ? 1 : d < 32 ? 2 : 4)) continue; const t = Math.min(.12, f.acc); f.acc = 0; f.y = groundY(f.x, f.z); if (f.r.mesh) f.r.mesh.castShadow = d < 26;

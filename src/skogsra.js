@@ -1,5 +1,6 @@
 // How Skogsrået fights. He is big and slow, and what he does is heavy: the right arm comes from the side, the left from above, both together from high up into the ground, and before a leap he goes down on his haunches.
 // In between there are two quick ones, right and left (e, f), and never more than that before the next heavy one, which he holds on to. A dry twig snaps just before any of them falls. After a row he stands and gets his breath: that is your turn (steg.js).
+import { sank } from './hojd.js';
 import { G } from './game.js';
 import { sfx } from './audio.js';
 import { more } from './vagnvakt.js';
@@ -55,7 +56,7 @@ export function raGreedy(e, d, P, B = e) { if (!P.eat) e.greedy = 0; else if (!e
 export const raDmg = e => Math.max(1, (BLOWS[blow(e)].dmg || e.dmg) - (e.kort || 0)), raReach = e => (BLOWS[blow(e)].reach || e.rng + .4 + (e.fas ? .4 : 0)) - (e.kort ? .5 : 0);
 // while he winds up: the twig, and a step closer if you back away. He stops turning when it snaps, so that a step aside is enough
 export function raWind(e, d) { if (!e.snap && raCue(e) < SNAP) { e.snap = true; sfx(VOICE[e.kind] + 'Snap', d * .3); } return e.leap ? 0 : BLOWS[blow(e)].near === 99 ? 0 : blow(e) === 's' && !e.leap ? (e.t > .25 && d > 2.8 ? 6.6 : 0) : e.leap || d < (e.kind === 'ra' ? 3.1 : e.rng * .7) || e.snap ? 0 : e.n ? 2.6 : 1.2; }
-export const raTurn = e => e.snap ? 0 : 1, raLift = e => { if (doing(e) !== 'swing') return 0; if (e.leap) return Math.sin(Math.min(1, e.t / JT) * Math.PI) * 1.15; const h = raHop(e) && BLOWS.H.hop[e.kind]; return h ? Math.sin(Math.min(1, e.t / BLOWS.H.hit) ** 1.25 * Math.PI) * h * (e.p.y < -2 ? .45 : 1) : 0; };
+export const raTurn = e => e.snap ? 0 : 1, raLift = e => { if (doing(e) !== 'swing') return 0; if (e.leap) return Math.sin(Math.min(1, e.t / JT) * Math.PI) * 1.15; const h = raHop(e) && BLOWS.H.hop[e.kind]; return h ? Math.sin(Math.min(1, e.t / BLOWS.H.hit) ** 1.25 * Math.PI) * h * (e.p.y - sank(e.p.x, e.p.z) < -2 ? .45 : 1) : 0; };
 // once round, slowly and then faster, and he faces you again just as it lands
 export const raSpin = e => raRow(e) && blow(e) === 'x' ? around(e) : raRow(e) && blow(e) === 'W' && doing(e) === 'swing' && e.t < BLOWS.W.hit ? (e.t / BLOWS.W.hit) ** 1.6 * Math.PI * 2 : 0;
 const around = e => { const st = doing(e), h = BLOWS.x.hit, on = e.n && e.mv[e.n - 1] === 'x'; return st === 'wind' ? on ? e.t / (e.wind + h) * Math.PI * 2 : 0 : st === 'swing' && e.t < h ? (on ? (e.wind + e.t) / (e.wind + h) : (e.t / h) ** 1.3) * Math.PI * 2 : 0; };
