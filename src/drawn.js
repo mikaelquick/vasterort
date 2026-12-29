@@ -48,9 +48,10 @@ export function deerSnout(b, C) {
   b.box(.006, .118, .19, .006, .01, .1, .3, INK, 1, .2); b.box(-.004, .108, .26, .006, .01, .06, -.4, INK, 1, .2);
 }
 // a bull moose: a short stem out from each temple and then a broad flat palm with points all along its edge, cupped forward
-export function mooseHorns(b, C) {
+// sides: which of them. M: moved, for the one that is broken off
+export function mooseHorns(b, C, sides = [-1, 1]) {
   const P = [[.12, .2], [.29, .25], [.43, .22], [.6, .29], [.88, .31], [.71, .4], [.97, .5], [.76, .53], [.95, .72], [.71, .65], [.8, .89], [.61, .7], [.59, .94], [.48, .67], [.4, .84], [.37, .55], [.28, .37], [.1, .3]], K = .82, X = v => .1 + (v - .1) * K, Y = v => .24 + (v - .24) * K, out = x => -.05 + Math.max(0, x - .2) ** 2 * .55;
-  for (const s of [-1, 1]) {
+  for (const s of sides) {
     const g = new THREE.ExtrudeGeometry(new THREE.Shape(P.map(([x, y]) => new THREE.Vector2(s * X(x), Y(y)))), { depth: .05, bevelEnabled: false }), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + out(Math.abs(p.getX(i)))); g.computeVertexNormals(); b.geom(g, null, C.horn);
     b.geom(new THREE.IcosahedronGeometry(1, 1).scale(.05, .055, .055).translate(s * .125, .255, -.02), null, mul(C.horn, .6)); // the burr where it grows out
     b.geom(new THREE.ConeGeometry(.028, .24, 5).rotateX(1.15).translate(s * .27, .31, .1), null, C.horn); // a point over the brow

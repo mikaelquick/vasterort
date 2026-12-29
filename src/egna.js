@@ -18,7 +18,7 @@ export const EGNA = { skaft: NER, karusell: LAP + .3, tretton: VIA, rodeo: RITT 
 const last = e => !e.mv || e.n + 1 >= e.mv.length, up = (e, f, s, l = 0) => [e.p.x + Math.sin(f) * s + Math.cos(f) * l, e.p.z + Math.cos(f) * s - Math.sin(f) * l];
 export function plats(k, e) {
   const f = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), d = Math.hypot(P.p.x - e.p.x, P.p.z - e.p.z), ok = (...q) => isFree(...up(e, f, ...q), .4); if (k === 'rodeo') return d < 9 && Math.abs(P.p.y - e.p.y) < 1 && isFree(P.p.x, P.p.z, 1.2); if (!last(e) || d > 5.5) return false;
-  if (k === 'arm' || k === 'horn') return ok(-2.6) && ok(-3.2); if (k === 'skjuts') return ok(-2.7) && ok(-3.2); if (k === 'skaft') return ok(2.9) && ok(3.4); if (k === 'tretton') return ok(0, 3.6) || ok(0, -3.6); for (let i = 0; i < 10; i++) for (const r of [2.4, 3.4]) if (!isFree(...up(e, f + i * .628, r), .4)) return false; return e.mv.length > 1;
+  if (k === 'horn' && e.brutal) return false; /* one of them is gone (brutal.js) */ if (k === 'arm' || k === 'horn') return ok(-2.6) && ok(-3.2); if (k === 'skjuts') return ok(-2.7) && ok(-3.2); if (k === 'skaft') return ok(2.9) && ok(3.4); if (k === 'tretton') return ok(0, 3.6) || ok(0, -3.6); for (let i = 0; i < 10; i++) for (const r of [2.4, 3.4]) if (!isFree(...up(e, f + i * .628, r), .4)) return false; return e.mv.length > 1;
 }
 const kick = (e, y, n, v = .3) => { sfx('thud'); G.quake(v); burst(P.p.clone().setY(P.p.y + y), n, DUST, 4, .1, 2, .5, 5); };
 // g.u: seconds since the blow went by. Until then he only slips aside

@@ -8,6 +8,12 @@ const ball = (b, x, y, z, rx, ry, rz, col, n = 1) => b.geom(new THREE.Icosahedro
 const kil = (b, y0, y1, w0, w1, z0, z1, col, back) => { const g = new THREE.BoxGeometry(1, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const up = p.getY(i) > 0, f = p.getZ(i) > 0; p.setXYZ(i, Math.sign(p.getX(i)) * (up ? w1 : w0) * (f ? .4 : .5), up ? y1 : y0, f ? up ? z1 : z0 : -back); } g.computeVertexNormals(); b.geom(g, null, col); };
 const penna = (b, ax, ay, bx, by, z, w, col = [.045, .028, .04]) => b.box((ax + bx) / 2, (ay + by) / 2, z, w, Math.hypot(bx - ax, by - ay), .03, 0, col, 1, 0, -Math.atan2(bx - ax, by - ay));
 const HF = [.34, -.2, .55], HB = [.3, -.16, -.8], UP = .5, LOW = .52; export const SC = 1.14;
+// the tusks: out of the corners of his mouth, forward and up, in six pieces, each a bit thinner, right up beside his eyes. all: the tusk itself, or only the stump it sits in
+const bit = (s, i) => { const a = .3 + i * .33, d = new THREE.Vector3(s * (.62 - i * .22), Math.sin(a), Math.cos(a) * .85); return d.normalize(); };
+export const tuskEnd = s => { const p = new THREE.Vector3(); for (let i = 0; i < 6; i++) p.addScaledVector(bit(s, i), .185); return p; };
+export function tusks(b, s, all, x = 0, y = 0, z = 0) { const p = new THREE.Vector3(x, y, z); for (let i = 0; i < 6; i++) { const d = bit(s, i), l = .185; if (all ? i : !i) b.geom(new THREE.CylinderGeometry(.077 - i * .013, .09 - i * .013, l * 1.12, 7).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d)).translate(p.x + d.x * l / 2, p.y + d.y * l / 2, p.z + d.z * l / 2), null, c(i > 4 ? '#fff6d8' : i ? '#f0e2b4' : '#d9cda4')); p.addScaledVector(d, l); } }
+// one of them alone: broken off at 0, and it points along z
+export function bete(s) { const g = new THREE.Group(), v = part(g, 0, 0, 0, b => tusks(b, s, 1)); v.quaternion.setFromUnitVectors(tuskEnd(s).normalize(), new THREE.Vector3(0, 0, 1)); return g; }
 export function galt() {
   const root = new THREE.Group(), fur = c('#745038'), dark = c('#452e24'), mane = c('#1f1518'), rot = c('#7f8a5e'), meat = c('#9a2430'), deep = c('#4a0d16'), bone = c('#d9cda4'), tusk = c('#f0e2b4'), snout = c('#b07f80'), hoof = c('#1b1618'), skin = c('#98a07c'), shade = c('#5f6549'), deep0 = [.02, .01, .015], wound = [.3, .05, .06], INK = [.045, .028, .04];
   const body = part(root, 0, 1.2, 0, b => {
@@ -39,12 +45,12 @@ export function galt() {
     ball(b, 0, -.08, .12, .37, .2, .3, dark, 1); kil(b, -.25, -.0, .5, .64, .96, 1.0, skin, .1); b.box(0, .0, .54, .5, .07, .94, 0, deep0); ball(b, 0, .05, .5, .15, .06, .42, c('#c4506a'), 1); ball(b, -.2, -.17, .9, .1, .06, .09, wound); penna(b, -.16, -.2, .17, -.19, .985, .016); penna(b, .1, -.1, .16, -.2, .99, .016);
     for (let i = 0; i < 7; i++) if (i !== 2) b.box((i - 3) * .066, .06, .96, .056, .13, .045, 0, i % 2 ? tusk : bone);
     for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) { const l = i % 3 === 2 ? .19 : .13; b.cyl(s * (.25 - i * .006), .05 + l * .4, .24 + i * .14, .006, .038, l, 4, i % 2 ? tusk : bone, 0, 0, s * .1); }
-      // the tusks: out of the corners of his mouth, forward and up, in six pieces, each a bit thinner, right up beside his eyes
-      let x = s * .27, y = -.02, z = .86; for (let i = 0; i < 6; i++) { const a = .3 + i * .33, l = .185, dx = s * (.62 - i * .22), dy = Math.sin(a), dz = Math.cos(a) * .85, n = Math.hypot(dx, dy, dz), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / n, dy / n, dz / n)), g = new THREE.CylinderGeometry(.077 - i * .013, .09 - i * .013, l * 1.12, 7).applyQuaternion(q); x += dx / n * l; y += dy / n * l; z += dz / n * l; b.geom(g.translate(x - dx / n * l / 2, y - dy / n * l / 2, z - dz / n * l / 2), null, i > 4 ? c('#fff6d8') : i ? tusk : bone); } }
+      tusks(b, s, 0, s * .27, -.02, .86); }
   });
+  const tuskL = part(jaw, .27, -.02, .86, b => tusks(b, 1, 1)), tuskR = part(jaw, -.27, -.02, .86, b => tusks(b, -1, 1)); // on their own, so that they can be broken off (brutal.js)
   const hand = part(jaw, 0, .3, 1.15), torso = part(body, 0, 0, 0); // where the glint sits: between the points of his tusks
   const leg = ([x, y, z], s, f) => { const o = part(body, x * s, y, z, b => { ball(b, 0, -.06, 0, f ? .19 : .21, .3, f ? .22 : .27, f ? fur : dark, 1); b.cyl(0, -.3, 0, f ? .125 : .13, .09, .42, 7, f ? fur : dark); }); o.f = part(o, 0, -UP, 0, b => { b.cyl(0, -.18, 0, .092, .06, .4, 6, s > 0 && !f ? rot : dark); b.box(0, -.45, .02, .15, .14, .18, 0, hoof); b.box(0, -.47, .1, .02, .1, .06, 0, dark); }); return o; };
-  const legs = [leg(HF, 1, 1), leg(HF, -1, 1), leg(HB, 1, 0), leg(HB, -1, 0)], r = { root, body, head, jaw, hand, torso, legs, ph: 0, kind: 'galt', anim }; r.meshes = []; root.traverse(m => m.isMesh && m.material.vertexColors && r.meshes.push(m)); root.scale.setScalar(SC); return r;
+  const legs = [leg(HF, 1, 1), leg(HF, -1, 1), leg(HB, 1, 0), leg(HB, -1, 0)], r = { root, body, head, jaw, hand, torso, tuskL, tuskR, legs, ph: 0, kind: 'galt', anim }; r.meshes = []; root.traverse(m => m.isMesh && m.material.vertexColors && r.meshes.push(m)); root.scale.setScalar(SC); return r;
 }
 // ---- the angles. b: body pitch, yaw, roll and how far forward; h: head pitch, yaw, roll; j: how wide the mouth is; f, k: each foreleg and its knee; e, l: each hind leg and its hock. The legs are measured from the ground and not from the body, except in the air (up)
 const KEY = ['bx', 'by', 'bz', 'z', 'hx', 'hy', 'hz', 'j', 'f0', 'k0', 'f1', 'k1', 'e0', 'l0', 'e1', 'l1', 'up', 'dy'], REST = { e0: -.3, l0: .55, e1: -.3, l1: .55 };

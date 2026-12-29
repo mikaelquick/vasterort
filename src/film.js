@@ -51,7 +51,7 @@ function updLast(dt) {
 }
 function finish() { const e = F.e; F.D = null; SLAPP(e); ui.bubble(null); e.p.copy(F.end); e.a = F.to; e.cd = 1.2; e.st = e.boss ? 'chase' : e.st === 'idle' ? 'chase' : e.st; e.last ||= P.p.clone(); e.rush = e.leap = false; if (['wind', 'swing', 'rush'].includes(e.st)) e.st = 'chase'; const b = G.getBoss(); if (e.boss && b) { b.intro = .3; b.cd = 1.4; } P.inv = Math.max(P.inv, 1); F = null; G.mode = 'play'; G.cam.fov = 62; G.cam.updateProjectionMatrix(); }
 export const look = (from, at, roll = 0) => { o.position.copy(from); o.quaternion.setFromRotationMatrix(M.lookAt(from, at, THREE.Object3D.DEFAULT_UP)); o.rotateZ(roll); G.cam.position.copy(from); G.cam.quaternion.copy(o.quaternion); };
-const clear = (a, b) => { const k = rayWalls(a.x, a.y, a.z, b.x, b.y, b.z, true); return k < 1 ? a.clone().lerp(b, Math.max(.15, k - .08)) : b; };
+export const clear = (a, b) => { const k = rayWalls(a.x, a.y, a.z, b.x, b.y, b.z, true); return k < 1 ? a.clone().lerp(b, Math.max(.15, k - .08)) : b; };
 // The last one comes over the roof: he walks out to the edge of the nearest house, says what he has to say up there, jumps and lands in front of you with his staff in the ground. Then he roars like the others.
 // The edge must be close enough to jump from, with nothing in the air between, and he must land where there is room for a fight. Without such a roof he comes walking
 // Åhlénshuset has a box of teak on its roof, towards the square and the fountains, with a top that slopes (world.js)

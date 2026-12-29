@@ -1,3 +1,4 @@
+import { noteBar, liftBars } from './racken.js';
 import * as THREE from 'three';
 import { andas } from './andas.js';
 import MAP from '../data/map.json';
@@ -34,7 +35,7 @@ import { KONTOR, HILL, backY, backHole, backGround, onHill, kontorFacade, buildB
 import { inside, FENCE, HALLS } from './stangsel.js';
 import { onOst, ostY, ostHole, ostGround, ostCut, ostSink, buildOster } from './oster.js';
 import { onPit, onKir, onDeck, bracY, bracHoles, bracGround, bracCut, bracSink, buildBracke } from './bracke.js';
-import { plan, level, raise, feet, hillY } from './hojd.js';
+import { plan, level, raise, feet, hillY, lift } from './hojd.js';
 import { solPaint, drawSol } from './solhojd.js';
 import { thin, squares } from './latt.js';
 import { drawLaga, tint } from './lagahus.js';
@@ -81,6 +82,13 @@ export function collide(p, r, wallsOnly, doors = 0, air = 0) { // air: how high 
   }
   return hit;
 }
+export const allSegs = () => [...new Set([...segGrid.values()].flat())];
+// the nearest wall to run on, exactly: how far off it is and which way it lies, whatever way it stands. y0 and y1: his feet and his hips. Doors count, but not those that stand open. (dx, dz) and turn: only those that go nearly the same way, so that he keeps to the wall he is on
+export function nearWall(x, z, y0, y1, r, dx = 0, dz = 0, turn = 0) {
+  let b = null, m = r; for (let i = cellOf(x - r); i <= cellOf(x + r); i++) for (let j = cellOf(z - r); j <= cellOf(z + r); j++) for (const s of segGrid.get(key(i, j)) || []) {
+    if (!s.on || s.y0 > y0 + .5 || s.y1 < y1) continue; const ex = s.bx - s.ax, ez = s.bz - s.az, L = Math.hypot(ex, ez); if (L < .05 || Math.abs(ex * dx + ez * dz) < turn * L) continue; const t = Math.max(0, Math.min(1, ((x - s.ax) * ex + (z - s.az) * ez) / (L * L))), X = s.ax + ex * t - x, Z = s.az + ez * t - z, d = Math.hypot(X, Z); if (d < m && d > 1e-4) { m = d; b = { d, x: X / d, z: Z / d, s, end: t === 0 || t === 1 }; }
+  } return b;
+}
 // fraction (0..1) along a ray where a wall is hit, 1 = clear
 let stamp = 0;
 export function rayWalls(ax, ay, az, bx, by, bz, camOnly = false) {
@@ -123,7 +131,7 @@ class Batch {
       if (U) u.push(U[j * 2] * uv, U[j * 2 + 1] * uv); else u.push(0, 0); c.push(r, g, b);
     }
   }
-  box(x, y, z, w, h, d, ry = 0, col = [1, 1, 1], uv = 1, rx = 0, rz = 0) { this.put(BOX.i, BOX.p, BOX.n, BOX.u, w, h, d, mat4(x, y, z, rx, ry, rz), col, uv); }
+  box(x, y, z, w, h, d, ry = 0, col = [1, 1, 1], uv = 1, rx = 0, rz = 0) { const m = mat4(x, y, z, rx, ry, rz); if (this.stad && h < .15 && Math.min(w, d) < .2 && Math.max(w, d) > .5) noteBar(x, y, z, w, h, d, m); this.put(BOX.i, BOX.p, BOX.n, BOX.u, w, h, d, m, col, uv); }
   cyl(x, y, z, r0, r1, h, n = 7, col, rx = 0, ry = 0, rz = 0) { this.geom(new THREE.CylinderGeometry(r0, r1, h, n), mat4(x, y, z, rx, ry, rz), col, 1); }
   // some of its triangles as a batch of their own. The room is laid out at once: number by number it took most of a second when the town was built
   part(l) { const b = new Batch(); for (const [q, w] of [['p', 9], ['n', 9], ['c', 9], ['u', 6]]) { const a = this[q], f = new Float32Array(l.length * w); let o = 0; for (const t of l) for (let i = t * w, e = i + w; i < e; i++) f[o++] = a[i]; b[q] = f; } return b; }
@@ -147,11 +155,12 @@ class Batch {
     const m = new THREE.Mesh(g, mat); m.castShadow = shadow; m.receiveShadow = true; m.matrixAutoUpdate = false; return m;
   }
 }
+class Stad extends Batch { constructor() { super(); this.stad = 1; } } // what is drawn into the town at its true height, see racken.js
 export const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(s, s, s));
 
 export async function buildWorld(scene) {
   const TX = await makeTextures(); await andas('bilder0'); const r = rng(1954), W = { small: [], bays: [], tex: TX, lamps: [], update: [], fountains: [], rings: [], map: MAP };
-  const batches = {}, scrap = new Batch(); let mute = false; const B = k => mute ? scrap : batches[k] ||= new Batch(), ring = (...a) => { if (!mute) addCircle(...a); };
+  const batches = {}, scrap = new Batch(); let mute = false; const B = k => mute ? scrap : batches[k] ||= new Stad(), ring = (...a) => { if (!mute) addCircle(...a); };
   const L = (map, o = {}) => new THREE.MeshLambertMaterial({ map, vertexColors: true, ...o });
   const byId = Object.fromEntries(MAP.buildings.map(b => [b.id, b]));
 
@@ -468,7 +477,7 @@ export async function buildWorld(scene) {
   // while he is up on one of the great ones no crown of a tree may hang between him and the camera: x y z is where he is, w how wide the hole is (game.js). Ragged at the edge
   W.sikt = { value: new THREE.Vector4() }; M.leaves.onBeforeCompile = s => { s.uniforms.uSikt = W.sikt; s.fragmentShader = 'uniform vec4 uSikt;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
     if (uSikt.w > .01) { vec3 q = (viewMatrix * vec4(uSikt.xyz, 1.)).xyz, p = -vViewPosition; float t = dot(p, q) / dot(q, q); if (t < 1.12 && length(p - q * t) < uSikt.w * (.45 + .55 * t) * (.82 + .18 * fract(sin(dot(floor(gl_FragCoord.xy / 3.), vec2(12.99, 78.23))) * 43758.5))) discard; }`); }; M.leaves.customProgramCacheKey = () => 'lov'; M.bark.onBeforeCompile = M.leaves.onBeforeCompile; M.bark.customProgramCacheKey = M.leaves.customProgramCacheKey;
-  W.grows = new Set([M.leaves, M.needles, M.bark]); await raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); await andas(); feet(Batch, M, addSeg, scene); await andas(); drawVittplan(Batch, M, scene, W.flat, addSeg); await andas(); drawSol(Batch, M, scene, W.flat, addSeg, addCircle); await andas(); drawLaga(Batch, M, scene, MAP, addHouse, addSeg, addCircle, hillY, (x, z) => !onRoad(x, z)); await andas(); buildGrimsta(W, scene, Batch, TX, areDeep);
+  W.grows = new Set([M.leaves, M.needles, M.bark]); await raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); await andas(); liftBars(lift); feet(Stad, M, addSeg, scene); await andas(); drawVittplan(Stad, M, scene, W.flat, addSeg); await andas(); drawSol(Stad, M, scene, W.flat, addSeg, addCircle); await andas(); drawLaga(Stad, M, scene, MAP, addHouse, addSeg, addCircle, hillY, (x, z) => !onRoad(x, z)); await andas(); buildGrimsta(W, scene, Batch, TX, areDeep);
   await andas('raise');
   storeCollision(W); hallSolid(W); W.out = scene;
   // seen through the doors until the interior has been loaded

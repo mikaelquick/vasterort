@@ -37,10 +37,12 @@ function lay() {
   return rails = L;
 }
 export const allRails = () => rails || lay();
-export function onRail(R, s) { let i = 1; while (i < R.s.length - 1 && R.s[i] < s) i++; const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1] || 1, k = Math.min(1, Math.max(0, (s - R.s[i - 1]) / w)); return { x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, dx: (b[0] - a[0]) / w, dz: (b[2] - a[2]) / w, dy: (b[1] - a[1]) / w }; }
+// the rails that racken.js has found: town, not laid by hand. They want F held, or that he comes down right on them
+export function moreRails(find) { const L = allRails(); L.push(...find(L).map(([p, side]) => { const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][2] - p[i - 1][2])); return { p, s, side, l: s.at(-1), town: 1, bb: [Math.min(...p.map(q => q[0])) - 1.4, Math.min(...p.map(q => q[2])) - 1.4, Math.max(...p.map(q => q[0])) + 1.4, Math.max(...p.map(q => q[2])) + 1.4] }; })); }
+export function onRail(R, s) { let i = 1; while (i < R.s.length - 1 && R.s[i] < s) i++; const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1] || 1, k = Math.min(1, Math.max(0, (s - R.s[i - 1]) / w)); return { i: i - 1, x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, dx: (b[0] - a[0]) / w, dz: (b[2] - a[2]) / w, dy: (b[1] - a[1]) / w }; }
 // the rail he comes down on: close by, at the height of his feet, and he is on his way down along it
-export function railAt(x, z, h, vx, vz) {
-  const v = Math.hypot(vx, vz); if (v < 2.5) return null; let best = null, m = .85;
-  for (const R of allRails()) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; for (let i = 1; i < R.p.length; i++) { const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1], ux = (b[0] - a[0]) / w, uz = (b[2] - a[2]) / w, t = (x - a[0]) * ux + (z - a[2]) * uz; if (t < -.5 || t > w || (vx * ux + vz * uz) / v < .55) continue; const o = Math.abs((x - a[0]) * uz - (z - a[2]) * ux), y = a[1] + (b[1] - a[1]) * t / w; if (o < m && h > y - 1 && h < y + 1.1) { m = o; best = { R, s: R.s[i - 1] + Math.max(0, t) }; } } }
+export function railAt(x, z, h, vx, vz, held = false) {
+  const v = Math.hypot(vx, vz); if (v < 2.5) return null; let best = null, m = held ? 1.3 : .85;
+  for (const R of allRails()) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; for (let i = 1; i < R.p.length; i++) { const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1], ux = (b[0] - a[0]) / w, uz = (b[2] - a[2]) / w, t = (x - a[0]) * ux + (z - a[2]) * uz; if (t < -.5 || t > w || (vx * ux + vz * uz) / v < .55) continue; const o = Math.abs((x - a[0]) * uz - (z - a[2]) * ux), y = a[1] + (b[1] - a[1]) * t / w; if (o < (R.town && !held ? Math.min(m, .3) : m) && h > y - (held ? 1.45 : 1) && h < y + 1.1) { m = o; best = { R, s: R.s[i - 1] + Math.max(0, t) }; } } }
   return best && best.R.l - best.s > 1.5 ? best : null;
 }
