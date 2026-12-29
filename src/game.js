@@ -1039,7 +1039,7 @@ function updEat(dt) {
 // sprint and drop: fast, low under the bullets, and it takes the legs off anybody in the way
 // Space at the very moment somebody strikes, with a loaded gun in hand: a leap backwards in slow motion, gun up, instead of a roll
 const loaded = () => hasGun() && (P.eq === P.gun || G.aiming) && P.rel <= 0 && S[GUN[P.gun].clip] > 0;
-const moter = e => e.kind === 'polis' && P.blk?.e === e && P.leap > 0 && !P.blk.hit;
+const moter = e => (e.kind === 'polis' || raTakt(e)) && P.blk?.e === e && P.leap > 0 && !P.blk.hit;
 function threat() {
   const at = e => {
     const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z), off = Math.abs(angd(e.a, Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z))), st = e.boss ? boss?.act : e.st;
@@ -1264,6 +1264,7 @@ function clash(e) {
     if (b.st === 'valv') { sfx('vagn', 0, 1); sfx('klang'); burst(P.p.clone().setY(P.p.y + 1.35), 30, [3.4, 2.4, 1], 8, .035, 3, .5, 7); }
     hitstop = .07;
     shake = Math.max(shake, .3);
+    if (raTakt(e) && e.n + 1 < e.mv.length) P.evc = Math.min(P.evc, .06);
     return;
   } /* it never touched him */ P.la = a + (b.st === 'bort' ? -b.x * .8 : 0);
   e.blk = true;
@@ -2827,7 +2828,7 @@ function updEnemies(dt) {
         if (e.gun) sfx(e.kast ? 'grab' : 'click', d);
         if (raRow(e)) raBegin(e, d);
       } else if (e.gun && e.see && d < 9) { speed = -1.8; } else if (e.gun && e.see && d < 17) { speed = 0; } else if (g !== e.last && g !== P.p) speed = e.sp;
-      else if (gd > e.rng * .72 || !e.see) speed = gd > .8 ? e.sp * (e.kind === 'ra' && d > 8 ? 1.5 : 1) : 0;
+      else if (gd > e.rng * .72 || !e.see) speed = gd > .8 ? e.sp * (e.kind === 'ra' && d > 5 ? 1.7 : 1) /* he comes at a gallop */ : 0;
       if (e.lj > 0) e.lj -= dt;
       if (P.room && apart && e.last && roomAt(e.last.x, e.last.z) === P.room && Math.hypot(P.room.x - e.p.x, P.room.z - e.p.z) < 2.9) {
         e.a += angd(e.a, Math.atan2(P.room.x - e.p.x, P.room.z - e.p.z)) * Math.min(1, dt * 9);
@@ -2856,7 +2857,6 @@ function updEnemies(dt) {
         if (e.kind === 'galt') { e.mv = null; e.lj = 3.5; }
         sfx('stomp', d * .4);
       }
-      if (e.kind === 'ra' && !(e.gone > 0) && e.st === 'chase' && !apart && e.see && d > 6 && d < 11 && e.cd <= 0 && !(e.lj > 0) && lane(e.p, P.p, e.rad, 1.4)) raBegin(e, d, true);
     } else if (e.st === 'wind') { hot = 1; e.t += dt; wind = Math.min(1, e.t / e.wind); if (raRow(e) && !e.rush) speed = raWind(e, d); if ((e.vand || moter(e)) && !e.rush) e.a += angd(e.a, to) * Math.min(1, dt * 11); else e.a += (P.beat === e || (raRow(e) && !raTurn(e)) ? 0 : 1) * angd(e.a, to) * Math.min(1, dt * (e.gun ? 8 : e.kind === 'chef' && e.n ? 13 : e.kind === 'ra' && e.n ? 10 : 4) * (1 - wind * .6)); if (wind >= 1 && e.rush) { e.rush = false; e.st = 'rush'; e.t = 0; e.done = false; if (P.beat !== e) e.a = to; sfx('growl', d * .3); } else if (wind >= 1) { e.st = 'swing'; e.t = 0; e.done = false; if (raRow(e) && !e.leap) raSwing(e, d); else if (!e.gun) sfx('swing', d); } }
     else if (e.st === 'rush') { // like a bull: hard to turn, flattens anybody in the way, and a wall stops it cold
       hot = 1;
