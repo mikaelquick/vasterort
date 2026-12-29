@@ -5,9 +5,10 @@ import { Batch } from './world.js';
 import { WOMEN } from './women.js';
 import { addFace, moveFace } from './faces.js';
 import { sketch } from './textures.js';
-import { HINGE, deadHead, deerSnout, liveHead, mooseHorns } from './drawn.js';
+import { HINGE, deadHead, deerSnout, liveHead, mooseHorns, penHead } from './drawn.js';
 import { ANGRY } from './baronen.js';
 import { LOOKS, walk } from './looks.js';
+import { HJALTE } from './hiphop.js';
 
 const c = h => new THREE.Color(h).toArray();
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, map: sketch() });
@@ -56,13 +57,12 @@ export function human(o) {
   const root = new THREE.Group(), C = Object.fromEntries(Object.entries(o.col).map(([k, v]) => [k, c(v)])), thin = o.thin || 1;
   const body = part(root, 0, .95, 0);
   const torso = part(body, 0, 0, 0, b => {
-    if (!o.naken) { b.cyl(0, .3, 0, .27 * thin, .22 * thin, .62, 7, C.coat); b.box(0, .5, 0, .62 * thin, .2, .3, 0, C.coat); } if (!o.naken) { b.box(0, .02, 0, .4 * thin, .13, .27, 0, C.belt); if (!o.karl) b.box(0, .03, .14, .09, .09, .03, 0, C.metal); }
-    if (!o.naken && !o.karl) b.box(0, .33, .2 * thin, .2, .42, .06, 0, C.shirt);
+    if (!o.naken) { b.cyl(0, .3, 0, .27 * thin, .22 * thin, .62, 7, C.coat); b.box(0, .5, 0, .62 * thin, .2, .3, 0, C.coat); } if (!o.naken) { b.box(0, .02, 0, .4 * thin, .13, .27, 0, C.belt); b.box(0, .03, .14, .09, .09, .03, 0, C.metal); }
+    if (!o.naken) b.box(0, .33, .2 * thin, .2, .42, .06, 0, C.shirt);
     if (o.tie) b.box(0, .32, .24, .06, .34, .02, .1, C.tie);
     if (o.ribs) for (let i = 0; i < 4; i++) b.box(0, .2 + i * .09, .21, .28 - i * .02, .03, .06, 0, C.skin);
     if (o.scarf) { b.geom(new THREE.TorusGeometry(.17, .07, 5, 8).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(0, .64, 0), C.scarf); b.box(.12, .44, .2, .13, .34, .04, 0, C.scarf, 1, .1, .2); }
-    if (o.karl) { b.box(0, .29, .234, .07, .6, .012, 0, C.belt, 1, .05); b.box(0, .29, .241, .02, .6, .012, 0, C.stripe, 1, .05); b.cyl(0, .64, 0, .115, .145, .12, 7, C.coat); b.box(0, .605, .185, .07, .012, .13, 0, C.belt); b.box(0, .608, .185, .02, .012, .13, 0, C.stripe); b.box(0, .63, .131, .02, .07, .014, 0, C.stripe, 1, -.24); b.box(0, .628, .142, .015, .034, .008, 0, C.metal, 1, -.24); } // done up all the way, and nothing on his back
-    else if (o.track) { b.box(0, .36, .235, .02, .5, .015, 0, C.stripe); b.cyl(0, .63, 0, .13 * thin, .17 * thin, .1, 7, C.coat); for (let i = -1; i < 2; i++) b.box(i * .09 * thin, .36 + i * .03, -.25 * thin, .042, .17 + (i + 1) * .06, .03, 0, C.stripe, 1, 0, -.4); }
+    if (o.track) { b.box(0, .36, .235, .02, .5, .015, 0, C.stripe); b.cyl(0, .63, 0, .13 * thin, .17 * thin, .1, 7, C.coat); for (let i = -1; i < 2; i++) b.box(i * .09 * thin, .36 + i * .03, -.25 * thin, .042, .17 + (i + 1) * .06, .03, 0, C.stripe, 1, 0, -.4); }
     if (o.collar) { b.box(0, .59, .03, .3 * thin, .07, .27, 0, C.collar); b.box(0, .34, .236, .035, .46, .012, 0, C.collar); }
     if (o.badge) { b.box(.14 * thin, .43, .236, .13, .05, .02, 0, C.badge); }
     if (o.apron) { b.box(0, .2, .2 * thin, .4 * thin, .56, .09, 0, C.apron); for (const s of [-1, 1]) b.box(s * .13 * thin, .5, .165, .045, .2, .04, 0, C.apron); }
@@ -73,12 +73,12 @@ export function human(o) {
   });
   const tails = part(body, 0, 0, 0, o.tails ? b => { for (const s of [-1, 1]) b.box(s * .14 * thin, -.3, -.13, .27, .68, .05, 0, C.coat, 1, .14, s * .07); for (const s of [-1, 1]) b.box(s * .25 * thin, -.26, .0, .05, .6, .24, 0, C.coat, 1, 0, s * .1); } : null);
   const chin = o.talar && new Batch(), head = part(torso, 0, .72, 0, b => {
-    if (o.skull) deadHead(b, o, C, chin);
+    if (o.skull) deadHead(b, o, C, chin); else if (o.ritad) penHead(b, o, C);
     else if (o.rund) { // the same round face as the women: nose, ears, brows and lips
       const sph = (x, y, z, rx, ry, rz, c, n = 2) => b.geom(new THREE.IcosahedronGeometry(1, n).scale(rx, ry, rz).translate(x, y, z), null, c); sph(0, .12, .012, .128, .158, .135, C.skin); sph(0, .045, .02, .112, .085, .118, C.skin); sph(0, .1, .15, .024, .027, .027, C.skin, 1); sph(0, .175, -.035, .143, .13, .137, C.hair);
       for (const s of [-1, 1]) { b.box(s * .052, .161, .134, .05, .009, .014, 0, [.06, .04, .04], 1, 0, -s * .12); b.box(s * .052, .187, .128, .054, .014, .012, 0, C.hair, 1, 0, -s * .1); sph(s * .128, .11, -.005, .02, .034, .024, C.skin, 1); } if (o.snacka) { sph(.142, .112, .004, .017, .02, .018, [.95, .95, .93], 1); b.box(.146, .085, .022, .012, .04, .014, 0, [.95, .95, .93], 1, -.5); } // the thing in his left ear
       b.box(0, .047, .138, .054, .011, .012, 0, C.lips); b.box(0, .036, .137, .038, .011, .012, 0, C.lips); }
-    else { b.box(0, .13, 0, .23, .28, .25, 0, C.skin); b.box(0, .11, .14, .05, .08, .05, 0, C.skin); if (o.karl) b.box(0, .032, .09, .2, .08, .09, 0, C.hair); /* a beard in front only: from behind it hung down under his jaw */ else b.box(0, .02, .03, .2, .1, .21, 0, C.hair); b.box(0, .2, -.03, .25, .16, .24, 0, C.hair); }
+    else { b.box(0, .13, 0, .23, .28, .25, 0, C.skin); b.box(0, .11, .14, .05, .08, .05, 0, C.skin); b.box(0, .02, .03, .2, .1, .21, 0, C.hair); b.box(0, .2, -.03, .25, .16, .24, 0, C.hair); }
     if (o.face && !o.rund) { for (const s of [-1, 1]) { if (!o.lang) b.box(s * .055, .19, .128, .05, .012, .012, 0, C.hair); } b.box(0, .045, .137, .07, .014, .012, 0, [.32, .12, .1]); if (!o.beard) b.box(0, .02, .04, .205, .105, .212, 0, C.skin); }
     if (o.face) liveHead(b, o, C);
     if (o.lang) { b.box(0, .2, -.08, .28, .22, .17, 0, C.hair); for (const s of [-1, 1]) b.box(s * .125, .06, -.02, .05, .32, .17, 0, C.hair); b.box(0, 0, -.12, .26, .36, .07, 0, C.hair); }
@@ -89,7 +89,6 @@ export function human(o) {
     if (o.hat === 'hjälm') { b.cyl(0, .3, 0, .12, .18, .13, 9, C.hat); b.box(0, .25, .14, .26, .03, .14, 0, C.hat); }
     if (o.hat === 'skärm') { b.cyl(0, .3, 0, .13, .175, .12, 9, C.hat); b.box(0, .26, .2, .22, .025, .18, 0, C.hat); }
     if (o.hat === 'bucket') { b.cyl(0, .275, 0, .2, .3, .09, 10, C.hat); b.cyl(0, .38, 0, .165, .2, .17, 10, C.hat); for (let i = -1; i < 2; i++) b.box(i * .05, .37, .185, .022, .1, .03, 0, C.stripe || C.shirt, 1, -.2); }
-    if (o.hat === 'blåkeps') { b.box(0, .262, -.012, .266, .1, .288, 0, C.coat); b.box(0, .33, -.016, .222, .042, .236, 0, C.coat); b.box(0, .354, -.016, .035, .014, .035, 0, C.belt); b.box(0, .222, .2, .236, .018, .17, 0, C.belt, 1, .14); for (let i = -1; i < 2; i++) b.box(i * .034, .264, .134, .018, .046 + (i + 1) * .014, .008, 0, C.stripe, 1, 0, -.3); b.box(0, .222, -.158, .1, .02, .008, 0, C.stripe); } // square like the head it sits on, the peak forward, a strap behind
     if (o.hat === 'band') b.box(0, .235, 0, .262, .055, .285, 0, C.hat);
     if (o.hat === 'keps') { b.cyl(0, .31, 0, .13, .175, .14, 9, C.hat); b.box(0, .26, -.2, .24, .025, .2, 0, C.hat); }
     if (o.hat === 'cap') { b.cyl(0, .33, 0, .22, .16, .12, 8, C.hat); b.box(0, .28, .17, .24, .03, .14, 0, [.02, .02, .02], 1, .25); b.box(0, .34, .19, .08, .07, .03, 0, C.metal); }
@@ -203,7 +202,7 @@ export const SKINS = {
   ...Object.fromEntries(Object.entries(WOMEN).map(([k, w]) => [k, { ...w, face: 1 }])),
   ...Object.fromEntries(Object.entries(WEAR).map(([k, w]) => [k, { ...w, face: 1 }])),
   get arg() { return ANGRY; },
-  hero: { col: { coat: '#2450d8', pants: '#2450d8', shirt: '#f0f0ec', belt: '#16328c', band: '#2450d8', metal: '#e0b040', skin: '#cf9f7c', hair: '#3b2212', hat: '#f0f0ec', stripe: '#ffffff', boots: '#f4f4f0', lips: '#a8524a' }, track: 1, karl: 1, hands: 1, hat: 'blåkeps' }, // Göte in every measure, in a blue track suit and a cap
+  hero: HJALTE,
   gast: [
     { col: { coat: '#1f5a40', pants: '#1f5a40', shirt: '#9a9c92', belt: '#123626', metal: '#777', skin: '#a39c7c', hair: '#222', hat: '#1a1c20', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, eyes: '#ffb030', thin: .88, hat: 'keps' },
     { col: { coat: '#6a1f2c', pants: '#23252c', shirt: '#8a8a86', belt: '#17181c', metal: '#777', skin: '#b0a888', hair: '#222', hat: '#6a1f2c', stripe: '#c8ccc4', boots: '#b8b8b0', lace: '#16181c' }, skull: 1, track: 1, ribs: 1, eyes: '#ffb030', thin: .85, hat: 'beanie' },

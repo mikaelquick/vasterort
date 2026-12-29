@@ -28,6 +28,19 @@ export function liveHead(b, o, C) {
   if (h % 3 === 0) b.geom(new THREE.IcosahedronGeometry(.006, 0).translate(s0 * .045, .066, z(.045, .066) + .002), null, INK); else if (h % 3 === 1) for (let i = 0; i < 8; i++) { const x = (i % 2 ? 1 : -1) * (.035 + (i % 4) * .013), y = .1 + (i % 3) * .009; b.box(x, y, z(x, y), .005, .005, .005, 0, mul(C.skin, .55)); } else scar(b, z, s0 * .072, .1, s0 * .05, .066, 2, [.5, .18, .16]);
   if (o.fyll) line(b, z, -.026, .215, .03, .217, .004, soft); if (!o.sjal && !o.hat) for (let i = 0; i < 5; i++) { const s = i % 2 ? 1 : -1; b.box(s * (.05 + i * .017), .27 - i * .014, .1 - i * .012, .007, .075, .007, 0, mul(C.hair, .75), .4, -.5, s * (.5 + i * .16)); }
 }
+// alive, but cut and inked like the dead: the same planes in the face, with a nose, heavy lids and a beard. The mouth and the eyes are put on by faces.js
+export function penHead(b, o, C) {
+  const dim = mul(C.skin, .66), low = mul(C.skin, .82), ball = (x, y, z, rx, ry, rz, c, n = 1) => b.geom(new THREE.IcosahedronGeometry(1, n).scale(rx, ry, rz).translate(x, y, z), null, c);
+  const wedge = (y0, y1, w0, w1, z0, z1, c, back = .1, front = .43) => { const g = new THREE.BoxGeometry(1, 1, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const up = p.getY(i) > 0, f = p.getZ(i) > 0, w = up ? w1 : w0; p.setXYZ(i, Math.sign(p.getX(i)) * w * (f ? front : .5), up ? y1 : y0, f ? up ? z1 : z0 : -back); } g.computeVertexNormals(); b.geom(g, null, c); };
+  ball(0, .19, .006, .125, .125, .126, C.skin, 2); wedge(.055, .23, .215, .262, .128, .132, C.skin); wedge(-.045, .06, .15, .214, .118, .128, C.skin, .06);
+  const fade = C.hair.map((v, i) => v * .62 + C.skin[i] * .38); wedge(.095, .25, .244, .27, -.004, .006, C.hair, .116, .485); wedge(.1, .25, .186, .206, -.03, -.03, C.hair, .142); wedge(.055, .1, .224, .244, -.02, -.012, fade, .111, .485); wedge(.062, .104, .166, .186, -.05, -.05, fade, .131); for (const s of [-1, 1]) b.box(s * .121, .222, .035, .016, .06, .09, 0, C.hair); // cut short: it follows the back of the head, with the corners taken off, and thins out towards the neck
+  for (const s of [-1, 1]) { ball(s * .056, .15, .118, .036, .028, .016, dim); ball(s * .094, .1, .1, .032, .022, .036, C.skin); b.box(s * .056, .1725, .137, .058, .017, .026, 0, low, 1, .1, s * -.04); b.box(s * .058, .197, .135, .07, .017, .022, 0, C.hair, 1, .1, s * .1); ball(s * .134, .125, -.01, .016, .034, .024, low); b.box(s * .122, .17, .055, .012, .1, .05, 0, C.hair); }
+  const g = new THREE.ConeGeometry(.031, .085, 4).rotateY(Math.PI / 4).scale(1, 1, .95).translate(0, .121, .143); b.geom(g, null, C.skin); b.box(0, .086, .147, .05, .017, .026, 0, low); // a broad nose
+  const z = (x, y) => (y > .06 ? .1325 : .125) - Math.max(0, Math.abs(x) - .085) * .5;
+  for (const s of [-1, 1]) { line(b, z, s * .034, .124, s * .08, .121, .005); line(b, z, s * .038, .082, s * .064, .05, .006); for (let i = 0; i < 3; i++) b.box(s * .117, .085 - i * .017, .03, .012, .005, .07 - i * .012, 0, INK, 1, .35); }
+  line(b, z, -.04, .219, .04, .221, .005); line(b, z, .078, .213, .084, .183, .008, low); b.box(0, .043, .127, .062, .007, .012, 0, mul(C.skin, .42)); // the furrow in the brow, a nick in one of them, and the mouth when it is shut
+  if (o.skagg) { for (const s of [-1, 1]) { b.box(s * .021, .069, .131, .04, .012, .014, 0, C.hair, 1, 0, -s * .14); b.box(s * .049, .04, .125, .009, .06, .014, 0, C.hair, 1, 0, s * .06); } wedge(-.062, .006, .062, .1, .124, .13, C.hair, .02); }
+}
 // a stag's skull: a long muzzle that narrows, nostrils, a crack and bare teeth
 export function deerSnout(b, C) {
   const g = new THREE.CylinderGeometry(.036, .088, .3, 8, 2).rotateX(Math.PI / 2).scale(1, .8, 1).translate(0, .065, .245); g.computeVertexNormals(); b.geom(g, null, C.skin); b.geom(new THREE.IcosahedronGeometry(1, 1).scale(.04, .032, .03).translate(0, .063, .39), null, mul(C.skin, .8));
