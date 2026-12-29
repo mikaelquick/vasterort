@@ -63,7 +63,7 @@ export function galta(e, dt, speed) {
 // the others keep off: away from the middle of it, and not back again at once
 const ivag = (o, e) => { const x = o.p.x - (e.p.x + P.p.x) / 2, z = o.p.z - (e.p.z + P.p.z) / 2, l = Math.hypot(x, z) || 1; o.srch = 0; o.go = V(o.p.x + x / l * 8, 0, o.p.z + z / l * 8); o.t = 6; o.bort = G.t + 5; };
 function hall(e, dt) {
-  if ((shoo -= dt) < 0 && e.st !== 'idle' && e.st !== 'dead') { shoo = .3; for (const o of enemies) { if (o === e || o.boss || o.mini || o.own || o.frozen || o.lurk || o.kind === 'mas' || o.p.distanceTo(e.p) > 42) continue; if (o.st === 'idle') { o.det = Math.min(o.det, .2); o.sus = null; if ((o.go || o.p.distanceTo(e.p) < 9 || o.p.distanceTo(P.p) < 9) && !(o.bort > G.t)) ivag(o, e); continue; } if (o.st !== 'chase') continue; o.st = 'idle'; o.det = 0; ivag(o, e); } }
+  if ((shoo -= dt) < 0 && e.st !== 'idle' && e.st !== 'dead') { shoo = .3; for (const o of enemies) { if (o === e || o.boss || o.mini || o.own || o.frozen || o.lurk || o.kind === 'mas' || o.p.distanceTo(e.p) > 42) continue; if (o.st === 'idle') { o.det = Math.min(o.det, .2); o.sus = null; o.srch = 0; /* nothing to look for, so he does not look either: he had no place to go to, and that stopped every picture until he had looked long enough */ if ((o.go || o.p.distanceTo(e.p) < 9 || o.p.distanceTo(P.p) < 9) && !(o.bort > G.t)) ivag(o, e); continue; } if (o.st !== 'chase') continue; o.st = 'idle'; o.det = 0; ivag(o, e); } }
 }
 // both forefeet in the ground: a ring goes out that you jump over, and it is no danger to whoever is under his belly or got away
 export function stamp(e, past) { const s = Math.sin(e.a), c = Math.cos(e.a); wave(e.p.x + s * 1.3, e.p.y, e.p.z + c * 1.3, 6.5, 2, past); quake(.8); sfx('thud'); sfx('bang', 3); }
