@@ -10,7 +10,7 @@ export const leaves = (p, n, sp = 5) => { for (let i = 0; i < n; i++) burst(p.cl
 const turn = (e, a, b) => { if ((e.sw = (e.sw || 0) - G.dtE) < 0 || e.stuck > 0) { e.sw = a + R() * b; e.dir = e.stuck > 0 ? -(e.dir || 1) : R() < .5 ? 1 : -1; e.stuck = Math.min(e.stuck, 0); } return e.dir; };
 // gives how fast he goes forward, and puts in e.lat how fast he goes sideways. free(x, z, y): is there room for him
 export function steg(e, d, to, speed, dt, free) {
-  G.dtE = dt; e.lat = 0; const k = e.kind, wild = raAngry(e), behind = Math.abs(ang(to - e.a)) > 1.9;
+  G.dtE = dt; e.lat = 0; if (e.andas > 0) return 0; /* out of breath after a row that went wide */ const k = e.kind, wild = raAngry(e), behind = Math.abs(ang(to - e.a)) > 1.9;
   if (e.only) return e.only === 'rush' ? d < 9 ? -4.5 : 0 : speed;
   if (k === 'ra') {
     if (e.gone > 0) { if ((e.gone -= dt) <= 0) { e.r.root.visible = true; leaves(e.p, 26, 6); e.a = to; e.lj = 0; raBegin(e, d, d > 4 && d < 12 ? true : undefined); } return 0; }

@@ -35,6 +35,8 @@ export const FOTEN = FOT, whirl = g => g?.k === 'skruv' ? -g.x * ease(g.t / SKRU
 // the blow he gives back follows from where he is: from down there at the knees, up under the chin, round with the turn he already has
 export const BACK_ = { sida: 'lag', under: 'haka', ner: 'haka', bort: 'varv', lut: 'haka', snurr: 'varv', genom: 'lag', tjur: 'varv', bock: 'varv', runt: 'haka', surf: 'lag', krok: 'haka', trampa: 'haka', slag: 'lag', tak: 'haka', stolp: 'lag', vrid: 'varv', sving: 'varv', fastna: 'haka', grepp: 'haka', spark: 'lag', valv: 'varv', hjul: 'varv', kna: 'haka', skruv: 'varv', rulle: 'lag', fot: 'haka', kil: 'haka', rodeo: 'varv', skjuts: 'lag', skaft: 'lag', karusell: 'varv', tretton: 'varv' };
 const L = (a, b, t) => a + (b - a) * t;
+// the arm in a blow on the way past, from and to: straight up into his belly, at the shins, down on his neck, across his back. sving is a heel
+const SVING = { genom: [[-2.9, -.3], [-1.35, .1]], kna: [[-.6, -2.1], [-1.3, .5]], bock: [[-2.9, -.2], [-.35, 0]], runt: [[-1.2, -1.7], [-1.5, .7]], sving: [[0, 0], [0, 0]] };
 // both arms out from him
 const wide = (r, w, u, o, e) => { for (const [a, m] of [[r.aR, -1], [r.aL, 1]]) { a.rotation.set(L(a.rotation.x, u, w), 0, L(a.rotation.z, m * o, w)); a.f.rotation.x = L(a.f.rotation.x, e, w); } };
 // g: w how far in it he is, j the jolt, v how far he has followed the blow, x which side, t how long. reach and V come from characters.js
@@ -78,5 +80,7 @@ export function parad(r, g, reach, V) {
   else if (st === 'snurr') { const c = arc(t, .5); y(.86); bz = x * .16 * c; set(r.torso, .16, -x * .55 * c, 0); set(r.head, 0, x * .5 * c, 0); leg(near, -.35, .5, x * .12); leg(far, .3, .75, -x * .18); if (!g.gun) wide(r, w, -.55, .55 + .75 * c, -.45); }
   else if (st === 'genom') { y(.34); bx = -1.02; set(r.torso, .12, x * .2, 0); set(r.head, .6, 0, 0); leg(near, -.62, .12, x * .08); leg(far, -.95, 1.35, -x * .16); if (!g.gun) wide(r, w, .7, .95, -.2); }
   else { y(.76 + .1 * j); bx = .06 - .14 * j; set(r.torso, .5 - .3 * j, 0, 0); set(r.head, -.25, 0, 0); leg(r.lL, -.8, 1); leg(r.lR, .5, .5); reach(r.aR, V.set(.1, .6 + .1 * j, .44), -1, w); reach(r.aL, V.set(-.1, .6 + .1 * j, .36), 1, w); }
+  if (g.hg !== undefined && g.hg < .42 && !g.gun) { // and in the middle of it he hits: back in no time, through where the other one is, and out
+    const a = r.aR, q = Math.min(1, g.hg / .1), u = ease((g.hg - .1) / .12), o = w * (1 - ease((g.hg - .28) / .14)), [from, to] = SVING[st]; const p = L(L(from[0], to[0], q * .5), to[0], u), z = L(L(from[1], to[1], q * .5), to[1], u); if (st === 'sving') { leg(near, L(-.9, -1.7, q), L(1.4, .05, q), x * .3); } else { a.rotation.set(L(a.rotation.x, p, o), 0, L(a.rotation.z, z, o)); a.f.rotation.x = L(a.f.rotation.x, L(-1, -.08, u), o); r.torso.rotation.y += L(-.45, .45, u) * o; } }
   const flips = whole || st === 'volt' || st === 'rulle' || st === 'fot' || (st === 'surf' && t >= OFF), rolls = ['over', 'valv', 'hjul', 'skruv'].includes(st), full = flips || rolls ? 1 : w; r.body.rotation.x = bx * full; r.body.rotation.z = bz * full; r.dodged = 1; r.dx = flips || st === 'skruv' ? 0 : bx * w; r.dz = rolls ? 0 : bz * w; // a whole turn is finished, not faded out
 }

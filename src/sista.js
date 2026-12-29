@@ -7,7 +7,7 @@ import { animate } from './characters.js';
 import { spela, look, lens } from './film.js';
 import { G, P, scene, GUN, enemies, burst, hurtPlayer, hurtE, quake, sfx_ as sfx } from './game.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.random, L = (a, b, k) => a + (b - a) * k, sm = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t), ang = a => Math.atan2(Math.sin(a), Math.cos(a)), DUST = '#8a7a68', PUS = [2.6, 2.9, .5], BLOD = '#7a1420';
-export const LANGT = 14.5, SAKTA = .17, FART = 13; const BOLD = [['head', 0, .47, .5], ['body', .53, .34, .84], ['body', -.53, .34, .84]]; // where they sit: on his forehead and on each shoulder, all three towards you
+export const LANGT = 14.5, SAKTA = .17, FART = 13; const BOLD = [['head', 0, .52, .7], ['body', .53, .34, .84], ['body', -.53, .34, .84]]; // where they sit: on his forehead and on each shoulder, all three towards you
 let s = null, M = null; export const sista = () => s;
 // ---- the boils: a glowing ball, and round it a ring that closes again and again, seen through everything
 function build() {

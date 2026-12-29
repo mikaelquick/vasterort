@@ -15,6 +15,7 @@ export function rise(e, B, first) {
 // what is left of a hit on him, or nothing at all: then he has met it
 export function meets(e, B, by) {
   if (e.kneel > 0) { if (by !== 'bat' || B.crit) return 1.5; /* the first one on his knees is the one you have worked for */ B.crit = 1; const s = e.p.clone().setY(e.p.y + 1.9); burst(s, 60, [4, 2.6, .6], 12, .05, 5, .9, 7); burst(s, 30, '#8a1010', 8, .12, 4, .9, 9); wave(e.p.x, e.p.y, e.p.z, 6, 0); sfx('klang'); sfx('mark', 0, 50); sfx('growl'); G.quake(.9); hold_(.2); G.cam.fov -= 12; return 3.5; } if (by !== 'bat') return by === 'gun' ? !B.act || B.act === 'guard' ? glance(e) : .5 : .5;
+  if (e.andas > 0 && !B.act) return 1.2; /* you got away from the whole row, and the staff is still down */
   if (B.act === 'swing' && e.open > 0 && e.n + 1 < e.mv?.length) return 1; /* in the middle of a row: you get your blow in, and he goes on with his */
   if (B.act === 'guard') return 0; if (B.act && !(e.open > 0)) return B.act === 'cast' || (B.act === 'swing' && e.done) ? 1 : .5;
   const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); B.act = 'guard'; e.t = e.open = 0; e.a = a; if (P.beat === e) P.beat = null; P.inv = Math.min(P.inv, .1); P.evc = Math.min(P.evc, .15); P.ask = P.n = 0; // nothing of what kept you safe before is left
