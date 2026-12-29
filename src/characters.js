@@ -231,6 +231,7 @@ export const SKINS = {
   kassor: { col: { coat: '#87986a', pants: '#222', shirt: '#87986a', belt: '#222', metal: '#222', skin: '#a3a87a', hair: '#8a8478', hat: '#222', boots: '#222' }, skull: 1, talar: 1, glas: 1 },
   sekreterare: { col: { coat: '#87986a', pants: '#222', shirt: '#87986a', belt: '#222', metal: '#222', skin: '#849a72', hair: '#7a2a1c', hat: '#222', boots: '#222' }, skull: 1, talar: 1 },
   chef: { col: { coat: '#e4e4de', pants: '#17191f', shirt: '#e4e4de', belt: '#0a7a34', metal: '#e8e0b0', skin: '#b8b094', hair: '#1a1612', hat: '#0a7a34', boots: '#0c0c0e', tie: '#0a7a34' }, skull: 1, talar: 1, tie: 1, buttons: 0, eyes: '#ff2a18', scale: 1.24 },
+  algen: { ...dead(WEAR.skog, '#a39c7c'), claws: 0, hands: 1 }, // one of those in Skogsrået's wood, with hands to hold things in: who you can be when it is all over (vem.js)
   korv: { col: { coat: '#cfc6b0', pants: '#39332c', shirt: '#7a1610', belt: '#e8e0cc', metal: '#999', skin: '#b39a84', hair: '#8a8a88', hat: '#e8e0cc', boots: '#1d1410' }, hat: 'beanie', hands: 1 },
   vakt: { col: { coat: '#2350a8', pants: '#1c2440', shirt: '#e8ecf2', belt: '#14161f', metal: '#e0b040', skin: '#d3a183', hair: '#5a4632', hat: '#1b3c86', boots: '#14161c' }, hat: 'cap', buttons: 1, hands: 1 }
 };

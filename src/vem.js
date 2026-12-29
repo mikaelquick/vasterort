@@ -9,8 +9,11 @@ export const VILKA = {
   bla: { skin: 'hero' }, // the one in the blue suit. He is new in town: everybody stands where they always stand
   gote: { skin: 'korv', who: 'KORV-GÖTE', at: [GOTE[0], GOTE[1] + 3.3, Math.PI], calm: 26 }, // at: outside his own hatch, looking in at whoever has taken over
   gunilla: { skin: 'gunilla', who: 'GUNILLA', name: 'Gunilla', pal: 'AMINA', palName: 'Amina', i: 0 },
-  amina: { skin: 'amina', who: 'AMINA', name: 'Amina', pal: 'GUNILLA', palName: 'Gunilla', i: 1 }
+  amina: { skin: 'amina', who: 'AMINA', name: 'Amina', pal: 'GUNILLA', palName: 'Gunilla', i: 1 },
+  algen: { skin: 'algen', last: 1 } // one of the antlered ones round Skogsrået. Not to be had until Stinsen has fallen once, and he brings the minigun with him
 };
+// won once on this computer, in whatever game: it is kept with the settings, so that a new game does not lock him in again
+export const oppen = k => !VILKA[k]?.last || !!G.set.vunnit;
 const FAR = 9000, bodies = {}; let now = null, look = 'bla', home = null, stand_in = null; // now: who the town takes you for (nobody in particular in the boss hunt, in the training and for the checks: then everybody stands where they always stand). look: what you look like
 // what belongs to the body itself; the rest that hangs on it is what you carry
 const minns = r => { r.own = new Set(); r.root.traverse(o => r.own.add(o)); r.gap = 1; /* now and then the mouth falls open (faces.js) */ return r; }, body = k => bodies[k] ||= minns(human(SKINS[VILKA[k].skin]));
@@ -27,7 +30,7 @@ function back(v) { if (!v.who) return; if (v.at) return put(G.npcs.find(q => q.w
 export function bli(k, as = k) { k = known(k); if (k !== now) { if (now) back(VILKA[now]); if (k) leave(VILKA[k]); now = k; } wear(as); }
 export const jag = () => now, ut = () => look, skin = () => VILKA[look].skin;
 // the boss hunt deals you anybody. The town is as always there, only your body is another
-export const dela = () => { if (G.manual) return null; /* the checks are always the one in blue */ const l = Object.keys(VILKA); return l[Math.random() * l.length | 0]; };
+export const dela = () => { if (G.manual) return null; /* the checks are always the one in blue */ const l = Object.keys(VILKA).filter(oppen); return l[Math.random() * l.length | 0]; };
 // a new game begins at home: he at his grill, she where she always stands
 export function hemma() { const v = now && VILKA[now]; if (!v?.who) return; const [x, z, a] = v.at || [home.x, home.z, home.a]; P.p.set(x, 0, z); P.a = a; P.yaw = a + Math.PI; }
 // and as round the lanterns nobody stands there waiting for you
@@ -51,8 +54,8 @@ export const kvar = () => (now && VILKA[now].pal) || null, den = who => now && V
 export const paret = () => kvar() ? VILKA[now].palName : 'Gunilla och Amina', hos = i => i || !kvar() ? null : kvar().toLowerCase(); // her face, when it is not Gunilla's
 export const mitt = t => { const p = kvar() && G.npcs.find(n => n.who === kvar()); return p && t === W.totems[0] ? p : null; }; // where she is, by that lantern
 // what they say about his clothes has to be about the clothes you have on, and nobody talks about you as if you were not there
-const KLADER = { bla: ['overallen', 'overall'], gote: ['rocken', 'rock'], gunilla: ['kappan', 'kappa'], amina: ['kappan', 'kappa'] };
+const KLADER = { bla: ['overallen', 'overall'], gote: ['rocken', 'rock'], gunilla: ['kappan', 'kappa'], amina: ['kappan', 'kappa'], algen: ['pälsen', 'päls'] };
 export const mina = l => {
-  if (Array.isArray(l)) return [den(l[0]), mina(l[1])]; const v = VILKA[now], w = VILKA[look]; { const [a, b] = KLADER[look]; l = l.replace(/\boverallen\b/g, a).replace(/\boverall\b/g, b); if (w.pal) l = l.replace('en man med pistol', 'en tant med pistol'); if (look === 'bla') l = l.replace('TA AV DIG MÖSSAN', 'TA AV DIG KEPSEN').replace('Du har ju mössa.', 'Du har ju keps.'); else if (look !== 'gote') /* no hat */ l = l.replace('TA AV DIG MÖSSAN', 'TA AV DIG SKORNA').replace('Du har ju mössa.', 'Du har ju skor.').replace('MIN ÄR ARG!', 'MINA ÄR ARGA!'); } if (!v?.pal) return l;
+  if (Array.isArray(l)) return [den(l[0]), mina(l[1])]; const v = VILKA[now], w = VILKA[look]; { const [a, b] = KLADER[look]; l = l.replace(/\boverallen\b/g, a).replace(/\boverall\b/g, b); if (w.pal) l = l.replace('en man med pistol', 'en tant med pistol'); if (look === 'algen') l = l.replace('en man med pistol', 'en älg med pistol').replace('TA AV DIG MÖSSAN', 'TA AV DIG HORNEN').replace('Du har ju mössa.', 'Du har ju horn.').replace('MIN ÄR ARG!', 'MINA ÄR ARGA!'); if (look === 'bla') l = l.replace('TA AV DIG MÖSSAN', 'TA AV DIG KEPSEN').replace('Du har ju mössa.', 'Du har ju keps.'); else if (look !== 'gote') /* no hat */ l = l.replace('TA AV DIG MÖSSAN', 'TA AV DIG SKORNA').replace('Du har ju mössa.', 'Du har ju skor.').replace('MIN ÄR ARG!', 'MINA ÄR ARGA!'); } if (!v?.pal) return l;
   return l.replaceAll(v.name, v.palName).replace(/\S+ (sjöng|startade ditt)/, (m, q) => m.startsWith(v.palName) ? 'Jag ' + q : m);
 };
