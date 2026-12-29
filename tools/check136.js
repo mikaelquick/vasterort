@@ -11,6 +11,8 @@
   if (town() !== was) bad.push('BAD the town is not as before'); o.town = G.npcs.length;
   // stood where she stands: she comes back and you are not left inside her
   await change('gunilla'); const n = G.npcs[0]; await change('bla'); P.p.set(n.x, 0, n.z); await change('gunilla'); await change('bla'); for (let j = 0; j < 30; j++) G.step(1 / 60); o.apart = +Math.hypot(P.p.x - n.x, P.p.z - n.z).toFixed(2); if (o.apart < .5) bad.push('BAD inside her ' + o.apart);
+  // he dies, and another game is begun before the women have fetched him: nobody moves him or talks to him in the new one
+  P.inv = 0; G.hurt(99, P.p.clone()); if (!P.dead) bad.push('BAD does not die'); G.begin(false, 'bla'); G.S.q.met = 1; P.p.set(-40, 0, 20); await wait(4300); if (G.mode !== 'play' || Math.hypot(P.p.x + 40, P.p.z - 20) > .01 || document.querySelector('#talk').classList.contains('on')) bad.push('BAD fetched out of another game ' + G.mode);
   // the hunt: the looks only, and the saved game is not touched
   const before = localStorage['blod-i-vasterort'], home = town(); G.manual = false; G.startHunt('polis', false); G.manual = true; for (const k of ['amina', 'gote']) { await change(k); if (G.ut() !== k || G.jag() || G.npcs.some(n => n.x > 8000)) bad.push('BAD the hunt ' + k); } if (localStorage['blod-i-vasterort'] !== before) bad.push('BAD the hunt saves'); G.hunt = null; $('#pause').classList.remove('on'); localStorage.removeItem('blod-i-vasterort'); G.begin(false); return JSON.stringify(o);
 })()
