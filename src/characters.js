@@ -46,12 +46,10 @@ function woman(o) {
   const bars = (b, s, r, y, h) => { if (o.track) for (let i = -1; i < 2; i++) b.box(s * r * .95, y, i * .04, .02, h, .022, 0, C.stripe); }, sx = .205 + .045 * F.bust;
   const arm = s => { const u = part(torso, s * sx, .5, 0, b => { sph(b, 0, -.01, 0, .098, .1, .096, C.coat); b.cyl(0, -.18, 0, .096, .08, .36, 10, C.coat); bars(b, s, .092, -.17, .3); }), f = part(u, 0, -.36, 0, b => { sph(b, 0, 0, 0, .081, .081, .081, C.coat, 1); b.cyl(0, -.14, 0, .081, .056, .3, 10, C.coat); bars(b, s, .074, -.13, .24); hand(b, s, 1, C.skin); }); u.f = f; return u; };
   const leg = s => { const u = part(body, s * .125 * F.hip, 0, 0, b => { b.cyl(0, -.24, 0, .15 * Math.sqrt(F.hip), .108, .5, 10, C.pants); bars(b, s, .135, -.26, .4); }), f = part(u, 0, -.45, 0, b => { b.cyl(0, -.2, 0, .106, .076, .46, 10, skirt && !o.fotsid ? C.skin : C.pants); bars(b, s, .1, -.18, .36); b.box(0, -.45, .06, .14, .1, .27, 0, C.boots); if (o.track) b.box(0, -.49, .06, .155, .03, .29, 0, [.9, .9, .9]); }); u.f = f; return u; };
-  const r = { root, body, torso, head, tails, aR: arm(-1), aL: arm(1), lR: leg(-1), lL: leg(1), ph: 0, kind: 'human', wide: Math.max(.05, (Math.max(hw * 1.05, bw) + .07 - sx) / .6) }; r.hand = part(r.aR.f, 0, -.35, .02); r.handL = part(r.aL.f, 0, -.35, .02); r.back = part(torso, 0, .35, -.24); part(head, 0, 0, 0, b => liveHead(b, o, C)); addFace(r, part, { y: .043, z: .139, ex: .05, ey: .14, ez: .127, lips: C.lips || [.55, .08, .1], neck: C.skin, trunk: mine(o) && torso });
+  const r = { root, body, torso, head, tails, aR: arm(-1), aL: arm(1), lR: leg(-1), lL: leg(1), ph: 0, kind: 'human', wide: Math.max(.05, (Math.max(hw * 1.05, bw) + .07 - sx) / .6) }; r.hand = part(r.aR.f, 0, -.35, .02); r.handL = part(r.aL.f, 0, -.35, .02); r.back = part(torso, 0, .35, -.24); part(head, 0, 0, 0, b => liveHead(b, o, C)); addFace(r, part, { y: .043, z: .139, ex: .05, ey: .14, ez: .127, lips: C.lips || [.55, .08, .1], neck: C.skin, trunk: torso });
   root.scale.setScalar(o.scale || 1); r.meshes = []; root.traverse(m => m.isMesh && m.material.vertexColors && r.meshes.push(m)); return r;
 }
 // Every figure faces +z. Right hand is at -x.
-// those you can be: they pull faces close to the camera, so the neck stays in the collar when the head leans
-const mine = o => [SKINS.hero, SKINS.korv, SKINS.gunilla, SKINS.amina].includes(o);
 export function human(o) {
   if (o.fyll) return woman(o); const fingers = o.face || o.hands;
   const root = new THREE.Group(), C = Object.fromEntries(Object.entries(o.col).map(([k, v]) => [k, c(v)])), thin = o.thin || 1;
@@ -65,6 +63,7 @@ export function human(o) {
     if (o.track) { b.box(0, .36, .235, .02, .5, .015, 0, C.stripe); b.cyl(0, .63, 0, .13 * thin, .17 * thin, .1, 7, C.coat); for (let i = -1; i < 2; i++) b.box(i * .09 * thin, .36 + i * .03, -.25 * thin, .042, .17 + (i + 1) * .06, .03, 0, C.stripe, 1, 0, -.4); }
     if (o.collar) { b.box(0, .59, .03, .3 * thin, .07, .27, 0, C.collar); b.box(0, .34, .236, .035, .46, .012, 0, C.collar); }
     if (o.badge) { b.box(.14 * thin, .43, .236, .13, .05, .02, 0, C.badge); }
+    if (o.skull && !fingers) b.cyl(0, .67, -.01, .056, .075, .3, 6, C.skin.map(v => v * .8)); // a neck, up into the head: from behind it hung in the air over his shoulders when he leaned it
     if (o.apron) { b.box(0, .2, .2 * thin, .4 * thin, .56, .09, 0, C.apron); for (const s of [-1, 1]) b.box(s * .13 * thin, .5, .165, .045, .2, .04, 0, C.apron); }
     if (o.reflex) for (const y of [.14, .4]) b.box(0, y, 0, .5 * thin, .05, .46 * Math.max(1, thin * 1.12), 0, C.stripe);
     if (o.blod) { b.box(.06, .3, .238, .22, .3, .015, .1, [.2, .015, .01]); b.box(-.1, .14, .232, .12, .16, .015, -.2, [.16, .01, .01]); }
@@ -106,7 +105,7 @@ export function human(o) {
   const skirt = o.kjol ? part(body, 0, 0, 0, b => b.cyl(0, -.26, 0, .2 * thin, .31 * thin, .56, 8, C.pants)) : null; const leg = s => { const u = part(body, s * .13, 0, 0, b => { b.cyl(0, -.22, 0, .115 * thin, .09 * thin, .48, 6, C.pants); bars(b, s, .105 * thin, -.22, .46); }); const f = part(u, 0, -.45, 0, b => { b.cyl(0, -.2, 0, .085 * thin, .07 * thin, .46, 6, o.track ? C.pants : C.boots); bars(b, s, .08 * thin, -.18, .38); if (o.kjol) b.cyl(0, -.12, 0, .087 * thin, .075 * thin, .3, 6, C.skin); b.box(0, -.45, .06, .15, .1, .3, 0, C.boots); if (o.track) { b.box(0, -.49, .06, .165, .03, .32, 0, [.9, .9, .9]); for (let i = 0; i < 3; i++) b.box(0, -.44, .02 + i * .05, .16, .075, .02, 0, C.lace, 1, .4); } }); u.f = f; return u; };
   const r = { root, body, torso, head, tails, aR: arm(-1), aL: arm(1), lR: leg(-1), lL: leg(1), ph: 0, kind: 'human' }; if (jaw) r.jaw = jaw;
   r.hand = part(r.aR.f, 0, -.35 * L, .02); r.handL = part(r.aL.f, 0, -.35 * L, .02); r.back = part(torso, 0, .35, -.24);
-  if (o.rund) addFace(r, part, { y: .043, z: .139, ex: .05, ey: .14, ez: .127, lips: C.lips, neck: C.skin }); else if (fingers) addFace(r, part, { y: .045, z: .142, ex: .055, ey: .15, ez: .124, lips: C.skin.map((v, i) => v * [.8, .45, .45][i]), neck: C.skin, trunk: mine(o) && torso });
+  if (o.rund) addFace(r, part, { y: .043, z: .139, ex: .05, ey: .14, ez: .127, lips: C.lips, neck: C.skin, trunk: torso }); else if (fingers) addFace(r, part, { y: .045, z: .142, ex: .055, ey: .15, ez: .124, lips: C.skin.map((v, i) => v * [.8, .45, .45][i]), neck: C.skin, trunk: torso });
   o.mer?.(r, part); root.scale.setScalar(o.scale || 1); r.meshes = []; root.traverse(m => m.isMesh && m.material.vertexColors && r.meshes.push(m)); return r;
 }
 export const weapon = {
