@@ -53,7 +53,7 @@ import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from 
 // the piece of the map that the town is sown and drawn on. How far you can walk is decided in stangsel.js
 export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262, north: -256 };
 export { trenchLocal, trenchWorld };
-export function groundY(x, z, y = 0) { return x > -50 && x < 54 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + lanY(x, z) + bracY(x, z) + ostY(x, z) + walkY(x, z) + hillY(x, z) + tegY(x, z); }
+export function groundY(x, z, y = 0) { return x > -50 && x < 62 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + lanY(x, z) + bracY(x, z) + ostY(x, z) + walkY(x, z) + hillY(x, z) + tegY(x, z); }
 let dug = false; // the walk under the street is dug when all else has its place, so that nothing in the town moves
 
 // ---------------------------------------------------------------- collision (2D segments with a height range)

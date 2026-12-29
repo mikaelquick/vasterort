@@ -3,7 +3,7 @@ import { inBuilding, buildWorld, groundY, collide, rayWalls, nearWall, allSegs, 
 import { hillY, sank } from './hojd.js';
 import { updGull, dropLoot } from './gulls.js';
 import { human, dog, gull, vagnvakt, styrelsen, grannfru, stins, weapon, SKINS, DEAD, animate, flash, figure, retire } from './characters.js';
-import { wellWay, aisleWay, gateWay, storeZone, storeLocal, storeWorld, storeCeil, buildStore, moveDoors, LOOT } from './store.js';
+import { wellWay, aisleWay, gateWay, passWay, storeZone, storeLocal, storeWorld, storeCeil, buildStore, moveDoors, LOOT } from './store.js';
 import { rng } from './textures.js';
 import { inCar, lures, attract, clearLures, updLures, alarm, cars, buildCars } from './lures.js';
 import { buildChef, endChef, chefHurt, chefDead, patrol, nav, updChef, chef } from './chef.js';
@@ -43,7 +43,7 @@ import { buildPeople, updPeople, warmPeople, dropPeople, folk, folkLines, stroll
 import { stairWay, stairWorld } from './torget.js';
 import { gangZone, gangCeil, gangWays, gangWorld, gangLocal, gangAround } from './gangen.js';
 import { walkY, onRoad } from './gator.js';
-import { raBegin, raGreedy, raAngry, HELD, raNext, raRest, raDmg, raReach, raWind, raTurn, raLift, raFly, raPose, raHit, raAll, raStep, raGround, raRow, raArc, raAim, raHop, raSpin, raSwing, raHeavy, BLOWS, MOVES, WILD, longArm, jumpOf, JT } from './skogsra.js';
+import { raBegin, raGreedy, raAngry, raTakt, TAKT, HELD, raNext, raRest, raDmg, raReach, raWind, raTurn, raLift, raFly, raPose, raHit, raAll, raStep, raGround, raRow, raArc, raAim, raHop, raSpin, raSwing, raHeavy, BLOWS, MOVES, WILD, longArm, jumpOf, JT } from './skogsra.js';
 import { lighten, weigh, jolt, missed, stuck, mow, crush, fooled, bulk } from './tyngd.js';
 import { buildSvep, updSvep, impact, over as leapt, NOW, SEE, glimt } from './svep.js';
 import { wave as eld, buildVagor, updVagor, coming, calm as calmGround, vagor, varning } from './vagor.js';
@@ -1038,11 +1038,13 @@ function updEat(dt) {
 // sprint and drop: fast, low under the bullets, and it takes the legs off anybody in the way
 // Space at the very moment somebody strikes, with a loaded gun in hand: a leap backwards in slow motion, gun up, instead of a roll
 const loaded = () => hasGun() && (P.eq === P.gun || G.aiming) && P.rel <= 0 && S[GUN[P.gun].clip] > 0;
+const moter = e => e.kind === 'polis' && P.blk?.e === e && P.leap > 0 && !P.blk.hit;
 function threat() {
   const at = e => {
     const d = Math.hypot(e.p.x - P.p.x, e.p.z - P.p.z), off = Math.abs(angd(e.a, Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z))), st = e.boss ? boss?.act : e.st;
-    if (e.gun || e.st === 'dead' || off > 1.2 || (st !== 'chase' && e.mv?.[e.n] === 'b') /* a car is got away from when it comes, not when it leaves him */ || Math.abs(e.p.y - P.p.y) > (e.kind === 'mas' ? 6 : 2) || cut(e)) return 99;
-    return st === 'rush' || (st === 'wind' && e.rush) ? d < 9 ? d : 99 : (st === 'wind' || (st === 'swing' && !e.done)) && d < e.rng + (e.leap || raHop(e) ? 9 : e.kind === 'mas' ? 6 : 1.6) ? d : 99;
+    const g = e.glim && (e.mini || e.boss) && !e.rush && !e.done && (st === 'wind' || st === 'swing'); /* it has glinted, so it counts, wherever he looks and a little further off */
+    if (e.gun || e.st === 'dead' || (off > 1.2 && !g) || (st !== 'chase' && e.mv?.[e.n] === 'b') /* a car is got away from when it comes, not when it leaves him */ || Math.abs(e.p.y - P.p.y) > (e.kind === 'mas' ? 6 : 2) || cut(e)) return 99;
+    return st === 'rush' || (st === 'wind' && e.rush) ? d < 9 ? d : 99 : (st === 'wind' || (st === 'swing' && !e.done)) && d < e.rng + (e.leap || raHop(e) ? 9 : e.kind === 'mas' ? 6 : g ? 4.2 : 1.6) ? d : 99;
   };
   let best = null, m = 99; for (const e of enemies) { const d = at(e); if (d < m) { m = d; best = e; } } return best;
 }
@@ -1163,7 +1165,7 @@ function evade() {
   };
   P.ev = rush ? 0 : ((P.ev0 ?? 2) + 1 + (R() < .5 ? 1 : 0)) % 3;
   P.ev0 = P.ev;
-  P.blk = last && !rush && (e.mini || e.boss) ? { e, t: 0, hit: 0, lo: longArm(e) ? clamp(eta(e) / .6, .28, .65) : .28 } : null; /* lo: how slow the world gets. A long blow, so less slow: it lands on the arms as soon as anybody else's */ P.ed = [rush ? 1.4 : .85, .5, .6][P.ev];
+  P.blk = last && !rush && (e.mini || e.boss) ? { e, t: 0, hit: 0, lo: raTakt(e) && e.n + 1 < e.mv.length ? .9 /* in a row to a beat the beat is kept */ : longArm(e) ? clamp(eta(e) / .6, .28, .65) : .28 } : null; /* lo: how slow the world gets. A long blow, so less slow: it lands on the arms as soon as anybody else's */ P.ed = [rush ? 1.4 : .85, .5, .6][P.ev];
   const s = R() < .5 ? 1.45 : -1.45, ways = P.ev === 1 ? [0, s, -s] : [s, -s, 0], w = ways.find(a => room(away + a, P.ed));
   P.la = away + (w ?? ways[0]);
   if (w === undefined) P.ed = 0;
@@ -1212,7 +1214,8 @@ function evade() {
       if (e.miss >= (e.mini || e.boss ? TIRED + varje(e) : 3)) P.tire = e;
     }
   }
-  P.strike = last && P.glid?.k !== 'surf' && !bakat(P.glid) && (!loaded() || P.glid?.k === 'krok') /* the rounds he just got are for the next time */ && !G.rmb ? e : null;
+  const mitt = last && P.blk && raTakt(e) && e.n + 1 < e.mv.length; /* in the middle of a row to a beat nothing stops the tune: your blow back comes after the last one */
+  P.strike = last && !mitt && P.glid?.k !== 'surf' && !bakat(P.glid) && (!loaded() || P.glid?.k === 'krok') /* the rounds he just got are for the next time */ && !G.rmb ? e : null;
   if (P.blk) { P.ed = 0; P.leapT = .62; P.la = P.glid ? P.glid.a : away; } else if (last) {
     const s = e.st;
     parry(e);
@@ -1226,7 +1229,7 @@ function evade() {
     P.inv = Math.max(P.inv, P.leapT + .35);
     sfx('slide');
   }
-  hitstop = last ? .05 : .03;
+  hitstop = mitt ? .015 : last ? .05 : .03;
   shake = Math.max(shake, .08);
   // a wall or a shelf at his back: the camera looks for the nearest angle with room, so that you always see him
   const back = o => { const a = P.yaw + o; return rayWalls(P.p.x, P.p.y + 1.7, P.p.z, P.p.x + Math.sin(a) * 4, P.p.y + 1.7, P.p.z + Math.cos(a) * 4, true); };
@@ -1247,6 +1250,8 @@ function clash(e) {
   G.slag = 1;
   const b = P.blk, a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z);
   P.par = e.n && P.parE === e ? (P.par || 0) + 1 : 1;
+  if (e.kind === 'polis') e.lj = Math.max(e.lj || 0, 1.6); /* the parry turned him away: that is your opening and not his reason to spin round */
+  if (raTakt(e)) sfx('not', 0, e.n, e.n + 1 >= e.mv.length);
   P.parE = e; /* so many in a row without a miss: the blow back is harder for it */ b.hit = b.t;
   P.leap = Math.max(P.leap, .6);
   e.slam = true;
@@ -1265,6 +1270,7 @@ function clash(e) {
   sfx('block');
   hitstop = .1;
   shake = Math.max(shake, .5);
+  if (raTakt(e) && e.n + 1 < e.mv.length) { OWN[b.st]?.(e, a, b, false); hitstop = .035; P.evc = Math.min(P.evc, .06); return; }
   if (OWN[b.st]) return OWN[b.st](e, a, b, !e.mv || e.n + 1 >= e.mv.length);
   e.kb.add($V(-Math.sin(a) * 4, 0, -Math.cos(a) * 4)); burst(P.p.clone().setY(P.p.y + .08), 18, DUST, 4, .11, 1.6, .7, 3);
 }
@@ -2579,12 +2585,12 @@ function hurtE(e, d, from, crit, by) {
   if (!e.boss && (!e.mini || (crit && R() < .5 && e.st !== 'wind' && e.st !== 'swing')) && e.st !== 'stun' && e.kind !== 'polis' && e.kind !== 'vagnvakt' && e.kind !== 'styrelsen' && e.kind !== 'grannfru' && e.kind !== 'galt' && (e.kind !== 'jatte' || d > 9)) { e.st = 'stun'; e.t = .38; }
 }
 export function shoot(e, tx, ty, tz, how) { // how: something else than a bullet, m what it looks like
-  const safe = P.beat === e; if (safe) { const a = Math.atan2(P.from.x - e.p.x, P.from.z - e.p.z), k = R() < .5 ? -.9 : .9; tx = P.from.x + Math.cos(a) * k; tz = P.from.z - Math.sin(a) * k; } const o = $V(e.p.x + Math.sin(e.a) * .9, e.p.y + 1.35, e.p.z + Math.cos(e.a) * .9), m = how?.m || new THREE.Mesh(box, shotMat); if (!how) m.scale.set(.09, .09, .55); m.position.copy(o); const d = $V(tx, ty, tz).sub(o).normalize(); m.lookAt(o.clone().add(d)); scene.add(m); shots.push({ m, p: m.position, d, sp: how?.sp || 27, t: 3, dmg: how?.dmg || e.dmg, by: e, safe, spin: !!how }); sfx(how ? 'swing' : 'rifle', e.p.distanceTo(P.p) * .7); if (!how) burst(o, 5, '#ff9040', 2, .06, 1, .15, 0); }
+  const safe = P.beat === e; if (safe) { P.from ||= P.p.clone(); /* over him with a leap before he has ever dodged anything */ const a = Math.atan2(P.from.x - e.p.x, P.from.z - e.p.z), k = R() < .5 ? -.9 : .9; tx = P.from.x + Math.cos(a) * k; tz = P.from.z - Math.sin(a) * k; } const o = $V(e.p.x + Math.sin(e.a) * .9, e.p.y + 1.35, e.p.z + Math.cos(e.a) * .9), m = how?.m || new THREE.Mesh(box, shotMat); if (!how) m.scale.set(.09, .09, .55); m.position.copy(o); const d = $V(tx, ty, tz).sub(o).normalize(); m.lookAt(o.clone().add(d)); scene.add(m); shots.push({ m, p: m.position, d, sp: how?.sp || 27, t: 3, dmg: how?.dmg || e.dmg, by: e, safe, spin: !!how }); sfx(how ? 'swing' : 'rifle', e.p.distanceTo(P.p) * .7); if (!how) burst(o, 5, '#ff9040', 2, .06, 1, .15, 0); }
 const shotMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1, .3) });
 let frame = 0, streamT = 0, beat = 0; const R_ = R;
 // ways between the street, the hall and the two shops: from, to, u, v, direction
 const way = (f, a, b, u, v, du, dv) => { const p = f(u, v), q = f(u + du, v + dv); return [a, b, ...p, q[0] - p[0], q[1] - p[1]]; };
-const WAYS = [['out', 'hall', 5.8, 0, 0, 1], ['hall', 'hemkop', 23, 7.3, 1, 0], ['hall', 'hemkop', 23, 27, 1, 0], ['hall', 'ramp', 15, 9, 0, 1], ['ramp', 'down', 18.5, 29.5, 1, 0], ['ramp', 'down', 11.5, 29.5, -1, 0], ['ramp', 'down', 15, 34, 0, 1], ['down', 'coop', 24, 29.9, 1, 0], ['hall', 'out', 11.5, 50.4, 0, 1]].map(w => way(storeWorld, ...w)).concat([['out', 'mhall', -30.2, 0, 1, 0], ['mhall', 'out', 9.3, 0, 1, 0], ['out', 'mgw', -10.4, -32.15, 0, 1], ['mgw', 'mhall', -10.4, -3.6, 0, 1], ['out', 'mge', -10.4, 26.6, 0, -1], ['mge', 'mhall', -10.4, 3.6, 0, -1], ['mhall', 'mr', ...LANES.mr], ['mhall', 'ml', ...LANES.ml], ['mr', 'mlow', 3.9, 6.2, 1, 0], ['ml', 'mlow', 3.9, -6.2, 1, 0]].map(w => way(trenchWorld, ...w)), gangWays.map(w => way(gangWorld, ...w)), garWays.map(w => way(garWorld, ...w)), korWays.map(w => way(trenchWorld, ...w)), hallWays.map(w => way((x, z) => [x, z], ...w)), kolWays.map(w => way((x, z) => [x, z], ...w)));
+const WAYS = [['out', 'hall', 5.8, 0, 0, 1], ['hall', 'hemkop', 23, 7.3, 1, 0], ['hall', 'hemkop', 23, 27, 1, 0], ['hall', 'ramp', 15, 9, 0, 1], ['ramp', 'down', 18.5, 29.5, 1, 0], ['ramp', 'down', 11.5, 29.5, -1, 0], ['ramp', 'down', 15, 34, 0, 1], ['down', 'coop', 24, 29.9, 1, 0], ['down', 'pass', 7.5, 38.55, -1, 0], ['hall', 'out', 11.5, 50.4, 0, 1]].map(w => way(storeWorld, ...w)).concat([['out', 'mhall', -30.2, 0, 1, 0], ['mhall', 'out', 9.3, 0, 1, 0], ['out', 'mgw', -10.4, -32.15, 0, 1], ['mgw', 'mhall', -10.4, -3.6, 0, 1], ['out', 'mge', -10.4, 26.6, 0, -1], ['mge', 'mhall', -10.4, 3.6, 0, -1], ['mhall', 'mr', ...LANES.mr], ['mhall', 'ml', ...LANES.ml], ['mr', 'mlow', 3.9, 6.2, 1, 0], ['ml', 'mlow', 3.9, -6.2, 1, 0]].map(w => way(trenchWorld, ...w)), gangWays.map(w => way(gangWorld, ...w)), garWays.map(w => way(garWorld, ...w)), korWays.map(w => way(trenchWorld, ...w)), hallWays.map(w => way((x, z) => [x, z], ...w)), kolWays.map(w => way((x, z) => [x, z], ...w)));
 for (const w of WAYS) if (w[1] === 'mr' || w[1] === 'ml' || w[0] === 'gst' || w[1] === 'gst' || w[1] === 'gar' || w[1] === 'gr' || w[1] === 'gh') w.line = [1.2, .35, 1];
 else if (w[0] === 'out' && w[1] === 'hall') w.line = [1.4, 2.2, 1];
 else if (w[1] === 'mlow') w.line = [8.5, 4.2, 0]; // narrow: line up this far in front, unless already past, both ways
@@ -2620,7 +2626,7 @@ const route0 = (e, g) => {
   const t = trappWay(e.p, g);
   if (t) return t;
   const q = way2(e, g), z = zoneOf(e.p);
-  return z === 'out' ? gangAround(e.p, parkWay(e, q)) : z === 'hall' ? wellWay(e.p, q) : z === 'hemkop' ? aisleWay(e.p, q) : z === 'coop' || z === 'down' ? gateWay(e.p, q) : hallWay(e.p, q);
+  return z === 'out' ? gangAround(e.p, parkWay(e, q)) : z === 'hall' ? wellWay(e.p, q) : z === 'hemkop' ? aisleWay(e.p, q) : z === 'coop' || z === 'down' ? gateWay(e.p, q) : z === 'pass' ? passWay(e.p, q) : hallWay(e.p, q);
 };
 function way2(e, g) {
   const ra = e.room, rb = roomAt(g.x, g.z);
@@ -2850,7 +2856,7 @@ function updEnemies(dt) {
         sfx('stomp', d * .4);
       }
       if (e.kind === 'ra' && !(e.gone > 0) && e.st === 'chase' && !apart && e.see && d > 6 && d < 11 && e.cd <= 0 && !(e.lj > 0) && lane(e.p, P.p, e.rad, 1.4)) raBegin(e, d, true);
-    } else if (e.st === 'wind') { hot = 1; e.t += dt; wind = Math.min(1, e.t / e.wind); if (raRow(e) && !e.rush) speed = raWind(e, d); e.a += (P.beat === e || (raRow(e) && !raTurn(e)) ? 0 : 1) * angd(e.a, to) * Math.min(1, dt * (e.gun ? 8 : e.kind === 'chef' && e.n ? 13 : e.kind === 'ra' && e.n ? 10 : 4) * (1 - wind * .6)); if (wind >= 1 && e.rush) { e.rush = false; e.st = 'rush'; e.t = 0; e.done = false; if (P.beat !== e) e.a = to; sfx('growl', d * .3); } else if (wind >= 1) { e.st = 'swing'; e.t = 0; e.done = false; if (raRow(e) && !e.leap) raSwing(e, d); else if (!e.gun) sfx('swing', d); } }
+    } else if (e.st === 'wind') { hot = 1; e.t += dt; wind = Math.min(1, e.t / e.wind); if (raRow(e) && !e.rush) speed = raWind(e, d); if ((e.vand || moter(e)) && !e.rush) e.a += angd(e.a, to) * Math.min(1, dt * 11); else e.a += (P.beat === e || (raRow(e) && !raTurn(e)) ? 0 : 1) * angd(e.a, to) * Math.min(1, dt * (e.gun ? 8 : e.kind === 'chef' && e.n ? 13 : e.kind === 'ra' && e.n ? 10 : 4) * (1 - wind * .6)); if (wind >= 1 && e.rush) { e.rush = false; e.st = 'rush'; e.t = 0; e.done = false; if (P.beat !== e) e.a = to; sfx('growl', d * .3); } else if (wind >= 1) { e.st = 'swing'; e.t = 0; e.done = false; if (raRow(e) && !e.leap) raSwing(e, d); else if (!e.gun) sfx('swing', d); } }
     else if (e.st === 'rush') { // like a bull: hard to turn, flattens anybody in the way, and a wall stops it cold
       hot = 1;
       e.t += dt;
@@ -2882,7 +2888,7 @@ function updEnemies(dt) {
       if (e.mini) mow(e);
       const ra = longArm(e), met = ra ? e.t >= raHit(e) : e.t / (e.leap ? JT : .38) > .3;
       swing = Math.min(1, e.t / (e.leap ? JT : ra ? raAll(e) : .38));
-      if (ra) { speed = raStep(e, d); if (raAim(e) && P.beat !== e) e.a += angd(e.a, to) * Math.min(1, dt * 7); }
+      if (ra) { speed = raStep(e, d); if (moter(e)) { /* you were right in time, so the two of you meet: he comes the last bit and it lands on your guard, never beside you */ if (e.t < raHit(e)) { e.a += angd(e.a, to) * Math.min(1, dt * 16); const n = e.fri > G.t ? 3.45 /* you have got yourself some room and keep it, see rum() */ : 2.6; speed = d > n + .1 ? Math.min(20, Math.max(speed, (d - n) / Math.max(.03, raHit(e) - e.t))) : 0; } } else if (raAim(e) && P.beat !== e) e.a += angd(e.a, to) * Math.min(1, dt * 7); }
       if (met) {
         slam(e);
         if (raRow(e) && !e.boom) {
@@ -3328,7 +3334,7 @@ function talkCam(dt) {
   if (G.mode === 'play') tcam = null;
   else if (!tcam) tcam = { p: cam.position.clone(), q: cam.quaternion.clone() };
   if (n) {
-    const y = n.y ?? .03, m2 = n.who && n.mate, mx = m2 ? lerp(n.x, m2.x, .42) : n.x, mz = m2 ? lerp(n.z, m2.z, .42) : n.z, side = G.say.i % 2 ? 1 : -1,
+    const y = n.y ?? .03 + (n.R?.y0 || 0) /* the shops on the hill have their floor up there */, m2 = n.who && n.mate, mx = m2 ? lerp(n.x, m2.x, .42) : n.x, mz = m2 ? lerp(n.z, m2.z, .42) : n.z, side = G.say.i % 2 ? 1 : -1,
       far = (m2 ? 2.75 : n === me ? 1.75 : 2.15) - Math.min(.5, (G.t - G.say.t) * .07), o = n === me && voice(G.say.to), cut = (n === me) !== wasMe,
       reach = q => Math.min(1, ...(n === G.with ? [1.5, 1.32] : [1.5]).map(h => rayWalls(mx, y + h, mz, mx + Math.sin(q) * far, y + h, mz + Math.cos(q) * far, true))),
       a0 = o ? Math.atan2(o.x - mx, o.z - mz) + (o.hatch ? 1.3 : .7) * side : n.hatch ? n.a + .16 * side : Math.atan2(P.p.x - mx, P.p.z - mz) + .5 * side,
@@ -3776,4 +3782,4 @@ G.layRails = () => {
     return d < .02;
   } }, L));
 };
-Object.assign(G, { segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
+Object.assign(G, { TAKT, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });

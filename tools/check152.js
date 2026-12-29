@@ -1,0 +1,8 @@
+// In-page check of the picture while you talk: in every shop with people in it, also the one on the hill, the camera is at the height of a face, near, and sees whoever is talking and not the inside of a wall or the ground.
+(() => {
+  const G = __blod, P = G.P, o = {}, bad = o.bad = []; G.manual = true; G.films = false; G.begin(false); G.S.q.met = 1; const V = P.p.constructor; let n = 0; const seen = {};
+  for (const f of G.folk) { const R = f.R; if (f.sit || f.pharm || seen[R.logo] >= 2) continue; const y0 = R.y0 || 0; seen[R.logo] = (seen[R.logo] || 0) + 1; const [x, z] = [f.use.x, f.use.z]; P.p.set(x + (f.staff ? 0 : .9), y0, z); P.v.set(0, 0, 0); P.yaw = 0; G.keys = {}; G.stream(true); for (let i = 0; i < 25; i++) { for (const e of G.enemies) e.p.set(9000, 0, 9000); P.inv = 9; G.step(1 / 60); } if (!f.r || f.path || !f.use.if()) continue; f.use.fn(); if (G.mode !== 'talk') continue; n++;
+    for (let k = 0; k < 3 && G.mode === 'talk'; k++) { for (let i = 0; i < 40; i++) G.step(1 / 60); const c = G.cam.position, h = c.y - y0, who = G.say?.who === 'DU' ? P.p : new V(f.x, y0, f.z), d = Math.hypot(c.x - who.x, c.z - who.z); if (h < .6 || h > 2.7 || d > 4) bad.push(`BAD ${R.logo} ${f.skin} camera ${h.toFixed(1)} over the floor, ${d.toFixed(1)} off`); if (R.logo === 'tegel') (o.tegel ||= []).push(`${f.skin} ${h.toFixed(2)} up, ${d.toFixed(1)} off`); G.ui.key('KeyE'); G.ui.key('KeyE'); }
+    for (let i = 0; i < 40 && G.mode === 'talk'; i++) G.ui.key('Escape'); for (let i = 0; i < 25; i++) G.step(1 / 60); }
+  o.talks = n; if (n < 8 || !o.tegel) bad.push('BAD too few talks ' + n); G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify(o);
+})()

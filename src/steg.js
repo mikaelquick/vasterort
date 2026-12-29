@@ -23,7 +23,7 @@ export function steg(e, d, to, speed, dt, free) {
     if (e.cd > .2 && d < 5 && (e.sw = (e.sw || 0) - dt) < 0) { e.sw = .55 + R() * .5; e.hop_ = .17; e.dir = R() < .5 ? 1 : -1; e.hl = 9; e.hs = d > 2.6 ? 3 : -2; sfx('step', 2); }
     if (d > 4.6 && d < 14 && e.cd <= 0 && !(e.lj > 0)) { raBegin(e, d, 'Y'); e.lj = wild ? 2.6 : 4.5; return 0; } return speed;
   }
-  if (k === 'polis') { if (behind && d < 4.6 && e.cd < 1.2 && !(e.lj > 0)) { raBegin(e, d, 'E'); e.lj = 2.4; } return speed; }
+  if (k === 'polis') { if (behind && d < 4.6 && e.cd < 1.2 && !(e.lj > 0)) { /* round on his heel, all the way to you, and what kept you safe from the charge does not count any more */ raBegin(e, d, wild ? 'EaP' : 'E'); e.vand = true; e.wind = .62; e.lj = 2.4; if (P.beat === e) { P.beat = null; P.inv = Math.min(P.inv, .1); } } return speed; }
   if (k === 'vagnvakt') { if (e.cd > .5 && d < 6.5) { e.lat = turn(e, 1.4, 1.6) * 1.6; return -3.4; } return speed; }
   if (k === 'styrelsen') return gang(e, d, speed, dt);
   if (k === 'grannfru' && e.cd > .5 && d < 4.4) { e.lat = turn(e, 1.2, 1.4) * 1.5; return -2.2; } // the axe needs room

@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Batch, addSeg } from './world.js';
 import { rng, tex, signTexture, penOf } from './textures.js';
 import { logoTexture } from './logos.js';
+import { gangWorld, gangLocal, TILL_COOP, KANT, GD } from './gangen.js';
 import { shelfTex, candyTex, picTex, PICS } from './varor.js';
 const O = [17, -62.9], U = [-.719, -.695], V = [.695, -.719]; export const DEEP = -5.2;
 export const storeLocal = (x, z) => { const dx = x - O[0], dz = z - O[1]; return [dx * U[0] + dz * U[1], dx * V[0] + dz * V[1]]; };
@@ -13,19 +14,23 @@ export const WAY = 5.8, DOORS = { 5: [WAY - 3, WAY + 3], 3: [79.2, 82.2] }; // w
 const WELL = [11.5, 9, 18.5, 34], LOW = 25, FRONT = 24, TALL = 2.3, UNDER = -.24; // the open well (the escalators end at v 25), Coop's front, the roof of its tall hall and the roof of all that lies under the street floor
 const JM = [66.1, 2, 74.7, 7.1]; // J.M. Tobak stands on top of this corner of Coop: there the tall ceiling comes down, u0,v0,u1,v1
 const below = (u, v) => (v > LOW && v < 41 && u > 2 && u < FRONT && (u > 7.5 || v < 36)) || (u >= WELL[2] && u < FRONT && v > 9 && v <= LOW) || (u > 9 && u < 17 && v >= 41 && v < 46);
+// the way in from Solursgången: a door under the bridge, a few steps in under the street and then down a slope for trolleys, between Hälsokosten and Kilimanjaro, to the hall by the escalators. That it is there and that it is level is from the city's plan; how it bends is not known
+const PU = [3.6, 7.5], PV = [36.2, 55.5], PIN = 51.7, PH = -1.3, PO = [36.5, 40.6], SLOPE = [42, 51.5], DW = TILL_COOP.map(t => storeLocal(...gangWorld(t, KANT)));
+const passage = (u, v, x, z) => (u > PU[0] && u <= PU[1] && v > PV[0] && v < PV[1]) || (u <= PU[0] && u > -7 && v > PIN - .3 && v < PV[1] + .3 && gangLocal(x, z)[1] <= KANT);
+export function passWay(p, g) { const a = storeLocal(p.x, p.z), b = storeLocal(g.x, g.z), leg = q => q[1] < PIN + .3 ? 0 : q[0] < PU[0] + .3 ? 1 : 2, i = leg(a), j = leg(b); if (i === 2 || j === 2 || i === j) return g; const [x, z] = storeWorld(5.5, 53.6); return { x, z }; }
 export function storeZone(x, z, y = 0) {
-  const [u, v] = storeLocal(x, z); if (u < 1 || u > 85 || v < 0 || v > 50.5 || (y > -1 && v < JM[3] && u > JM[0] && u < JM[2])) return null;
+  const [u, v] = storeLocal(x, z); if (y < -2 && passage(u, v, x, z)) return 'pass'; if (u < 1 || u > 85 || v < 0 || v > 50.5 || (y > -1 && v < JM[3] && u > JM[0] && u < JM[2])) return null;
   if (u > WELL[0] && u < WELL[2] && v > WELL[1] && v < WELL[3]) return 'ramp'; if (y < -2) { if (below(u, v)) return 'down'; if (u >= FRONT && v > 2 && v < 44) return 'coop'; }
   if (u <= 23) return u > 2 ? 'hall' : null; if (u <= 43) return v > 2 ? 'hemkop' : null; return v > 2 && v < 44 ? 'coop' : null;
 }
-export function storeY(x, z, y) { const q = storeZone(x, z, y); if (q === 'coop' || q === 'down') return DEEP; return q === 'ramp' ? DEEP * Math.min(1, (storeLocal(x, z)[1] - WELL[1]) / (LOW - WELL[1])) : 0; }
-export const storeCeil = (q, x, z) => q === 'coop' ? (([u, v]) => u > 43 && !(v < JM[3] && u > JM[0] && u < JM[2]))(storeLocal(x, z)) ? TALL : UNDER : q === 'down' ? UNDER : 3.4;
+export function storeY(x, z, y) { const q = storeZone(x, z, y); if (q === 'coop' || q === 'down') return DEEP; if (q === 'pass') { const [u, v] = storeLocal(x, z); return u < PU[0] ? -GD : DEEP + (DEEP + GD) * -Math.max(0, Math.min(1, (v - SLOPE[0]) / (SLOPE[1] - SLOPE[0]))); } return q === 'ramp' ? DEEP * Math.min(1, (storeLocal(x, z)[1] - WELL[1]) / (LOW - WELL[1])) : 0; }
+export const storeCeil = (q, x, z) => q === 'coop' ? (([u, v]) => u > 43 && !(v < JM[3] && u > JM[0] && u < JM[2]))(storeLocal(x, z)) ? TALL : UNDER : q === 'down' ? UNDER : q === 'pass' ? PH : 3.4;
 export const storeHole = () => [[11.5, 9], [18.5, 9], [18.5, 34], [11.5, 34]].map(p => storeWorld(...p));
 
 const H = 3.7, C0 = DEEP, C1 = UNDER;
 const WALLS = [ // u0,v0,u1,v1,y0,y1,colour
   [2, .3, 2, 50.3, 0, H], [23, .3, 23, 2, 0, H], [23, 2, 43, 2, 0, H], [43, 44, 43, 50.3, 0, H], [2, 50.3, 10, 50.3, 0, H], [13, 50.3, 43, 50.3, 0, H],
-  [11.5, 9, 11.5, 25, C0 - .5, -.02], [2, 25, 11.5, 25, C0, C1], [2, 25, 2, 36, C0, C1], [2, 36, 7.5, 36, C0, C1], [7.5, 36, 7.5, 41, C0, C1], [7.5, 41, 9, 41, C0, C1], [17, 41, 24, 41, C0, C1], [9, 41, 9, 46, C0, C1], [17, 41, 17, 46, C0, C1], [9, 46, 17, 46, C0, C1], [18.5, 9, 24, 9, C0, C1],
+  [11.5, 9, 11.5, 25, C0 - .5, -.02], [2, 25, 11.5, 25, C0, C1], [2, 25, 2, 36, C0, C1], [2, 36, 7.5, 36, C0, C1], [7.5, 36, 7.5, PO[0], C0, C1], [7.5, PO[1], 7.5, PV[1], C0, C1], [PU[0], 36, PU[0], PIN, C0, C1], [...DW[0], PU[0], PIN, C0, C1], [...DW[1], PU[0], PV[1], C0, C1], [PU[0], PV[1], PU[1], PV[1], C0, C1], [7.5, 41, 9, 41, C0, C1], [17, 41, 24, 41, C0, C1], [9, 41, 9, 46, C0, C1], [17, 41, 17, 46, C0, C1], [9, 46, 17, 46, C0, C1], [18.5, 9, 24, 9, C0, C1],
   [24, 2, 24, 9, C0, C1], [24, 35, 24, 44, C0, C1], [24, 2, 43, 2, C0, C1], [24, 44, 43, 44, C0, C1], [43, 2, 43, 44, C1, H], [43, 2, JM[0], 2, C0, TALL], [JM[0], 2, JM[2], 2, C0, UNDER], [JM[2], 2, 85, 2, C0, TALL], [JM[0], 2, JM[0], JM[3], UNDER, TALL], [JM[2], 2, JM[2], JM[3], UNDER, TALL], [JM[0], JM[3], JM[2], JM[3], UNDER, TALL], [85, 2, 85, 44, C0, TALL], [43, 44, 85, 44, C0, TALL]
 ];
 // solid furniture: [u0,v0,u1,v1,height,floor,kind]
@@ -40,7 +45,7 @@ for (const v of [5, 8.6, 12.2, 15.8, 19.4]) add(28, v, 32.6, v + 1.1, .95, C0, '
 for (const u of [37.6, 42]) for (const v of [34.4, 38.6]) add(u - 1.2, v - .9, u + 1.2, v + .9, 1, C0, 'fruit'); add(35, 31.5, 36.1, 32.6, 1.6, C0, 'promo'); add(27.5, 42.6, 33.5, 43.7, 1, C0, 'blom');
 add(35.5, 2.1, 44.5, 3, 2.2, C0, 'bread'); add(37, 6.6, 41.6, 8, .85, C0, 'bakbord'); add(37, 12.4, 45.4, 13.7, 1.25, C0, 'disk'); for (const u of [38.5, 42.5]) add(u - .5, 17.5, u + .5, 25.5, 1.75, C0, 'gondola:godis:' + (u < 40 ? 'snack' : 'godis')); add(50, 16.5, 51, 25.5, 1.95, C0, 'gondola:brod:kol2');
 // the hall below: machines for empties and the green stand by the way in, a cash machine and a photo booth
-add(23, 36, 24, 37.6, 2.2, C0, 'pant1'); add(23, 37.8, 24, 39.4, 2.2, C0, 'pant2'); add(23.2, 35.05, 23.9, 35.75, 1.5, C0, 'tidning'); add(7.55, 37, 8.1, 38.2, 1.9, C0, 'bankomat'); add(7.55, 38.8, 8.7, 40.7, 2.05, C0, 'foto');
+add(23, 36, 24, 37.6, 2.2, C0, 'pant1'); add(23, 37.8, 24, 39.4, 2.2, C0, 'pant2'); add(23.2, 35.05, 23.9, 35.75, 1.5, C0, 'tidning'); add(3.65, 37, 4.2, 38.2, 1.9, C0, 'bankomat'); add(3.65, 38.8, 4.8, 40.7, 2.05, C0, 'foto');
 // Hälsokosten and Kilimanjaro are small and you can walk in
 add(2.1, 25.6, 2.6, 35.6, 2.3, C0, 'hylla:halso:halso'); add(3, 25.1, 6.8, 25.6, 2.3, C0, 'hylla:halso:halso'); add(4.6, 31.4, 5.8, 32.6, 1.05, C0, 'hbord'); add(5.6, 34.6, 7.1, 35.7, 1.9, C0, 'korgar'); add(3, 28, 3.8, 30.4, 1, C0, 'hkassa');
 add(9.1, 41.8, 9.6, 45.8, 2.3, C0, 'hylla:har:har'); add(16.4, 41.8, 16.9, 45.8, 2.3, C0, 'hylla:har:har'); add(10, 45.4, 16, 45.9, 2.3, C0, 'hylla:har:har'); add(13.8, 43.2, 15, 44.2, 1, C0, 'hkassa');
@@ -90,7 +95,7 @@ export function storeCollision(W) {
   const lamp = (u, v, y, c, i, o = {}) => { const [x, z] = storeWorld(u, v); W.lamps.push({ x, y: y + 2.5, z, c, i: i * .42, lum: i / 20, f: u + v, in: u > 23 || y < 0 || (v > 9 && v < 44) ? 1 : 0, ...o }); };
   lamp(8, 4, 0, 0xffe6c0, 22); lamp(20.8, 13, 0, 0xffe6c0, 20); lamp(7, 20, 0, 0xffe0c0, 12, { flick: true }); lamp(15, 38, 0, 0xffe6c0, 16); lamp(11.5, 48, 0, 0x50ff90, 12); lamp(26, 7, 0, 0xfff0d8, 22); lamp(32, 12, 0, 0xfff0d8, 20); lamp(26, 27, 0, 0xffe6c0, 18); lamp(36.5, 30, 0, 0xffe6c0, 14); lamp(40, 20, 0, 0xbfe0ff, 14); lamp(34, 47, 0, 0xbfe0ff, 12, { flick: true });
   lamp(15, 17, -2.2, 0xd8ecff, 14); lamp(15, 31, C0, 0xfff4e0, 22); lamp(21.4, 19, C0, 0xfff4e0, 18); lamp(21, 37.5, C0, 0xd8ffe4, 16); lamp(5, 30.5, C0, 0xffdca8, 20); lamp(13, 43.4, C0, 0xf0f4ff, 18);
-  lamp(28, 14, C0, 0xfff4e0, 22); lamp(30, 32, C0, 0xfff4e0, 24); lamp(40, 36.5, C0, 0xfff4e0, 24); lamp(40, 9.5, C0, 0xffe2b8, 22); lamp(40.5, 21.5, C0, 0xffeaf4, 18);
+  lamp(5.6, 39, C0, 0xfff4e0, 16); lamp(5.6, 47, C0 + .4, 0xfff4e0, 15, { flick: true }); lamp(2.4, 53.6, -GD - .4, 0xfff4e0, 18); lamp(28, 14, C0, 0xfff4e0, 22); lamp(30, 32, C0, 0xfff4e0, 24); lamp(40, 36.5, C0, 0xfff4e0, 24); lamp(40, 9.5, C0, 0xffe2b8, 22); lamp(40.5, 21.5, C0, 0xffeaf4, 18);
   const top = (u, v, c, i, o) => lamp(u, v, C0 + 1.3, c, i * 1.7, o); top(49, 9, 0xfff4e0, 24); top(48, 30, 0xfff4e0, 24); top(53, 22, 0xfff4e0, 18); top(58, 8, 0xfff4e0, 24); top(65, 15, 0xfff4e0, 22); top(65, 27.2, 0xfff4e0, 22); top(73, 27.2, 0xfff4e0, 22); top(73, 14, 0xe8f4ff, 20); top(81.5, 14, 0xcfe8ff, 20); top(81.5, 32, 0xcfe8ff, 18, { flick: true }); top(69, 40.8, 0xffe4d4, 22); top(53, 39.6, 0xfff4e0, 18);
 }
 
@@ -117,6 +122,10 @@ export function buildStore(W) { // the visible part: created when you come near,
   // shell
   for (const [a, b, c, d] of [[2, .1, 23, 9], [2, 9, 11.5, 34], [18.5, 9, 23, 34], [2, 34, 23, 50.4]]) flat('stone', a, b, c, d, .02, 3); flat('tile', 23, 2, 43, 50.4, .02, 3); flat('slab', 7.5, 25, 24, 41, C0 + .01, 4.8); flat('slab', 18.5, 9, 24, 25, C0 + .01, 4.8); flat('tile', 24, 2, 85, 44, C0 + .01, 3); flat('wood', 2, 25, 7.5, 36, C0 + .012, 3, [1.35, 1.05, .72]); flat('tile', 9, 41, 17, 46, C0 + .012, 3, [.34, .36, .4]);
   { const a = P(11.5, 9), b = P(18.5, 9), c = P(18.5, 25), d = P(11.5, 25); quad('solid', [a[0], 0, a[1]], [b[0], 0, b[1]], [c[0], C0, c[1]], [d[0], C0, d[1]], 0, 0, 1, 1, [.3, .31, .33]); }
+  { const q = (v0, v1, y0, y1) => { const a = P(PU[0], v0), b = P(PU[1], v0), c = P(PU[1], v1), d = P(PU[0], v1); quad('slab', [a[0], y0, a[1]], [b[0], y0, b[1]], [c[0], y1, c[1]], [d[0], y1, d[1]], PU[0] / 4.8, v0 / 4.8, PU[1] / 4.8, v1 / 4.8); }, y = -GD + .01; q(36, SLOPE[0], C0 + .01, C0 + .01); q(...SLOPE, C0 + .01, y); q(SLOPE[1], PV[1], y, y);
+    for (const [k, h, col] of [['slab', y], ['solid', PH, [.62, .62, .64]]]) { const a = P(...DW[0]), b = P(PU[0], PIN), c = P(PU[0], PV[1]), d = P(...DW[1]); quad(k, [a[0], h, a[1]], [b[0], h, b[1]], [c[0], h, c[1]], [d[0], h, d[1]], 0, 0, 1.8, .8, col); } flat('solid', PU[0], 36, PU[1], PV[1], PH, 3, [.62, .62, .64]);
+    bx('solid', 7.5, (PH + C1) / 2, (PO[0] + PO[1]) / 2, .3, C1 - PH, PO[1] - PO[0], [.03, .4, .16]); for (const v of [40, 44, 48, 53.6]) bx(v === 48 ? 'solid' : 'glow', 5.55, PH - .05, v, 1.7, .07, .18, v === 48 ? [.4, .4, .4] : [1.5, 1.45, 1.3]); bx('glow', .4, PH - .05, 53.6, 1.7, .07, .18, [1.5, 1.45, 1.3]);
+    for (const u of [PU[0] + .16, PU[1] - .16]) { const [x, z] = P(u, (SLOPE[0] + SLOPE[1]) / 2); B('solid').box(x, (DEEP - GD) / 2 + .95, z, Math.hypot(SLOPE[1] - SLOPE[0], DEEP + GD), .06, .05, -Math.atan2(V[1], V[0]), [.6, .62, .65], 1, 0, Math.atan2(-DEEP - GD, SLOPE[1] - SLOPE[0])); } }
   flat('ceil', 2, 0, 43, 50.4, H, 4.8); for (const q of [[7.5, 34, 24, 41], [7.5, 25, 11.5, 34], [18.5, 9, 24, 34]]) flat('solid', ...q, C1, 3, [.16, .15, .19]); flat('grid', 2, 25, 7.5, 36, C1 - .02, 2.4); flat('ceil', 9, 41, 17, 46, C1 - .02, 4.8); flat('solid', 24, 2, 43, 44, C1, 3, [.3, .31, .34]); for (const q of [[43, 2, JM[0], JM[3]], [JM[2], 2, 85, JM[3]], [43, JM[3], 85, 44]]) flat('solid', ...q, TALL, 3, [.2, .21, .25]); flat('solid', ...JM, UNDER, 3, [.3, .31, .34]);
   for (const [a, b, c, d, y0, y1] of WALLS) { const l = Math.hypot(c - a, d - b); if (y0 === C0 && b >= 25 && a <= 24 && c <= 24 && !(a === 24 && c === 24)) { side('brick', a, b, c, d, y0, y1, 1.7, [1.2, 1.19, 1.14], (y1 - y0) / 1.7); continue; } if (a === c) bx('solid', a, (y0 + y1) / 2, (b + d) / 2, .16, y1 - y0, l, white); else bx('solid', (a + c) / 2, (y0 + y1) / 2, b, l, y1 - y0, .16, white); }
   for (const [a, b] of [[2, WAY - 3], [WAY + 3, 27]]) bx('solid', (a + b) / 2, 1.9, .35, b - a, 3.8, .1, [.3, .3, .32]); bx('solid', WAY, 3.45, .1, 6.2, .7, .5, dark); sign(WAY - 1.5, 3.45, -.2, FV, 1.8, '', { logo: 'coop' }); sign(WAY + 1.4, 3.45, -.2, FV, 2, '', { logo: 'hemkop', bg: 1 });
@@ -124,6 +133,7 @@ export function buildStore(W) { // the visible part: created when you come near,
   // ceiling: beams and fluorescent tubes, some of them dead
   const tube = (u, v, y, on) => bx(on ? 'glow' : 'solid', u, y - .12, v, .16, .06, 1.6, on ? [1.5, 1.45, 1.3] : [.4, .4, .4]);
   for (let v = 4; v < 50; v += 4) { bx('solid', 33, H - .1, v, 20, .2, .16, white); for (const u of [26, 31, 36, 41]) tube(u, v + 2, H, v < 24 || (u + v) % 5 === 0); } for (const [u, v] of [[6, 5], [12, 5], [18, 5], [7, 14], [7, 24], [7, 32], [21, 12], [21, 20], [21, 28], [8, 40], [15, 40], [15, 47]]) tube(u, v, H, v < 30 || u === 15);
+  sign(7.68, (PH + C1) / 2, (PO[0] + PO[1]) / 2, FU + Math.PI, 3.4, 'Solursgången   P', { fg: '#ffffff', font: 'bold 60px Arial', pad: 6 }); sign(5.55, PH - .75, PV[1] - .12, FV, 1.5, '', { logo: 'coop' });
   // two escalators with black handrails and glass, and the edge of the well: black, with a line of light and the name of the shop below
   const av = -Math.atan2(V[1], V[0]); for (const u of [11.72, 15, 18.28]) for (const [y, k, h] of [[1, 'solid', .1], [.5, 'glass', .85]]) { const [x, z] = P(u, 17); B(k).box(x, C0 / 2 + y, z, Math.hypot(16, C0), h, .07, av, k === 'solid' ? [.05, .05, .05] : undefined, 1, 0, Math.atan2(C0, 16)); }
   for (let i = 0; i < 40; i++) for (const u of [13.36, 16.64]) bx('solid', u, C0 * (i + .5) / 40 + .06, 9.2 + i * .4, 3, .12, .38, i % 2 ? [.34, .36, .4] : [.44, .46, .5]);
