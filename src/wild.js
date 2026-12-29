@@ -3,7 +3,7 @@ import { sank } from './hojd.js';
 import * as THREE from 'three';
 import { G, P, scene, enemies } from './game.js';
 import { collide, groundY, rayWalls, isFree } from './world.js';
-import { gull, rat, animate } from './characters.js';
+import { gull, rat, animate, figure, retire } from './characters.js';
 import { lane } from './around.js';
 import { sfx } from './audio.js';
 import { spook } from './tillfallen.js';
@@ -12,11 +12,14 @@ const R = Math.random, turn = (a, b) => { let d = (b - a) % 6.2832; if (d > Math
 const HAUNTS = [[-30, -34, 6, .12], [-6, -106, 6, .12], [-90, -100, 8, .1], [72, 182, 6, .1], [-130, -14, 8, .08], [140, 158, 8, .08], [-16, 92, 7, .08], [110, -180, 9, .08]].map(([x, z, r, k]) => ({ x, z, r, k, near: false }));
 export const wild = { gulls: [], rat: null, haunts: HAUNTS }; let look = 0, ratT = 40;
 export function buildWild(W) { W.fountains.forEach((f, i) => HAUNTS.unshift({ x: f.x, z: f.z, r: f.R + 3, rim: f.R - .17, k: i ? .16 : .3, near: false })); }
-const drop = o => { scene.remove(o.r.root); o.r.root.traverse(m => { if (m.isMesh && m.material.vertexColors) { m.geometry.dispose(); m.material.dispose(); } }); };
+const drop = o => { scene.remove(o.r.root); if (o.r.key) return retire(o.r); o.r.root.traverse(m => { if (m.isMesh && m.material.vertexColors) { m.geometry.dispose(); m.material.dispose(); } }); };
 export function clearWild() { for (const g of wild.gulls) drop(g); wild.gulls.length = 0; if (wild.rat) drop(wild.rat); wild.rat = null; for (const h of HAUNTS) h.near = false; look = 0; ratT = 40; }
+// they are made while the game loads and used again and again: made as they landed they cost five thousandths of a second, just as you came running
+const mas = () => figure('tam', () => gull(1)); let ready = [];
+export const warmWild = () => { ready = Array.from({ length: 5 }, mas); for (const r of ready) { r.root.position.copy(P.p); scene.add(r.root); } }, coolWild = () => { for (const r of ready) { scene.remove(r.root); retire(r); } ready = []; };
 export function land(h, n = 2 + (R() * 4 | 0)) {
   for (let i = 0; i < n; i++) { let x, z, y = 0, rim = false; for (let k = 0; k < 12; k++) { const a = R() * 6.283; rim = !!h.rim && R() < .4; const d = rim ? h.rim : (h.rim ? h.rim + 1 : 0) + R() * (h.r - (h.rim || 0)); x = h.x + Math.cos(a) * d; z = h.z + Math.sin(a) * d; y = rim ? groundY(x, z) + .6 : groundY(x, z); if ((rim || isFree(x, z, .35)) && !wild.gulls.some(g => Math.hypot(g.p.x - x, g.p.z - z) < .9)) break; x = null; } if (x === null) continue;
-    const r = gull(1); scene.add(r.root); wild.gulls.push({ r, h, rim, p: new THREE.Vector3(x, y, z), v: new THREE.Vector3(), a: R() * 6.283, st: 'stand', t: R() * 4, sp: 0, peck: 0, want: R() * 6.283, up: 0, fear: -1 }); }
+    const r = mas(); scene.add(r.root); wild.gulls.push({ r, h, rim, p: new THREE.Vector3(x, y, z), v: new THREE.Vector3(), a: R() * 6.283, st: 'stand', t: R() * 4, sp: 0, peck: 0, want: R() * 6.283, up: 0, fear: -1 }); }
 }
 const flush = (g, d) => { if (g.st !== 'fly' && g.fear < 0) g.fear = d; };
 // a bang, a shot or a blow nearby

@@ -14,12 +14,12 @@ import { korWay } from './dack.js';
 import { ROOMS, roomAt, roomWorld, roomLocal, moveRooms, mend, headroom } from './rooms.js';
 import { buildDwellers, updDwellers, dwellers, slaDwellers } from './dwellers.js';
 import { updOdd, clearOdd, odd, sendMan, sendCart } from './tillfallen.js';
-import { buildWild, updWild, clearWild, startle, wild, sendRat, land as gullsAt } from './wild.js';
+import { buildWild, updWild, clearWild, startle, wild, sendRat, land as gullsAt, warmWild, coolWild } from './wild.js';
 import { updDay, DAWN, lightOf } from './dygn.js';
 import { shotAt, hitLiving, updFlags, yieldNow, sore, angry } from './flag.js';
 import { updGab, gabbing } from './gab.js';
 import { updJm, sweetsAt } from './jmtobak.js';
-import { updBaron, baronWay, redness } from './baronen.js';
+import { updBaron, baronWay, redness, warmBaron } from './baronen.js';
 import { learysWay } from './olearys.js';
 import { metroWay, showPlatform } from './perrong.js';
 import { showKlotter, SCRIBBLES } from './klotter.js';
@@ -252,7 +252,9 @@ async function warm() {
   await warmWheel();
   await andas('hjul');
   warmPeople();
+  warmBaron();
   warmWalkers();
+  warmWild();
   await andas('kropp');
   for (const k of ['kr', 'ammo', 'shells', 'korv']) T.add(pickMesh(k));
   T.add(new THREE.Mesh(box, tracer), new THREE.Mesh(box, shotMat));
@@ -269,7 +271,7 @@ async function warm() {
   cam.position.copy(P.p).y += 2;
   // the coarser levels have fewer lamps, and so shaders of their own: made the first time they were needed they froze the picture for a quarter of a second, just when it was slow already (takt.js)
   { const g = G.set.gfx, now = G.level, all = []; for (let l = 1; l <= now; l++) all.push(l); const to = l => { G.set.gfx = l; G.level = 0; G.setLevel(); }; for (const l of all) { to(l); ren.setRenderTarget(rt_()); ren.compile(scene, cam); ren.setRenderTarget(null); await andas('bestalld'); }
-    await programmen(ren); for (const l of all) { to(l); await rita(ren, scene, () => comp.render(.016), l === 1 ? 150 : 600); performance.mark('niva' + l); } G.set.gfx = g; G.level = now; } /* the coarsest first: what it draws the card has got for the others too */ G.unloaded = unload(ren, scene); for (const o of off) o.frustumCulled = true; for (const o of hid) o.visible = false; for (const e of figs) drop_(e); dropPeople(); dropWalkers(); scene.remove(T); still(scene, W.out);
+    await programmen(ren); for (const l of all) { to(l); await rita(ren, scene, () => comp.render(.016), l === 1 ? 150 : 600); performance.mark('niva' + l); } for (const p of ren.info.programs) p.getUniforms(); /* those that nothing was drawn with: the card is asked about them now and not when they are first seen */ G.set.gfx = g; G.level = now; } /* the coarsest first: what it draws the card has got for the others too */ G.unloaded = unload(ren, scene); for (const o of off) o.frustumCulled = true; for (const o of hid) o.visible = false; for (const e of figs) drop_(e); dropPeople(); dropWalkers(); coolWild(); scene.remove(T); still(scene, W.out);
 }
 // if the computer cannot keep up, the picture gets coarser instead of jerky: takt.js
 // how sharp the ground is far off along the street: dear on a small graphics card. The pictures are there already, so only the card is told
