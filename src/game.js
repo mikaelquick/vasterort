@@ -963,6 +963,7 @@ export function press(k) {
   } // straight back at him
   if (P.eat && (k === 'attack' || k === 'roll')) P.eat = 0; // not swallowed yet: it goes back in the pocket
   if (k === 'attack') { if (G.aiming && hasGun()) fire(); else if (!slash() && !lunge()) melee(); if (!owned(P.eq)) P.eq = P.was || 'bat'; }
+  if (k === 'roll' && P.leap > 0 && P.blk?.hit && raTakt(P.blk.e) && P.evc <= 0) P.leap = 0; /* the last one is caught, and in a quick tune the next is on its way before the arms are down */
   if (k === 'roll' && !P.leap && P.roll <= 0) {
     const m = moveDir();
     if (m.lengthSq() < .1) return evade();
@@ -1251,7 +1252,7 @@ function clash(e) {
   const b = P.blk, a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z);
   P.par = e.n && P.parE === e ? (P.par || 0) + 1 : 1;
   if (e.kind === 'polis') e.lj = Math.max(e.lj || 0, 1.6); /* the parry turned him away: that is your opening and not his reason to spin round */
-  if (raTakt(e)) sfx('not', 0, e.n, e.n + 1 >= e.mv.length);
+  if (raTakt(e)) sfx('not', 0, e.mv[e.n], e.n, e.n + 1 >= e.mv.length);
   P.parE = e; /* so many in a row without a miss: the blow back is harder for it */ b.hit = b.t;
   P.leap = Math.max(P.leap, .6);
   e.slam = true;
@@ -1270,7 +1271,7 @@ function clash(e) {
   sfx('block');
   hitstop = .1;
   shake = Math.max(shake, .5);
-  if (raTakt(e) && e.n + 1 < e.mv.length) { OWN[b.st]?.(e, a, b, false); hitstop = .035; P.evc = Math.min(P.evc, .06); return; }
+  if (raTakt(e) && e.n + 1 < e.mv.length) { OWN[b.st]?.(e, a, b, false); hitstop = raHeavy(e) ? .07 : .035; P.evc = Math.min(P.evc, .06); return; }
   if (OWN[b.st]) return OWN[b.st](e, a, b, !e.mv || e.n + 1 >= e.mv.length);
   e.kb.add($V(-Math.sin(a) * 4, 0, -Math.cos(a) * 4)); burst(P.p.clone().setY(P.p.y + .08), 18, DUST, 4, .11, 1.6, .7, 3);
 }
