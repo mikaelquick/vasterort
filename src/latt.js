@@ -19,8 +19,6 @@ export const gone = new WeakSet(); // canvases that are empty now
 export function unload(ren, root) {
   const by = new Map(); let bytes = 0; root.traverse(o => { for (const m of o.material ? [o.material].flat() : []) { const l = PICS.map(k => m[k]); if (m.uniforms) for (const k in m.uniforms) l.push(m.uniforms[k].value); for (const t of l) if (t?.isCanvasTexture && t.image instanceof HTMLCanvasElement) by.has(t.image) ? by.get(t.image).add(t) : by.set(t.image, new Set([t])); } });
   for (const [c, l] of by) if (![...l].some(t => t.keep || !t.version || ren.properties.get(t).__version !== t.version)) { bytes += c.width * c.height * 4; c.width = c.height = 0; gone.add(c); }
-  // if the card forgets everything there is nothing left to draw it from: begin again from where he is
-  ren.domElement.addEventListener('webglcontextlost', e => e.preventDefault()); ren.domElement.addEventListener('webglcontextrestored', () => location.reload());
   return [bytes / 1e6 | 0, bytes_ / 1e6 | 0];
 }
 

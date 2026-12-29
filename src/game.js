@@ -797,6 +797,8 @@ export function objective() {
 }
 
 // ------------------------------------------------------------------ save, loop
+// into another body in the middle of a game. In the boss hunt and the training only the looks change, the town does not
+G.byt = k => { if (G.hunt) return bli(jag(), k); S.vem = k; bli(k); /* somebody may have come back to where you stand */ for (const n of G.npcs) { const x = P.p.x - n.x, z = P.p.z - n.z, d = Math.hypot(x, z); if (d > .95 || Math.abs(P.p.y - (n.y || 0)) > 1.5) continue; P.p.x = n.x + (d > .05 ? x / d : Math.sin(n.a)); P.p.z = n.z + (d > .05 ? z / d : Math.cos(n.a)); } G.save(); };
 G.save = () => { if (G.hunt) return; /* a boss hunt leaves no trace */ try { localStorage.setItem('blod-i-vasterort', JSON.stringify({ S, stats: G.stats })); } catch { } };
 G.hasSave = () => { try { return !!localStorage.getItem('blod-i-vasterort'); } catch { return false; } };
 G.begin = (cont, vem) => { if (!G.hunt?.train) endTraning(); startAudio(); callOff(); tipsOff(); let d; if (cont) try { d = JSON.parse(localStorage.getItem('blod-i-vasterort')); } catch { } S = G.S = Object.assign(FRESH(), d?.S); for (const k of ['cans', 'bangs', 'kotteN', 'surN']) delete S[k]; /* a save from when he could throw things */ if (!S.q.revolver) { S.q.revolver = 1; S.ammo += 12; } if (!S.q.shotgun) { S.q.shotgun = 1; S.shells += 4; S.sclip = 2; } if (!S.q.pilbage) { S.q.pilbage = 1; S.pilar = Math.max(S.pilar, 7); S.pclip = 1; } if (!S.q[P.gun]) P.gun = 'revolver'; // everyone starts with the pistol, the shotgun and the bow
