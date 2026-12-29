@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { groundY, isFree, rayWalls } from './world.js';
 import { animate } from './characters.js';
 import { spela, look, lens } from './film.js';
-import { G, P, scene, GUN, burst, hurtPlayer, hurtE, quake, sfx_ as sfx } from './game.js';
+import { G, P, scene, GUN, enemies, burst, hurtPlayer, hurtE, quake, sfx_ as sfx } from './game.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.random, L = (a, b, k) => a + (b - a) * k, sm = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t), ang = a => Math.atan2(Math.sin(a), Math.cos(a)), DUST = '#8a7a68', PUS = [2.6, 2.9, .5], BLOD = '#7a1420';
 export const LANGT = 14.5, SAKTA = .17, FART = 13; const BOLD = [['head', 0, .47, .5], ['body', .53, .34, .84], ['body', -.53, .34, .84]]; // where they sit: on his forehead and on each shoulder, all three towards you
 let s = null, M = null; export const sista = () => s;
@@ -18,7 +18,7 @@ function visa(e, dt) {
   const w = lagg(e); s.puls += dt; M.forEach((g, i) => { const on = g.visible = !s.traff[i] && s.lyser > i && s.ph !== 'slut'; s.w[i].copy(w[i]); if (!on) return; const p = (s.puls * 1.5 + i * .21) % 1, full = s.ph === 'rush' ? 1 : .55; g.position.copy(w[i]); g.b.scale.setScalar((.15 + Math.sin(s.puls * 9 + i) * .02) * (s.ph === 'rush' ? 1.2 : 1)); g.r.quaternion.copy(G.cam.quaternion); g.r.scale.setScalar(L(.52, .22, sm(p))); g.r.material.opacity = Math.sin(p * Math.PI) * full; });
 }
 const slack = () => { if (M) for (const g of M) g.visible = false; };
-export function sistaAv() { if (s?.fri) G.S.clip = 0; /* what was lent */ s = null; G.sakta = 1; slack(); }
+export function sistaAv() { s = null; G.sakta = 1; slack(); }
 // ---- open ground between him and you, as long as it can be found
 /* du: it ends where you stand, and you may stand close to a car: the last bit need not be as wide, or he would never come */ const klar = (ax, az, bx, bz, r = 1.1, du = false) => { const l = Math.hypot(bx - ax, bz - az), n = Math.ceil(l); for (let i = 0; i <= n; i++) { const x = L(ax, bx, i / n), z = L(az, bz, i / n); if (!isFree(x, z, du && l * (1 - i / n) < 1.7 ? .3 : i === n ? .6 : r) || Math.abs(groundY(x, z) - groundY(ax, az)) > .35) return false; } return rayWalls(ax, 1.2, az, bx, 1.2, bz) === 1; };
 function bana(x, z, a0, r) { for (const d of [LANGT, 13, 11.5, 10]) for (let i = 0; i < 32; i++) { const a = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * .2, X = x + Math.sin(a) * d, Z = z + Math.cos(a) * d; if (r ? klar(x, z, X, Z) : klar(X, Z, x, z, 1.1, true)) return [X, Z, a]; } return null; }
@@ -44,7 +44,7 @@ function stall(e) {
   const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); let b = bana(e.p.x, e.p.z, a, 1); if (!b) for (const [x, z] of [[-112, -141], [-100, -141], [-104, -138], [-95, -139]]) if (isFree(x, z, 1.3) && (b = bana(x, z, a, 1))) { e.p.set(x, groundY(x, z), z); break; }
   if (b) P.p.set(b[0], groundY(b[0], b[1]), b[1]); e.a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); P.a = e.a + Math.PI; P.yaw = e.a; P.pitch = -.06; P.v.set(0, 0, 0); e.home.copy(e.p);
 }
-function borja() { const e = s.e; if (!s.kvar) { s.kvar = 1; stall(e); } P.leap = P.roll = P.swing = 0; P.glid = P.blk = null; P.r.root.visible = true; lens(62); ladda(); byt('ladda'); s.t = 1.1; s.lyser = 0; }
+function borja() { const e = s.e; let ny = false; if (!s.kvar) { s.kvar = 1; stall(e); ny = true; } P.leap = P.roll = P.swing = 0; P.glid = P.blk = null; P.r.root.visible = true; lens(62); ladda(); if (ny) fram(); byt('ladda'); s.t = 1.1; s.lyser = 0; }
 const byt = ph => { s.ph = ph; s.t = s.undan = 0; s.e.t = 0; }, inne = () => !P.room && G.zoneOf(P.p) === 'out' && Math.abs(P.p.y - s.e.p.y) < 1.6;
 // ---- played, with time already slowed (step in game.js multiplies by G.sakta)
 export function sistaUpd(e, dt, real) {
@@ -62,11 +62,11 @@ export function sistaUpd(e, dt, real) {
   if (!s) return; if (speed > 4 && s.ph !== 'hopp') { const g = Math.sign(Math.sin(e.r.ph * 1.05)); if (g !== e.gs) { e.gs = g; sfx('thud', d * .3); burst(e.p.clone().setY(e.p.y + .08), 6, DUST, 3, .14, 1.6, .8, 4); quake(.12 + .3 / (1 + d * .3)); } }
   e.r.root.visible = true; e.r.root.position.copy(e.p); e.r.root.rotation.set(0, e.a, 0); animate(e.r, { e, speed, dt, ...q }); visa(e, real);
 }
-// what you have in your guns is what you have. But when every one of them is empty, the revolver you began with never runs dry as long as this lasts, silenced or not
-function skott() {
-  const S = G.S, tom = k => !(S[GUN[k].clip] > 0) && !(S[GUN[k].ammo] > 0); if (!s.fri) { if (Object.keys(GUN).some(k => S.q[k] && !tom(k))) return; s.fri = 1; P.rel = 0; if (P.gun !== 'revolver') G.equip('revolver'); }
-  if (P.gun === 'revolver' && S.clip < 1) { S.clip = GUN.revolver.max(); P.rel = 0; }
-}
+// The revolver you began with never runs dry against him, from the moment he is down among the cars until he is dead, whatever else you carry. It has to be loaded as usual, but not in the last charge: there is no time for it
+export const gratis = g => g === 'revolver' && !!G.S?.q.revolver && enemies.some(e => e.kind === 'galt' && !e.frozen && e.st !== 'dead' && e.st !== 'idle' && (!e.gom || e.gom === 10));
+const skott = () => { if (P.gun === 'revolver' && G.S.clip < 1) { G.S.clip = GUN.revolver.max(); P.rel = 0; } };
+// three boils want three shots. If what you hold cannot give them you get the revolver in your hand, once; after that you choose for yourself
+const fram = () => { const S = G.S; if (S.q.revolver && P.gun !== 'revolver' && !(S[GUN[P.gun]?.clip] >= 3)) G.equip('revolver'); };
 // before he comes: the magazines are filled out of your own pockets
 function ladda() { const S = G.S; P.rel = 0; for (const k in GUN) if (S.q[k]) { const g = GUN[k], n = Math.min(g.max() - (S[g.clip] || 0), S[g.ammo] || 0); if (n > 0) { S[g.clip] = (S[g.clip] || 0) + n; S[g.ammo] -= n; } } }
 // over the cars to where he has a clear run at you

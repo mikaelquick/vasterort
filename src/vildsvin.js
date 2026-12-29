@@ -1,4 +1,4 @@
-// The boar on the parking behind Kirunaplan. Nobody says a word about him and he is not on the map. You walk in among the cars, there is a squeal from above, a shadow on the asphalt that grows, and then he is there.
+// The boar on the parking behind Kirunaplan. All that is told is that something lives there. You walk in among the cars, there is a squeal from above, a shadow on the asphalt that grows, and then he is there.
 // He is an animal: he charges, he bites two and three times running, he throws you up with his tusks, and he rears and comes down so that the ground goes in a ring. Everybody else keeps away from him, and those who stand under him when he lands have no choice.
 import * as THREE from 'three';
 import { groundY, isFree, rayWalls } from './world.js';

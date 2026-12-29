@@ -1,5 +1,5 @@
 // How the great ones move when they are not striking: each in his own way, so that you know who it is before the first blow.
-// Skogsrået circles you like an animal and is hard to keep an eye on: hurt, he is gone in a cloud of leaves and comes out of the wood somewhere else. The manager is slippery, hops aside and away from your club and throws knives when you run.
+// Skogsrået is big and heavy: a few steps round you, then he stands and gets his breath after what he has done. Hurt, he is gone in a cloud of leaves and comes out of the wood somewhere else. The manager is slippery, hops aside and away from your club and throws knives when you run.
 // The policeman never gives way and does not go round anything; behind his back you get the back of his hand, and hurt, he charges again and again. The trolley man backs off to get room for his row. Stinsen walks slowly round you with the staff up.
 import { G, P, burst, shoot, sfx_ as sfx } from './game.js';
 import { raBegin, raAngry } from './skogsra.js';
@@ -14,8 +14,8 @@ export function steg(e, d, to, speed, dt, free) {
   if (e.only) return e.only === 'rush' ? d < 9 ? -4.5 : 0 : speed;
   if (k === 'ra') {
     if (e.gone > 0) { if ((e.gone -= dt) <= 0) { e.r.root.visible = true; leaves(e.p, 26, 6); e.a = to; e.lj = 0; raBegin(e, d, d > 4 && d < 12 ? true : undefined); } return 0; }
-    if (wild && (e.hide = (e.hide ?? 3) - dt) < 0 && d < 12 && e.cd > .2) { const a = P.yaw + Math.PI, o = [1.5, -1.5, 2.2, -2.2, .9, -.9].sort(() => R() - .5).find(o => [2, 4.5, 7].every(l => free(P.p.x + Math.sin(a + o) * l, P.p.z + Math.cos(a + o) * l, P.p.y))); e.hide = 8 + R() * 4; if (o !== undefined) { leaves(e.p, 34, 6); sfx('raJ'); e.gone = .85; e.r.root.visible = false; e.p.set(P.p.x + Math.sin(a + o) * 7, P.p.y, P.p.z + Math.cos(a + o) * 7); setTimeout(() => sfx('raSnap', 3), 350); return 0; } }
-    if (e.cd > .15 && d < 10) { e.lat = turn(e, .9, 1.5) * (wild ? 6.4 : 5); return Math.max(-5, Math.min(5, (d - 4.8) * 2.2)); } return speed * (d < 8 ? 1.35 : 1);
+    if (wild && (e.hide = (e.hide ?? 4) - dt) < 0 && d < 12 && e.cd > .2) { const a = P.yaw + Math.PI, o = [1.5, -1.5, 2.2, -2.2, .9, -.9].sort(() => R() - .5).find(o => [2, 4.5, 7].every(l => free(P.p.x + Math.sin(a + o) * l, P.p.z + Math.cos(a + o) * l, P.p.y))); e.hide = 13 + R() * 5; if (o !== undefined) { leaves(e.p, 34, 6); sfx('raJ'); e.gone = .85; e.r.root.visible = false; e.p.set(P.p.x + Math.sin(a + o) * 7, P.p.y, P.p.z + Math.cos(a + o) * 7); setTimeout(() => sfx('raSnap', 3), 350); return 0; } }
+    if (e.cd > .15 && d < 10) { if (e.cd > .55 && e.mv && !e.leap && d < 6) return 0; /* out of breath: your turn */ e.lat = turn(e, 1.2, 1.6) * (wild ? 3.2 : 2.4); return Math.max(-2.6, Math.min(3.2, (d - 5.2) * 1.6)); } return speed * (d < 8 ? 1.35 : 1);
   }
   if (k === 'chef') {
     if (e.hop_ > 0) { e.hop_ -= dt; e.lat = e.dir * e.hl; return e.hs; } e.slip = (e.slip || 0) - dt;

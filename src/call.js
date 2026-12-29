@@ -1,6 +1,7 @@
-// When the third boss is down the two women ring him up: something small in his left ear. The club goes in under his arm, as when he takes a pill, and two fingers press the ear.
+// When the last of the seven is down the two women ring him up: something small in his left ear. The club goes in under his arm, as when he takes a pill, and two fingers press the ear.
 // Then the page is torn in two along a slanting line: he on one side, they on the other, both alive at the same time. Nothing else is drawn over it.
 import { mitt, kvar } from './vem.js';
+import { alla } from './igen.js';
 import * as THREE from 'three';
 import { G, P, W, enemies, ui, manner } from './game.js';
 import { animate } from './characters.js';
@@ -8,16 +9,16 @@ import { rayWalls, groundY } from './world.js';
 import { hold, carry } from './hands.js';
 import { sfx } from './audio.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z), sm = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, go = (a, b, d) => a < b ? Math.min(b, a + d) : Math.max(b, a - d), ang = a => Math.atan2(Math.sin(a), Math.cos(a)), ME = 'DU';
-const LINES = ['Hallå? Lever du?', ['AMINA', 'Tyvärr, tydligen.'], [ME, 'Hur fick ni det här numret?'], 'Tyst. Alla tre är döda.', ['AMINA', 'Nu vaknar något värre.'], 'Kom tillbaka till oss. Fort.', [ME, 'Får jag hämta andan först?'], ['AMINA', 'Nej. Spring, din snigel.']];
+const LINES = ['Hallå? Lever du?', ['AMINA', 'Tyvärr, tydligen.'], [ME, 'Hur fick ni det här numret?'], 'Tyst. Alla sju är döda.', ['AMINA', 'Nu vaknar något värre.'], 'Kom tillbaka till oss. Fort.', [ME, 'Får jag hämta andan först?'], ['AMINA', 'Nej. Spring, din snigel.']];
 export const callLines = LINES;
-const ENSAM = ['Hallå? Lever du?', [ME, 'Saknar du mig?'], 'Nej. Alla tre är döda.', 'Nu vaknar något värre.', 'Kom tillbaka hit. Fort.', [ME, 'Får jag hämta andan först?'], 'Nej. Spring, din snigel.']; // you are one of them, so there is only one to ring (vem.js)
+const ENSAM = ['Hallå? Lever du?', [ME, 'Saknar du mig?'], 'Nej. Alla sju är döda.', 'Nu vaknar något värre.', 'Kom tillbaka hit. Fort.', [ME, 'Får jag hämta andan först?'], 'Nej. Spring, din snigel.']; // you are one of them, so there is only one to ring (vem.js)
 let C = null, phone = null, wait = 9; // C: t since it began to ring, st: ring, talk, end; ear: how far up the hand is, open: how far the page is torn
 export const eyes = new THREE.PerspectiveCamera(38, 1, .1, 400); // the second eye, over at theirs
 export const call = () => C;
 const girls = () => G.npcs.slice(0, 2).filter(n => !kvar() || n.who === kvar()), home = () => W.totems[0], far = () => Math.hypot(P.p.x - home().x, P.p.z - home().z);
 export const callOff = () => { if (!C) return; if (phone) phone.visible = false; if (C.st === 'talk') ui.closeTalk(); C = null; P.ear = 0; G.cam.clearViewOffset(); };
 const calm = () => !P.dead && !P.grab && !P.eat && !P.roll && !P.slide && !(P.leap > 0) && !P.jump && !P.swing && !G.aiming && !(P.rel > 0) && !enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && e.p.distanceTo(P.p) < 16);
-export const callDue = () => { const q = G.S.q; return !G.hunt && !G.boss && !G.getBoss() && (q.ready || (q.polis && q.ra && q.chef)) && !q.ringt && !q.st2 && !q.win; };
+export const callDue = () => { const q = G.S.q; return !G.hunt && !G.boss && !G.getBoss() && (q.ready || alla()) && !q.ringt && !q.st2 && !q.win; };
 // rings when it is quiet around him, and after the first signal he answers by himself. Nothing to choose
 export function updCall(dt) {
   if (C) return run(dt); if (G.mode !== 'play' || !callDue() || (G.manual && !G.calls)) { wait = 9; return; } if ((wait -= dt) > 0) return; wait = .5; if (far() < 25 || !calm()) return; C = { st: 'ring', t: 0, n: 0, ear: 0, open: 0 };

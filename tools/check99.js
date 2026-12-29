@@ -12,7 +12,7 @@
   // the bosses too
   G.vack(true); { const S = G.S; o.boss = [S.q.igen, S.q.polis, S.q.ra, S.q.chef, S.dead.polis ? 1 : 0, S.q.win]; if (S.q.igen !== 2 || S.q.polis || S.q.ra || S.q.chef || S.dead.polis || S.dead.ra || S.dead.vagnvakt || !S.q.win) bad.push('BAD waking the bosses ' + o.boss); G.begin(true); run(.2); if (G.S.dead.ra || G.S.q.ra) bad.push('BAD Skogsrået sleeps after a save'); const s = G.spots.find(s => s.id === 'polis'); P.p.set(s.x + 9, 0, s.z + 9); G.stream(true); const e = G.enemies.find(e => e.kind === 'polis'); if (!e) bad.push('BAD no policeman'); else { G.hurtE(e, 9999, P.p, true, 'bat'); for (let i = 0; i < 900 && !G.S.q.polis; i++) { P.inv = 9; G.step(1 / 60); } if (!G.S.q.polis) bad.push('BAD he does not count'); } }
   // all three once more, and then Stinsen
-  Object.assign(G.S.q, { polis: 1, ra: 1, chef: 1 }); P.p.set(T.sx, 0, T.sz); talk(); for (let i = 0; i < 40 && G.mode === 'talk'; i++) G.ui.key('Space'); run(.2); o.stins = !!G.getBoss(); if (!o.stins) bad.push('BAD no Stinsen'); G.endBoss?.();
+  Object.assign(G.S.q, { polis: 1, ra: 1, chef: 1, vagnvakt: 1, styrelsen: 1, grannfru: 1, galt: 1 }); P.p.set(T.sx, 0, T.sz); talk(); for (let i = 0; i < 40 && G.mode === 'talk'; i++) G.ui.key('Space'); run(.2); o.stins = !!G.getBoss(); if (!o.stins) bad.push('BAD no Stinsen'); G.endBoss?.();
   // and asleep again
   won(); G.vack(true); run(.2); G.sov(); run(.3); o.sleep = [live(), G.S.q.igen, G.S.q.polis]; if (live() || G.S.q.igen || !G.S.q.polis) bad.push('BAD they will not sleep ' + o.sleep);
   // what he finds: a gun is in his hand at once and needs no key beside it, what he throws goes in the bag and shows the key

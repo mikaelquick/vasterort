@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { andas } from './andas.js';
 import MAP from '../data/map.json';
 import { makeTextures, signTexture, rng, tex } from './textures.js';
 import { logoTexture, SHOPS, LOGO } from './logos.js';
@@ -148,8 +149,8 @@ class Batch {
 }
 export const mat4 = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz, 'YXZ')), new THREE.Vector3(s, s, s));
 
-export function buildWorld(scene) {
-  const TX = makeTextures(), r = rng(1954), W = { small: [], bays: [], tex: TX, lamps: [], update: [], fountains: [], rings: [], map: MAP };
+export async function buildWorld(scene) {
+  const TX = await makeTextures(); await andas('bilder0'); const r = rng(1954), W = { small: [], bays: [], tex: TX, lamps: [], update: [], fountains: [], rings: [], map: MAP };
   const batches = {}, scrap = new Batch(); let mute = false; const B = k => mute ? scrap : batches[k] ||= new Batch(), ring = (...a) => { if (!mute) addCircle(...a); };
   const L = (map, o = {}) => new THREE.MeshLambertMaterial({ map, vertexColors: true, ...o });
   const byId = Object.fromEntries(MAP.buildings.map(b => [b.id, b]));
@@ -220,12 +221,14 @@ export function buildWorld(scene) {
     else if (b.id !== TRAPPAN) { flat('rooftar', P, b.h - .3, .2, b.id === 63795 ? [2, 1.95, 1.8] : [1, 1, 1]); P.forEach((a, i) => { const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]); if (len > .8) B('concrete').box((a[0] + q[0]) / 2, b.h, (a[1] + q[1]) / 2, len + .3, .35, .4, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.42, .38, .35]); }); }
     if (b.s.startsWith('tower') && b.h > 25) { const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length; B('concrete').box(cx, b.h + 1.4, cz, 6, 3, 5, .78, [.6, .55, .5]); B('concrete').box(cx + 1, b.h + 5, cz, .12, 6, .12, 0, [.2, .2, .2]); }
   }
+  await andas();
   // the grey house of five floors that rises out of the back of the shops along Vännäsgången, with its name on the gable
   { const p = byId[SB].p, d = [(p[3][0] - p[1][0]), (p[3][1] - p[1][1])], Q = [p[0], p[1], p[3], [p[0][0] + d[0], p[0][1] + d[1]]], y1 = 17.5, ang = -Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]), cx = (Q[0][0] + Q[2][0]) / 2, cz = (Q[0][1] + Q[2][1]) / 2; gaps = []; Q.forEach((a, i) => { const b = Q[(i + 1) % 4], n = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]); face('f_sb', a, b, i === 2 ? 9.5 : 3.8, y1, 0, 0, Math.round(l / 2.9) / 4, (i === 2 ? 2 : 4) / 4, [n[0], 0, n[1]]); B('concrete').box((a[0] + b[0]) / 2, y1, (a[1] + b[1]) / 2, l + .3, .35, .4, -Math.atan2(b[1] - a[1], b[0] - a[0]), [.5, .48, .46]); }); flat('rooftar', Q, y1 - .1, .2); B('concrete').box(cx, y1 + 1.4, cz, 44, 2.8, 5, ang, [.95, .94, .92]); for (const k of [-9, 4, 15]) B('metal').box(cx + Math.cos(ang) * k, y1 + 3.2, cz - Math.sin(ang) * k, 2.4, 1, 2, ang, [.8, .8, .84]); B('dark').box(cx, y1 + 5.6, cz, .1, 6, .1, 0); for (const y of [6.6, 7.6, 8.4]) B('dark').box(cx, y1 + y - .2, cz, 1.8, .05, .05, ang + y); }
   roofCorners((p, R) => { const m = byId[R.id].s === 'tbana' ? 'metal' : roofOf(R.id, R.i).m; for (const up of [1, -1]) flat(m, p, 3.75 + up * .06, .25, [1, 1, 1], up); for (const [a, q] of [[p[1], p[2]], [p[2], p[3]]]) B('concrete').box((a[0] + q[0]) / 2, 3.8, (a[1] + q[1]) / 2, Math.hypot(q[0] - a[0], q[1] - a[1]) + .1, .26, .12, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.2, .2, .24]); });
   gaps = []; buildCoop(byId[COOP].p, { B, face, flat, nrm, addSeg });
   // tower block on top of the bank building beside Fontänen
   { const c = [-60, 47], q = [[-10, 0], [0, -10], [9, 0], [0, 10]].map(p => [c[0] + p[0], c[1] + p[1]]); let a = q; const s = a.reduce((v, p, i) => { const n = a[(i + 1) % 4]; return v + p[0] * n[1] - n[0] * p[1]; }, 0); if (s < 0) a = a.reverse(); const u = planRuin(a, 7.6, 37, RUINS.square); plans.push({ ...u, style: 'f_tower' }); a.forEach((p, i) => wall('f_tower', p, a[(i + 1) % 4], 7.6, u.low, 3.4, 3.1)); }
+  await andas();
   // Åhlénshuset towards the square: two teak boxes with a balcony between them
   { const O = [-31.6, 2.3], U = [.714, .7], V = [.698, -.717], at = (u, v) => [O[0] + U[0] * u + V[0] * v, O[1] + U[1] * u + V[1] * v];
     const teak = (c) => { let P = c.map(([u, v, h]) => [...at(u, v), h]); if (P.reduce((s, p, i) => { const q = P[(i + 1) % 4]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) < 0) P.reverse(); P.forEach((a, i) => { const b = P[(i + 1) % 4], n = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]); B('f_teak').quad([b[0], 3.85, b[1]], [a[0], 3.85, a[1]], [a[0], a[2], a[1]], [b[0], b[2], b[1]], 0, 0, Math.max(1, Math.round(l / 1.75)) / 8, 1, [n[0], 0, n[1]]); B('concrete').box((a[0] + b[0]) / 2, (a[2] + b[2]) / 2 + .08, (a[1] + b[1]) / 2, l + .1, .2, .25, -Math.atan2(b[1] - a[1], b[0] - a[0]), [.9, .88, .84], 1, 0, Math.atan2(b[2] - a[2], l)); addSeg(a[0], a[1], b[0], b[1], 3.9, 9.4); });
@@ -235,8 +238,10 @@ export function buildWorld(scene) {
     B('concrete').box(bx, 9.1, bz, 18, .16, 3.2, ang, [1.25, 1.22, 1.12]); for (let u = 18; u < 35; u += 1.7) { const [x, z] = at(u, -1.1); B('dark').box(x, 8.95, z, .12, .14, 3, ang); }
     // lattice mast with the red neon sign
     const [mx, mz] = at(27, 13); for (const [a, b] of [[-.9, -.6], [.9, -.6], [-.9, .6], [.9, .6]]) B('metal').box(mx + a, 13.5, mz + b, .14, 10, .14, 0, [.8, .84, .9]); for (let y = 9; y < 18; y += 1.8) for (const b of [-.6, .6]) for (const s of [-1, 1]) B('metal').box(mx, y + .9, mz + b, .08, 2.5, .08, 0, [.8, .84, .9], 1, 0, s * .78); W.mast = [mx, mz]; }
+  await andas();
   // Kfem's red floating roof
   { const o = [[64.5, 111.6], [74.6, 101.6], [126.2, 153.2], [116.4, 165.6]]; for (const [y, u] of [[14.6, 1], [13.9, -1]]) flat('redglass', o, y, .25, [1, 1, 1], u); { const e = [[80.8, 97.8], [77.9, 94.9], [123.3, 48.6], [126.6, 50.2]]; for (const u of [1, -1]) flat('redglass', e, 10.4 + u * .12, .25, [1, 1, 1], u); B('redglass').box((e[1][0] + e[2][0]) / 2, 10.4, (e[1][1] + e[2][1]) / 2, 64.8, .5, .16, -Math.atan2(e[2][1] - e[1][1], e[2][0] - e[1][0])); } o.forEach((a, i) => { const q = o[(i + 1) % 4], l = Math.hypot(q[0] - a[0], q[1] - a[1]); B('redglass').box((a[0] + q[0]) / 2, 14.25, (a[1] + q[1]) / 2, l, .7, .2, -Math.atan2(q[1] - a[1], q[0] - a[0])); }); }
+  await andas();
   // glass roof over Pajalagatan: its true outline (OpenStreetMap 25336), 14 m up as in the city's plan. Where the map lets it in over the corner of Hemköp it stops at the wall instead
   { const P = [[-10.2, -88.6], [-12.7, -86], [-22.7, -75.9], [-11.8, -65.3], [11.6, -42.1], [76.3, 21.5], [90.2, 35.2], [107.3, 17.8], [93.1, 3.9], [25.5, -62.6], [21.5, -66.5], [17, -62.3]], Y = 14, a = [11.6, -42.1], b = [76.3, 21.5], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, uz = (b[1] - a[1]) / l, rot = -Math.atan2(uz, ux), col = [.75, .72, .62], at = (t, s) => [a[0] + ux * t + uz * s, a[1] + uz * t - ux * s], Q = P.map(p => [(p[0] - a[0]) * ux + (p[1] - a[1]) * uz, (p[0] - a[0]) * uz - (p[1] - a[1]) * ux]);
     const bars = (i, step, off, f) => { const j = 1 - i, v = Q.map(q => q[i]); for (let c = Math.min(...v) + off; c < Math.max(...v); c += step) { const h = []; Q.forEach((p, k) => { const q = Q[(k + 1) % Q.length]; if (p[i] > c !== q[i] > c) h.push(p[j] + (q[j] - p[j]) * (c - p[i]) / (q[i] - p[i])); }); h.sort((a, b) => a - b); for (let k = 0; k + 1 < h.length; k += 2) f(c, (h[k] + h[k + 1]) / 2, h[k + 1] - h[k]); } };
@@ -246,6 +251,7 @@ export function buildWorld(scene) {
     { const c = [24.9, -56.1], d = [87.3, 3.4], m = Math.hypot(d[0] - c[0], d[1] - c[1]), vx = (d[0] - c[0]) / m, vz = (d[1] - c[1]) / m; for (let t = 4; t < m; t += 12) B('concrete').box(c[0] + vx * t + vz * .7, (8.6 + Y) / 2, c[1] + vz * t - vx * .7, .22, Y - 8.6, .22, rot, col); }
     W.glass = { P, Y }; flat('awning', P, Y, .2, [1, 1, 1], -1); }
 
+  await andas('hus');
   // ---- ground: a splat map picks asphalt, cobbles, dead grass and dust
   const S = 2048, G = 680, cvs = document.createElement('canvas'); cvs.width = cvs.height = S; const g = cvs.getContext('2d', { willReadFrequently: true });
   // the whole picture read once, then asked point by point
@@ -258,6 +264,7 @@ export function buildWorld(scene) {
   for (const p of MAP.green) { path(p.p); g.closePath(); g.fillStyle = '#ff0000'; g.fill(); }
   for (const p of MAP.plaza) { path(p); g.closePath(); g.fillStyle = '#0000ff'; g.fill(); }
   for (const k of ['path', 'park', 'ped', 'road']) for (const q of MAP.roads) if (q.k === k) { path(q.p); g.strokeStyle = g.fillStyle = k === 'ped' ? '#0000ff' : k === 'path' ? '#000000' : '#00ff00'; if (q.c) { g.closePath(); g.fill(); } else { g.lineWidth = q.w / G * S; g.stroke(); } }
+  await andas();
   // torget and Kirunaplan are always cobbled
   g.fillStyle = '#0000ff'; path([[-95, -45], [-60, -85], [-20, -40], [45, 60], [60, 108], [30, 102], [-45, 34], [-52, 14], [-78, -12]]); g.fill();
   for (const ground of [kirGround, garGround, backGround, areGround, bracGround, ostGround]) ground((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); });
@@ -289,7 +296,9 @@ export function buildWorld(scene) {
     const gg = new THREE.ShapeGeometry(sh), P = gg.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, P.getX(i), 0, P.getY(i)); const ix = gg.index.array; for (let i = 0; i < ix.length; i += 3) [ix[i + 1], ix[i + 2]] = [ix[i + 2], ix[i + 1]];
     const N = gg.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0); const m = new THREE.Mesh(gg, gm); m.receiveShadow = true; scene.add(m); W.flat = m; }
 
+  await andas('v297');
   buildMark(W, scene); buildCurb(B, addCircle);
+  await andas();
   // ---- paving circles (the pattern of the squares)
   { const R = 5.1, geo = new THREE.PlaneGeometry(R * 2, R * 2).rotateX(-Math.PI / 2), list = [], c = Math.SQRT1_2;
     const area = [[-97, -47], [-58, -92], [-14, -48], [-31, 2], [8, 40], [44, 76], [62, 104], [34, 100], [-4, 76], [-14, 46], [-29, 61], [-44, 46], [-60, 26], [-54, 12], [-80, -12]];
@@ -297,6 +306,7 @@ export function buildWorld(scene) {
     const noRing = ([x, z]) => (x + z) * c < -85 || (x + z) * c > 52 || korTaken(x, z, 4.6); // they belong to the square with the fountains, not to Kirunaplan or the parking by Grekiska Kolgrillsbaren
     const turn = list.map(() => r() * 6); [TX.ring, TX.ring2].forEach((map, k) => { const L = list.map((p, i) => [p, turn[i]]).filter(([p], i) => i % 2 === k && !noRing(p)), mat = new THREE.MeshLambertMaterial({ map, alphaTest: .5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), m = new THREE.InstancedMesh(geo, mat, L.length); L.forEach(([p, a], i) => m.setMatrixAt(i, mat4(p[0], .015, p[1], 0, a))); m.receiveShadow = true; scene.add(m); }); W.rings = list.filter(p => !noRing(p)); }
 
+  await andas();
   // ---- signs
   const mats = {}, sign = (x, y, z, ry, w, text, o = {}) => { const { t, a } = o.logo ? logoTexture(o.logo) : signTexture(text, o); const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / a), o.neon ? new THREE.MeshBasicMaterial({ map: t, transparent: true, forceSinglePass: true, color: new THREE.Color(o.neon), side: 2, depthWrite: false }) : new THREE.MeshLambertMaterial({ map: t, color: o.logo ? 0x8c8c8c : 0xffffff, transparent: !o.bg, alphaTest: o.logo ? .3 : 0, side: o.bg ? 0 : 2, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.em ?? .22 })); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
   const signOn = (id, x, z, y, w, text, o = {}) => { let best, bd = 1e9; const P = byId[id].p; P.forEach((a, i) => { const b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz); if (l < w * .8) return; const m = w / 2 / l, t = Math.max(Math.min(m, .5), Math.min(Math.max(1 - m, .5), ((x - a[0]) * dx + (z - a[1]) * dz) / l / l)), X = a[0] + dx * t, Z = a[1] + dz * t, d = Math.hypot(X - x, Z - z); if (d < bd) { bd = d; best = [X, Z, dz / l, -dx / l]; } }); if (!best) return; const [X, Z, nx, nz] = best, off = o.off ?? .2; const s = sign(X + nx * off, y, Z + nz * off, Math.atan2(nx, nz), w, text, o); return { s, x: X, z: Z, nx, nz }; };
@@ -309,6 +319,7 @@ export function buildWorld(scene) {
       for (const k of [-6, 0, 6]) { const [x, z] = place(...P(6.5, k), .5); B('metal').cyl(x, 5, z, .05, .08, 10, 6, [1.2, 1.2, 1.2]); B('cloth').box(x + .62, 8.5, z, 1.2, 2.3, .04, .3, [.95, .08, .12]); B('cloth').box(x + .62, 8.6, z, .5, .5, .06, .3, [1.2, 1.2, 1.2]); addCircle(x, z, .12, 3).pole = 1; } } }
   signOn(77716, -128, 22, 4.2, 6, 'BIBLIOTEK', wood); signOn(77715, -98, 45, 4.2, 6, 'TEGELHÖGEN', wood);
   for (const [x, z] of [[-79, -56], [-46, -22]]) { const q = place(x, z, 1.5); B('dark').cyl(q[0], 2.6, q[1], .07, .07, 5.2); addCircle(q[0], q[1], .15).pole = 1; for (const f of [0, Math.PI]) sign(q[0] + Math.sin(-2.35 + f) * .1, 5.2, q[1] + Math.cos(-2.35 + f) * .1, -2.35 + f, 1.5, '', { logo: 't', em: .4 }); }
+  await andas();
   // the real shops, each on the wall nearest its mapped position; neighbours are nudged apart
   { const used = { '77704:5:false': [[11.2, 18.8]], '63795:1:false': [[0, 99]] }, ids = SHOPWALLS; garSigns(used); mcdSigns(used); arkSigns(used); for (const [i, n] of [[0, 21.1], [1, 32], [2, 20.4], [3, 19.4], [4, 32.4], [5, 26.4], [6, 21.9]]) used[`${METRO}:${i}:false`] = metroGaps(i, n).map(([a, b]) => [a - 2, b + 2]); for (const R of ROOMS) if (R.logo === 'pressbyran') used[`${METRO}:1:false`].push(R.also.slice(1)); else if (R.logo) (used[R.b + ':' + R.i + ':false'] ||= []).push(R.also ? [R.t - 3, R.t + 4.5] : R.lo ? [R.t + R.lo, R.t + R.hi] : [R.t - R.sw / 2, R.t + R.sw / 2]);
     const shop = (logo, x, z, w, y = 3.13, max = .95) => { const a = LOGO[logo][0]; if (w / a > max) w = max * a; let best, bd = 1e9; for (const id of ids) { const P = byId[id].p; P.forEach((p, i) => { const q = P[(i + 1) % P.length], dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz); if (l < w + .6) return; const lo = w / 2 + .3, hi = l - lo, t0 = Math.min(hi, Math.max(lo, ((x - p[0]) * dx + (z - p[1]) * dz) / l)), k = id + ':' + i + ':' + (y > 4), U = used[k] ||= [];
@@ -325,12 +336,14 @@ export function buildWorld(scene) {
   signOn(73882, 35, 233, 2.3, 2.6, 'JAN-PERS STUGA', { ...wood, font: '40px Spartan' }); signOn(33753, 183, 8, 6, 3.5, 'VÄSTERORTS\nKYRKAN', bone);
   { const m = sign(147, 13, 164, 0, 5.4, '', { logo: 'ring', neon: '#ffffff' }); m.material.color.set(2, 1.6, 1.6); m.material.alphaTest = .2; m.material.side = 0; const back = new THREE.Mesh(m.geometry, m.material); back.rotation.y = Math.PI; m.add(back); B('dark').cyl(147, 5.2, 164, .15, .2, 10.4); addCircle(147, 164, .3, 4); W.update.push((dt) => m.rotation.y += dt * .5); }
 
+  await andas();
   // ---- props
   const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.15, .5) }), globes = [];
   const lamp = (x, z, two = true) => { [x, z] = place(x, z, .4); if (parkTaken(x, z)) return void (r(), r()); /* the park has its own */ const y = groundY(x, z); B('dark').cyl(x, y + 2.6, z, .07, .11, 5.2, 6); addCircle(x, z, .2).pole = 1; const a = r() * 6; for (let i = 0, n = two ? 6 : 1; i < n; i++) { const b = a + i * 2.4, R = two ? .55 + (i % 3) * .28 : .6, gx = x + Math.cos(b) * R, gz = z + Math.sin(b) * R, gy = y + 5.1 + (two ? (i % 3) * .3 + (i > 2 ? .25 : 0) : 0), l = Math.hypot(R, .8); B('dark').box((x + gx) / 2, gy - .5, (z + gz) / 2, l, .05, .05, -b, [1, 1, 1], 1, 0, Math.atan2(.8, R)); globes.push([gx, gy, gz]); } W.lamps.push({ x, y: y + 4.9, z, c: 0xff9a45, i: 34, f: r() * 9 }); };
   for (const p of [[-52, -30], [-30, -28], [-66, -22], [-48, 12], [-24, 22], [-6, 36], [14, 60], [30, 80], [-20, 52], [-89, -49], [-72, -72], [-100, -60], [-8, -58], [18, -48], [46, -22], [72, 2], [96, 22], [50, 104], [-116, 14], [-140, 22], [-160, 14], [-162, -40], [-105, -40], [-75, 88], [-30, 108], [38, 146], [70, 175], [95, 186], [120, 184], [130, 240], [100, 215], [185, 30], [172, -20], [140, -60], [100, -95], [72, -122], [35, -150], [5, -178], [100, -180], [128, -215], [80, -215], [-60, -128], [-112, -82], [-150, -90], [-185, 20], [-190, -60], [-100, 100], [-60, 170], [20, 215], [58, 240], [160, 110], [190, 90], [205, -60], [-20, -200], [-205, -90], [-30, 235]]) lamp(...p, r() < .8);
   { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.24, 1), lampM, globes.length); globes.forEach((p, i) => m.setMatrixAt(i, mat4(...p))); scene.add(m); W.globes = m; }
 
+  await andas();
   // fountains
   const water = new THREE.MeshLambertMaterial({ color: 0x5a7a80, emissive: 0x142a30, transparent: true, opacity: .85 }), jet = new THREE.MeshBasicMaterial({ color: 0xdfeef5, transparent: true, opacity: .55, depthWrite: false });
   for (const [x, z, R] of [[-59, -11, 4.1], [-45, -13, 3], [-44, -2, 3]]) { B('stone').geom(new THREE.CylinderGeometry(R + .15, R + .15, .6, 28, 1, true), mat4(x, .3, z), [1.7, 1.68, 1.6]); B('stone').geom(new THREE.CylinderGeometry(R - .5, R - .5, .6, 28, 1, true).scale(-1, 1, 1), mat4(x, .3, z), [1.3, 1.28, 1.2]); B('stone').geom(new THREE.RingGeometry(R - .5, R + .15, 28).rotateX(-Math.PI / 2), mat4(x, .6, z), [1.8, 1.78, 1.7]); const m = new THREE.Mesh(new THREE.CircleGeometry(R, 22).rotateX(-Math.PI / 2), water); m.position.set(x, .4, z); scene.add(m); addCircle(x, z, R + .15); W.fountains.push({ x, z, R }); { const j = new THREE.Mesh(new THREE.CylinderGeometry(.05, .2, 2.4, 7).translate(0, 1.2, 0), jet), k = new THREE.Mesh(new THREE.ConeGeometry(.55, .5, 9, 1, true).translate(0, .25, 0), jet), f = r() * 9; let T0 = f; j.position.set(x, .4, z); k.position.set(x, .4, z); scene.add(j, k); W.update.push(dt => { T0 += dt; j.scale.y = 1 + Math.sin(T0 * 7) * .06 + Math.sin(T0 * 2.3) * .1; k.scale.setScalar(1 + Math.sin(T0 * 11) * .12); }); } W.lamps.push({ x, y: 1.4, z, c: 0xbfe4ff, i: 12, f: r() * 9 }); }
@@ -339,6 +352,7 @@ export function buildWorld(scene) {
   W.totems = [[-36, 26, 2.4], [72, 188, .6], [96, -108, 4], [-158.6, 15.2, -.5]].map(([x, z, a], i) => { [x, z] = place(x, z, 2.2); const X = Math.sin(a), Z = Math.cos(a); const c = addCircle(x, z, .6), o = { c, x, z, a, sx: x + X * 2.3, sz: z + Z * 2.3 }; if (!i) { o.x2 = x + Z * 1.5; o.z2 = z - X * 1.5; o.c2 = addCircle(o.x2, o.z2, .6); } lantern(x - Z * .8 + X * .3, z + X * .8 + Z * .3); W.lamps.push({ x: x + X * 2 - Z * .5, y: 2.5, z: z + Z * 2 + X * .5, c: 0xffcf9a, i: 11, f: r() * 9 }); return o; });
   for (const t of W.totems) [t.sx, t.sz] = place(t.sx, t.sz, .6);
 
+  await andas();
   // town clock
   { const [x, z] = place(-27, 8, 1); B('dark').cyl(x, 2.6, z, .12, .16, 5.2); addCircle(x, z, .25).pole = 1; const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'); k.fillStyle = '#d8ccb0'; k.beginPath(); k.arc(64, 64, 60, 0, 7); k.fill(); k.strokeStyle = '#1a120c'; k.lineWidth = 6; k.stroke(); for (let i = 0; i < 12; i++) { k.save(); k.translate(64, 64); k.rotate(i * .5236); k.fillStyle = '#1a120c'; k.fillRect(-3, -54, 6, 12); k.restore(); } k.lineWidth = 7; k.beginPath(); k.moveTo(64, 64); k.lineTo(64, 22); k.moveTo(64, 64); k.lineTo(52, 36); k.stroke(); const t = tex(c, { repeat: false }); for (const f of [0, Math.PI]) { const m = new THREE.Mesh(new THREE.CircleGeometry(.95, 20), new THREE.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .35 })); m.rotation.y = 2.35 + f; m.position.set(x + Math.sin(2.35 + f) * .16, 5.7, z + Math.cos(2.35 + f) * .16); scene.add(m); } B('dark').geom(new THREE.CylinderGeometry(1.05, 1.05, .28, 20).rotateX(Math.PI / 2), mat4(x, 5.7, z, 0, 2.35)); }
   // bell tower of S:t Tomas
@@ -346,6 +360,7 @@ export function buildWorld(scene) {
   // church cross + graves
   { B('metal').box(-134, 12, -22, .3, 6, .3, .2, [.5, .4, .3]); B('metal').box(-134, 13.2, -22, 2.6, .3, .3, .2, [.5, .4, .3]); for (let i = 0; i < 26; i++) { const [x, z] = place(-112 + r() * 14 + i * .1, -42 + r() * 22, .8); const l = (r() - .5) * .3; if (r() < .5) { B('stone').box(x, .5, z, .7, 1.1, .2, r(), [.8, .8, .76], 1, l); } else { B('planks').box(x, .65, z, .13, 1.4, .1, .3, [.8, .7, .6], 1, l, l); B('planks').box(x, .95, z, .75, .13, .1, .3, [.8, .7, .6], 1, l, l); } addCircle(x, z, .3, 1); } }
 
+  await andas();
   // trees: leafy in the streets, pines in the forests, pollarded lindens by the church
   const bark = [.62, .5, .42], branch = (x, y, z, a, tilt, l, w, d) => { const dx = Math.sin(tilt) * Math.cos(a), dz = Math.sin(tilt) * Math.sin(a), dy = Math.cos(tilt), ex = x + dx * l, ey = y + dy * l, ez = z + dz * l; const m = new THREE.Matrix4().compose(new THREE.Vector3((x + ex) / 2, (y + ey) / 2, (z + ez) / 2), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, dy, dz)), new THREE.Vector3(1, 1, 1)); B('bark').geom(new THREE.CylinderGeometry(w * .62, w, l, 5, 1, true), m, bark); if (d > 0) for (let i = 0, n = d > 2 ? 3 : 2; i < n; i++) branch(ex, ey, ez, a + (i / n) * 6.28 + r() * 1.4, Math.min(1.5, tilt * .6 + .35 + r() * .5), l * (.6 + r() * .2), w * .6, d - 1); };
   const leafTree = (x, z, s = 1) => { ring(x, z, .32 * s, 5); branch(x, -.1, z, r() * 6, r() * .1, 2.3 * s, .2 * s, 1); for (let i = 0; i < 5; i++) { const a = i * 1.57 + r(), q = i === 4 ? 0 : 1.15 * s, R = (1.25 + r() * .45) * s, c = .75 + r() * .5; B('leaves').geom(new THREE.IcosahedronGeometry(R, 1), mat4(x + Math.cos(a) * q, (i === 4 ? 4.9 : 3.6 + r() * .7) * s, z + Math.sin(a) * q, r(), r() * 6), [c, c * 1.05, c * .8]); } };
@@ -357,6 +372,7 @@ export function buildWorld(scene) {
   let n = 0; for (const f of MAP.green) { const xs = f.p.map(p => p[0]), zs = f.p.map(p => p[1]), x0 = Math.max(-300, Math.min(...xs)), x1 = Math.min(300, Math.max(...xs)), z0 = Math.max(-300, Math.min(...zs)), z1 = Math.min(300, Math.max(...zs)), A = (x1 - x0) * (z1 - z0); for (let i = 0; i < A / (f.k === 'forest' ? 110 : 330) && n < 420; i++) { const x = x0 + r() * (x1 - x0), z = z0 + r() * (z1 - z0); if (!inPoly(x, z, f.p) || Math.hypot(x - 112, z + 195) < 24 || (isInB(x, z) && !isFree(x, z, 1.6)) || inBuilding(x, z, 2)) continue; const pt = g.getImageData(px(x), px(z), 1, 1).data; if (pt[0] < 200) continue; n++; mute = gangTaken(x, z, 1.6) || parkTaken(x, z) || onLan(x, z, 2.6); r() < (f.k === 'forest' ? .6 : .3) ? pine(x, z, .8 + r() * .7) : leafTree(x, z, .9 + r() * .5); mute = false; } }
   function isInB(x, z) { return x > BOUNDS.x0 && x < BOUNDS.x1 && z > BOUNDS.z0 && z < BOUNDS.z1; }
 
+  await andas();
   // rusty Volvos (240-ish boxes)
   const cols = [[.55, .2, .14], [.6, .55, .45], [.25, .32, .36], [.5, .42, .2], [.3, .36, .28]];
   const volvo = (x, z, a) => { [x, z] = place(x, z, 1.7); const c = cols[r() * 5 | 0], cs = Math.cos(a), sn = Math.sin(a), q = (dx, dz) => [x + dx * cs + dz * sn, z - dx * sn + dz * cs], bx = (dx, y, dz, w, h, d, col, k = 'rust', rx = 0) => { const [X, Z] = q(dx, dz); B(k).box(X, y, Z, w, h, d, a, col, 1, rx); }; bx(0, .68, 0, 1.75, .55, 4.7, c); bx(0, 1.15, -.35, 1.5, .5, 2.5, [.09, .1, .1]); bx(0, 1.43, -.35, 1.45, .1, 2.1, c); for (const s of [-.72, .72]) for (const d of [-1.45, -.35, .75]) bx(s, 1.16, d, .07, .52, .1, c); bx(0, .5, 2.4, 1.8, .2, .12, [.1, .1, .1]); bx(0, .5, -2.4, 1.8, .2, .12, [.1, .1, .1]); bx(0, .78, 2.37, 1, .26, .06, [.12, .12, .12]); bx(0, .78, 2.41, .07, .36, .03, [.7, .7, .7], 'rust'); for (const s of [-.68, .68]) { bx(s, .78, 2.37, .34, .22, .06, [.8, .75, .6]); for (const d of [-1.45, 1.45]) if (r() < .85) { const [X, Z] = q(s * 1.15, d); B('dark').geom(new THREE.CylinderGeometry(.32, .32, .22, 9).rotateZ(Math.PI / 2), mat4(X, .32, Z, 0, a)); } } for (const d of [-1.5, 0, 1.5]) addCircle(...q(0, d), .95, 1.5); };
@@ -364,6 +380,7 @@ export function buildWorld(scene) {
   // 90s suburb clutter: concrete ping-pong tables
   const pingpong = (x, z, a) => { [x, z] = place(x, z, 2.2); const c = Math.cos(a), s = Math.sin(a), q = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c]; B('concrete').box(x, .82, z, 1.7, .12, 3.2, a, [.5, .8, .68]); for (const d of [-1, 1]) { const [X, Z] = q(0, d); B('concrete').box(X, .38, Z, 1.1, .76, .25, a, [.85, .85, .85]); } B('canvas').box(x, .885, z, .05, .015, 3.2, a, [1.2, 1.2, 1.2]); B('metal').box(x, .97, z, 1.8, .18, .04, a, [1, 1, 1.05]); for (const d of [-1, .9]) addCircle(...q(0, d), 1.1, 2); };
   for (const p of [[-150, 62, .8], [62, 178, 1.2], [118, -128, 2.4], [-112, 28, .5], [40, 225, 2]]) pingpong(...p);
+  await andas();
   // litter bins, plastic crates and boomboxes
   const barrel = (x, z) => { [x, z] = place(x, z, .5); const y = groundY(x, z); B('green').cyl(x, y + .45, z, .32, .26, .9, 9, [.1, .38, .26]); B('dark').cyl(x, y + .91, z, .27, .27, .04, 9); B('green').cyl(x, y + .72, z, .325, .315, .07, 9, [.9, .9, .9]); addCircle(x, z, .32, 1); };
   const boombox = (x, y, z, a) => { const q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)]; B('green').box(x, y + .19, z, .84, .38, .2, a, [.16, .17, .2]); for (const s of [-.27, .27]) { const [X, Z] = q(s, .1); B('green').geom(new THREE.CylinderGeometry(.13, .13, .03, 10).rotateX(Math.PI / 2), mat4(X, y + .17, Z, 0, a), [.75, .77, .82]); B('dark').geom(new THREE.CylinderGeometry(.08, .08, .05, 8).rotateX(Math.PI / 2), mat4(X, y + .17, Z, 0, a)); } const [X, Z] = q(0, .1); B('green').box(X, y + .17, Z, .2, .14, .03, a, [.7, .12, .12]); B('green').box(x, y + .5, z, .7, .035, .05, a, [.7, .72, .76]); for (const s of [-.34, .34]) { const [U, V] = q(s, 0); B('green').box(U, y + .44, V, .035, .15, .05, a, [.7, .72, .76]); } };
@@ -373,12 +390,14 @@ export function buildWorld(scene) {
   const kicks = (x, z) => { [x, z] = place(x, z, .4); B('metal').cyl(x, 1.7, z, .05, .06, 3.4, 6, [.7, .72, .76]); B('metal').box(x + .3, 3.35, z, .7, .05, .05, 0, [.7, .72, .76]); for (const s of [0, 1]) { const X = x + .42 + s * .16, y = 2.55 - s * .16; B('canvas').box(X, (3.35 + y) / 2, z, .015, 3.35 - y, .015, 0, [1, 1, 1]); B('canvas').box(X, y - .08, z + .05, .12, .11, .34, 0, [1.2, 1.2, 1.2], 1, .5); B('canvas').box(X, y, z - .05, .11, .14, .15, 0, [1.2, 1.2, 1.2], 1, .5); for (let i = -1; i < 2; i++) B('dark').box(X, y - .07 - i * .02, z + .04 + i * .05, .13, .1, .02, 0, [1, 1, 1], 1, .9); } addCircle(x, z, .12, 1.8); };
   for (const p of [[-88, -110], [-98, -100], [75, -126], [92, 176], [84, 192], [-40, 40], [178, 26], [-156, 0], [20, 226], [130, -170], [94, -216]]) kicks(...p);
   { const [x, z] = place(158, -20, 2.5); B('dark').cyl(x, 1.9, z, .1, .13, 3.8, 8); B('dark').box(x, 3.6, z + .4, .1, .1, .9); B('canvas').box(x, 3.75, z + .85, 1.9, 1.2, .07, 0, [1.2, 1.2, 1.2]); for (const s of [-1, 1]) B('canvas').box(x + s * .3, 3.55, z + .9, .05, .5, .02, 0, [.9, .1, .1]); for (const y of [3.3, 3.8]) B('canvas').box(x, y, z + .9, .65, .05, .02, 0, [.9, .1, .1]); B('canvas').geom(new THREE.TorusGeometry(.28, .025, 5, 14).rotateX(Math.PI / 2), mat4(x, 3.25, z + 1.2), [1.2, .35, .1]); B('canvas').geom(new THREE.CylinderGeometry(.27, .17, .42, 9, 1, true), mat4(x, 3.03, z + 1.2), [.9, .9, .9]); addCircle(x, z, .3, 4); W.hoop = [x, z]; } // basketball hoop at Solursgränd
+  await andas();
   // wide concrete bowls full of flowers
   const bowl = (x, z) => { [x, z] = place(x, z, 1.1); B('stone').cyl(x, .32, z, 1.15, .6, .6, 14, [1.35, 1.3, 1.2]); addCircle(x, z, 1.05, .8); const fc = [[1.1, 1.1, 1.15], [.45, .35, .95], [1.1, .8, .2], [.95, .2, .3]]; for (let i = 0; i < 26; i++) { const a = r() * 6.28, q = Math.sqrt(r()) * 1, s = .12 + r() * .1; B(i % 3 ? 'cloth' : 'leaves').box(x + Math.cos(a) * q, .68 + (1 - q) * .22, z + Math.sin(a) * q, s, s, s, r() * 3, i % 3 ? fc[(r() * 4) | 0] : [.8, 1, .7]); } };
   for (const p of [[-20, 27], [-10, 45], [16, 70], [26, 84], [-40, -34], [30, -34], [60, -4], [86, 16], [7.5, -55.5], [-24, 14], [-28, 20], [-36, 6]]) bowl(...p);
   // slatted teak benches
   const bench = (x, z, a) => { [x, z] = place(x, z, 1.1); const q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)]; for (let i = 0; i < 4; i++) { const [X, Z] = q(0, -.2 + i * .13); B('planks').box(X, .46, Z, 2.4, .05, .1, a, [1.6, 1.3, 1]); } for (let i = 0; i < 3; i++) { const [X, Z] = q(0, -.3 - i * .04); B('planks').box(X, .62 + i * .14, Z, 2.4, .1, .04, a, [1.6, 1.3, 1]); } for (const s of [-.95, .95]) { const [X, Z] = q(s, 0); B('dark').box(X, .22, Z, .07, .44, .5, a); } for (const s of [-.7, 0, .7]) addCircle(...q(s, 0), .4, .8); };
   for (const p of [[-52, -20, .4], [-38, -18, 2.6], [-36, -7, 1.6], [-52, -2, 5.2], [-66, -14, 1.8], [-14, 34, 2.36], [4, 52, 2.36], [10, 58, 2.36], [-85, -39.5, 2.36], [-60, -36, .8], [40, 88, 2.36]]) bench(...p);
+  await andas();
   // market stalls between the metro and Åhlénshuset
   const tent = (x, z, col, a = .78) => { [x, z] = place(x, z, 2.1); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = x + (i * Math.cos(a) + j * Math.sin(a)) * 1.5, Z = z + (-i * Math.sin(a) + j * Math.cos(a)) * 1.5; B('metal').box(X, 1.15, Z, .06, 2.3, .06, a); addCircle(X, Z, .08, 2); } B('cloth').geom(new THREE.ConeGeometry(2.45, 1.1, 4, 1, true).rotateY(Math.PI / 4), mat4(x, 2.8, z, 0, a), col); const bx = x - Math.sin(a) * .8, bz = z - Math.cos(a) * .8; B('cloth').box(bx, .5, bz, 2.6, 1, .8, a, col); for (let i = -3; i < 4; i++) { const c = [[.9, .25, .15], [.95, .65, .15], [.3, .65, .2], [.75, .15, .4]][(r() * 4) | 0]; B('cloth').box(bx + Math.cos(a) * i * .35, 1.08, bz - Math.sin(a) * i * .35, .28, .18, .6, a, c); } for (const s of [-.8, 0, .8]) addCircle(bx + Math.cos(a) * s, bz - Math.sin(a) * s, .5, 1); };
   for (const p of [[-24, -34, [1.15, 1.13, 1.08]], [-21.5, -36.5, [1.15, 1.13, 1.08]], [-12.5, -44.5, [1.15, 1.13, 1.08]], [-9.5, -47.5, [.25, .75, .65]], [-30, -28, [1.15, 1.13, 1.08]]]) tent(...p);
@@ -386,45 +405,68 @@ export function buildWorld(scene) {
   // café tables outside Pallas and Wayne's
   const table = (x, z) => { [x, z] = place(x, z, 1.1); B('dark').cyl(x, .37, z, .04, .2, .74, 6); B('metal').box(x, .75, z, .8, .05, .8, .4, [.9, .88, .84]); addCircle(x, z, .45, .9); for (const a of [.4, 2.5, 4.6]) { const X = x + Math.cos(a) * .8, Z = z + Math.sin(a) * .8; B('planks').box(X, .44, Z, .42, .06, .42, -a, [1.5, 1.2, .8]); B('planks').box(X + Math.cos(a) * .2, .7, Z + Math.sin(a) * .2, .05, .5, .42, -a, [1.5, 1.2, .8]); B('dark').box(X, .22, Z, .32, .44, .32, -a, [.5, .5, .5]); } };
   for (const p of [[-8, 42], [-5, 45], [-2, 48], [-11, 39], [9.5, -64], [-2, -74]]) table(...p);
+  await andas();
   // red SL buses on Kirunaplan
   const bus = (x, z, a, no) => { [x, z] = place(x, z, 3.4); const q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)], bx = (dx, y, dz, w, h, d, c, k = 'cloth') => { const [X, Z] = q(dx, dz); B(k).box(X, y, Z, w, h, d, a, c); }; bx(0, 1.65, 0, 2.5, 2.6, 11.8, [.78, .07, .1]); bx(0, 2.98, 0, 2.3, .12, 11.4, [.85, .85, .85]); for (const s of [-1, 1]) { bx(s * 1.24, 2.05, .3, .06, 1, 10.4, [.5, .55, .6], 'dark'); bx(s * 1.24, 1.05, 0, .05, .1, 11.8, [1.1, 1.1, 1.1]); for (const d of [-3.6, 3.7]) { const [X, Z] = q(s * 1.1, d); B('dark').geom(new THREE.CylinderGeometry(.5, .5, .35, 12).rotateZ(Math.PI / 2), mat4(X, .5, Z, 0, a)); } } bx(0, 1.95, 5.9, 2.3, 1.4, .06, [.5, .55, .6], 'dark'); for (let i = -5; i <= 5; i += 1.25) addCircle(...q(0, i), 1.3, 3); for (const e of [1, -1]) { const [X, Z] = q(0, 5.96 * e); sign(X, 2.78, Z, a + (e < 0 ? Math.PI : 0), 1.7, no, { bg: '#0c0c0c', fg: '#ffb020', font: 'bold 44px Arial', em: 1 }); } };
   BUSES.forEach(([t, s, no]) => bus(...kirWorld(t, s), Math.PI * .75, no));
 
+  await andas();
   // ---- grass
   { const list = [], look = reader(g); for (let i = 0; i < 60000 && list.length < 11000; i++) { const x = BOUNDS.x0 - 20 + r() * 520, z = BOUNDS.z0 - 20 + r() * 534, q = look(x, z); if (q[0] > 200 && q[2] < 40 && !inBuilding(x, z)) list.push([x, z]); }
     const geo = new THREE.BufferGeometry(), v = [], c = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, w = .05, h = .45 + (i % 3) * .16, dx = Math.cos(a) * .14, dz = Math.sin(a) * .14; v.push(dx - w, 0, dz, dx + w, 0, dz, dx * 2.4, h, dz * 2.4); c.push(.13, .22, .12, .13, .22, .12, .5, .75, .38); } geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3));
     const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: 2 }), tU = { value: 0 }; mt.onBeforeCompile = s => { s.uniforms.uT = tU; s.vertexShader = 'uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.x += sin(uT*2.+instanceMatrix[3].x*.4+instanceMatrix[3].z*.3)*.16*position.y;'); }; W.update.push((dt) => tU.value += dt);
     const T = {}; for (const p of list) { const q = [mat4(p[0], 0, p[1], 0, r() * 6, 0, .7 + r() * 1), new THREE.Color().setHSL(.25 + r() * .08, .3 + r() * .2, .5 + r() * .25)]; if (!gangTaken(p[0], p[1], .3) && !parkPaved(p[0], p[1]) && !(parkTaken(p[0], p[1]) && Math.abs(p[0] * 7.31 % 1) > .14)) (T[Math.floor(p[0] / 130) + ',' + Math.floor(p[1] / 130)] ||= []).push(q); } for (const l of Object.values(T)) { const m = new THREE.InstancedMesh(geo, mt, l.length); l.forEach(([a, c], i) => { m.setMatrixAt(i, a); m.setColorAt(i, c); }); m.receiveShadow = true; scene.add(m); } }
 
+  await andas('v418');
   dug = true; arkGround((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); }); parkGround((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); }, (c, P, w) => { g.strokeStyle = c; g.lineWidth = w / G * S; path(P); g.stroke(); }); buildPark(W, scene, B, addSeg, addCircle, (x, z) => inBuilding(x, z, .6) || gangTaken(x, z, .8)); buildKor(W, scene, B, Batch, addSeg); buildKol(W, scene, B, Batch, addSeg, addCircle);
+  await andas('v420');
   areTrees(leafTree); lanSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); sink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); bracSink(scene, batches, new Set([...circGrid.values()].flat()), new Set([...segGrid.values()].flat()), W.lamps); ostSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps);
+  await andas('v421');
   { // streets: not where Kirunaplan has its own, and no pavement in walls, holes and stairs or on the squares
     const kir = []; kirGround((c, P) => c === '#00ff00' && kir.push(P)); const inKir = (x, z, m) => { const t = (x - z) * Math.SQRT1_2, s = (x + z) * Math.SQRT1_2; return t > -53 - m && t < 58 + m && s > -140 && s < -90; }, plaza = (x, z) => MAP.plaza.some(p => inPoly(x, z, p));
     buildGator(W, scene, B, Batch, { sett: TX.cobble, isles: garIsles(), skip: q => q.w < 5 && q.p.every(p => plaza(...p)), keep: (x, z, m) => bracCut(x, z, m * .5) || ostCut(x, z) || kir.some(P => inPoly(x, z, P)) || kolTaken(x, z, m - .5) || gangTaken(x, z, .2),
       clear: (x, z) => { const [t, s] = trenchLocal(x, z); return inKir(x, z, 0) || inBuilding(x, z, .15) || (Math.abs(s) < 11 && t > T.open - 4 && t < T.len + 4) || garGroundAt(x, z) || stairTaken(x, z) || korTaken(x, z, .2) || kolTaken(x, z, -.05); } }); }
+  await andas('v426');
   const look = reader(g); buildBands(scene, { groundY, free: (k, x, z) => !inBuilding(x, z) && !slabbed(x, z) && !onRoad(x, z) && (k === 'vit' || look(x, z)[2] > 200) && !korTaken(x, z, .3) && !onPit(x, z, .5) && !W.rings.some(q => Math.hypot(q[0] - x, q[1] - z) < 5.1) });
+  await andas('v428');
   buildKlotter(scene, Batch); buildGang(W, scene, B, Batch, addSeg, addCircle); buildGarage(W, scene, B, Batch, addSeg, addCircle); for (const [x, z, y, w, logo, off = .25] of [[50, -101.4, 8.4, 6, 'sats'], [51.6, -99.8, 4.75, 4.4, 'hemkopr', 2.36], [46.4, -104.8, 4.75, 3.4, 'coop', 2.36], [49.6, -93.4, 8.4, 5, 'sats'], [50.6, -94.4, 4.75, 4.4, 'hemkopr', 2.36], [45.8, -89.9, 4.75, 3.4, 'coop', 2.36]]) signOn(77704, x, z, y, w, '', { logo, off });
+  await andas('v430');
   for (const F of W.fronts) F.shut = shutFront(F) || arkFront(F); ahlensGaps(W); buildArkaden(W, scene, B, Batch, addSeg, addCircle, sign); buildMcd(W, scene, B, Batch, addCircle, byId, sign); buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign); buildLakarhus(W, scene, B, Batch, byId);
+  await andas('v432');
   buildTorget(W, scene, B, addSeg, addCircle, sign, place);
-  buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); buildRooms(W, scene, Batch, addSeg, sign);
+  await andas('v434');
+  buildMetro(W, scene, Batch, addSeg, addCircle, B('bark'), sign); await andas('metro'); buildRooms(W, scene, Batch, addSeg, sign);
+  await andas('Are');
   buildAre(W, scene, B, Batch, { ground: gm, addSeg, addCircle, sign, signOn, isFree, inPoly, inBuilding });
+  await andas('Lan');
   buildLan(W, scene, B, Batch, { ground: gm, addSeg, addCircle, sign });
+  await andas('Backen');
   buildBacken(W, scene, B, Batch, { ground: gm, addSeg, addCircle, tree: leafTree, bare: (x, z, s) => branch(x, -.1, z, r() * 6, .06, 2.6 * s, .2 * s, 4) });
+  await andas('Bracke');
   buildBracke(W, scene, B, Batch, { ground: gm, addSeg, addCircle }); buildOster(W, scene, B, Batch, { ground: gm, addSeg, addCircle });
-  buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans, onHill: (x, z, m) => onHill(x, z, m) || onAre(x, z, m) || onLan(x, z, m) || onKir(x, z, m) || onOst(x, z, m) || onPit(x, z, m) || onDeck(x, z) }); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
+  await andas('Ruins');
+  buildRuins(W, scene, B, Batch, { addCircle, isFree, inPoly, inBuilding, trenchLocal, T, BOUNDS, plans, onHill: (x, z, m) => onHill(x, z, m) || onAre(x, z, m) || onLan(x, z, m) || onKir(x, z, m) || onOst(x, z, m) || onPit(x, z, m) || onDeck(x, z) }); await andas('shades'); buildShades(W, scene, TX.facades, { isFree, BOUNDS, inBuilding, rayWalls }); buildVitrines(W, scene, TX.shopfront.lit, { isFree, BOUNDS, inBuilding });
+  await andas('Signs');
   buildSigns(W, scene, Batch);
+  await andas('Windows');
   buildWindows(W, scene, Batch, TX.shopfront.lit, (F, holes) => { // window by window, each of the kind that the nearest shop has
     const { a, q, n, c, o } = F, len = Math.hypot(q[0] - a[0], q[1] - a[1]), bay = len / c, at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len], clip = (l, t) => l.map(([g, h, ...e]) => [Math.max(0, g - t), Math.min(bay, h - t), ...e]).filter(([g, h]) => h - g > .01);
     for (let i = 0; i < c; i++) { const t = i * bay, [x, z] = at(t + bay / 2), [v0, v1] = rowV(kindAt(x, z, x, i)); gaps = clip(F.gaps, t); cuts = clip(holes, t); face('shopfront', at(t), at(t + bay), 0, 3.8, o + (c - 1 - i) / 8, v0, o + (c - i) / 8, v1, [n[0], 0, n[1]]); } gaps = cuts = []; }, { addSeg, isFree, inBuilding, inPoly, BOUNDS, ROOMS, byId, METRO });
+  await andas('Pajala');
   buildPajala(W, scene, B, Batch, addSeg, addCircle); buildSolgard(B, addSeg, addCircle); buildSolgrand(W, scene, B, addSeg, addCircle);
+  await andas('Paving');
   buildPaving(W, scene, reader(g2), { isFree: (x, z, q) => !onAre(x, z, 1) && !onLan(x, z, 1) && !onKir(x, z, 1) && !onOst(x, z, 1) && isFree(x, z, q), BOUNDS });
+  await andas('Vittangi');
   buildVittangi(B, byId, addSeg, addCircle, sign); buildAronsson(B, addCircle, sign); buildVittplan(B, addCircle, sign);
+  await andas('mat');
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, forceSinglePass: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), teal: L(TX.concrete, { color: 0x9ad0c4, emissive: 0x1c3430, side: 2 }), cream: L(TX.concrete, { color: 0xffeccc, emissive: 0x4a4234, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), granit: L(wallTex()), concrete: L(TX.concrete), solbase: L(TX.concrete, { color: 0x7a7c82 }), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };
-  const whole = ['leaves', 'needles', 'bark', 'awning', 'shopfront', 'rooftile', 'rooftar']; for (const [k, b] of Object.entries(batches)) { const f = k.startsWith('f_') && TX.facades[k.slice(2)], cut = f || whole.includes(k) || b.p.length < 45000 ? (m, s) => b.tiles(m, s) : (m, s) => b.near(m, s, W.small); for (const m of cut(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }
+  const whole = ['leaves', 'needles', 'bark', 'awning', 'shopfront', 'rooftile', 'rooftar']; for (const [k, b] of Object.entries(batches)) { await andas(); const f = k.startsWith('f_') && TX.facades[k.slice(2)], cut = f || whole.includes(k) || b.p.length < 45000 ? (m, s) => b.tiles(m, s) : (m, s) => b.near(m, s, W.small); for (const m of cut(f ? L(f.map, { emissive: 0xffffff, emissiveMap: f.glow, emissiveIntensity: .95 }) : M[k], k !== 'awning')) { if (k === 'awning') m.renderOrder = 3; scene.add(m); } }
 
+  await andas('mesh');
   { const all = new Set([...circGrid.values()].flat()); W.poles = [...all].filter(c => c.pole); } // lamp posts and signs: something to swing round
-  W.grows = new Set([M.leaves, M.needles, M.bark]); raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); feet(Batch, M, addSeg, scene); drawVittplan(Batch, M, scene, W.flat, addSeg); drawSol(Batch, M, scene, W.flat, addSeg, addCircle); drawLaga(Batch, M, scene, MAP, addHouse, addSeg, addCircle, hillY, (x, z) => !onRoad(x, z)); buildGrimsta(W, scene, Batch, TX, areDeep);
+  W.grows = new Set([M.leaves, M.needles, M.bark]); await raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); await andas(); feet(Batch, M, addSeg, scene); await andas(); drawVittplan(Batch, M, scene, W.flat, addSeg); await andas(); drawSol(Batch, M, scene, W.flat, addSeg, addCircle); await andas(); drawLaga(Batch, M, scene, MAP, addHouse, addSeg, addCircle, hillY, (x, z) => !onRoad(x, z)); await andas(); buildGrimsta(W, scene, Batch, TX, areDeep);
+  await andas('raise');
   storeCollision(W); hallSolid(W); W.out = scene;
   // seen through the doors until the interior has been loaded
   { const b = new Batch(); for (const [u0, u1, v] of [[1.8, 9.8, .5], [9.5, 13.5, 50]]) { const a = storeWorld(u0, v), c = storeWorld(u1, v); b.quad([a[0], 0, a[1]], [c[0], 0, c[1]], [c[0], 3.8, c[1]], [a[0], 3.8, a[1]], 0, 0, 1, 1, [0, 1, 0], [.12, .11, .09]); } W.plug = b.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, side: 2 }), false); scene.add(W.plug); }

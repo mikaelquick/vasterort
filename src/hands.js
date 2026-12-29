@@ -2,6 +2,7 @@
 // It leaves the hand only when the hand has something else to do: over the shoulder for the shotgun and to swallow a pill, in under the arm to hold somebody.
 import * as THREE from 'three';
 import { P, G } from './game.js';
+import { gratis } from './sista.js';
 const V = (...a) => new THREE.Vector3(...a), Q = (...a) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...a)), S = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t);
 // places as seen from r.back, between the shoulder blades
 const BACK = [V(.2, .33, -.04), Q(1.66, -.36, 0)], ARM = [V(.27, -.06, -.02), Q(.22, -.1, 0)];
@@ -29,4 +30,4 @@ export function carry() {
   if (u < 1) { P.r.root.updateMatrixWorld(true); M.copy(P.r.back.matrixWorld).invert().multiply(P.w.bat.matrixWorld).decompose(p, q, s); tp.lerpVectors(p, tp, u); tq.copy(q.slerp(tq, u)); tp.z -= Math.sin(u * Math.PI) * .16 * k; } /* round the shoulder, not through it */ b.position.copy(tp); b.quaternion.copy(tq);
 }
 // not a round left, neither in the gun nor in the pocket: red in the wheel
-export const dry = g => !(G.S[G.GUN[g].clip] + G.S[G.GUN[g].ammo] > 0);
+export const dry = g => !gratis(g) && !(G.S[G.GUN[g].clip] + G.S[G.GUN[g].ammo] > 0);

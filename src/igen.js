@@ -2,9 +2,11 @@
 // S.q.igen: 1 the dead are up again, 2 the bosses too. S.q.win stays, so that the weapon and the daylight do; the party on the square waits until they sleep again.
 import { G, P, burst, enemies, spawnAll, quake, sfx_ as sfx, ui } from './game.js';
 import { lightOf, DAWN } from './dygn.js';
-const BOSS = ['polis', 'ra', 'vagnvakt', 'styrelsen', 'grannfru', 'galt'], FLAG = [...BOSS, 'chef'], NOON = DAWN + 40;
+const BOSS = ['polis', 'ra', 'vagnvakt', 'styrelsen', 'grannfru', 'galt'], NOON = DAWN + 40;
+// all of those who have to fall before the last one comes, in the order they are shown
+export const FLAG = ['polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'grannfru', 'galt'];
 export const awake = () => (G.S?.q.win && G.S.q.igen) || 0;
-export const allThree = () => ['polis', 'ra', 'chef'].every(k => G.S.q[k]);
+export const alla = () => FLAG.every(k => G.S.q[k]);
 export function vack(bosses) {
   const S = G.S, q = S.q; for (const s of G.spots) if (bosses || !BOSS.includes(s.kind)) delete S.dead[s.id]; if (bosses) { for (const k of FLAG) q[k] = 0; q.st2 = q.boss = 0; } q.igen = bosses || q.igen === 2 ? 2 : 1;
   if (lightOf(S.clock ?? 0).day < .9 || S.clock > 2 * DAWN - 400) S.clock = NOON; spawnAll(); G.save(); sfx('roar'); sfx('stomp'); quake(.8);

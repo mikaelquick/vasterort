@@ -7,6 +7,7 @@ import { sfx } from './audio.js';
 import { MELEE, meleeKind } from './melee.js';
 import { Batch } from './world.js';
 import { galt } from './galt.js';
+import { andas } from './andas.js';
 export const SLOTS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'bat', 'spikpistol', 'pilbage', 'minigun', 'magnum', 'studsare', 'halvauto'], GUNS = ['revolver', 'shotgun', 'smg', 'gevar', 'armborst', 'spikpistol', 'pilbage', 'minigun', 'magnum', 'studsare', 'halvauto'];
 const N = SLOTS.length, TAU = Math.PI * 2, pics = {}; let w = null, hold = 0, k = 0;
 export const owned = s => s === 'bat' || !!G.S.q[s];
@@ -46,7 +47,7 @@ const FACES = ['gast', 'polis', 'ra', 'chef', 'vagnvakt', 'styrelsen', 'grannfru
 function faceOf(k) { if (k === 'styrelsen') { const g = new THREE.Group(), r = styrelsen(); [r.headR, r.head, r.headL].forEach((h, i) => { h.removeFromParent(); h.position.set((i - 1) * .155, i === 1 ? .1 : .015, i === 1 ? -.08 : 0); h.rotation.set(0, 0, (1 - i) * .22); h.scale.setScalar(.6); g.add(h); }); return g; } const g = new THREE.Group(), r = k === 'galt' ? galt() : k === 'hund' ? dog() : k === 'mas' ? gull() : human(k === 'gast' ? SKINS.gast[0] : SKINS[k]), h = r.head; h.removeFromParent(); h.position.set(0, 0, 0); h.rotation.set(0, 0, 0); g.add(h); return g; }
 export const isPic = s => s === 'boss' || s.startsWith('m.') || SLOTS.includes(s) || GOODS.includes(s) || (s.startsWith('f.') && FACES.includes(s.slice(2)));
 export const pic = s => pics[look(s)] ||= s === 'boss' ? bossSign() : shoot(s);
-export const warmWheel = () => [...SLOTS, ...GOODS, 'boss', ...Object.keys(MELEE).map(k => 'm.' + k), ...FACES.map(f => 'f.' + f)].forEach(pic);
+export async function warmWheel() { for (const s of [...SLOTS, ...GOODS, 'boss', ...Object.keys(MELEE).map(k => 'm.' + k), ...FACES.map(f => 'f.' + f)]) { pic(s); await andas(); } }
 // ---- input
 export const wheel = () => w;
 export function updWheel(dt) { // real time in. True while it is up: then everything else stands still
