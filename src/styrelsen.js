@@ -11,19 +11,19 @@ import { varsel } from './vagor.js';
 import { sling } from './tyngd.js';
 import { talk } from './stinsen.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), R = Math.random, PI = Math.PI, ang = a => Math.atan2(Math.sin(a), Math.cos(a)), S = q => (q = Math.max(0, Math.min(1, q))) * q * (3 - 2 * q), L = (a, b, k) => a + (b - a) * k;
-export const HUV = { h: [0], v: [2], d: [1], b: [1], H: [1], k: [0, 2], W: [0, 1, 2] }, DAZED = 6, SJALV = 10; // 0: his right, 1: the middle, 2: his left
+export const HUV = { 2: [0], 3: [2], h: [0], v: [2], d: [1], b: [1], H: [1], k: [0, 2], W: [0, 1, 2] }, DAZED = 6, SJALV = 10; // 0: his right, 1: the middle, 2: his left
 const GRAL = ['Vem tog min p-plats?', 'Det var hans fel!', 'Jag reserverar mig!', 'Stryk det ur protokollet!', 'Ordningsfråga!', 'Du har inte ordet!'], AJ = ['Aj! Det där var jag!', 'Sluta slå mig!', 'Det får du äta upp!', 'Jag avgår!'];
-const now = e => e.st === 'wind' || e.st === 'swing' ? e.mv?.[e.n] : '', heads = r => [r.headR, r.head, r.headL], jaws = r => [r.jawR, r.jaw, r.jawL], eyes = r => [r.ogR, r.ogM, r.ogL], dov = e => e.dov ||= [0, 0, 0];
-export const vakna = e => { const k = now(e); return k && !(e.st === 'swing' && e.t > BLOWS[k].hit) ? HUV[k] || [] : []; };
+const now = e => e.st === 'wind' || e.st === 'swing' ? e.mv?.[e.n] : '', heads = r => [r.headR, r.head, r.headL], jaws = r => [r.jawR, r.jaw, r.jawL], eyes = r => [r.ogR, r.ogM, r.ogL], dov = e => e.dov ||= [0, 0, 0], borta = (e, i) => i !== 1 && heads(e.r)[i].scale.x < .5, /* torn off (brutal.js): the one in the middle has to say its part as well */ huv = (e, k) => HUV[k] && [...new Set(HUV[k].map(i => borta(e, i) ? 1 : i))];
+export const vakna = e => { const k = now(e); return k && !(e.st === 'swing' && e.t > BLOWS[k].hit) ? huv(e, k) || [] : []; };
 // a row with somebody in it who has been knocked silly cannot be done
-export const kan = (e, row) => ![...row].some(k => HUV[k]?.some(i => dov(e)[i] > 0));
+export const kan = (e, row) => ![...row].some(k => huv(e, k)?.some(i => dov(e)[i] > 0));
 export const duckar = e => now(e) === 'k' && (P.crouch || P.slide > 0); // the clap goes over whoever is down low
 export const skallar = e => heads(e.r).map(h => h.localToWorld(V(0, .14, .02)));
 // one of the heads was shot: e.huv says which
 export function skalle(e) {
   const i = e.huv; e.huv = null; if (i == null || !vakna(e).includes(i) || dov(e)[i] > 0) return; const p = skallar(e)[i], car = now(e) === 'b'; e.dov[i] = DAZED; e.mv = null; e.st = 'stun'; e.t = 1.5; e.open = 1.8; e.cd = .7; e.leap = e.blk = false; if (P.beat === e) P.beat = null;
   sfx('klang'); sfx('bones'); burst(p, 26, [3.6, 2.4, .6], 7, .045, 3, .6, 7); G.quake(.3); if (car && e.bil) { slapp(e); hurtE(e, 9, p, false, 'rush'); if (e.st !== 'dead') e.t = e.kneel = 2.2; } // he gets it on his own feet
-  if (e.dov.every(t => t > 0) && e.st !== 'dead') { e.t = e.kneel = 3; e.open = 3; e.dov.fill(3); }
+  if (e.dov.every((t, i) => t > 0 || borta(e, i)) && e.st !== 'dead') { e.t = e.kneel = 3; e.open = 3; e.dov.fill(3); }
 }
 // ---- the cars. hem: where it was parked, bars: in his hands, luft, vrak: where it came down
 export const bilar = () => cars.filter(c => c.lyft);
@@ -64,7 +64,7 @@ function bar(e, dt) {
 }
 // one of them gets what was meant for you
 function gral(e, k) {
-  e.sla = { t: 0, k, i: k === 'h' ? 2 : k === 'v' ? 0 : 1 }; e.st = 'stun'; e.t = 2.2; e.open = 2.3; e.cd = .9; e.sit = null; e.sv = e.fast = 0; e.mv = null; e.leap = false; sfx('swing');
+  e.sla = { t: 0, k, i: k === 'h' && !borta(e, 2) ? 2 : k === 'v' && !borta(e, 0) ? 0 : 1 }; e.st = 'stun'; e.t = 2.2; e.open = 2.3; e.cd = .9; e.sit = null; e.sv = e.fast = 0; e.mv = null; e.leap = false; sfx('swing');
 }
 function sla(e, dt) {
   const q = e.sla, r = e.r; q.t += dt; const w = S(q.t / .16) * (1 - S((q.t - .5) / .3)), h = heads(r)[q.i], p = h.localToWorld(V(0, .1, .14)); for (const [arm, s, on] of [[r.aR, -1, q.k !== 'v'], [r.aL, 1, q.k !== 'h']]) if (on) grip(r, arm, s, p.x, p.y, p.z, w);

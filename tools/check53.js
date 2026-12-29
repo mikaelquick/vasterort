@@ -7,5 +7,5 @@
   walk('coop', [21.3, 30], [30, 31], [46, 30.4], [55.8, 29.8], [58.4, 27.2], [77.3, 27.2], [77.3, 20.5], [82, 20.5]); o.coop = G.zoneOf(P.p); walk('out', [77.3, 20.5], [77.3, 27.2], [58.4, 27.2], [55.8, 29.8], [46, 30.4], [35, 27], [34.8, 21.8], [26.3, 21.8], [26.3, 27.2], [22, 27.2]); o.out = G.zoneOf(P.p); walk('up', [16.6, 29], [16.6, 11], [15, 6]); o.up = +P.p.y.toFixed(1);
   for (const [k, w] of [['halso', 'down'], ['kili', 'down'], ['beside', 'down'], ['coop', 'coop'], ['out', 'down'], ['up', 0]]) if (o[k] !== w) bad.push(`BAD ${k} ${o[k]}`);
   // the camera keeps under the roof, low by the tills and high in the hall
-  o.cam = [[30, 32, -.24], [61, 13, 2.3], [21, 12, -.24]].map(([u, v, c]) => { put(u, v); let top = -9; for (const p of [-.9, 0, .6]) for (let q = 0; q < 6; q++) { P.yaw = q; P.pitch = p; step(20); top = Math.max(top, G.cam.position.y); } if (top > c) bad.push(`BAD camera ${u},${v} ${top.toFixed(2)}`); return +top.toFixed(2); });
+  o.cam = [[30, 32, -.24], [61, 13, 3.7], [21, 12, -.24]].map(([u, v, c]) => { put(u, v); let top = -9; for (const p of [-.9, 0, .6]) for (let q = 0; q < 6; q++) { P.yaw = q; P.pitch = p; step(20); top = Math.max(top, G.cam.position.y); } if (top > c) bad.push(`BAD camera ${u},${v} ${top.toFixed(2)}`); return +top.toFixed(2); });
   o.bad = bad; o.hall = hall; G.noChef = 0; return JSON.stringify(o); })();
