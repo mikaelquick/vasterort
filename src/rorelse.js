@@ -6,7 +6,7 @@ import { FLIGHTS, roofLift } from './hojd.js';
 import { KOL, high as kolHigh } from './kolgrillen.js';
 import { trenchWorld, T } from './metro.js';
 // ---- canopies. A roof is four corners: a and q along the wall, then out over the street
-export const roofs = []; const TOP = 3.81;
+export const roofs = [], LOW = 2.3; const TOP = 3.81; // LOW: no roof lies lower than this over the street
 const put = (id, p) => { const xs = p.map(q => q[0]), zs = p.map(q => q[1]); const R = { p, id, bb: [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)], y: null }; roofs.push(R); return R; };
 export function addRoof(id, i, a, q, n, d) { const l = Math.hypot(q[0] - a[0], q[1] - a[1]), R = put(id, [a, q, [q[0] + n[0] * d, q[1] + n[1] * d], [a[0] + n[0] * d, a[1] + n[1] * d]]); Object.assign(R, { i, a, q, n, d, l, u: [(q[0] - a[0]) / l, (q[1] - a[1]) / l] }); }
 // two canopies that meet round an outer corner get a piece between them, so that you can run round it. draw(corners) puts it there
@@ -16,21 +16,22 @@ export function roofCorners(draw) {
 }
 const yOf = R => R.y ??= (R.h ?? TOP) + roofLift(R.id);
 // the flat roofs of the houses themselves: up on them where the ground behind is high enough, or from a canopy. lip: how far the edge stands up over the tar
-const tops = [], LIP = .45; export function addTop(id, P, h, lift = roofLift) { const c = P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1; const R = put(id, P); R.h = h - .28; R.top = 1; tops.push(R); P.forEach((a, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l > 1.2) edges.push({ R, id, a, q, d: 0, l, u: [(q[0] - a[0]) / l, (q[1] - a[1]) / l], n: [(q[1] - a[1]) / l * c, -(q[0] - a[0]) / l * c], bb: [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[0], q[0]), Math.max(a[1], q[1])] }); }); }
+const tops = [], LIP = .45; // low: the roof of a bus or a shelter, with nothing standing up round its edge
+export function addTop(id, P, h, low = false) { const c = P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1; const R = put(id, P); R.h = low ? h : h - .28; R.lip = low ? 0 : LIP; R.top = 1; if (low) R.low = 1; tops.push(R); P.forEach((a, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l > 1.2) edges.push({ R, id, a, q, d: 0, l, u: [(q[0] - a[0]) / l, (q[1] - a[1]) / l], n: [(q[1] - a[1]) / l * c, -(q[0] - a[0]) / l * c], bb: [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[0], q[0]), Math.max(a[1], q[1])] }); }); }
 const edges = [];
 // the hills lifted some of the walls higher than the house: they end at the edge of the roof again, or he would walk into nothing up there
 export function trimTops(segs) { for (const s of segs) for (const R of tops) { const q = R.bb, y = yOf(R) + .28; if (s.y1 <= y || s.y1 > y + 3.2 || s.y0 > y - 2 || Math.min(s.ax, s.bx) < q[0] - .1 || Math.max(s.ax, s.bx) > q[2] + .1 || Math.min(s.az, s.bz) < q[1] - .1 || Math.max(s.az, s.bz) > q[3] + .1) continue; if (R.p.some((a, i) => { const b = R.p[(i + 1) % R.p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), o = (x, z) => Math.abs((x - a[0]) * (b[1] - a[1]) - (z - a[1]) * (b[0] - a[0])) / l; return o(s.ax, s.az) < .1 && o(s.bx, s.bz) < .1; })) s.y1 = y; } }
 export const allTops = () => ({ tops, edges, yOf });
 const inside = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 // the roof under somebody whose feet are at height h, or null
-export function roofAt(x, z, h) { if (h < 3) return null; let b = null; for (const R of roofs) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; const y = yOf(R); if (y <= h + .25 && (b === null || y > b) && inside(x, z, R.p)) b = y; } return b; }
+export function roofAt(x, z, h) { if (h < LOW) return null; let b = null; for (const R of roofs) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; const y = yOf(R); if (y <= h + .25 && (b === null || y > b) && inside(x, z, R.p)) b = y; } return b; }
 // the lowest roof over somebody with his feet at h: he gets no higher than under it
 export function overHead(x, z, h) { let b = Infinity; for (const R of roofs) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; const y = yOf(R); if (y > h + .3 && y < b && inside(x, z, R.p)) b = y; } return b; }
 // an edge to grab: he stands in the street just outside it and wants in over it (dx, dz)
 // y: where he stands, h: how high his feet are just now. From the ground he takes what a jump reaches, and anywhere in the air whatever his hands reach
 const HANDS = 2.25; export function ledgeAt(x, z, y, dx, dz, h = y) {
-  for (const L of [roofs, edges]) for (const R of L) { if (!R.n) continue; const q = R.bb, low = R.R ? 1 : 2.7; if (x < q[0] - 1.2 || x > q[2] + 1.2 || z < q[1] - 1.2 || z > q[3] + 1.2 || dx * R.n[0] + dz * R.n[1] > -.35) continue; const top = yOf(R.R || R), px = x - R.a[0], pz = z - R.a[1], o = px * R.n[0] + pz * R.n[1] - R.d, t = px * R.u[0] + pz * R.u[1]; if (o < (R.R ? -.1 : -.5) || o > .95 || t < .3 || t > R.l - .3 || top - y < low || top - h < -.2 || (top - y > 4.3 && top - h > HANDS)) continue; /* never one that is under his feet */
-    const at = k => [R.a[0] + R.u[0] * t + R.n[0] * (R.d + k), R.a[1] + R.u[1] * t + R.n[1] * (R.d + k)]; return { y: top, lip: R.R ? LIP : 0, id: R.id, n: R.n, hang: at(.34), up: at(.2), on: at(-.65) }; }
+  for (const L of [roofs, edges]) for (const R of L) { if (!R.n) continue; const q = R.bb, low = R.R ? 1 : 2.7, far = R.R?.low ? 1.35 : .95; /* over a bin or a kerb to a shelter */ if (x < q[0] - 1.4 || x > q[2] + 1.4 || z < q[1] - 1.4 || z > q[3] + 1.4 || dx * R.n[0] + dz * R.n[1] > -.35) continue; const top = yOf(R.R || R), px = x - R.a[0], pz = z - R.a[1], o = px * R.n[0] + pz * R.n[1] - R.d, t = px * R.u[0] + pz * R.u[1]; if (o < (R.R ? -.1 : -.5) || o > far || t < .3 || t > R.l - .3 || top - y < low || top - h < -.2 || (top - y > 4.3 && top - h > HANDS)) continue; /* never one that is under his feet */
+    const at = k => [R.a[0] + R.u[0] * t + R.n[0] * (R.d + k), R.a[1] + R.u[1] * t + R.n[1] * (R.d + k)]; return { y: top, low: R.R?.low, lip: R.R ? R.R.lip : 0, id: R.id, n: R.n, hang: at(.34), up: at(.2), on: at(-.65) }; }
   return null;
 }
 // ---- rails, each a row of points from the top and down
