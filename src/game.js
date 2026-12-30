@@ -43,7 +43,7 @@ import { buildPeople, updPeople, warmPeople, dropPeople, folk, folkLines, stroll
 import { stairWay, stairWorld } from './torget.js';
 import { gangZone, gangCeil, gangWays, gangWorld, gangLocal, gangAround } from './gangen.js';
 import { walkY, onRoad } from './gator.js';
-import { raBegin, raGreedy, raAngry, raTakt, TAKT, HELD, raNext, raRest, raDmg, raReach, raWind, raTurn, raLift, raFly, raPose, raHit, raAll, raStep, raGround, raRow, raArc, raAim, raHop, raSpin, raSwing, raHeavy, BLOWS, MOVES, WILD, longArm, jumpOf, JT } from './skogsra.js';
+import { raBegin, raGreedy, raAngry, raTakt, TAKT, MORSE, helaRaden, HELD, raNext, raRest, raDmg, raReach, raWind, raTurn, raLift, raFly, raPose, raHit, raAll, raStep, raGround, raRow, raArc, raAim, raHop, raSpin, raSwing, raHeavy, BLOWS, MOVES, WILD, longArm, jumpOf, JT } from './skogsra.js';
 import { lighten, weigh, jolt, missed, stuck, mow, crush, fooled, bulk } from './tyngd.js';
 import { buildSvep, updSvep, impact, over as leapt, NOW, SEE, glimt } from './svep.js';
 import { wave as eld, buildVagor, updVagor, coming, calm as calmGround, vagor, varning } from './vagor.js';
@@ -554,7 +554,7 @@ export function nacke(g, e) {
   return true;
 }
 // Every other time he goes over one of them he does the same from up there. When it begins and ends, in seconds since the blow went by (u) or since he left the ground (t). The surf and the shaft have their own above
-const SKJUT = { arm: ['u', .56, 1.04], horn: ['u', .38, .84], volt: ['t', .1, .46], genom: ['t', .08, .42], bock: ['t', .12, .52], fot: ['t', .3, .6], skjuts: ['u', .3, 1.06], tretton: ['u', .2, 1.02] }, skjuter = g => {
+const SKJUT = { arm: ['u', .56, 1.04], horn: ['u', .38, .84], volt: ['t', .1, .46], genom: ['t', .08, .42], bock: ['t', .12, .52], fot: ['t', .3, .6], skjuts: ['u', .3, 1.06] }, skjuter = g => {
   const w = g?.gun && !g.small && !g.down && SKJUT[g.k];
   return w && (g[w[0]] || 0) > w[1] - .1 ? w : null;
 };
@@ -1166,7 +1166,7 @@ function evade() {
   };
   P.ev = rush ? 0 : ((P.ev0 ?? 2) + 1 + (R() < .5 ? 1 : 0)) % 3;
   P.ev0 = P.ev;
-  P.blk = last && !rush && (e.mini || e.boss) ? { e, t: 0, hit: 0, lo: raTakt(e) && e.n + 1 < e.mv.length ? .9 /* in a row to a beat the beat is kept */ : longArm(e) ? clamp(eta(e) / .6, .28, .65) : .28 } : null; /* lo: how slow the world gets. A long blow, so less slow: it lands on the arms as soon as anybody else's */ P.ed = [rush ? 1.4 : .85, .5, .6][P.ev];
+  P.blk = last && !rush && (e.mini || e.boss) ? { e, t: 0, hit: 0, lo: raTakt(e) && (e.n + 1 < e.mv.length || (MORSE.includes(e.mv) && e.mv[e.n] <= '9')) ? .9 /* in a row to a beat the beat is kept */ : longArm(e) ? clamp(eta(e) / .6, .28, .65) : .28 } : null; /* lo: how slow the world gets. A long blow, so less slow: it lands on the arms as soon as anybody else's */ P.ed = [rush ? 1.4 : .85, .5, .6][P.ev];
   const s = R() < .5 ? 1.45 : -1.45, ways = P.ev === 1 ? [0, s, -s] : [s, -s, 0], w = ways.find(a => room(away + a, P.ed));
   P.la = away + (w ?? ways[0]);
   if (w === undefined) P.ed = 0;
@@ -1212,7 +1212,7 @@ function evade() {
     breath();
     if (big(e) && !(e.kneel > 0) && !(e.boss && boss.stage === 2)) {
       e.miss = (e.miss || 0) + 1;
-      if (e.miss >= (e.mini || e.boss ? TIRED + varje(e) : 3)) P.tire = e;
+      if (e.miss >= (e.mini || e.boss ? TIRED + varje(e) : 3) && !helaRaden(e)) P.tire = e;
     }
   }
   const mitt = last && P.blk && raTakt(e) && e.n + 1 < e.mv.length; /* in the middle of a row to a beat nothing stops the tune: your blow back comes after the last one */
@@ -1252,7 +1252,7 @@ function clash(e) {
   const b = P.blk, a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z);
   P.par = e.n && P.parE === e ? (P.par || 0) + 1 : 1;
   if (e.kind === 'polis') e.lj = Math.max(e.lj || 0, 1.6); /* the parry turned him away: that is your opening and not his reason to spin round */
-  if (raTakt(e)) sfx('not', 0, e.mv[e.n], e.n, e.n + 1 >= e.mv.length);
+  if (raTakt(e)) { if (MORSE.includes(e.mv)) sfx('morse', 0, e.mv[e.n] > '9'); if (!MORSE.includes(e.mv) || e.n + 1 >= e.mv.length) sfx('not', 0, e.mv[e.n], e.n, e.n + 1 >= e.mv.length); }
   P.parE = e; /* so many in a row without a miss: the blow back is harder for it */ b.hit = b.t;
   P.leap = Math.max(P.leap, .6);
   e.slam = true;
