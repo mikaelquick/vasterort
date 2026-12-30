@@ -1,9 +1,28 @@
 // Every rail in town that he can slide on. Nobody lists them: whatever long, thin bar is drawn into the town while it is built is written down here (see Batch.box in world.js), and those that lie at the height of a rail over ground where he can walk, with room over them for somebody standing up, become rails. Pieces that meet are one rail.
-let bars = []; export const noteBar = (x, y, z, w, h, d, m) => {
-  const e = m.elements, a = w >= d, l = (a ? w : d) / 2, X = e[a ? 0 : 8] * l, Y = e[a ? 1 : 9] * l, Z = e[a ? 2 : 10] * l; if (Math.abs(Y) > l * .7) return; bars.push([x - X, y - Y + h / 2, z - Z, x + X, y + Y + h / 2, z + Z]);
+let bars = [], caps = []; /* caps: the wide ones, a seat in one piece or the top of a low wall */ export const noteBar = (x, y, z, w, h, d, m) => {
+  const e = m.elements, a = w >= d, l = (a ? w : d) / 2, X = e[a ? 0 : 8] * l, Y = e[a ? 1 : 9] * l, Z = e[a ? 2 : 10] * l; if (Math.abs(Y) > l * .7) return; const wide = Math.min(w, d) >= .2; if (wide && (l < .9 || Math.abs(Y) > l * .12)) return; (wide ? caps : bars).push([x - X, y - Y + h / 2, z - Z, x + X, y + Y + h / 2, z + Z, wide]);
 };
-export const liftBars = lift => { for (const b of bars) for (const i of [0, 3]) b[i + 1] += lift(b[i], b[i + 1], b[i + 2], false); }; // the hills come afterwards and take the bars with them
+export const liftBars = lift => { for (const b of [...bars, ...caps]) for (const i of [0, 3]) b[i + 1] += lift(b[i], b[i + 1], b[i + 2], false); }; // the hills come afterwards and take the bars with them
 const LOW = .62, HIGH = 1.6, STEP = 1.2, D = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
+// the benches and the low walls: planks beside each other at the height of a seat, with nothing tall standing on them and somewhere to stand along them. One line down the middle of each
+const SEAT = [.36, .72, 1.95, 15];
+export function findSeats({ ground, free, walk, clear }) {
+  const L = []; for (const b of [...bars, ...caps]) { const l = Math.hypot(b[3] - b[0], b[5] - b[2]); if (l < SEAT[2] || l > SEAT[3] || Math.abs(b[4] - b[1]) > l * .12) continue; const u = [(b[3] - b[0]) / l, (b[5] - b[2]) / l], m = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2];
+    const ok = [1, -1].some(s => [.7, 1].some(o => { const x = m[0] - u[1] * s * o, z = m[2] + u[0] * s * o, y = ground(x, z, m[1]), h = m[1] - y; return h > SEAT[0] && h < (l > 6 ? SEAT[1] : .64) && walk(x, z, y); })); if (ok) L.push({ b, l, u, m }); }
+  const used = new Set(), out = []; for (const q of L.sort((a, b) => b.l - a.l)) { if (used.has(q)) continue; used.add(q); let lo = 0, hi = 0, y = q.m[1];
+    for (const o of L) { if (used.has(o) || Math.abs(o.m[1] - q.m[1]) > .12 || Math.abs(o.u[0] * q.u[0] + o.u[1] * q.u[1]) < .98) continue; const dx = o.m[0] - q.m[0], dz = o.m[2] - q.m[2], s = dx * -q.u[1] + dz * q.u[0], t = dx * q.u[0] + dz * q.u[1]; if (Math.abs(s) > .75 || Math.abs(t) > q.l / 2) continue; used.add(o); lo = Math.min(lo, s); hi = Math.max(hi, s); y = Math.max(y, o.m[1]); }
+    if (!q.b[6] && hi - lo < .15 && q.l < 1.9) continue; // a lone thin bar that short is part of something else
+    if ([...bars, ...caps].some(o => { const mx = (o[0] + o[3]) / 2 - q.m[0], mz = (o[2] + o[5]) / 2 - q.m[2], h = (o[1] + o[4]) / 2 - y, l = Math.hypot(o[3] - o[0], o[5] - o[2]); return h > .12 && h < 1.9 && l > .6 && Math.abs((o[3] - o[0]) * q.u[0] + (o[5] - o[2]) * q.u[1]) > l * .9 && Math.abs(mx * q.u[1] - mz * q.u[0] + (lo + hi) / 2) < .22 && Math.abs(mx * q.u[0] + mz * q.u[1]) < (q.l + l) / 2 - .3; })) continue; // the lower one of the bars of a fence, or a shelf
+    const c = (lo + hi) / 2, dy = y - q.m[1], p = [0, 1].map(i => [q.b[i * 3] - q.u[1] * c, q.b[i * 3 + 1] + dy, q.b[i * 3 + 2] + q.u[0] * c]), n = Math.ceil(q.l / .6); let bad = !clear(p[0], p[1]);
+    for (let i = 0; i <= n && !bad; i++) { const [x, Y, z] = p[0].map((v, k) => v + (p[1][k] - v) * i / n); if (!free(x, Y, z)) bad = true; }
+    if (!bad && !out.some(P => [.2, .5, .8].some(k => { const x = p[0][0] + (p[1][0] - p[0][0]) * k, z = p[0][2] + (p[1][2] - p[0][2]) * k, w = Math.hypot(P[1][0] - P[0][0], P[1][2] - P[0][2]), ux = (P[1][0] - P[0][0]) / w, uz = (P[1][2] - P[0][2]) / w, t = (x - P[0][0]) * ux + (z - P[0][2]) * uz; return t > 0 && t < w && Math.abs((x - P[0][0]) * uz - (z - P[0][2]) * ux) < .5; }))) out.push(p); }
+  caps = [];
+  // the steps of a stair lie beside each other too, each at its own height: those are for walking
+  const mid = P => P[0].map((v, k) => (v + P[1][k]) / 2), S = out.filter(P => { const m = mid(P), l = D(P[0], P[1]), u = [(P[1][0] - P[0][0]) / l, (P[1][2] - P[0][2]) / l]; return !out.some(Q => { if (Q === P) return false; const n = mid(Q), X = n[0] - m[0], Z = n[2] - m[2], s = Math.abs(X * u[1] - Z * u[0]); return Math.abs(X * u[0] + Z * u[1]) < l * .4 && s < 3.3 && Math.abs(n[1] - m[1]) > .15 && Math.abs(n[1] - m[1]) < s * 1.2; }); });
+  // a low fence in pieces along a path is one rail
+  const L2 = []; while (S.length) { const p = S.pop(); for (let go = 1; go;) { go = 0; for (let i = 0; i < S.length && !go; i++) for (const Q of [S[i], [...S[i]].reverse()]) { const dir = (a, b) => { const l = D(a, b) || 1; return [(b[0] - a[0]) / l, (b[2] - a[2]) / l]; }, q = dir(Q[0], Q[1]), e = dir(p.at(-2), p.at(-1)), f = dir(p[0], p[1]); if (D(p.at(-1), Q[0]) < .7 && Math.abs(p.at(-1)[1] - Q[0][1]) < .3 && e[0] * q[0] + e[1] * q[1] > .8) { p.push(...(D(p.at(-1), Q[0]) < .1 ? [Q[1]] : Q)); go = 1; } else if (D(p[0], Q[1]) < .7 && Math.abs(p[0][1] - Q[1][1]) < .3 && f[0] * q[0] + f[1] * q[1] > .8) { p.unshift(...(D(p[0], Q[1]) < .1 ? [Q[0]] : Q)); go = 1; } if (go) { S.splice(i, 1); break; } } } L2.push(p); }
+  return L2;
+}
 // ground(x, z, y), room(x, z, y): nothing in the way of him with his feet at y, walk(x, z, y): can he stand there. old: the rails that are laid by hand
 export function findRails({ ground, room, walk, clear }, old) {
   const P = [], taken = old.flatMap(R => { const o = []; for (let i = 1; i < R.p.length; i++) { const a = R.p[i - 1], b = R.p[i], n = Math.max(1, Math.ceil(D(a, b))); for (let k = 0; k <= n; k++) o.push(a.map((v, j) => v + (b[j] - v) * k / n)); } return o; });

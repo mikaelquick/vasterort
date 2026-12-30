@@ -74,8 +74,8 @@ import { audio, sfx, start as startAudio } from './audio.js';
 import { ui, inView } from './ui.js';
 import { SLOTS, pic, warmWheel, updWheel, aimWheel, wheel, owned, equip } from './wheel.js';
 import { buildAuras, updAuras } from './aura.js';
-import { roofs, roofAt, overHead, ledgeAt, railAt, railBy, turned, trimTops, allTops, onRail, allRails, moreRails } from './rorelse.js';
-import { findRails } from './racken.js';
+import { roofs, roofAt, overHead, ledgeAt, railAt, railBy, seatAt, nextRail, turned, trimTops, allTops, onRail, allRails, moreRails } from './rorelse.js';
+import { findRails, findSeats } from './racken.js';
 import { respekt, watches, ring } from './respekt.js';
 import { clearScene, updScene, scene_, coopScene } from './scener.js';
 import { buildTrain, trainScene, train_ } from './taget.js';
@@ -956,7 +956,8 @@ export function press(k) {
     return;
   }
   if (k === 'heavy') { if (!G.aiming) P.upw = .5; return; }
-  if (k === 'jump') return jump(); if (P.jump && (k === 'crouch' || k === 'roll')) { P.next = k; return; } // done the moment he lands
+  if (k === 'jump') return jump(); if (P.jump && (k === 'crouch' || k === 'roll')) { P.next = k; P.nextT = G.t; return; } // done the moment he lands
+  if ((k === 'crouch' || k === 'roll') && P.tung > TUNG - .14) return rollOut(P.tungV); // a hair late is in time
   if (k === 'attack' && P.jump && !(G.aiming && hasGun())) return smash();
   if (k === 'attack' && (P.salva || (P.leap > 0 && P.glid?.k in EGNA && !P.glid.down))) return; // up there he does it himself
   if (k === 'attack' && P.leap > 0 && P.how !== 'dive' && !G.aiming) {
@@ -1667,6 +1668,7 @@ function jump() {
   P.roll = P.slide = 0;
   P.crouch = false;
   P.next = null;
+  if (!long && on && slideSeat(a, v)) return;
   if (!long && upOnRail(a, on)) return;
   if (!railAt(P.p.x, P.p.z, P.p.y + .6, Math.sin(a) * 6, Math.cos(a) * 6, calmed()) && vault(a, 1.7)) return; /* along a rail: up on it, not over it */ const max = long ? 10.5 : on ? Math.max(v, 5.1) : 0;
   P.st -= ORK * 8;
@@ -1710,13 +1712,14 @@ function vault(a, reach) {
 const WALLGAP = .5; // how far from the wall he runs
 // the nearest wall within reach, as an angle, or null
 function wallAt(r) { const q = nearWall(P.p.x, P.p.z, P.p.y + P.hop, P.p.y + P.hop + .9, r); return q && Math.atan2(q.x, q.z); }
+const KANT = .22; // so long after the edge a jump still counts
 function wallKick() {
   const j = P.jump;
-  if (j.k === 'grind') return j.lift === undefined ? hopRail() : undefined;
+  if (j.k === 'grind') { if (j.in) j.ask = j.t; return j.lift === undefined && !j.in ? hopRail() : undefined; }
   if (j.k === 'bal') return j.t > .2 ? offBal(true) : undefined;
   if (j.k === 'pole') return offPole(true);
   if (j.k !== 'jump' || j.smash) return;
-  if (j.fell && j.t < .17 && P.st >= 8) {
+  if (j.fell && j.t < KANT && P.st >= 8) {
     j.fell = 0;
     j.vy = 5.2;
     j.top = P.p.y + P.hop + 1.2;
@@ -1947,6 +1950,7 @@ function updJump(dt, m) {
     if (q < 1) { P.v.x = (j.x - j.x0) / j.T; P.v.z = (j.z - j.z0) / j.T; } else { P.p.x = j.x; P.p.z = j.z; P.v.x = x * j.v; P.v.z = z * j.v; land(); }
     return;
   }
+  if (j.ask !== undefined && j.t - j.ask < .18 && j.t > j.ask && !j.smash && !j.ups) { const w = wallAt(1.25); if (w !== null && upWall(w)) { j.ask = undefined; P.next = null; } } // pressed a moment before the wall was in reach
   const v = Math.hypot(P.v.x, P.v.z), on = m.lengthSq() > .1; if (!j.smash && v > 3 && on && vault(Math.atan2(P.v.x, P.v.z), .5)) return;
   j.no -= dt; const was = j.wall; j.wall = 0; if (j.upp) runUp(dt, j); if (!j.upp && (G.keys.KeyF || G.keys.Mouse4) && !j.smash && j.no <= 0 && j.t > .06 && j.wt < 1.35 && v > 4 && P.st > 0) { // feet on the wall: any wall he passes within reach. It draws him in to arm's length and holds him there, just outside it, and a doorway or a gap on the way is run straight past
     const h = P.p.y + P.hop, w = nearWall(P.p.x, P.p.z, h, h + .9, j.wt ? 1.1 : 1.35, P.v.x / v, P.v.z / v, j.wt ? .6 : .4);
@@ -2021,12 +2025,41 @@ function updClimb(dt, j) {
     P.flow = Math.min(9, j.v);
   }
 }
+// up on a bench or a low wall with Shift held: along it on his feet and off the other end. Without Shift he goes over it as always
+const shift = () => G.keys.ShiftLeft || G.keys.ShiftRight;
+function slideSeat(a, v) {
+  if (!shift() || P.winded || P.room || isLow() || !calmed()) return false;
+  const q = seatAt(P.p.x, P.p.z, P.p.y, Math.sin(a), Math.cos(a), 2.4); if (!q) return false;
+  const r = onRail(q.R, q.s); if (rayWalls(P.p.x, P.p.y + 1.3, P.p.z, r.x, P.p.y + 1.3, r.z) < 1) return false;
+  P.st -= ORK * 6; onto(q, clamp(v, 7.5, 12), clamp(Math.hypot(r.x - P.p.x, r.z - P.p.z) / Math.max(v, 7.5), .16, .34)); return true;
+}
+// through the air to a place on a rail, T seconds away, and he is there when he is there: feet down on it, whichever way it lies. See updGrind
+function onto({ R, s }, v, T) {
+  const r = onRail(R, s), y = P.p.y + (P.hop || 0), vy = (r.y - y) / T + 7.5 * T;
+  P.jump = { k: 'grind', t: 0, a: Math.atan2(r.x - P.p.x, r.z - P.p.z), R, s, v, y, y0: y, in: T, x0: P.p.x, z0: P.p.z, vy: 0, vu: vy, wall: 0, ox: 0, oy: 0, oz: 0, air: { k: 'jump', vy, wall: 0 } };
+  P.next = null; P.eat = 0; P.roll = P.slide = 0; sfx('swing');
+}
+function updOnto(dt, j) {
+  const r = onRail(j.R, j.s), q = Math.min(1, j.t / j.in), m = moveDir(), X = r.x - j.x0, Z = r.z - j.z0, l = Math.hypot(X, Z) || 1;
+  P.v.x = (lerp(j.x0, r.x, q) - P.p.x) / dt; P.v.z = (lerp(j.z0, r.z, q) - P.p.z) / dt; j.y = j.y0 + j.vu * j.in * q - 7.5 * (j.in * q) ** 2; j.air.vy = j.vu - 15 * j.t;
+  if (j.from && q < .7 && (m.x * X + m.z * Z) / l < -.2) { /* no, not there */ P.v.x = X / l * j.v * .6; P.v.z = Z / l * j.v * .6; P.jump = { k: 'jump', t: 0, max: j.v, vy: j.air.vy, wt: 0, no: .3, kicks: 0, wall: 0 }; return; }
+  if (q < 1) return;
+  const ask = j.ask !== undefined && j.t - j.ask < .2; j.in = 0; j.air = undefined; j.t = .5; j.a = Math.atan2(r.dx, r.dz); j.y = r.y; P.tripped = new Set(); trick(j.R.seat ? 'seat' : 'rail'); P.dip = .35; sfx('slide'); sfx('parry'); burst($V(r.x, r.y + .03, r.z), 9, j.R.seat ? DUST : [3.4, 2, .5], 3, .04, 3, .4, 6); if (ask) hopRail();
+}
+// from one rail to the next: steered at, or straight ahead
+function toNext(j, r, m, tight) {
+  if (j.lift !== undefined && j.lift > .6 || P.room || isLow() || !calmed()) return false; const on = m.lengthSq() > .1; if (!on || m.x * r.dx + m.z * r.dz < -.3) return false;
+  let x = r.dx * .35 + m.x, z = r.dz * .35 + m.z; const l = Math.hypot(x, z), v = clamp(j.v + .8, 8, 13), q = nextRail(r.x, j.y, r.z, v, x / l, z / l, j.R, tight); if (!q) return false;
+  const p = onRail(q.R, q.s); for (const h of [.35, 1.4]) if (rayWalls(r.x, j.y + h, r.z, p.x, Math.max(p.y, j.y) + h, p.z) < 1) return false;
+  onto(q, q.R.loop ? Math.min(v, 11) : v, q.T); P.jump.from = 1; return true;
+}
 const RIMDRAG = 1.2, RIMEND = 3; // how fast the rim brakes, and when he steps off it
 function updGrind(dt, j) {
+  if (j.in) return updOnto(dt, j);
   const r0 = onRail(j.R, j.s);
   /* round a fountain he only has the speed he came with: a jog takes him a bit of the way, a sprint once round and more */
   if (j.R.loop) j.v = Math.max(0, j.v - (j.lift === undefined ? RIMDRAG : 0) * dt);
-  else if (j.lift === undefined) j.v = clamp(j.v + (-r0.dy * 15 - .6) * dt, j.R.town ? 9 : 6, 14);
+  else if (j.lift === undefined) j.v = clamp(j.v + (-r0.dy * 15 - .6) * dt, j.R.seat ? 7 : j.R.town ? 9 : 6, 14);
   j.s += j.v * dt;
   const r = onRail(j.R, j.s), q = Math.min(1, j.t / (j.R.loop ? .32 : .2)), k = j.R.loop ? 1 - q * q * (3 - 2 * q) : 1 - q, a = Math.atan2(r.dx, r.dz);
   P.v.x = (r.x + j.ox * k - P.p.x) / dt;
@@ -2081,6 +2114,7 @@ function hopRail() {
 }
 function offRail(up) {
   const j = P.jump, r = onRail(j.R, j.s), m = moveDir();
+  if (up > 3 && toNext(j, r, m, up < 4)) return;
   let x = r.dx + m.x * .7, z = r.dz + m.z * .7;
   const sd = j.R.side?.[r.i];
   if (sd) {
@@ -2095,7 +2129,7 @@ function offRail(up) {
   P.hop = Math.max(.05, P.p.y + P.hop - y);
   P.p.y = y;
   const n = P.next;
-  P.jump = { k: 'jump', t: 0, max: v, vy: isLow() ? Math.min(up, 3) : up, wt: 0, no: j.R.loop && up < 5 ? 3 : .35 /* the speed is spent: with F still held he would only be back on it */, kicks: 0, wall: 0 };
+  P.jump = { k: 'jump', t: 0, max: v, vy: isLow() ? Math.min(up, 3) : up, wt: 0, no: j.R.loop && up < 5 ? 3 : .35 /* the speed is spent: with F still held he would only be back on it */, kicks: 0, wall: 0, fell: up < 5 && !j.R.loop ? 1 : 0 /* and a jump just after the end of it counts */ };
   P.next = n;
   sfx('swing');
 }
@@ -2158,7 +2192,14 @@ function kant(dx, dz) {
   if (Math.hypot(q.x - X, q.z - Z) > .3 || rayWalls(P.p.x, g + lip + .5, P.p.z, X, g + lip + .5, Z) < 1) return null;
   return { y: g, lip, wall: 1, n: [-w.x, -w.z], hang: at(-.34), up: at(-.2), on: [q.x, q.z] };
 }
-const FALL = 2.2; // from higher up than this he rolls off the fall, over one shoulder, and is on his feet again with the speed he had. It never hurts
+const FALL = 2.2; // from higher up than this he rolls off the fall, over one shoulder, and is on his feet again with the speed he had. But only if he asks for it just before he lands (C or space): then he comes out of it faster than he went in. Otherwise he lands heavily and has to get up out of his knees. It never hurts
+const TUNG = .5, ROLLT = .45;
+function rollOut(v) {
+  if (v > 1 && Math.hypot(P.v.x, P.v.z) > .5) P.a = Math.atan2(P.v.x, P.v.z);
+  P.tung = 0; P.roll = .001; P.park = clamp(v + 1.6, 7, 12.5); P.slide = 0; P.crouch = false; P.inv = Math.max(P.inv, .45); trick('roll'); P.shine = 1;
+  sfx('swing'); sfx('slide');
+  burst(P.p.clone().setY(P.p.y + .08), 12, DUST, 2.6, .12, 1.4, .7, 3);
+}
 function land() {
   const j = P.jump, v = Math.hypot(P.v.x, P.v.z), n = P.next;
   P.jump = P.next = null;
@@ -2180,16 +2221,11 @@ function land() {
     return;
   }
   if ((j.g ?? P.p.y) - P.p.y > FALL && !P.dead && !P.grab) {
-    if (v > 1) P.a = Math.atan2(P.v.x, P.v.z);
-    P.roll = .001;
-    P.park = clamp(v, 5.5, 10);
-    P.slide = 0;
-    P.crouch = false;
-    P.inv = Math.max(P.inv, .45);
-    shake = Math.max(shake, .16);
     sfx('thud');
-    sfx('swing');
-    burst(P.p.clone().setY(P.p.y + .08), 12, DUST, 2.6, .12, 1.4, .7, 3);
+    if ((n === 'crouch' || n === 'roll') && G.t - P.nextT < ROLLT) return rollOut(v);
+    P.tung = TUNG; P.tungV = v; P.slide = P.flow = 0; P.dip = 1; P.inv = Math.max(P.inv, .3); P.v.multiplyScalar(.35);
+    shake = Math.max(shake, .22);
+    burst(P.p.clone().setY(P.p.y + .08), 16, DUST, 3, .13, 1.6, .7, 3);
     return;
   }
   if (v > 6) P.flow = Math.min(v, 12.5);
@@ -2232,7 +2268,7 @@ export function look(dx, dy) {
 function updPlayer(dt) {
   const k = G.keys, act = G.mode === 'play' && !P.dead && !P.grab, m = act ? moveDir() : $V(), moving = m.lengthSq() > .1;
   if (P.dead || P.grab) { P.leap = P.hop = 0; P.jump = null; }
-  P.dip = Math.max(0, (P.dip || 0) - dt * 4);
+  P.dip = Math.max(0, (P.dip || 0) - dt * 4); P.tung = Math.max(0, (P.tung || 0) - dt); if (P.tung) P.dip = Math.max(P.dip, Math.min(1, P.tung * 3.2));
   G.aiming = act && hasGun() && (G.rmb || G.aimT || (P.leap > 0 && P.gunUp)) && !P.eat && !P.roll && !P.swing;
   P.light = lerp(P.light || 0, lightAt(P.p), Math.min(1, dt * 6));
   if (act) {
@@ -2255,6 +2291,7 @@ function updPlayer(dt) {
   P.flow = sprint ? Math.max(0, (P.flow || 0) - dt * 2.6) : 0;
   if (P.flow > sp) sp = P.flow; /* speed from a jump, a slide or a rail runs out slowly */ if (P.swing <= 0) P.sweep = 0;
   if (P.swing > 0) sp *= P.sweep ? .94 : .35;
+  if (P.tung > 0) sp *= .3 + .5 * (1 - P.tung / TUNG);
   if (sprint) { P.st -= ORK * 9 * dt; if (P.st <= 0) { P.st = 0; P.winded = true; } } else P.st = Math.min(100, P.st + (P.swing || P.roll ? 0 : 27) * dt);
   if (P.st > 35) P.winded = false;
   P.sprint = sprint;
@@ -3865,16 +3902,17 @@ export { picks, pickMesh, scene, P, W, inter, enemies, burst, muffle, outer, hur
 // every rail in the town, see racken.js. Asked for when everything stands where it shall
 G.layRails = () => {
   const q = $V(), at = (x, z, y, r) => { q.set(x, y, z); collide(q, r); return Math.hypot(q.x - x, q.z - z); };
+  const seats = findSeats({ ground: groundY, clear: (a, b) => rayWalls(a[0], a[1] + .7, a[2], b[0], b[1] + .7, b[2]) === 1, walk: (x, z, y) => !inBuilding(x, z) && inside(x, z, .5) && at(x, z, y, .42) < .3, free: (x, y, z) => { if (inBuilding(x, z)) return false; q.high = 1; const d = at(x, z, y, .26); q.high = 0; return d < .02; } });
   moreRails(L => findRails({ ground: groundY, clear: (a, b) => rayWalls(a[0], a[1] + 1, a[2], b[0], b[1] + 1, b[2]) === 1, walk: (x, z, y) => !inBuilding(x, z) && inside(x, z, .5) && at(x, z, y, .42) < .3, room: (x, y, z) => {
     if (inBuilding(x, z)) return false;
     q.high = Math.max(.01, y - groundY(x, z, y - 1));
     const d = at(x, z, y, .26);
     q.high = 0;
     return d < .02;
-  } }, L), W.fountains, W.entreRails);
+  } }, L), W.fountains, W.entreRails, seats);
   // a rail that nothing stopped him at gets something that does. Only him, see collide
   const thin = (R, k, s) => { const a = R.p[k - 1], b = R.p[k], l = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = (b[2] - a[2]) / l * s, nz = -(b[0] - a[0]) / l * s, x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2, y = (a[1] + b[1]) / 2; q.set(x + nx * .9, 0, z + nz * .9); q.y = groundY(q.x, q.z, y - .9); if (y - q.y < .35 || y - q.y > 1.75) return false; for (let i = 0; i < 15; i++) { q.x -= nx * .12; q.z -= nz * .12; collide(q, .42); } return (q.x - x) * nx + (q.z - z) * nz < -.1; };
   for (const R of allRails()) if (!R.back && !R.loop) for (let k = 1; k < R.p.length; k++) { const a = R.p[k - 1], b = R.p[k]; if (Math.hypot(b[0] - a[0], b[2] - a[2]) < .15 || !(thin(R, k, 1) || thin(R, k, -1))) continue; const y = Math.min(a[1], b[1]); addSeg(a[0], a[2], b[0], b[2], y - 1.4 - Math.abs(a[1] - b[1]), y - .12, false).rack = 1; }
   trimTops(allSegs());
 };
-Object.assign(G, { lugn: LUGN, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
+Object.assign(G, { lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });

@@ -137,7 +137,7 @@ class Batch {
       if (U) u.push(U[j * 2] * uv, U[j * 2 + 1] * uv); else u.push(0, 0); c.push(r, g, b);
     }
   }
-  box(x, y, z, w, h, d, ry = 0, col = [1, 1, 1], uv = 1, rx = 0, rz = 0) { const m = mat4(x, y, z, rx, ry, rz); if (this.stad && h < .15 && Math.min(w, d) < .2 && Math.max(w, d) > .5) noteBar(x, y, z, w, h, d, m); this.put(BOX.i, BOX.p, BOX.n, BOX.u, w, h, d, m, col, uv); }
+  box(x, y, z, w, h, d, ry = 0, col = [1, 1, 1], uv = 1, rx = 0, rz = 0) { const m = mat4(x, y, z, rx, ry, rz); if (this.stad && h < .15 && Math.min(w, d) < .7 && Math.max(w, d) > .5) noteBar(x, y, z, w, h, d, m); this.put(BOX.i, BOX.p, BOX.n, BOX.u, w, h, d, m, col, uv); }
   cyl(x, y, z, r0, r1, h, n = 7, col, rx = 0, ry = 0, rz = 0) { this.geom(new THREE.CylinderGeometry(r0, r1, h, n), mat4(x, y, z, rx, ry, rz), col, 1); }
   // some of its triangles as a batch of their own. The room is laid out at once: number by number it took most of a second when the town was built
   part(l) { const b = new Batch(); for (const [q, w] of [['p', 9], ['n', 9], ['c', 9], ['u', 6]]) { const a = this[q], f = new Float32Array(l.length * w); let o = 0; for (const t of l) for (let i = t * w, e = i + w; i < e; i++) f[o++] = a[i]; b[q] = f; } return b; }
