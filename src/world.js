@@ -31,7 +31,7 @@ import { buildWindows } from './windows.js';
 import { buildPaving } from './paving.js';
 import { HIGH, RUST, vittFacades, vittFace, buildVittangi } from './vittangi.js';
 import { buildFoton } from './foton.js';
-import { frame, liktFacades, liktFace, liktRoof, noRoof, liktBare, liktGround, liktSkip, DARKLAMPS, OLDLAMPS, KTAK, liktSkin, streetLamps, buildLikt, buildLikt2 } from './likt.js';
+import { frame, liktFacades, liktFace, liktRoof, noRoof, liktBare, liktGround, liktSkip, DARKLAMPS, OLDLAMPS, LAMPTO, KTAK, liktSkin, streetLamps, buildLikt, buildLikt2 } from './likt.js';
 import { buildMark, buildBands, buildCurb, slabbed, inSlabs, arcTex, slabTex, under, over, LAT } from './mark.js';
 import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { KONTOR, HILL, backY, backHole, backGround, onHill, kontorFacade, buildBacken } from './backen.js';
@@ -43,7 +43,7 @@ import { plan, level, raise, feet, hillY, lift, sank } from './hojd.js';
 import { solPaint, drawSol } from './solhojd.js';
 import { thin, squares } from './latt.js';
 import { drawLaga, tint } from './lagahus.js';
-import { addRoof, addTop, roofCorners } from './rorelse.js';
+import { addRoof, addTop, overHead, roofCorners } from './rorelse.js';
 import { planEntre, buildEntre, entreY, VITT } from './entre.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { tegY } from './tegel.js';
@@ -339,7 +339,7 @@ export async function buildWorld(scene) {
     { const P = (d, k) => [-63.6 + .74 * d + .67 * k, 5 - .67 * d + .74 * k], ry = Math.atan2(.74, -.67), s = sign(P(.5, -5.2)[0], 3, P(.5, -5.2)[1], ry, 3.6, '', { logo: 'filmstaden', bg: 1, em: .8 }); s.renderOrder = 1;
       for (const k of [-6, 0, 6]) { const [x, z] = place(...P(6.5, k), .5); B('metal').cyl(x, 5, z, .05, .08, 10, 6, [1.2, 1.2, 1.2]); B('cloth').box(x + .62, 8.5, z, 1.2, 2.3, .04, .3, [.95, .08, .12]); B('cloth').box(x + .62, 8.6, z, .5, .5, .06, .3, [1.2, 1.2, 1.2]); addCircle(x, z, .12, 3).pole = 1; } } }
   signOn(77716, -128, 22, 4.2, 6, 'BIBLIOTEK', wood); signOn(77715, -98, 45, 4.2, 6, 'TEGELHÖGEN', wood);
-  for (const [x, z] of [[-79, -56], [-46, -22]]) { const q = place(x, z, 1.5); B('dark').cyl(q[0], 2.6, q[1], .07, .07, 5.2); addCircle(q[0], q[1], .15).pole = 1; for (const f of [0, Math.PI]) sign(q[0] + Math.sin(-2.35 + f) * .1, 5.2, q[1] + Math.cos(-2.35 + f) * .1, -2.35 + f, 1.5, '', { logo: 't', em: .4 }); }
+  let undre; for (const [x, z] of [[-79, -56], [-46, -22]]) { const q = place(x, z, 1.5), up = x === -79; /* that one stands on the canopy over the way down to the trains */ B('dark').cyl(q[0], up ? 4.5 : 2.6, q[1], .07, .07, up ? 1.4 : 5.2); addCircle(q[0], q[1], .15).pole = up ? 0 : 1; if (up) undre = q; for (const f of [0, Math.PI]) sign(q[0] + Math.sin(-2.35 + f) * .1, 5.2, q[1] + Math.cos(-2.35 + f) * .1, -2.35 + f, 1.5, '', { logo: 't', em: .4 }); }
   await andas();
   // the real shops, each on the wall nearest its mapped position; neighbours are nudged apart
   { const used = { '77704:5:false': [[11.2, 18.8]], '63795:1:false': [[0, 99]] }, ids = SHOPWALLS; garSigns(used); mcdSigns(used); arkSigns(used); for (const [i, n] of [[0, 21.1], [1, 32], [2, 20.4], [3, 19.4], [4, 32.4], [5, 26.4], [6, 21.9]]) used[`${METRO}:${i}:false`] = metroGaps(i, n).map(([a, b]) => [a - 2, b + 2]); for (const R of ROOMS) if (R.logo === 'pressbyran') used[`${METRO}:1:false`].push(R.also.slice(1)); else if (R.logo) (used[R.b + ':' + R.i + ':false'] ||= []).push(R.also ? [R.t - 3, R.t + 4.5] : R.lo ? [R.t + R.lo, R.t + R.hi] : [R.t - R.sw / 2, R.t + R.sw / 2]);
@@ -360,8 +360,8 @@ export async function buildWorld(scene) {
 
   await andas();
   // ---- props
-  const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.15, .5) }), globes = [], olds = [];
-  const lamp = (x, z, two = true) => { const none = DARKLAMPS.some(p => p[0] === x && p[1] === z), old = OLDLAMPS.some(p => p[0] === x && p[1] === z); [x, z] = place(x, z, .4); if (old && !parkTaken(x, z)) { olds.push(addCircle(x, z, .2)); return void (r(), r()); } /* its place is kept until all is sown */ if (parkTaken(x, z) || none) return void (r(), r()); /* the park has its own */ const y = groundY(x, z); B('dark').cyl(x, y + 2.6, z, .07, .11, 5.2, 6); addCircle(x, z, .2).pole = 1; const a = r() * 6; for (let i = 0, n = two ? 6 : 1; i < n; i++) { const b = a + i * 2.4, R = two ? .55 + (i % 3) * .28 : .6, gx = x + Math.cos(b) * R, gz = z + Math.sin(b) * R, gy = y + 5.1 + (two ? (i % 3) * .3 + (i > 2 ? .25 : 0) : 0), l = Math.hypot(R, .8); B('dark').box((x + gx) / 2, gy - .5, (z + gz) / 2, l, .05, .05, -b, [1, 1, 1], 1, 0, Math.atan2(.8, R)); globes.push([gx, gy, gz]); } W.lamps.push({ x, y: y + 4.9, z, c: 0xff9a45, i: 34, f: r() * 9 }); };
+  const lampM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.15, .5) }), globes = [], olds = [], news = [];
+  const lamp = (x, z, two = true) => { const key0 = x + ',' + z, none = DARKLAMPS.some(p => p[0] === x && p[1] === z), old = OLDLAMPS.some(p => p[0] === x && p[1] === z); [x, z] = place(x, z, .4); if (old && !parkTaken(x, z)) { olds.push(addCircle(x, z, .2)); return void (r(), r()); } /* its place is kept until all is sown */ if (parkTaken(x, z) || none) return void (r(), r()); /* the park has its own */ const to = LAMPTO[key0]; if (to !== undefined) { olds.push(addCircle(x, z, .2)); if (!to) { r(); W.lamps.push({ x, y: 3.1, z, c: 0xffb066, i: 26, f: r() * 9 }); return; } [x, z] = to; news.push(to); } const y = groundY(x, z); B('dark').cyl(x, y + 2.6, z, .07, .11, 5.2, 6); if (!to) addCircle(x, z, .2).pole = 1; const a = r() * 6; for (let i = 0, n = two ? 6 : 1; i < n; i++) { const b = a + i * 2.4, R = two ? .55 + (i % 3) * .28 : .6, gx = x + Math.cos(b) * R, gz = z + Math.sin(b) * R, gy = y + 5.1 + (two ? (i % 3) * .3 + (i > 2 ? .25 : 0) : 0), l = Math.hypot(R, .8); B('dark').box((x + gx) / 2, gy - .5, (z + gz) / 2, l, .05, .05, -b, [1, 1, 1], 1, 0, Math.atan2(.8, R)); globes.push([gx, gy, gz]); } W.lamps.push({ x, y: y + 4.9, z, c: 0xff9a45, i: 34, f: r() * 9 }); };
   for (const p of [[-52, -30], [-30, -28], [-66, -22], [-48, 12], [-24, 22], [-6, 36], [14, 60], [30, 80], [-20, 52], [-89, -49], [-72, -72], [-100, -60], [-8, -58], [18, -48], [46, -22], [72, 2], [96, 22], [50, 104], [-116, 14], [-140, 22], [-160, 14], [-162, -40], [-105, -40], [-75, 88], [-30, 108], [38, 146], [70, 175], [95, 186], [120, 184], [130, 240], [100, 215], [185, 30], [172, -20], [140, -60], [100, -95], [72, -122], [35, -150], [5, -178], [100, -180], [128, -215], [80, -215], [-60, -128], [-112, -82], [-150, -90], [-185, 20], [-190, -60], [-100, 100], [-60, 170], [20, 215], [58, 240], [160, 110], [190, 90], [205, -60], [-20, -200], [-205, -90], [-30, 235]]) lamp(...p, r() < .8);
   { const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.24, 1), lampM, globes.length); globes.forEach((p, i) => m.setMatrixAt(i, mat4(...p))); scene.add(m); W.globes = m; }
 
@@ -375,8 +375,7 @@ export async function buildWorld(scene) {
   for (const t of W.totems) [t.sx, t.sz] = place(t.sx, t.sz, .6);
 
   await andas();
-  // town clock
-  { const [x, z] = place(-27, 8, 1); B('dark').cyl(x, 2.6, z, .12, .16, 5.2); addCircle(x, z, .25).pole = 1; const c = document.createElement('canvas'); c.width = c.height = 128; const k = c.getContext('2d'); k.fillStyle = '#d8ccb0'; k.beginPath(); k.arc(64, 64, 60, 0, 7); k.fill(); k.strokeStyle = '#1a120c'; k.lineWidth = 6; k.stroke(); for (let i = 0; i < 12; i++) { k.save(); k.translate(64, 64); k.rotate(i * .5236); k.fillStyle = '#1a120c'; k.fillRect(-3, -54, 6, 12); k.restore(); } k.lineWidth = 7; k.beginPath(); k.moveTo(64, 64); k.lineTo(64, 22); k.moveTo(64, 64); k.lineTo(52, 36); k.stroke(); const t = tex(c, { repeat: false }); for (const f of [0, Math.PI]) { const m = new THREE.Mesh(new THREE.CircleGeometry(.95, 20), new THREE.MeshLambertMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .35 })); m.rotation.y = 2.35 + f; m.position.set(x + Math.sin(2.35 + f) * .16, 5.7, z + Math.cos(2.35 + f) * .16); scene.add(m); } B('dark').geom(new THREE.CylinderGeometry(1.05, 1.05, .28, 20).rotateX(Math.PI / 2), mat4(x, 5.7, z, 0, 2.35)); }
+  { const q = place(-27, 8, 1); olds.push(addCircle(...q, .25)); } // here stood a town clock that the square does not have; its place is kept until all is sown
   // the churchyard that was here is gone (tomas.js), but its throws of the dice are not, or the rest of the town would move
   for (let i = 0; i < 26; i++) { r(); r(); r(); if (r() < .5) r(); }
 
@@ -439,7 +438,7 @@ export async function buildWorld(scene) {
   await andas('v418');
   dug = true; arkGround((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); }); parkGround((c, P) => { g.fillStyle = c; path(P); g.closePath(); g.fill(); }, (c, P, w) => { g.strokeStyle = c; g.lineWidth = w / G * S; path(P); g.stroke(); }); buildPark(W, scene, B, addSeg, addCircle, (x, z) => inBuilding(x, z, .6) || gangTaken(x, z, .8)); buildKor(W, scene, B, Batch, addSeg); buildKol(W, scene, B, Batch, addSeg, addCircle);
   await andas('v420');
-  areTrees(leafTree); lanSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); sink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); bracSink(scene, batches, new Set([...circGrid.values()].flat()), new Set([...segGrid.values()].flat()), W.lamps); ostSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps);
+  for (const p of news) addCircle(...p, .2).pole = 1; areTrees(leafTree); lanSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); sink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps); bracSink(scene, batches, new Set([...circGrid.values()].flat()), new Set([...segGrid.values()].flat()), W.lamps); ostSink(scene, batches, new Set([...circGrid.values()].flat()), W.lamps);
   await andas('v421');
   { // streets: not where Kirunaplan has its own, and no pavement in walls, holes and stairs or on the squares
     const kir = []; kirGround((c, P) => c === '#00ff00' && kir.push(P)); const inKir = (x, z, m) => { const t = (x - z) * Math.SQRT1_2, s = (x + z) * Math.SQRT1_2; return t > -53 - m && t < 58 + m && s > -140 && s < -90; }, plaza = (x, z) => MAP.plaza.some(p => inPoly(x, z, p));
@@ -477,7 +476,7 @@ export async function buildWorld(scene) {
   buildPaving(W, scene, reader(g2), { isFree: (x, z, q) => !onAre(x, z, 1) && !onLan(x, z, 1) && !onKir(x, z, 1) && !onOst(x, z, 1) && isFree(x, z, q), BOUNDS });
   await andas('Vittangi');
   buildVittangi(B, byId, addSeg, addCircle, sign); buildAronsson(B, addCircle, sign); buildTomas(B, addCircle, addSeg); buildVittplan(B, addCircle, sign);
-  buildLikt(W, scene, B, Batch, { byId, addSeg, addCircle, tree: leafTree }); buildLikt2(W, scene, B, Batch, { byId, addSeg, addCircle, tree: leafTree, car: volvo }); buildFoton(W, scene, byId, frame); for (const l of circGrid.values()) for (const c of olds) { const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); } streetLamps(W, B, MAP.roads, { addCircle, isFree, onRoad, inBuilding, inPoly, free: (x, z) => z < 205 && !onLan(x, z, 3) && !onKir(x, z, 3) && !onOst(x, z, 3) });
+  buildLikt(W, scene, B, Batch, { byId, addSeg, addCircle, tree: leafTree }); buildLikt2(W, scene, B, Batch, { byId, addSeg, addCircle, tree: leafTree, car: volvo }); buildFoton(W, scene, byId, frame); for (const l of circGrid.values()) for (const c of [...olds, ...l.filter(c => undre && c.x === undre[0] && c.z === undre[1] && c.r === .15)]) { const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); } streetLamps(W, B, MAP.roads, { addCircle, isFree, onRoad, inBuilding, inPoly, covered: (x, z) => [[0, 0], [.4, 0], [-.4, 0], [0, .4], [0, -.4]].some(([a, b]) => overHead(x + a, z + b, 1) < 9), free: (x, z) => z < 205 && !onLan(x, z, 3) && !onKir(x, z, 3) && !onOst(x, z, 3) });
   await andas('mat');
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, forceSinglePass: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), teal: L(TX.concrete, { color: 0x9ad0c4, emissive: 0x1c3430, side: 2 }), cream: L(TX.concrete, { color: 0xffeccc, emissive: 0x4a4234, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), granit: L(wallTex()), concrete: L(TX.concrete), solbase: L(TX.concrete, { color: 0x7a7c82 }), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };

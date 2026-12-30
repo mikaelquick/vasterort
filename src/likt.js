@@ -89,6 +89,8 @@ const GREK = 77711, SB = 63794, MCD = 68190, E77 = 77712;
 // the canopies: glass on arms of steel along Vännäsgången and Vällingbyplan 1, a light one with round black lamps opposite Jysk, none at all over Grekiska
 export const liktRoof = (id, i) => id === SB && i === 0 || id === GREK && i === 1 ? { d: 2.3, m: 'awning', arms: 1 } : id === MCD && i === 7 ? { d: 2.3, m: 'cream', round: 1 } : id === E77 && i === 4 ? { d: 3.7, m: 'awning', arms: 1 } : id === E77 && i === 8 ? { d: 3.4, m: 'cream', round: 1 } : null;
 export const noRoof = (id, i) => id === GREK && i === 2;
+// lamps that came to stand under a canopy, in a stall or in the crown of a tree: out in the open instead, as on the square (Street View May 2016). 0: gone, for Pajalagatan has no posts at all, only the lamps under its canopies, so the light is kept but comes from there
+export const LAMPTO = { '-52,-30': [-56.3, -26.7], '-30,-28': [-27.4, -29.5], '-20,52': [-22.9, 49.9], '140,-60': [141.4, -60.4], '100,-95': [105.4, -99.3], '72,-122': [74, -118.5], '-140,22': [-146.8, 20.8], '-160,14': [-158.7, 13.2], '18,-48': 0, '46,-22': 0, '72,2': 0, '96,22': 0, '20,215': 0 };
 export const DARKLAMPS = [[160, 110], [-75, 88]]; // lamps with globes where there are none
 // the ground: Kirunagatan and Årevägen have paving and asphalt up to the walls, not grass; Vällingbyplan is small stones right up to the houses
 const STREETS = [[[-60, -133.6], [-47.3, -146.5], [-17.4, -176.5]], [[176, 111.5], [132.7, 156.3], [120.4, 169], [102, 187.9]]], WIDE = 11, PLAN = [[12, 91], [26.7, 76.5], [64, 112], [56, 121], [47.4, 128.5]];
@@ -110,10 +112,10 @@ function buildHedges(B, byId, addSeg, addCircle) {
 // the streets have tall grey poles with one bent arm over the lanes, not the globes of the centre. OLDLAMPS: the globes that stood along them
 export const OLDLAMPS = [[38, 146], [70, 175], [95, 186], [120, 184], [35, -150], [5, -178], [190, 90], [-20, -200], [-185, 20], [-100, 100]];
 export const KTAK = [[64.5, 111.6], [74.6, 101.6], [126.2, 153.2], [116.4, 165.6]]; // the red roof of Kfem
-export function streetLamps(W, B, roads, { addCircle, isFree, onRoad, inBuilding, inPoly, free }) {
+export function streetLamps(W, B, roads, { addCircle, isFree, onRoad, inBuilding, inPoly, free, covered }) {
   const steel = [.62, .64, .68], done = [], r = rng(88); for (const q of roads) { if (q.w < 7 || !/Ångermanna|Årev|Vittangi/.test(q.n || '')) continue; let left = 6; for (let i = 0; i + 1 < q.p.length; i++) { const a = q.p[i], b = q.p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; let t = left; for (; t < l; t += 2) { const c = [a[0] + d[0] * t, a[1] + d[1] * t]; if (Math.abs(c[0]) > 235 || Math.abs(c[1]) > 245 || !onRoad(...c) || !free(...c)) continue;
     if (done.some(p => Math.hypot(p[0] - c[0], p[1] - c[1]) < 27) || W.lamps.some(p => Math.hypot(p.x - c[0], p.z - c[1]) < 11)) continue;
-    for (const s of /Ångermanna/.test(q.n) ? [-1, 1] : [1, -1]) { let o = 3; while (o < 9 && onRoad(c[0] - d[1] * s * o, c[1] + d[0] * s * o)) o += .25; o += .7; const x = c[0] - d[1] * s * o, z = c[1] + d[0] * s * o; if (o > 9 || onRoad(x, z) || !isFree(x, z, .6) || inBuilding(x, z, 1.4) || inPoly(x, z, KTAK)) continue;
+    for (const s of /Ångermanna/.test(q.n) ? [-1, 1] : [1, -1]) { let o = 3; while (o < 9 && onRoad(c[0] - d[1] * s * o, c[1] + d[0] * s * o)) o += .25; o += .7; const x = c[0] - d[1] * s * o, z = c[1] + d[0] * s * o; if (o > 9 || onRoad(x, z) || !isFree(x, z, .6) || inBuilding(x, z, 1.4) || inPoly(x, z, KTAK) || covered(x, z)) continue;
       done.push([x, z]); const u = [d[1] * s, -d[0] * s], A = -Math.atan2(u[1], u[0]), g = (n, y, w, h, D, col, k = 'metal', rz = 0) => B(k).box(x + u[0] * n, y, z + u[1] * n, w, h, D, A, col, 1, 0, rz); B('metal').cyl(x, 3.8, z, .06, .11, 7.6, 7, steel); for (let k = 0; k < 8; k++) { const e = (k + .5) / 8 * 1.57; g(.1 + k * .21, 7.6 + Math.sin(e) * .42, .3, .08, .08, steel, 'metal', Math.atan(Math.cos(e) * .39)); } g(2.05, 8.04, .9, .13, .32, [.85, .86, .88]); g(2.1, 7.96, .64, .04, .24, [1.3, 1.25, 1.1], 'cream'); addCircle(x, z, .14, 5).pole = 1; W.lamps.push({ x: x + u[0] * 2, y: 7.6, z: z + u[1] * 2, c: 0xffc890, i: 40, f: r() * 9 }); break; } } left = t - l; } }
   return W.street = done;
 }
