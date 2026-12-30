@@ -56,7 +56,15 @@ export const sank = (x, z) => { if (up && inVag(x, z)) return vag(x, z); if (!up
 const TALL = [14051, 63917, 63916], LIFT = new Map(), inside = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 const wallAt = (P, x, z) => { let m = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], u = b[0] - a[0], v = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1))); m = Math.min(m, Math.hypot(a[0] + u * t - x, a[1] + v * t - z)); } return m; };
 export const roofLift = id => LIFT.get(id)?.y || 0;
+// behind the long house the ground falls nine metres in thirty-five, and one sees it through the gate at number 25. It starts from the wall of the house, at the level it stands on, and ends a little over the flat ground of the town
+const BAK = [[-79.3, 147.9], [-95.8, 124.7], [-103.6, 112.2], [-113.4, 96.8], [-151.2, 61.6], [-181, 45.2]];
+function branten() {
+  const S0 = F.slice(), was = (x, z) => S0[Math.round((z - Z0) / S) * NX + Math.round((x - X0) / S)]; let all = 0; const L = BAK.slice(1).map((q, i) => { const a = BAK[i], l = Math.hypot(q[0] - a[0], q[1] - a[1]), e = { a, u: [(q[0] - a[0]) / l, (q[1] - a[1]) / l], l, s: all }; all += l; return e; });
+  each((x, z, h) => { if (x > -70 || z < 40 || x < -260 || z > 240) return h; let m = 1e9, b = null; for (const e of L) { const p = x - e.a[0], q = z - e.a[1], t = Math.min(e.l, Math.max(0, p * e.u[0] + q * e.u[1])), X = e.a[0] + e.u[0] * t, Z = e.a[1] + e.u[1] * t, d = Math.hypot(x - X, z - Z); if (d < m) { m = d; b = [X, Z, e.s + t, p * e.u[1] - q * e.u[0]]; } }
+    const [X, Z, s, side] = b; if (side < 0 || m < .5 || m > 90) return h; const w = sm(Math.min(s, all - s) / 22) * (1 - sm((m - 70) / 20)), up = mix(was(X, Z) - raw(X, Z), 1, sm(m / 28)); return mix(h, Math.min(h, Math.max(.25, raw(x, z) + up)), w); });
+}
 export function level(MAP, ROOMS) {
+  branten();
   for (const b of MAP.buildings) if (TALL.includes(b.id)) { LIFT.set(b.id, { b, y: UPP, tall: true }); for (const R of ROOMS) if (R.b === b.id) R.y0 = UPP; }
   for (const f of FLIGHTS) f.low = field(...f.a);
   for (const b of MAP.buildings) { const [x0, z0, x1, z1] = b.bb; if (x1 < X0 || x0 > 40 || z1 < Z0 || z0 > 270) continue; const g = b.p.flatMap((p, i) => { const q = b.p[(i + 1) % b.p.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3); return Array.from({ length: n }, (_, k) => field(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n)); }); if (Math.max(...g) < .05) continue;
