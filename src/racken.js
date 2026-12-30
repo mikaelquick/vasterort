@@ -18,6 +18,6 @@ export function findRails({ ground, room, walk, clear }, old) {
   // from piece to piece
   const used = new Set(), out = [], next = (e, d) => { let b = null, m = .55; for (const q of near(e[0], e[2])) { if (used.has(q)) continue; for (const f of [0, 1]) { const s = f ? q.c : q.a, t = f ? q.a : q.c, k = (t[0] - s[0]) / q.w * d[0] + (t[2] - s[2]) / q.w * d[1], g = D(s, e); if (k > .6 && g < m && Math.abs(s[1] - e[1]) < .3 && clear(e, t)) { m = g; b = { q, t, d: [(t[0] - s[0]) / q.w, (t[2] - s[2]) / q.w], f }; } } } return b; };
   for (const q of top) { if (used.has(q)) continue; used.add(q); const p = [q.a, q.c], sides = [q.side, q.side]; let n; let e = q.c, d = q.u; while ((n = next(e, d))) { used.add(n.q); p.push(e = n.t); sides.push(n.f ? -n.q.side : n.q.side); d = n.d; } e = q.a; d = q.u.map(v => -v); while ((n = next(e, d))) { used.add(n.q); p.unshift(e = n.t); sides.unshift(n.f ? n.q.side : -n.q.side); d = n.d; }
-    let l = 0; for (let i = 1; i < p.length; i++) l += D(p[i - 1], p[i]); if (l < 2.6) continue; const fall = p[0][1] - p.at(-1)[1], back = () => [[...p].reverse(), [...sides].reverse().map(s => -s)]; if (Math.abs(fall) < l * .1) out.push([p, sides], back()); else out.push(fall > 0 ? [p, sides] : back()); }
+    let l = 0; for (let i = 1; i < p.length; i++) l += D(p[i - 1], p[i]); if (l < 2.6) continue; const fall = p[0][1] - p.at(-1)[1], back = () => [[...p].reverse(), [...sides].reverse().map(s => -s)]; /* the way down first, but it goes the other way too */ out.push(fall >= 0 ? [p, sides] : back()); }
   return out;
 }

@@ -47,12 +47,18 @@ export function buildKirunaplan(W, scene, B, Batch, addSeg, addCircle, sign) {
 }
 
 // ---- Läkarhuset, put on outside the plain walls
-export function buildLakarhus(W, scene, B, Batch, byId) {
-  const poly = byId[LAKAR].p, H = byId[LAKAR].h, G0 = 3.7, FH = (H - .7 - G0) / 3, red = [1, 1, 1], r = rng(70670), ribs = new Batch(), rows = new Batch(), brown = new Batch(), grid = [1.25, .16, .12];
+// ribbed red tin, brown gravel, and the rows of narrow windows (dark, and what shines in them): the two red houses share them
+let skin; export function redSkin() {
+  if (skin) return skin;
   const mapR = paint(256, 256, (g, w, h) => { g.fillStyle = '#c4261c'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 16) { g.fillStyle = shade('#c4261c', .74); g.fillRect(x, 0, 5, h); g.fillStyle = shade('#c4261c', 1.22); g.fillRect(x + 6, 0, 3, h); } g.fillStyle = shade('#c4261c', .5); g.fillRect(0, 0, 3, h); g.fillRect(0, 0, w, 3); g.fillStyle = 'rgba(60,20,24,.28)'; const q = rng(4); for (let i = 0; i < 7; i++) { const x = q() * w, y = q() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 4, y + 30 + q() * 70); g.lineTo(x + 9, y); g.fill(); } }, {});
   const mapB = paint(256, 256, (g, w, h) => { g.fillStyle = '#6e5248'; g.fillRect(0, 0, w, h); const q = rng(9); for (let i = 0; i < 1500; i++) { g.fillStyle = shade('#6e5248', .6 + q() * .85); g.fillRect(q() * w, q() * h, 2 + q() * 4, 2 + q() * 3); } g.fillStyle = '#3e2e2c'; g.fillRect(0, 0, w, 3); g.fillRect(0, 0, 3, h); }, {});
   const WINS = 10, LIT = [2, 7]; const draw = light => paint(1280, 256, (g, w, h) => { const q = rng(31), p = penOf(g, rng(32), 1.3); g.fillStyle = light ? '#000' : '#c4261c'; g.fillRect(0, 0, w, h); if (!light) { g.fillStyle = shade('#c4261c', .72); for (let x = 0; x < w; x += 128) g.fillRect(x, 0, 5, h); g.fillStyle = shade('#c4261c', .62); g.fillRect(0, 0, w, 10); g.fillRect(0, h - 12, w, 12); } for (let i = 0; i < WINS; i++) { const x = i * 128 + 26, on = LIT.includes(i); g.fillStyle = light ? on ? '#ffc060' : '#000' : on ? '#ffd88a' : '#232c48'; g.fillRect(x, 36, 78, 184); if (light) { if (on) { g.fillStyle = '#3a2410'; g.fillRect(x, 36, 78, i === 2 ? 60 : 24); } continue; } if (!on) { g.fillStyle = 'rgba(150,180,220,.22)'; g.beginPath(); g.moveTo(x + 14, 36); g.lineTo(x + 44, 36); g.lineTo(x + 8, 220); g.lineTo(x, 220); g.lineTo(x, 100); g.fill(); } if (i % 3 !== 1) { g.fillStyle = on ? '#b08a50' : '#8a8c9c'; for (let y = 38; y < 38 + 30 + q() * 120; y += 9) g.fillRect(x, y, 78, 5); } if (i === 5) { g.fillStyle = '#8a6440'; for (const [y, a] of [[70, .1], [120, -.14], [170, .06]]) { g.save(); g.translate(x + 39, y); g.rotate(a); g.fillRect(-52, -14, 104, 27); p.box(-52, -14, 104, 27, 2); g.restore(); } } g.strokeStyle = shade('#c4261c', .5); g.lineWidth = 9; g.strokeRect(x, 36, 78, 184); p.box(x - 4, 32, 86, 192, 1.6); } }, {});
   const mr = draw(false), ml = draw(true);
+  return skin = { mapR, mapB, mr, ml };
+}
+export function buildLakarhus(W, scene, B, Batch, byId) {
+  const poly = byId[LAKAR].p, H = byId[LAKAR].h, G0 = 3.7, FH = (H - .7 - G0) / 3, red = [1, 1, 1], r = rng(70670), ribs = new Batch(), rows = new Batch(), brown = new Batch(), grid = [1.25, .16, .12];
+  const { mapR, mapB, mr, ml } = redSkin();
   poly.forEach((a, i) => { const q = poly[(i + 1) % poly.length], L = Math.hypot(q[0] - a[0], q[1] - a[1]), d = [(q[0] - a[0]) / L, (q[1] - a[1]) / L], n = [d[1], -d[0]], ry = -Math.atan2(d[1], d[0]), at = (t, o = 0) => [a[0] + d[0] * t + n[0] * o, a[1] + d[1] * t + n[1] * o], bx = (k, t, y, o, w, h, D, c, rx = 0, rz = 0) => { const [x, z] = at(t, o); (k.box ? k : B(k)).box(x, y, z, w, h, D, ry, c, 1, rx, rz); };
     const put = (b, t0, t1, y0, y1, o, k, kv, c = red) => { if (t1 - t0 < .02 || y1 - y0 < .02) return; const p = at(t0, o), s = at(t1, o); b.quad([s[0], y0, s[1]], [p[0], y0, p[1]], [p[0], y1, p[1]], [s[0], y1, s[1]], t1 / k, kv ? 0 : y0 / 3, t0 / k, kv || y1 / 3, [n[0], 0, n[1]], c); };
     const main = i === 1, w0 = main ? 4.6 : .9, w1 = main ? L - 6.6 : L - .9, O = .13; // main: the front towards the buses, seen from there the name is to the left, that is at the far end

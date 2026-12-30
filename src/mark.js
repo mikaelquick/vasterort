@@ -41,11 +41,11 @@ function slabs(w, k, seed, rows, cross) {
   // where water has run and nobody has scrubbed
   for (let i = 0; i < 9; i++) { g.globalAlpha = .07; g.fillStyle = '#1c1624'; const x = r() * c.width, y = c.height * (.2 + r() * .6), R = k * (.4 + r() * .5); g.beginPath(); g.ellipse(x, y, R, R * 1.6, r(), 0, TAU); g.fill(); } g.globalAlpha = 1; return c;
 }
-const DARK = ['#5c6468', '#565e62', '#646b6e'], RUST = ['#84685e', '#8c6f64', '#7c6159'], PALE = ['#9a9f9d', '#a3a7a4', '#929795'], EDGE = ['#aeb1aa', '#a5a9a3'];
+const DARK = ['#5c6468', '#565e62', '#646b6e'], RUST = ['#84685e', '#8c6f64', '#7c6159'], ROSE = ['#a87668', '#b07f70', '#9f6e61'], PALE = ['#9a9f9d', '#a3a7a4', '#929795'], EDGE = ['#aeb1aa', '#a5a9a3'];
 const pajala = () => slabs(PAJ, 190, 311, [[0, 2.4, .4, .4, DARK, 1], [2.4, 3.1, .35, .5, RUST, 1], [3.1, 3.8, .7, .5, DARK, 1], [3.8, 4.15, .35, 1, EDGE, 1], [4.15, 6.55, .4, 1.25, PALE], [6.55, 6.9, .35, 1, EDGE, 1], [6.9, 7.6, .7, .5, DARK, 1], [7.6, 8.3, .35, .5, RUST, 1], [8.3, PAJ, .383, .4, DARK, 1]], (x, y) => y < .5 && x > 3.1 && x < 7.6 ? EDGE[0] : y >= 5 && y < 5.5 && (x < 2.4 || x > 8.3) ? RUST[0] : null);
-const vannas = () => slabs(VAN, 190, 322, [[0, 2.5, .625, .625, ['#50565b', '#4a5055', '#585d61']], [2.5, 3.1, .6, .625, ['#979b99', '#a0a4a1'], 1], [3.1, 6.1, .6, .625, ['#7b6a68', '#82706c', '#746362']], [6.1, 6.7, .6, .625, ['#979b99', '#a0a4a1'], 1], [6.7, VAN, .675, .625, ['#50565b', '#4a5055', '#585d61']]], (x, y) => y < .6 && x > 3.1 && x < 6.1 ? '#9b9f9c' : null);
+const vannas = () => slabs(VAN, 190, 322, [[0, VAN, .627, .625, ['#6d7274', '#666b6e', '#75797a', '#7c7c7c', '#6f6b6c']]]);
 // ten metres before it repeats, both ways: fields of rust between bands of grey
-let slab; export const slabTex = () => slab ||= tex(slabs(STEP, 128, 355, [[0, 1, .5, .5, PALE, 1], [1, 5, .5, .5, RUST, 1], [5, 6, .5, .5, DARK, 1], [6, STEP, .5, .5, RUST, 1]], (x, y) => y < 1 ? PALE[(x * 7 | 0) % 3] : y > 5 && y < 6 && x > 1 ? DARK[(x * 5 | 0) % 3] : null));
+let slab; export const slabTex = () => slab ||= tex(slabs(STEP, 128, 355, [[0, 1, .5, .5, PALE, 1], [1, 5, .5, .5, ROSE, 1], [5, 6, .5, .5, DARK, 1], [6, STEP, .5, .5, ROSE, 1]], (x, y) => y < 1 ? PALE[(x * 7 | 0) % 3] : y > 5 && y < 6 && x > 1 ? DARK[(x * 5 | 0) % 3] : null));
 export const LAT = [10.9, 19.4]; // the grid of the paving circles, see world.js
 export const arcTex = () => tex(arcs([[0, 0], [5.45, 9.7]], ...LAT, 188, 333, true));
 const swing = () => arcs([[-1.4, 0], [VBG + 1.4, SWING / 2]], VBG, SWING, 188, 344, false, R => (R > 5.9 && R < 6.85) || (R > 2.2 && R < 2.75));

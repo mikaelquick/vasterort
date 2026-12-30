@@ -14,20 +14,31 @@ export function roofCorners(draw) {
   for (const A of [...roofs]) for (const B of roofs) { if (!A.n || !B.n || A.id !== B.id || Math.hypot(A.q[0] - B.a[0], A.q[1] - B.a[1]) > .05 || roofLift(A.id)) continue; const c = A.n[0] * B.n[0] + A.n[1] * B.n[1], out = A.u[0] * B.n[0] + A.u[1] * B.n[1]; if (out < .25 || c < -.4) continue;
     const v = A.q, d = Math.min(A.d, B.d), m = [A.n[0] + B.n[0], A.n[1] + B.n[1]], k = d / (1 + c), P = [v, [v[0] + A.n[0] * d, v[1] + A.n[1] * d], [v[0] + m[0] * k, v[1] + m[1] * k], [v[0] + B.n[0] * d, v[1] + B.n[1] * d]]; put(A.id, P); draw(P, A); }
 }
-const yOf = R => R.y ??= TOP + roofLift(R.id);
+const yOf = R => R.y ??= (R.h ?? TOP) + roofLift(R.id);
+// the flat roofs of the houses themselves: up on them where the ground behind is high enough, or from a canopy. lip: how far the edge stands up over the tar
+const tops = [], LIP = .45; export function addTop(id, P, h, lift = roofLift) { const c = P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1; const R = put(id, P); R.h = h - .28; R.top = 1; tops.push(R); P.forEach((a, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]); if (l > 1.2) edges.push({ R, id, a, q, d: 0, l, u: [(q[0] - a[0]) / l, (q[1] - a[1]) / l], n: [(q[1] - a[1]) / l * c, -(q[0] - a[0]) / l * c], bb: [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[0], q[0]), Math.max(a[1], q[1])] }); }); }
+const edges = [];
+// the hills lifted some of the walls higher than the house: they end at the edge of the roof again, or he would walk into nothing up there
+export function trimTops(segs) { for (const s of segs) for (const R of tops) { const q = R.bb, y = yOf(R) + .28; if (s.y1 <= y || s.y1 > y + 3.2 || s.y0 > y - 2 || Math.min(s.ax, s.bx) < q[0] - .1 || Math.max(s.ax, s.bx) > q[2] + .1 || Math.min(s.az, s.bz) < q[1] - .1 || Math.max(s.az, s.bz) > q[3] + .1) continue; if (R.p.some((a, i) => { const b = R.p[(i + 1) % R.p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), o = (x, z) => Math.abs((x - a[0]) * (b[1] - a[1]) - (z - a[1]) * (b[0] - a[0])) / l; return o(s.ax, s.az) < .1 && o(s.bx, s.bz) < .1; })) s.y1 = y; } }
+export const allTops = () => ({ tops, edges, yOf });
 const inside = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 // the roof under somebody whose feet are at height h, or null
 export function roofAt(x, z, h) { if (h < 3) return null; let b = null; for (const R of roofs) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; const y = yOf(R); if (y <= h + .25 && (b === null || y > b) && inside(x, z, R.p)) b = y; } return b; }
 // an edge to grab: he stands in the street just outside it and wants in over it (dx, dz)
 export function ledgeAt(x, z, y, dx, dz) {
-  for (const R of roofs) { if (!R.n) continue; const q = R.bb; if (x < q[0] - 1.2 || x > q[2] + 1.2 || z < q[1] - 1.2 || z > q[3] + 1.2 || dx * R.n[0] + dz * R.n[1] > -.35) continue; const top = yOf(R), px = x - R.a[0], pz = z - R.a[1], o = px * R.n[0] + pz * R.n[1] - R.d, t = px * R.u[0] + pz * R.u[1]; if (o < -.1 || o > .95 || t < .3 || t > R.l - .3 || top - y < 2.7 || top - y > 4.3) continue;
-    const at = k => [R.a[0] + R.u[0] * t + R.n[0] * (R.d + k), R.a[1] + R.u[1] * t + R.n[1] * (R.d + k)]; return { y: top, n: R.n, hang: at(.34), up: at(.2), on: at(-.65) }; }
+  for (const L of [roofs, edges]) for (const R of L) { if (!R.n) continue; const q = R.bb, low = R.R ? 1 : 2.7; if (x < q[0] - 1.2 || x > q[2] + 1.2 || z < q[1] - 1.2 || z > q[3] + 1.2 || dx * R.n[0] + dz * R.n[1] > -.35) continue; const top = yOf(R.R || R), px = x - R.a[0], pz = z - R.a[1], o = px * R.n[0] + pz * R.n[1] - R.d, t = px * R.u[0] + pz * R.u[1]; if (o < -.1 || o > .95 || t < .3 || t > R.l - .3 || top - y < low || top - y > 4.3) continue;
+    const at = k => [R.a[0] + R.u[0] * t + R.n[0] * (R.d + k), R.a[1] + R.u[1] * t + R.n[1] * (R.d + k)]; return { y: top, lip: R.R ? LIP : 0, id: R.id, n: R.n, hang: at(.34), up: at(.2), on: at(-.65) }; }
   return null;
 }
 // ---- rails, each a row of points from the top and down
-let rails = null; const row = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
+// Every rail is there twice, once for each way along it, and the two know of each other (rev)
+let rails = null; const length = p => { const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][2] - p[i - 1][2])); return s; };
+const both = (L, p, m, o = {}, side) => { const mk = (p, side) => { const s = length(p); return { p, s, ...(side ? { side } : {}), l: s.at(-1), ...o, bb: [Math.min(...p.map(q => q[0])) - m, Math.min(...p.map(q => q[2])) - m, Math.max(...p.map(q => q[0])) + m, Math.max(...p.map(q => q[2])) + m] }; }, A = mk(p, side), B = mk([...p].reverse(), side && [...side].reverse().map(s => -s)); A.rev = B; B.rev = A; B.back = 1; L.push(A, B); };
+// where he is on the other one of the two
+export const turned = (R, s) => R.l - s;
+const row = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 function lay() {
-  const L = [], add = p => { const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][2] - p[i - 1][2])); L.push({ p, s, l: s.at(-1), bb: [Math.min(...p.map(q => q[0])) - 1, Math.min(...p.map(q => q[2])) - 1, Math.max(...p.map(q => q[0])) + 1, Math.max(...p.map(q => q[2])) + 1] }); };
+  const L = [], add = p => both(L, p, 1);
   const on = (f, u0, u1, y, n = 24) => add(row(n, k => { const u = u0 + (u1 - u0) * k, [x, z] = f(u); return [x, y(u), z]; }));
   for (const [n, u] of [[.45, 41], [6.1, 41], [3.275, 22]]) on(u => stairWorld(u, n), u, 3, u => high(u) + .98, 38); // the long stairs by Trappan
   for (const s of [-1.92, 1.92]) on(u => KOL.S.to(u, s), KOL.Z, 0, u => kolHigh(u) + 1.08, 17); // down to Vittangiplan
@@ -38,11 +49,16 @@ function lay() {
 }
 export const allRails = () => rails || lay();
 // the rails that racken.js has found: town, not laid by hand. They want F held, or that he comes down right on them
-export function moreRails(find) { const L = allRails(); L.push(...find(L).map(([p, side]) => { const s = [0]; for (let i = 1; i < p.length; i++) s.push(s[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][2] - p[i - 1][2])); return { p, s, side, l: s.at(-1), town: 1, bb: [Math.min(...p.map(q => q[0])) - 1.4, Math.min(...p.map(q => q[2])) - 1.4, Math.max(...p.map(q => q[0])) + 1.4, Math.max(...p.map(q => q[2])) + 1.4] }; })); }
-export function onRail(R, s) { let i = 1; while (i < R.s.length - 1 && R.s[i] < s) i++; const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1] || 1, k = Math.min(1, Math.max(0, (s - R.s[i - 1]) / w)); return { i: i - 1, x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, dx: (b[0] - a[0]) / w, dz: (b[2] - a[2]) / w, dy: (b[1] - a[1]) / w }; }
+export function moreRails(find, fountains = []) { const L = allRails();
+  for (const { x, z, R } of fountains) both(L, Array.from({ length: 33 }, (_, i) => { const a = i / 32 * Math.PI * 2; return [x + Math.sin(a) * (R - .17), .6, z + Math.cos(a) * (R - .17)]; }), 1.4, { loop: 1, c: [x, z, R - .17] }, Array(32).fill(1)); // the rims of the fountains go round and round
+  for (const [p, side] of find(L)) both(L, p, 1.4, { town: 1 }, side.slice(0, p.length - 1)); }
+export function onRail(R, s) { if (R.loop) s = (s % R.l + R.l) % R.l; let i = 1; while (i < R.s.length - 1 && R.s[i] < s) i++; if (R.loop) { /* a true circle, not its thirty-two corners: they jolted him and the view ten times a second */ const d = R.back ? -1 : 1, a = d * s / R.l * Math.PI * 2, u = Math.sin(a), v = Math.cos(a); return { i: i - 1, x: R.c[0] + u * R.c[2], y: R.p[0][1], z: R.c[1] + v * R.c[2], dx: v * d, dz: -u * d, dy: 0 }; } const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1] || 1, k = Math.min(1, Math.max(0, (s - R.s[i - 1]) / w)); return { i: i - 1, x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, dx: (b[0] - a[0]) / w, dz: (b[2] - a[2]) / w, dy: (b[1] - a[1]) / w }; }
 // the rail he comes down on: close by, at the height of his feet, and he is on his way down along it
 export function railAt(x, z, h, vx, vz, held = false) {
-  const v = Math.hypot(vx, vz); if (v < 2.5) return null; let best = null, m = held ? 1.3 : .85;
-  for (const R of allRails()) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; for (let i = 1; i < R.p.length; i++) { const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1], ux = (b[0] - a[0]) / w, uz = (b[2] - a[2]) / w, t = (x - a[0]) * ux + (z - a[2]) * uz; if (t < -.5 || t > w || (vx * ux + vz * uz) / v < .55) continue; const o = Math.abs((x - a[0]) * uz - (z - a[2]) * ux), y = a[1] + (b[1] - a[1]) * t / w; if (o < (R.town && !held ? Math.min(m, .3) : m) && h > y - (held ? 1.45 : 1) && h < y + 1.1) { m = o; best = { R, s: R.s[i - 1] + Math.max(0, t) }; } } }
-  return best && best.R.l - best.s > 1.5 ? best : null;
+  const v = Math.hypot(vx, vz); if (v < 2.5) return null; let best = null; const m0 = held ? 1.3 : .85; let m = m0;
+  for (const R of allRails()) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; for (let i = 1; i < R.p.length; i++) { const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1], ux = (b[0] - a[0]) / w, uz = (b[2] - a[2]) / w, t = (x - a[0]) * ux + (z - a[2]) * uz; if (t < -.5 || t > w || (vx * ux + vz * uz) / v < (R.loop ? 0 : .55)) continue; const o = Math.abs((x - a[0]) * uz - (z - a[2]) * ux), y = a[1] + (b[1] - a[1]) * t / w; if (o < (R.town && !held ? Math.min(m, .3) : R.loop && held && m === m0 ? 1.8 : m) && h > y - (held ? 1.45 : 1) && h < y + 1.1) { m = o; best = { R, s: R.s[i - 1] + Math.max(0, t) }; } } }
+  return best && (best.R.loop || best.R.l - best.s > 1.5) ? best : null;
 }
+// a rail beside him to get up on and stand on: within reach, at the height of a step or a table over his feet, and in front of him (dx, dz) if he is going anywhere
+export function railBy(x, z, y, dx, dz, on) {
+  let best = null, m = on ? 1.6 : 1.35; for (const R of allRails()) { const q = R.bb; if (R.back || x < q[0] - .5 || x > q[2] + .5 || z < q[1] - .5 || z > q[3] + .5) continue; for (let i = 1; i < R.p.length; i++) { const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1] || 1, ux = (b[0] - a[0]) / w, uz = (b[2] - a[2]) / w, t = Math.min(w, Math.max(0, (x - a[0]) * ux + (z - a[2]) * uz)), X = a[0] + ux * t - x, Z = a[2] + uz * t - z, d = Math.hypot(X, Z), h = a[1] + (b[1] - a[1]) * t / w - y; if (d >= m || h < .35 || h > 1.5) continue; if (d > .25 && (X * dx + Z * dz) / d < (on ? .7 : .2)) continue; m = d; best = { R, s: R.s[i - 1] + t }; } } return best; }
