@@ -30,6 +30,7 @@ export const HALF = 'Nu tar jag hela raden!';
 // It points at you in front of him only when he means to run you over. Otherwise he drags it behind him
 const L = (a, b, t) => a + (b - a) * t, PI = Math.PI, INV = new THREE.Matrix4(), C = V(), T = V(), AT = V(), Q = new THREE.Quaternion(), QP = new THREE.Quaternion(), UP = V(0, 1, 0), SIDE = V(1, 0, 0), S = q => (q = Math.max(0, Math.min(1, q))) * q * (3 - 2 * q);
 const ROW = {
+  7: { u: [-1.15, .12, .95, .3], m: [-.1, 0, .84, .54], b: [.8, .04, .88, .4] }, 8: { u: [1.15, .12, .95, .3], m: [.1, 0, .84, .54], b: [-.8, .08, .9, .4] },
   F: { u: [-1.8, .2, 1.05, .34], m: [-.12, -.02, .86, .5], b: [1.75, .06, .95, .36] }, I: { u: [1.8, .2, 1.05, .34], m: [.12, 0, .86, .5], b: [-1.75, .3, 1.1, .36] }, O: { u: [0, 2.15, 1.75, .02], m: [0, -.14, .98, .52], b: [0, -.17, .95, .54] }, H: { u: [0, 2.4, 1.7, 0], m: [0, -.14, .98, .52], b: [0, -.17, .95, .54] },
   W: { u: [-1.95, .02, .84, .4], m: [0, 0, .8, .54], b: [1.5, .02, .84, .4] }, Z: { u: [-2, 0, .82, .4], m: [0, .02, .82, .54], b: [1.35, .12, .92, .38] } };
 // the last trolleys of the row have left it: gone for a while, and then he has picked up new ones
