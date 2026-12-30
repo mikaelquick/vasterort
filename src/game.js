@@ -74,7 +74,7 @@ import { audio, sfx, start as startAudio } from './audio.js';
 import { ui, inView } from './ui.js';
 import { SLOTS, pic, warmWheel, updWheel, aimWheel, wheel, owned, equip } from './wheel.js';
 import { buildAuras, updAuras } from './aura.js';
-import { roofs, roofAt, ledgeAt, railAt, railBy, turned, trimTops, allTops, onRail, allRails, moreRails } from './rorelse.js';
+import { roofs, roofAt, overHead, ledgeAt, railAt, railBy, turned, trimTops, allTops, onRail, allRails, moreRails } from './rorelse.js';
 import { findRails } from './racken.js';
 import { respekt, watches, ring } from './respekt.js';
 import { clearScene, updScene, scene_, coopScene } from './scener.js';
@@ -1684,7 +1684,7 @@ const LOWEST = 7, below = (x, z, y) => {
   return Math.hypot(q.x - x, q.z - z) < .02;
 };
 function vault(a, reach) {
-  if (isLow() || P.p.y - sank(P.p.x, P.p.z) < -.5) return false; const X = Math.sin(a), Z = Math.cos(a), x0 = P.p.x, z0 = P.p.z; let s = 0, e = 0, down = null;
+  if (isLow() || P.roof || P.hop > 2.7 || P.p.y - sank(P.p.x, P.p.z) < -.5) return false; const X = Math.sin(a), Z = Math.cos(a), x0 = P.p.x, z0 = P.p.z; let s = 0, e = 0, down = null;
   for (let d = .25; d <= reach + 5.6; d += .2) {
     const x = x0 + X * d, z = z0 + Z * d;
     if (!s) { if (solid(x, z, .42, 0)) s = d; else if (d > reach) return false; }
@@ -1726,6 +1726,7 @@ function wallKick() {
   const w = wallAt(1.25);
   if (w === null) return;
   P.next = null;
+  if (upWall(w)) return;
   const m = moveDir(), nx = -Math.sin(w), nz = -Math.cos(w),
     run = j.wall || (j.wt > 0 && j.t - j.on < .3) ? .6 : 0; /* the run along it goes with him */ let x = m.x * .9 + (j.wx || 0) * run,
     z = m.z * .9 + (j.wz || 0) * run;
@@ -1738,10 +1739,21 @@ function wallKick() {
   P.a = Math.atan2(x, z);
   P.st -= ORK * 8;
   trick('kick');
-  Object.assign(j, { vy: isLow() ? 3 : 6.2, max: v, wall: 0, wt: 0, ws: 0, no: .22, kicks: j.kicks + 1 });
+  Object.assign(j, { vy: isLow() ? 3 : 6.2, max: v, wall: 0, wt: 0, ws: 0, no: .22, kicks: j.kicks + 1, upp: 0, ups: 0, ua: w, top: Math.max(j.top || 0, P.p.y + P.hop + 1.4) }); // from one wall to the other and up between them
   sfx('step');
   sfx('swing');
   burst($V(P.p.x - nx * .4, P.p.y + P.hop + .3, P.p.z - nz * .4), 8, DUST, 2, .08, 1, .5, 4);
+}
+// F once more in the air, straight at a wall: a few steps right up it, and with F still held he has hold of the edge if his hands reach. Pressed near the top of the jump it takes him from a canopy to the roof of the house. Once for each wall, and then he has to kick off to another one
+const UPV = 9.4, UPT = .62; function upWall(w) {
+  const j = P.jump, m = moveDir(); if (j.ups || (j.ua !== undefined && Math.abs(angd(j.ua, w)) < 1) || isLow() || P.room || !calmed() || P.hop < .2 || m.lengthSq() < .1 || m.x * Math.sin(w) + m.z * Math.cos(w) < .6) return false;
+  P.st -= ORK * 10; trick('wall'); Object.assign(j, { ups: 1, upp: .001, ua: w, vy: UPV, tung: 15, wall: 0, wt: 9, no: 0, max: 3, top: P.p.y + P.hop + 3.1 }); sfx('step'); sfx('swing'); return true;
+}
+function runUp(dt, j) {
+  j.upp += dt; const h = P.p.y + P.hop, w = nearWall(P.p.x, P.p.z, h, h + .3, 1.3, 0, 0), s = Math.sin(j.ua), c = Math.cos(j.ua);
+  if (!w || w.x * s + w.z * c < .7 || j.upp > UPT) { j.upp = 0; j.vy = Math.min(j.vy, 4); if (!w) { P.v.x = s * 3.4; P.v.z = c * 3.4; } return; } // over the top of it, or no more speed
+  j.ua = Math.atan2(w.x, w.z); P.v.x = w.x * (w.d - WALLGAP) * 12; P.v.z = w.z * (w.d - WALLGAP) * 12; P.a += angd(P.a, j.ua) * Math.min(1, dt * 16);
+  if ((j.sf = (j.sf || 0) + dt) > .13) { j.sf = 0; sfx('step'); burst($V(P.p.x + w.x * .4, h + .15, P.p.z + w.z * .4), 4, DUST, 1.3, .07, .8, .4, 4); }
 }
 // F in the air by one of them: a foot on his shoulder and up. A crowd is a flight of stairs
 const SOFT = e => !e.boss && !e.mini && !['mas', 'jatte', 'ra', 'polis', 'chef', 'hund'].includes(e.kind) && e.st !== 'held' && e.st !== 'dead';
@@ -1933,19 +1945,21 @@ function updJump(dt, m) {
     return;
   }
   const v = Math.hypot(P.v.x, P.v.z), on = m.lengthSq() > .1; if (!j.smash && v > 3 && on && vault(Math.atan2(P.v.x, P.v.z), .5)) return;
-  j.no -= dt; const was = j.wall; j.wall = 0; if ((G.keys.KeyF || G.keys.Mouse4) && !j.smash && j.no <= 0 && j.t > .06 && j.wt < 1.35 && v > 4 && P.st > 0) { // feet on the wall: any wall he passes within reach. It draws him in to arm's length and holds him there, just outside it, and a doorway or a gap on the way is run straight past
+  j.no -= dt; const was = j.wall; j.wall = 0; if (j.upp) runUp(dt, j); if (!j.upp && (G.keys.KeyF || G.keys.Mouse4) && !j.smash && j.no <= 0 && j.t > .06 && j.wt < 1.35 && v > 4 && P.st > 0) { // feet on the wall: any wall he passes within reach. It draws him in to arm's length and holds him there, just outside it, and a doorway or a gap on the way is run straight past
     const h = P.p.y + P.hop, w = nearWall(P.p.x, P.p.z, h, h + .9, j.wt ? 1.1 : 1.35, P.v.x / v, P.v.z / v, j.wt ? .6 : .4);
     if (w) { const L = Math.hypot(w.s.bx - w.s.ax, w.s.bz - w.s.az), k = Math.sign((w.s.bx - w.s.ax) * P.v.x + (w.s.bz - w.s.az) * P.v.z) || 1, x = (w.s.bx - w.s.ax) / L * k, z = (w.s.bz - w.s.az) / L * k; if (!j.wt) trick('wall'); j.side = angd(Math.atan2(x, z), Math.atan2(w.x, w.z)) > 0 ? 1 : -1; j.gap = 0; const nx = z * j.side, nz = -x * j.side, d = (P.p.x - w.s.ax) * -nx + (P.p.z - w.s.az) * -nz, to = clamp((d - WALLGAP) * 12, -4, 5), s = clamp(Math.max(v, j.ws || 0), 9, 10.5); j.ws = s; j.wx = x; j.wz = z; P.v.x = x * s + nx * to; P.v.z = z * s + nz * to; j.wall = j.side;
       if ((j.sf = (j.sf || 0) + dt) > .17) { j.sf = 0; sfx('step'); burst($V(P.p.x + nx * .5, P.p.y + P.hop + .15, P.p.z + nz * .5), 3, DUST, 1.2, .07, .8, .4, 4); } }
     else if (was && (j.gap = (j.gap || 0) + dt) < .22) { j.wall = was; P.v.x = j.wx * j.ws; P.v.z = j.wz * j.ws; }
     if (j.wall) { j.on = j.t; j.wt += dt; P.st -= ORK * dt * 14; j.max = j.ws; j.vy = lerp(j.vy, .75 - j.wt, 1 - Math.exp(-dt * 12)); } }
-  if (!j.wall) {
+  if (j.upp) j.vy -= 15 * dt;
+  else if (!j.wall) {
     const c = 1 - Math.exp(-dt * (on ? 3.5 : 1)), s = on ? Math.max(j.max, 3) : 0;
     P.v.x = lerp(P.v.x, m.x * s, c);
     P.v.z = lerp(P.v.z, m.z * s, c);
     j.vy -= (j.smash ? 42 : j.tung || 15) * dt;
   }
   P.hop = Math.min(Math.max(isLow() ? .7 : 2.6, P.hop, j.top ? j.top - P.p.y : 0), P.hop + j.vy * dt);
+  { const o = overHead(P.p.x, P.p.z, P.p.y + P.hop - j.vy * dt) - 1.85 - P.p.y; if (P.hop > o && o > .4) { P.hop = o; j.vy = Math.min(j.vy, 0); j.upp = 0; } } // a canopy over his head
   j.hi = Math.max(j.hi || 0, P.hop);
   if (P.hop <= 0) land();
 }
@@ -1964,8 +1978,8 @@ function cling(j, m) {
     sfx('parry');
     return true;
   }
-  if (!(G.keys.KeyF || G.keys.Mouse4) || P.st < 6 || P.hop < (isLow() ? .25 : .62) || P.room || !calmed()) return false;
-  const v = Math.hypot(P.v.x, P.v.z) || 1, on = m.lengthSq() > .1, e = ledgeAt(P.p.x, P.p.z, P.p.y, on ? m.x : P.v.x / v, on ? m.z : P.v.z / v) || kant(on ? m.x : P.v.x / v, on ? m.z : P.v.z / v);
+  if (!(G.keys.KeyF || G.keys.Mouse4) || P.st < 6 || P.hop < (isLow() ? .25 : .38) || P.room || !calmed()) return false;
+  const v = Math.hypot(P.v.x, P.v.z) || 1, on = m.lengthSq() > .1, e = ledgeAt(P.p.x, P.p.z, P.p.y, on ? m.x : P.v.x / v, on ? m.z : P.v.z / v, h) || kant(on ? m.x : P.v.x / v, on ? m.z : P.v.z / v);
   if (!e || rayWalls(...[e.hang[0], e.y + 1 + (e.lip || 0), e.hang[1]], ...[e.on[0], e.y + 1 + (e.lip || 0), e.on[1]]) < 1) return false; // a storey that juts out over the roof
   const q = $V(e.on[0], e.y, e.on[1]);
   collide(q, .3);
@@ -1992,6 +2006,7 @@ function updClimb(dt, j) {
   if (q >= 1) {
     P.p.x = x;
     P.p.z = z;
+    P.ch = (P.ch || 0) + P.p.y - e.y; /* the camera is up there already */
     P.p.y = e.y;
     P.p.high = e.wall ? 0 : e.y;
     P.v.x = -e.n[0] * j.v * .7;
@@ -2266,11 +2281,12 @@ function updPlayer(dt) {
   P.p.z += P.v.z * dt;
   P.p.high = P.roof ? P.p.y : 0;
   P.p.me = 1; /* the rails stop him, the dead get through them */ if (!['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) collide(P.p, .42, false, boss ? 1 : 0);
+  if ((P.roof || P.hop > 2.6) && !['climb', 'grind'].includes(P.jump?.k)) { const h = (P.jump?.y ?? P.p.y + (P.hop || 0)) + .3, bare = (x, z) => inBuilding(x, z) && roofAt(x, z, h) === null; if (bare(P.p.x, P.p.z) && !bare(bx, bz)) { P.p.x = bx; P.p.z = bz; } } // a house with no roof to stand on: its wall goes on upwards
   if (P.slide > .1 && Math.hypot(P.p.x - bx, P.p.z - bz) < 2 * dt) { P.slide = 0; sfx('thud'); }
-  { const R = roomAt(P.p.x, P.p.z); P.room = W.room = R && P.p.y + (P.jump?.y !== undefined ? 0 : P.hop || 0) > (R.y0 || 0) + 3 ? null : R; } // not when he is on the roof over it
+  { const R = roomAt(P.p.x, P.p.z); P.room = W.room = R && (P.jump?.y ?? P.p.y + (P.hop || 0)) > (R.y0 || 0) + 3 ? null : R; } // not when he is on the roof over it
   if (fenceIn(P.p) && !(P.bt > G.t)) { P.bt = G.t + 7; ui.toast('rad x'); }
   const J = P.jump, was = P.roof, H = J?.y !== undefined ? J.y : P.p.y + (P.hop || 0), low0 = groundY(P.p.x, P.p.z, P.p.y),
-    top = H > 3 && P.p.y - sank(P.p.x, P.p.z) > -1 && J?.k !== 'climb' ? roofAt(P.p.x, P.p.z, H) : null, gy = top !== null && top > low0 + 1 ? top : low0;
+    top = H > 3 && P.p.y - sank(P.p.x, P.p.z) > -1 && J?.k !== 'climb' ? roofAt(P.p.x, P.p.z, H) : null, gy = J?.k === 'climb' && !J.e.wall && J.q > .7 ? J.e.y /* over the edge: he is on the roof now, not in the shop under it */ : top !== null && top > low0 + 1 ? top : low0;
   P.roof = gy !== low0;
   const py = P.p.y;
   if (J?.y !== undefined) { P.p.y = gy; P.hop = J.y - gy; } else if ((was || P.roof) && Math.abs(gy - P.p.y) > .7) {
@@ -2281,7 +2297,7 @@ function updPlayer(dt) {
       P.roll = P.slide = P.leap = 0;
     }
   } else P.p.y = lerp(P.p.y, gy, Math.min(1, dt * 18));
-  if (P.jump && py - P.p.y > .7) P.ch = (P.ch || 0) + py - P.p.y; /* the camera comes down with him, not before */ const speed = Math.hypot(P.v.x, P.v.z);
+  if (P.jump && Math.abs(py - P.p.y) > .7) P.ch = (P.ch || 0) + py - P.p.y; /* the camera goes up and down with him, not before */ const speed = Math.hypot(P.v.x, P.v.z);
   P.sf = (P.sf || 0) + speed * dt;
   if (P.sf > (sprint ? 2.5 : 1.8) && !P.roll && !P.slide && !P.leap && !P.jump) {
     P.sf = 0;
@@ -2385,7 +2401,7 @@ function updPlayer(dt) {
   {
     const g = P.leap > 0 && P.glid && !P.glid.small && P.glid, q = W.sikt.value;
     q.set(P.p.x, P.p.y + 1.1 + (P.hop || 0), P.p.z, lerp(q.w, g && P.leapAt && (P.leapAt.mini || P.leapAt.boss) ? 3 : 0, Math.min(1, dt * 9)));
-  } const yaw = P.yaw + P.co, cy = Math.cos(yaw), sy = Math.sin(yaw), sf = P.surfcam = lerp(P.surfcam || 0, P.leap > 0 && P.glid?.k === 'surf' ? 1 : 0, Math.min(1, dt * 6)), pt0 = P.pitch + (Math.max(P.pitch, .2) - P.pitch) * sf /* over the row: from low down, against the sky */, pt = lerp(pt0, -.13, rm * (1 - sf)), cp = Math.cos(pt), wide = (G.wide = Math.max(0, (G.wide || 0) - dt / 1.5)) && Math.min(1, G.wide * 2.2) * (1 - P.aim), near = P.near = lerp(P.near || 0, P.eat && P.eat < .85 ? speed < 1 ? 1 : .35 : 0, Math.min(1, dt * 6)), D0 = lerp(P.slide ? 4.4 : P.crouch ? 4 : P.lock?.boss ? 6.4 : lerp(5, 6.4, G.big || 0), 2.7, P.aim) * (1 - .42 * near) * (1 - .93 * (G.kikar = P.gun === 'studsare' && G.aiming && !(P.rel > 0) ? clamp((P.aim - .55) / .4, 0, 1) * (P.kik = clamp((P.kik ?? G.set.kik) + (G.set.kik ? dt : -dt) * 7, 0, 1)) : (P.kik = G.set.kik, 0))) + lerp(4, .5, sf) * wide, sh = lerp(P.sh = lerp(P.sh ?? .45, P.lock ? 1.15 : .45, Math.min(1, dt * 8)), .95, P.aim) * (1 - G.kikar) + wide * .9, pv = $V(P.p.x, P.p.y + (P.ch = lerp(P.ch || 0, P.jump ? P.hop * .55 + ((P.jump.down ?? P.jump.g ?? -99) - P.p.y > FALL ? Math.max(0, P.hop - .8) * .45 : 0) : P.leap > 0 && P.glid?.k === 'surf' ? P.hop * .4 : P.leap > 0 && (P.glid?.k === 'arm' || P.glid?.k === 'horn') ? P.hop * .5 : 0, Math.min(1, dt * 10))) + lerp(1.72, 1.62, P.aim) - Math.max(P.r.cr || 0, (P.r.sl || 0) * 1.5) * .45, P.p.z);
+  } const yaw = P.yaw + P.co, cy = Math.cos(yaw), sy = Math.sin(yaw), sf = P.surfcam = lerp(P.surfcam || 0, P.leap > 0 && P.glid?.k === 'surf' ? 1 : 0, Math.min(1, dt * 6)), pt0 = P.pitch + (Math.max(P.pitch, .2) - P.pitch) * sf /* over the row: from low down, against the sky */, pt = lerp(pt0, -.13, rm * (1 - sf)), cp = Math.cos(pt), wide = (G.wide = Math.max(0, (G.wide || 0) - dt / 1.5)) && Math.min(1, G.wide * 2.2) * (1 - P.aim), near = P.near = lerp(P.near || 0, P.eat && P.eat < .85 ? speed < 1 ? 1 : .35 : 0, Math.min(1, dt * 6)), D0 = lerp(P.slide ? 4.4 : P.crouch ? 4 : P.lock?.boss ? 6.4 : lerp(5, 6.4, G.big || 0), 2.7, P.aim) * (1 - .42 * near) * (1 - .93 * (G.kikar = P.gun === 'studsare' && G.aiming && !(P.rel > 0) ? clamp((P.aim - .55) / .4, 0, 1) * (P.kik = clamp((P.kik ?? G.set.kik) + (G.set.kik ? dt : -dt) * 7, 0, 1)) : (P.kik = G.set.kik, 0))) + lerp(4, .5, sf) * wide, sh = lerp(P.sh = lerp(P.sh ?? .45, P.lock ? 1.15 : .45, Math.min(1, dt * 8)), .95, P.aim) * (1 - G.kikar) + wide * .9, pv = $V(P.p.x, P.p.y + (P.ch = lerp(P.ch || 0, P.jump ? P.hop * .55 + Math.max(0, P.hop - 2.6) * .45 /* high up along a wall it goes all the way with him */ + ((P.jump.down ?? P.jump.g ?? -99) - P.p.y > FALL ? clamp(P.hop - .8, 0, 1.8) * .45 : 0) : P.leap > 0 && P.glid?.k === 'surf' ? P.hop * .4 : P.leap > 0 && (P.glid?.k === 'arm' || P.glid?.k === 'horn') ? P.hop * .5 : 0, Math.min(1, dt * 10))) + lerp(1.72, 1.62, P.aim) - Math.max(P.r.cr || 0, (P.r.sl || 0) * 1.5) * .45, P.p.z);
   let f = rayWalls(pv.x, pv.y, pv.z, pv.x + cy * (sh + .3), pv.y, pv.z - sy * (sh + .3), true);
   const s2 = Math.max(0, sh * f - .02);
   pv.x += cy * s2;

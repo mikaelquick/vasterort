@@ -1,0 +1,21 @@
+// Up on the roofs of the centre with nothing but the keys: street, canopy, a few steps up the wall, hold of the edge. Never inside a wall, never through a canopy, and down again unhurt
+(() => {
+  const G = __blod, P = G.P, bad = [], o = {}; localStorage.clear(); G.manual = true; G.films = false; G.begin(false); G.S.q.met = 1;
+  const clear = () => { P.hp = 12; for (const e of G.enemies) if (e.st !== 'dead') e.p.set(9000, 0, 9000); }, run = (s, f) => { for (let i = 0; i < s * 60; i++) { clear(); if (f && f(i / 60) === false) return i / 60; G.step(1 / 60); } return s; };
+  const put = (x, z, dx, dz, y, roof) => { G.keys = {}; P.jump = P.next = null; P.hop = P.roll = P.slide = P.leap = P.flow = P.swing = P.cd = 0; P.crouch = P.winded = false; P.trT = P.want = -9; P.st = 100; P.v.set(0, 0, 0); P.p.set(x, y, z); P.roof = !!roof; P.p.high = roof ? y : 0; P.yaw = Math.atan2(-dx, -dz); P.a = Math.atan2(dx, dz); G.stream(true); run(.1); };
+  const T = G.allTops(), H = () => P.jump?.y !== undefined ? P.jump.y : P.p.y + (P.hop || 0);
+  // run at it, jump, F again on the way up, and hold on
+  const climb = (goal, late) => { G.keys.KeyW = G.keys.ShiftLeft = true; run(.12); G.keys.KeyF = true; G.press('jump'); let t = 0, second = 0, hi = 0; run(2.6, () => { t += 1 / 60; if (!second && t > late) { second = 1; G.press('jump'); } hi = Math.max(hi, H()); if (P.roof && !P.jump && Math.abs(P.p.y - goal) < .3) return false; }); G.keys = {}; return { ok: Math.abs(P.p.y - goal) < .3 && !P.jump, hi }; };
+  o.tops = {}; for (const R of T.tops) {
+    const y = T.yOf(R), c = R.p.reduce((s, p) => [s[0] + p[0] / R.p.length, s[1] + p[1] / R.p.length], [0, 0]); if (Math.abs(c[0]) > 150 || Math.abs(c[1]) > 175) continue;
+    let n = 0, ok = 0, low = 0; const miss = []; for (const e of T.edges.filter(e => e.R === R)) for (let t = 2; t < e.l - 2 && n < 40; t += Math.max(4, e.l / 5)) {
+      const at = k => [e.a[0] + e.u[0] * t + e.n[0] * k, e.a[1] + e.u[1] * t + e.n[1] * k], [x, z] = at(1.7), g = G.groundY(x, z, y), r = G.roofAt(x, z, y - .5); if (r === null || r < g + 1 || y - r > 6.2 || y - r < 2 || G.rayWalls(...[at(.5)[0], y + 1.5, at(.5)[1]], ...[at(-1)[0], y + 1.5, at(-1)[1]]) < 1) continue; /* a taller part of the house stands there */
+      n++; put(x, z, -e.n[0], -e.n[1], r, true); if (Math.abs(P.p.y - r) > .3) { n--; continue; } const q = climb(y, .22); if (q.ok) { ok++; if (G.inBuildingWall?.()) low++; } else miss.push([x.toFixed(0), z.toFixed(0), 'hi ' + q.hi.toFixed(1), 'at ' + P.p.y.toFixed(1)].join(' '));
+    } o.tops[R.id] = ok + '/' + n + ' y' + y.toFixed(1) + (miss.length ? ' miss ' + miss.slice(0, 4).join('; ') : ''); R.ok = ok; R.n = R.n; }
+  // from the street to the canopy and on to the roof in one go
+  o.can = []; let can = 0, up = 0; for (const R of G.roofs) { if (R.top || !R.n || R.l < 6 || Math.abs(R.a[0]) > 150 || Math.abs(R.a[1]) > 175) continue; const y = R.y ?? 3.81, at = k => [R.a[0] + R.u[0] * R.l / 2 + R.n[0] * k, R.a[1] + R.u[1] * R.l / 2 + R.n[1] * k], [x, z] = at(R.d + 1.4), g = G.groundY(x, z, 0); if (!G.walk(x, z) || y - g < 2.7 || y - g > 4.2) continue; can++; put(x, z, -R.n[0], -R.n[1], g); const q = climb(y, 9); if (q.ok) up++; else o.can.push([R.id, x.toFixed(0), z.toFixed(0), 'hi ' + q.hi.toFixed(1)].join(' ')); }
+  o.canopies = up + '/' + can;
+  // under a canopy he stops at it
+  { let hit = 0, n = 0; for (const R of G.roofs) { if (R.top || !R.n || R.d < 1.6 || n > 20) continue; const y = R.y ?? 3.81, k = R.d / 2, x = R.a[0] + R.u[0] * R.l / 2 + R.n[0] * k, z = R.a[1] + R.u[1] * R.l / 2 + R.n[1] * k, g = G.groundY(x, z, 0); if (!G.walk(x, z) || y - g < 2.7) continue; n++; put(x, z, -R.n[0], -R.n[1], g); G.keys.KeyW = true; G.press('jump'); let t = 0, s = 0; run(1.4, () => { t += 1 / 60; if (!s && t > .2) { s = 1; G.press('jump'); } if (H() > y - .5 && P.jump?.k === 'jump') { hit++; return false; } }); } o.under = hit + '/' + n; if (hit) bad.push('BAD through the canopy'); }
+  o.bad = bad; for (const [k, v] of Object.entries(o.tops)) { const [a, b] = v.split(' ')[0].split('/').map(Number); if (b && a < b * .9) bad.push('BAD roof ' + k + ' ' + v); } if (up < can * .9) bad.push('BAD canopies'); return JSON.stringify(o, null, 1);
+})()

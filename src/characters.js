@@ -431,6 +431,9 @@ export function animate(r, s) {
     const a = leapt ? null : s.air, w = r.air = L(r.air || 0, a ? 1 : 0, Math.min(1, s.dt * 13)); if (a) { r.ak = a.k; r.av = Math.min(1, Math.max(0, .5 - a.vy / 8)); r.aw = a.wall; } const v = r.ak === 'vault', f = r.av || 0; r.al = L(r.al || 0, v ? .55 : (r.aw || 0) * .42, Math.min(1, s.dt * 12)); r.body.rotation.z = r.al * w;
     if (!r.aw || v) for (const [l, x, b] of v ? [[r.lR, -1.45, .7], [r.lL, -1.2, .95]] : [[r.lR, L(-1.25, -.55, f), L(1.55, .6, f)], [r.lL, L(.4, -.15, f), L(.9, .5, f)]]) { l.rotation.x = L(l.rotation.x, x, w); l.f.rotation.x = L(l.f.rotation.x, b, w); }
     r.torso.rotation.x = L(r.torso.rotation.x, v ? .45 : L(.1, .28, f), w); if (!s.aim && !s.swing && !s.rel && !s.roll) for (const [q, x, z, b] of v ? [[r.aR, -.9, -.9, -.3], [r.aL, -.35, .35, -.05]] : [[r.aR, -.5, -L(.6, 1.2, f), -.4], [r.aL, -.5, L(.6, 1.2, f), -.4]]) { q.rotation.set(L(q.rotation.x, x, w), 0, L(q.rotation.z, z, w)); q.f.rotation.x = L(q.f.rotation.x, b, w); }
+    if (a?.upp) { // straight up a wall: one foot after the other against it, the hands reaching
+      const b = Math.sin(a.upp * 24), k = Math.min(1, s.dt * 24); for (const [l, x] of [[r.lR, b], [r.lL, -b]]) { l.rotation.x = L(l.rotation.x, -1.15 - x * .55, k); l.f.rotation.x = L(l.f.rotation.x, 1.1 + x * .5, k); } for (const [q, x, z] of [[r.aR, -b, -.15], [r.aL, b, .15]]) { q.rotation.set(L(q.rotation.x, -2.5 - x * .4, k), 0, L(q.rotation.z, z, k)); q.f.rotation.x = L(q.f.rotation.x, -.35 + x * .25, k); } r.torso.rotation.x = L(r.torso.rotation.x, -.06, k); r.head.rotation.x = L(r.head.rotation.x, -.4, k);
+    }
     if (!a && w < .03) { r.air = r.al = r.body.rotation.z = 0; }
   }
   if (r.air > .01 && r.ak === 'pole') { // both hands round the post, the body flung out from it, legs together
