@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { inBuilding, buildWorld, groundY, collide, rayWalls, nearWall, allSegs, isFree, place, addSeg, addCircle, trenchWorld, trenchLocal, Batch, mat4, inPoly } from './world.js';
+import { inBuilding, buildWorld, groundY, collide, glida, trangt, rayWalls, nearWall, allSegs, isFree, place, addSeg, addCircle, trenchWorld, trenchLocal, Batch, mat4, inPoly } from './world.js';
 import { hillY, sank } from './hojd.js';
 import { updGull, dropLoot } from './gulls.js';
 import { human, dog, gull, vagnvakt, styrelsen, grannfru, stins, weapon, SKINS, DEAD, animate, flash, figure, retire } from './characters.js';
@@ -1696,7 +1696,7 @@ function vault(a, reach) {
     const x = x0 + X * d, z = z0 + Z * d;
     if (!s) { if (solid(x, z, .42, 0)) s = d; else if (d > reach) return false; }
     if (s) {
-      if (d > s && !inCar(x, z) && isFree(x, z, .44) && Math.abs(groundY(x, z, P.p.y) - P.p.y) < .4) { e = d; break; }
+      if (d > s && !inCar(x, z) && isFree(x, z, .44) && !trangt(x, z, P.p.y, .42) && Math.abs(groundY(x, z, P.p.y) - P.p.y) < .4) { e = d; break; }
       if (d > s && d < s + 2.2 && !inCar(x, z) && below(x, z, P.p.y)) { e = d; down = P.p.y; break; }
       if (solid(x, z, .2, 1.2)) return false;
     }
@@ -1960,14 +1960,14 @@ function updJump(dt, m) {
       if ((j.sf = (j.sf || 0) + dt) > .17) { j.sf = 0; sfx('step'); burst($V(P.p.x + nx * .5, P.p.y + P.hop + .15, P.p.z + nz * .5), 3, DUST, 1.2, .07, .8, .4, 4); } }
     else if (was && (j.gap = (j.gap || 0) + dt) < .22) { j.wall = was; P.v.x = j.wx * j.ws; P.v.z = j.wz * j.ws; }
     if (j.wall) { j.on = j.t; j.wt += dt; P.st -= ORK * dt * 14; j.max = j.ws; j.vy = lerp(j.vy, .75 - j.wt, 1 - Math.exp(-dt * 12)); } }
-  if (j.upp) j.vy -= 15 * dt;
+  const vy0 = j.vy; if (j.upp) j.vy -= 15 * dt;
   else if (!j.wall) {
     const c = 1 - Math.exp(-dt * (on ? 3.5 : 1)), s = on ? Math.max(j.max, 3) : 0;
     P.v.x = lerp(P.v.x, m.x * s, c);
     P.v.z = lerp(P.v.z, m.z * s, c);
     j.vy -= (j.smash ? 42 : j.tung || 15) * dt;
   }
-  P.hop = Math.min(Math.max(isLow() ? .7 : 2.6, P.hop, j.top ? j.top - P.p.y : 0), P.hop + j.vy * dt);
+  P.hop = Math.min(Math.max(isLow() ? .7 : 2.6, P.hop, j.top ? j.top - P.p.y : 0), P.hop + j.vy * dt + Math.max(0, vy0 - j.vy) * (dt - 1 / 60) / 2 /* as high on a slow computer as on a quick one */);
   { const o = overHead(P.p.x, P.p.z, P.p.y + P.hop - j.vy * dt) - 1.85 - P.p.y; if (P.hop > o && o > .4) { P.hop = o; j.vy = Math.min(j.vy, 0); j.upp = 0; } } // a canopy over his head
   j.hi = Math.max(j.hi || 0, P.hop);
   if (P.hop <= 0) land();
@@ -2196,7 +2196,7 @@ function kant(dx, dz) {
 }
 // where he comes down when he has flown over things: never in the middle of a car, a stall or a bed of flowers, but on the free ground nearest to it, a little further on if there is any
 const overPit = (x, z) => { const [t, s] = trenchLocal(x, z); return (Math.abs(s) < 10.5 && t > SPAR.open - 2 && t < SPAR.len + 2) || onPit(x, z, 1); };
-const spot = (x, z) => { if (inBuilding(x, z) || inCar(x, z) || overPit(x, z) || !inside(x, z, 1.3)) return false; const y = groundY(x, z, P.p.y), q = $V(x, y, z); q.me = 1; collide(q, .42, false, 1); if (Math.hypot(q.x - x, q.z - z) > .02) return false; for (let i = 0; i < 8; i++) if (rayWalls(x, y + .4, z, x + Math.sin(i * .785) * 5, y + .4, z + Math.cos(i * .785) * 5) === 1) return true; return false; };
+const spot = (x, z) => { if (inBuilding(x, z) || inCar(x, z) || overPit(x, z) || !inside(x, z, 1.3)) return false; const y = groundY(x, z, P.p.y), q = $V(x, y, z); q.me = 1; collide(q, .42, false, 1); if (Math.hypot(q.x - x, q.z - z) > .02 || trangt(x, z, y, .42)) return false; for (let i = 0; i < 8; i++) if (rayWalls(x, y + .4, z, x + Math.sin(i * .785) * 5, y + .4, z + Math.cos(i * .785) * 5) === 1) return true; return false; };
 function nerom(dt, j) {
   if (j.vy > 0 || P.hop > 3.4 || j.k !== 'jump') return; const x = P.p.x, z = P.p.z, t = (Math.sqrt(j.vy * j.vy + 30 * P.hop) + j.vy) / 15, X = x + P.v.x * t, Z = z + P.v.z * t;
   for (let i = 1; i <= 10; i++) { const u = t * i / 10, h = P.p.y + P.hop + j.vy * u - 7.5 * u * u, r = roofAt(x + P.v.x * u, z + P.v.z * u, h + .3); if (r !== null && h < r + .6) { j.to = null; return; } } // a bus or a shelter is there to land on
@@ -2328,10 +2328,8 @@ function updPlayer(dt) {
   if (P.grab) updGrab(dt);
   if (P.dead) { P.slide = 0; P.v.set(0, 0, 0); P.dead = Math.min(1, P.dead + dt * 1.6); }
   const bx = P.p.x, bz = P.p.z;
-  P.p.x += P.v.x * dt;
-  P.p.z += P.v.z * dt;
   P.p.high = P.roof ? P.p.y : 0;
-  P.p.me = 1; /* the rails stop him, the dead get through them */ if (!['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) {
+  P.p.me = 1; if (['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) { P.p.x += P.v.x * dt; P.p.z += P.v.z * dt; } else glida(P.p, P.v.x * dt, P.v.z * dt, .42, false, boss ? 1 : 0, P.jump && !P.roof && (P.jump.over || (P.hop > 2.6 && !overPit(P.p.x, P.p.z))) ? P.hop : 0); /* the rails stop him, the dead get through them */ if (!['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) {
     /* from a roof he flies over what stands in the street: only what is as high as he is stops him, see nerom() */ const j = P.jump; if (j && P.hop > 2.6 && !overPit(P.p.x, P.p.z)) j.over = 1; if (j?.over && !P.roof) nerom(dt, j);
     collide(P.p, .42, false, boss ? 1 : 0, j?.over && !P.roof ? P.hop : 0);
   }
@@ -3098,8 +3096,7 @@ function updEnemies(dt) {
     const ox = e.p.x, oz = e.p.z;
     e.kb.multiplyScalar(Math.exp(-dt * 7));
     const mv = e.stuck > 0 ? e.a : e.a;
-    e.p.x += (Math.sin(mv) * speed + Math.cos(mv) * e.lat + e.kb.x) * dt;
-    e.p.z += (Math.cos(mv) * speed - Math.sin(mv) * e.lat + e.kb.z) * dt;
+    glida(e.p, (Math.sin(mv) * speed + Math.cos(mv) * e.lat + e.kb.x) * dt, (Math.cos(mv) * speed - Math.sin(mv) * e.lat + e.kb.z) * dt, e.rad, e.boss, e.st === 'idle' ? 0 : 1, e.kind === 'plank' && e.leap ? .9 : 0);
     if (d < 50) for (const o of enemies) if (o !== e && o.st !== 'dead' && Math.abs(o.p.x - e.p.x) < 2 && Math.abs(o.p.y - e.p.y) < 2) {
       const ex = e.p.x - o.p.x, ez = e.p.z - o.p.z, l = Math.hypot(ex, ez), q = e.rad + o.rad;
       if (l < q && l > .01) { e.p.x += ex / l * (q - l) * .5; e.p.z += ez / l * (q - l) * .5; }
@@ -3696,7 +3693,7 @@ const hel = d => {
   return d;
 };
 G.begin = (cont, vem) => { if (!cont) lugna(); if (!G.hunt?.train) endTraning(); startAudio(); callOff(); tipsOff(); ui?.closeTalk(); /* a talk left open would go on taking the keys */ ui?.deathOff(); let d; if (cont) try { d = hel(JSON.parse(localStorage.getItem('blod-i-vasterort'))); } catch { } S = G.S = Object.assign(FRESH(), d?.S); for (const k of ['cans', 'bangs', 'kotteN', 'surN']) delete S[k]; /* a save from when he could throw things */ if (!S.q.revolver) { S.q.revolver = 1; S.ammo += 12; } if (!S.q.shotgun) { S.q.shotgun = 1; S.shells += 4; S.sclip = 2; } if (!S.q.pilbage) { S.q.pilbage = 1; S.pilar = Math.max(S.pilar, 7); S.pclip = 1; } if (!S.q[P.gun]) P.gun = 'revolver'; // everyone starts with the pistol, the shotgun and the bow
-  if (!d && vem) S.vem = vem; if (S.q.win && !G.hunt) vunnit(); if (d && !G.manual && !G.hunt) S.vem ||= 'bla'; /* a game saved before you could choose */ bli(S.vem, G.hunt && !G.hunt.train ? dela() : S.vem); anew(); if (!d && !G.hunt && vem === 'algen') { beltad(); P.gun = P.eq = 'minigun'; } if (d) G.stats = d.stats; else { G.stats = { kills: 0, deaths: 0, time: 0 }; renewWalkers(); } for (const q of picks) scene.remove(q.m); picks.length = 0; for (const q of fx) scene.remove(q.m); fx.length = 0; stadaLosa(); for (const c of chests) c.lid.rotation.x = c.open() ? -1.9 : 0; { const q = S.q, r = S.relics; if ((r.B && !q.igen) || S.dead.ra) q.ra = 1; if (q.ra) S.dead.ra ||= [134, -192, 0]; if (q.fallen && !q.chef) { q.chef = 1; S.kr += 40; if (!q.win) S.hpMax += 2; } delete q.fallen; /* the game was closed while the manager said his last words */ if (S.dead.polis) q.polis = 1; if (S.dead.vagnvakt) q.vagnvakt = 1; if (S.dead.styrelsen) q.styrelsen = 1; if (S.dead.grannfru) q.grannfru = 1; if (S.dead.galt) q.galt = 1; if ((r.A && r.B && r.C) || q.ringt || q.boss || q.st2 || q.win) q.ready = 1; /* he was on his way already when three were enough */ } for (const q of ROOMS) if (!S.q['r' + q.n]) { const [x, z] = q.loot ? roomWorld(q, ...q.loot) : roomWorld(q, q.kind === 'port' ? -.2 : q.lo ? -1.9 : 1.6, q.d - .8); drop(['korv', 'ammo', 'shells', 'kr'][q.n % 4], $V(x, 0, z), true); Object.assign(picks.at(-1), { room: q.n, still: 1 }); } for (const [k, x, z, n] of HALL_LOOT) if (!S.q['r' + n]) { drop(k, $V(x, 0, z), true); Object.assign(picks.at(-1), { room: n, still: 1 }); } if (S.q.win && !S.q.igen) for (const s of SPOTS) S.dead[s.id] ||= [+s.x.toFixed(1), +s.z.toFixed(1), 0, s.y]; G.dawnT = S.q.win ? 1 : 0; clearLures(); clearWild(); clearOdd(); layAll(); G.lmb = false; toTotem(); if (!d) hemma(); spawnAll(); owed(k => SPECIAL[k]()); { let i = 0; for (const q of picks) if (q.special) { q.mine = 1.2 + i++ * 1.2; q.m.visible = false; } } /* what he has won is his, also after a pause */ G.mode = 'play'; G.tip = 0; if (!d && G.hunt && !G.hunt.train && G.set.tips && !G.set.ror) G.vapenTip(); };
+  if (!d && vem) S.vem = vem; if (S.q.win && !G.hunt) vunnit(); if (d && !G.manual && !G.hunt) S.vem ||= 'bla'; /* a game saved before you could choose */ bli(S.vem, G.hunt && !G.hunt.train ? dela() : S.vem); if (!d && !G.hunt) { P.eq = P.was = 'bat'; P.gun = 'revolver'; } /* what he held in the game before is not in his hand in a new one */ anew(); if (!d && !G.hunt && vem === 'algen') { beltad(); P.gun = P.eq = 'minigun'; } if (d) G.stats = d.stats; else { G.stats = { kills: 0, deaths: 0, time: 0 }; renewWalkers(); } for (const q of picks) scene.remove(q.m); picks.length = 0; for (const q of fx) scene.remove(q.m); fx.length = 0; stadaLosa(); for (const c of chests) c.lid.rotation.x = c.open() ? -1.9 : 0; { const q = S.q, r = S.relics; if ((r.B && !q.igen) || S.dead.ra) q.ra = 1; if (q.ra) S.dead.ra ||= [134, -192, 0]; if (q.fallen && !q.chef) { q.chef = 1; S.kr += 40; if (!q.win) S.hpMax += 2; } delete q.fallen; /* the game was closed while the manager said his last words */ if (S.dead.polis) q.polis = 1; if (S.dead.vagnvakt) q.vagnvakt = 1; if (S.dead.styrelsen) q.styrelsen = 1; if (S.dead.grannfru) q.grannfru = 1; if (S.dead.galt) q.galt = 1; if ((r.A && r.B && r.C) || q.ringt || q.boss || q.st2 || q.win) q.ready = 1; /* he was on his way already when three were enough */ } for (const q of ROOMS) if (!S.q['r' + q.n]) { const [x, z] = q.loot ? roomWorld(q, ...q.loot) : roomWorld(q, q.kind === 'port' ? -.2 : q.lo ? -1.9 : 1.6, q.d - .8); drop(['korv', 'ammo', 'shells', 'kr'][q.n % 4], $V(x, 0, z), true); Object.assign(picks.at(-1), { room: q.n, still: 1 }); } for (const [k, x, z, n] of HALL_LOOT) if (!S.q['r' + n]) { drop(k, $V(x, 0, z), true); Object.assign(picks.at(-1), { room: n, still: 1 }); } if (S.q.win && !S.q.igen) for (const s of SPOTS) S.dead[s.id] ||= [+s.x.toFixed(1), +s.z.toFixed(1), 0, s.y]; G.dawnT = S.q.win ? 1 : 0; clearLures(); clearWild(); clearOdd(); layAll(); G.lmb = false; toTotem(); if (!d) hemma(); spawnAll(); owed(k => SPECIAL[k]()); { let i = 0; for (const q of picks) if (q.special) { q.mine = 1.2 + i++ * 1.2; q.m.visible = false; } } /* what he has won is his, also after a pause */ G.mode = 'play'; G.tip = 0; if (!d && G.hunt && !G.hunt.train && G.set.tips && !G.set.ror) G.vapenTip(); };
 // how to change weapon: once, for whoever has not seen the film of how to move (tips.js), never in every new game
 G.vapenTip = () => { G.tip = G.t + 8; ui.toast('Håll in k:Tab = revolver shotgun pilbage bat', 8); };
 let lampT = 0, shop3d = null; const near = [];

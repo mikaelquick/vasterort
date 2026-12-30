@@ -1,6 +1,6 @@
 // In-page check of the way up from a dodge (no shaking), the levels of picture, what is drawn far away and the numbers for fps.
 (() => {
-  const G = __blod, P = G.P, o = {}, bad = o.bad = [], $ = q => document.querySelector(q); G.manual = true; while (G.mode === 'talk') G.ui.key('Escape');
+  const G = __blod, P = G.P, o = {}, bad = o.bad = [], $ = q => document.querySelector(q); G.manual = true; G.keys = {}; /* the check before may have held one down */ while (G.mode === 'talk') G.ui.key('Escape');
   const dodge = (ev, key) => {
     G.begin(false); G.S.q.met = 1; P.p.set(-40, 0, 40); G.stream(true); for (const e of G.enemies) e.p.set(9000, 0, 9000); for (let i = 0; i < 30; i++) G.step(1 / 60);
     const e = G.spawn('gast', P.p.x + Math.sin(P.yaw + Math.PI) * 1.5, P.p.z + Math.cos(P.yaw + Math.PI) * 1.5, { raw: 1 }); e.st = 'chase'; e.last = P.p.clone(); if (ev < 3) for (let n = 0; n < 400 && e.st !== 'swing' && !(e.st === 'wind' && e.wind - e.t < .09); n++) { P.hp = 12; e.see = true; G.step(1 / 60); } else e.p.set(9000, 0, 9000);

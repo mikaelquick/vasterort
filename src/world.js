@@ -77,19 +77,23 @@ export function addCircle(x, z, r, h = 2, lo = false) { // lo: stands on the pla
   for (let i = cellOf(x - r); i <= cellOf(x + r); i++) for (let j = cellOf(z - r); j <= cellOf(z + r); j++) { const k = key(i, j); (circGrid.get(k) || circGrid.set(k, []).get(k)).push(c); }
   return c;
 }
+let knuff = 0; // how much he was pushed in all. Between two walls the pushes take each other out, and it looks as if there were room
+export const trangt = (x, z, y, r) => { collide({ x, y, z }, r, false, 1); return knuff > .06; };
 export function collide(p, r, wallsOnly, doors = 0, air = 0) { // air: how high over the ground, so that low things pass underneath; doors: 0 opens all, 1 is stopped by the doors of small rooms, 2 by sliding doors too
-  let hit = false;
+  let hit = false; knuff = 0;
   for (let it = 0; it < 2; it++) for (let i = cellOf(p.x - r); i <= cellOf(p.x + r); i++) for (let j = cellOf(p.z - r); j <= cellOf(p.z + r); j++) {
     for (const s of segGrid.get(key(i, j)) || []) {
       if (!s.on || (s.rack && !p.me) || (s.door && !(s.port ? doors : doors > 1)) || p.y + air + 1.2 < s.y0 || p.y + air + .3 > s.y1) continue;
       const dx = s.bx - s.ax, dz = s.bz - s.az, t = Math.max(0, Math.min(1, ((p.x - s.ax) * dx + (p.z - s.az) * dz) / (dx * dx + dz * dz)));
       const ex = p.x - s.ax - dx * t, ez = p.z - s.az - dz * t, d = Math.hypot(ex, ez);
-      if (d < r && d > 1e-5) { p.x += ex / d * (r - d); p.z += ez / d * (r - d); hit = true; }
+      if (d < r && d > 1e-5) { p.x += ex / d * (r - d); p.z += ez / d * (r - d); knuff += r - d; hit = true; }
     }
-    if (!wallsOnly) for (const c of circGrid.get(key(i, j)) || []) { if (c.lo !== p.y - sank(p.x, p.z) < -2 || ((air || p.high) && air + (p.high || 0) + .3 >= c.h)) continue; const ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez), R = r + c.r; if (d < R && d > 1e-5) { p.x += ex / d * (R - d); p.z += ez / d * (R - d); hit = true; } }
+    if (!wallsOnly) for (const c of circGrid.get(key(i, j)) || []) { if (c.lo !== p.y - sank(p.x, p.z) < -2 || ((air || p.high) && air + (p.high || 0) + .3 >= c.h)) continue; const ex = p.x - c.x, ez = p.z - c.z, d = Math.hypot(ex, ez), R = r + c.r; if (d < R && d > 1e-5) { p.x += ex / d * (R - d); p.z += ez / d * (R - d); knuff += R - d; hit = true; } }
   }
   return hit;
 }
+// a long way in one picture, on a slow computer or when it hiccups, is gone in pieces, so that nobody is past the middle of a wall before it is felt. The last piece is left for him who asks to collide
+export function glida(p, X, Z, r, ...how) { const n = Math.ceil(Math.hypot(X, Z) / (r * .8)); for (let i = 1; i < n; i++) { p.x += X / n; p.z += Z / n; collide(p, r, ...how); } const k = Math.max(1, n); p.x += X / k; p.z += Z / k; }
 export const allSegs = () => [...new Set([...segGrid.values()].flat())];
 // the nearest wall to run on, exactly: how far off it is and which way it lies, whatever way it stands. y0 and y1: his feet and his hips. Doors count, but not those that stand open. (dx, dz) and turn: only those that go nearly the same way, so that he keeps to the wall he is on
 export function nearWall(x, z, y0, y1, r, dx = 0, dz = 0, turn = 0) {
@@ -398,9 +402,6 @@ export async function buildWorld(scene) {
   const cols = [[.55, .2, .14], [.6, .55, .45], [.25, .32, .36], [.5, .42, .2], [.3, .36, .28]];
   const volvo = (x, z, a) => { [x, z] = place(x, z, 1.7); const c = cols[r() * 5 | 0], cs = Math.cos(a), sn = Math.sin(a), q = (dx, dz) => [x + dx * cs + dz * sn, z - dx * sn + dz * cs], bx = (dx, y, dz, w, h, d, col, k = 'rust', rx = 0) => { const [X, Z] = q(dx, dz); B(k).box(X, y, Z, w, h, d, a, col, 1, rx); }; bx(0, .68, 0, 1.75, .55, 4.7, c); bx(0, 1.15, -.35, 1.5, .5, 2.5, [.09, .1, .1]); bx(0, 1.43, -.35, 1.45, .1, 2.1, c); for (const s of [-.72, .72]) for (const d of [-1.45, -.35, .75]) bx(s, 1.16, d, .07, .52, .1, c); bx(0, .5, 2.4, 1.8, .2, .12, [.1, .1, .1]); bx(0, .5, -2.4, 1.8, .2, .12, [.1, .1, .1]); bx(0, .78, 2.37, 1, .26, .06, [.12, .12, .12]); bx(0, .78, 2.41, .07, .36, .03, [.7, .7, .7], 'rust'); for (const s of [-.68, .68]) { bx(s, .78, 2.37, .34, .22, .06, [.8, .75, .6]); for (const d of [-1.45, 1.45]) if (r() < .85) { const [X, Z] = q(s * 1.15, d); B('dark').geom(new THREE.CylinderGeometry(.32, .32, .22, 9).rotateZ(Math.PI / 2), mat4(X, .32, Z, 0, a)); } } for (const d of [-1.5, 0, 1.5]) addCircle(...q(0, d), .95, 1.5); };
   for (const p of [[110, 205, .8], [116, 211, .8], [128, 222, 2.36], [104, 232, .8], [140, 238, 2.36], [118, 245, .8], [79, 203, 2.4], [-10, 104, .7], [-22, 88, .8], [27, 105.5, .78], [130, -110, .8], [165, -86, .75], [112, -112.5, .8], [175, -45, .8], [-108, -115, 2.2], RUST[0], RUST[1], [-175, -80, 1.6], [-28, 60, .7], [40, 170, .4], [200, 40, 1.2], [-55, 105, .8], [-215, 40, 0]]) volvo(...p);
-  // 90s suburb clutter: concrete ping-pong tables
-  const pingpong = (x, z, a) => { [x, z] = place(x, z, 2.2); if (onLan(x, z)) return; /* the stairs go down here now */ const c = Math.cos(a), s = Math.sin(a), q = (dx, dz) => [x + dx * c + dz * s, z - dx * s + dz * c]; B('concrete').box(x, .82, z, 1.7, .12, 3.2, a, [.5, .8, .68]); for (const d of [-1, 1]) { const [X, Z] = q(0, d); B('concrete').box(X, .38, Z, 1.1, .76, .25, a, [.85, .85, .85]); } B('canvas').box(x, .885, z, .05, .015, 3.2, a, [1.2, 1.2, 1.2]); B('metal').box(x, .97, z, 1.8, .18, .04, a, [1, 1, 1.05]); for (const d of [-1, .9]) addCircle(...q(0, d), 1.1, 2); };
-  for (const p of [[-150, 62, .8], [62, 178, 1.2], [118, -128, 2.4], [-112, 28, .5], [40, 225, 2]]) pingpong(...p);
   await andas();
   // litter bins, plastic crates and boomboxes
   const barrel = (x, z) => { [x, z] = place(x, z, .5); const y = groundY(x, z); B('green').cyl(x, y + .45, z, .32, .26, .9, 9, [.1, .38, .26]); B('dark').cyl(x, y + .91, z, .27, .27, .04, 9); B('green').cyl(x, y + .72, z, .325, .315, .07, 9, [.9, .9, .9]); addCircle(x, z, .32, 1); };
@@ -423,9 +424,9 @@ export async function buildWorld(scene) {
   const tent = (x, z, col, a = .78) => { [x, z] = place(x, z, 2.1); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = x + (i * Math.cos(a) + j * Math.sin(a)) * 1.5, Z = z + (-i * Math.sin(a) + j * Math.cos(a)) * 1.5; B('metal').box(X, 1.15, Z, .06, 2.3, .06, a); addCircle(X, Z, .08, 2); } B('cloth').geom(new THREE.ConeGeometry(2.45, 1.1, 4, 1, true).rotateY(Math.PI / 4), mat4(x, 2.8, z, 0, a), col); const bx = x - Math.sin(a) * .8, bz = z - Math.cos(a) * .8; B('cloth').box(bx, .5, bz, 2.6, 1, .8, a, col); for (let i = -3; i < 4; i++) { const c = [[.9, .25, .15], [.95, .65, .15], [.3, .65, .2], [.75, .15, .4]][(r() * 4) | 0]; B('cloth').box(bx + Math.cos(a) * i * .35, 1.08, bz - Math.sin(a) * i * .35, .28, .18, .6, a, c); } for (const s of [-.8, 0, .8]) addCircle(bx + Math.cos(a) * s, bz - Math.sin(a) * s, .5, 1); };
   for (const p of [[-24, -34, [1.15, 1.13, 1.08]], [-21.5, -36.5, [1.15, 1.13, 1.08]], [-12.5, -44.5, [1.15, 1.13, 1.08]], [-9.5, -47.5, [.25, .75, .65]], [-30, -28, [1.15, 1.13, 1.08]]]) tent(...p);
   buildGrillen(W, scene, B, Batch, addSeg, addCircle);
-  // café tables outside Pallas and Wayne's
-  const table = (x, z) => { [x, z] = place(x, z, 1.1); B('dark').cyl(x, .37, z, .04, .2, .74, 6); B('metal').box(x, .75, z, .8, .05, .8, .4, [.9, .88, .84]); addCircle(x, z, .45, .9); for (const a of [.4, 2.5, 4.6]) { const X = x + Math.cos(a) * .8, Z = z + Math.sin(a) * .8; B('planks').box(X, .44, Z, .42, .06, .42, -a, [1.5, 1.2, .8]); B('planks').box(X + Math.cos(a) * .2, .7, Z + Math.sin(a) * .2, .05, .5, .42, -a, [1.5, 1.2, .8]); B('dark').box(X, .22, Z, .32, .44, .32, -a, [.5, .5, .5]); } };
-  for (const p of [[-8, 42], [-5, 45], [-2, 48], [-11, 39], [9.5, -64], [-2, -74]]) table(...p);
+  // café tables in the square, in a row along the house as in Street View 2016. None before the doors of the hall: there it is open (2016), nor any ping-pong by the doors of the houses
+  const table = (x, z) => { [x, z] = place(x, z, 1.1); B('dark').cyl(x, .37, z, .04, .2, .74, 6); B('metal').box(x, .75, z, .8, .05, .8, .785, [.9, .88, .84]); addCircle(x, z, .45, .9); for (const a of [.785, 2.356, 3.927, 5.498]) { const X = x + Math.cos(a) * .8, Z = z + Math.sin(a) * .8; B('planks').box(X, .44, Z, .42, .06, .42, -a, [1.5, 1.2, .8]); B('planks').box(X + Math.cos(a) * .2, .7, Z + Math.sin(a) * .2, .05, .5, .42, -a, [1.5, 1.2, .8]); B('dark').box(X, .22, Z, .32, .44, .32, -a, [.5, .5, .5]); } };
+  for (const p of [[-8, 42], [-5, 45], [-2, 48], [-11, 39]]) table(...p);
   await andas();
   // red SL buses on Kirunaplan
   const bus = (x, z, a, no) => { [x, z] = place(x, z, 3.4); const q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)], bx = (dx, y, dz, w, h, d, c, k = 'cloth') => { const [X, Z] = q(dx, dz); B(k).box(X, y, Z, w, h, d, a, c); }; bx(0, 1.65, 0, 2.5, 2.6, 11.8, [.78, .07, .1]); bx(0, 2.98, 0, 2.3, .12, 11.4, [.85, .85, .85]); for (const s of [-1, 1]) { bx(s * 1.24, 2.05, .3, .06, 1, 10.4, [.5, .55, .6], 'dark'); bx(s * 1.24, 1.05, 0, .05, .1, 11.8, [1.1, 1.1, 1.1]); for (const d of [-3.6, 3.7]) { const [X, Z] = q(s * 1.1, d); B('dark').geom(new THREE.CylinderGeometry(.5, .5, .35, 12).rotateZ(Math.PI / 2), mat4(X, .5, Z, 0, a)); } } bx(0, 1.95, 5.9, 2.3, 1.4, .06, [.5, .55, .6], 'dark'); for (let i = -5; i <= 5; i += 1.25) addCircle(...q(0, i), 1.3, 3); addTop('buss', [[-1.2, -5.85], [1.2, -5.85], [1.2, 5.85], [-1.2, 5.85]].map(p => q(...p)), 3.04, true); for (const e of [1, -1]) { const [X, Z] = q(0, 5.96 * e); sign(X, 2.78, Z, a + (e < 0 ? Math.PI : 0), 1.7, no, { bg: '#0c0c0c', fg: '#ffb020', font: 'bold 44px Arial', em: 1 }); } };
