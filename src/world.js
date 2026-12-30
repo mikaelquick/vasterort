@@ -43,6 +43,7 @@ import { solPaint, drawSol } from './solhojd.js';
 import { thin, squares } from './latt.js';
 import { drawLaga, tint } from './lagahus.js';
 import { addRoof, addTop, roofCorners } from './rorelse.js';
+import { planEntre, buildEntre, entreY, VITT } from './entre.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { tegY } from './tegel.js';
 import { buildGrimsta } from './grimsta.js';
@@ -52,11 +53,12 @@ import { hallGaps, hallSolid } from './hallen.js';
 import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from './store.js';
 
 // the map has drawn the edge of Kfem's roof. The wall along Vittangigatan stands nine metres further in, with a broad pavement under the roof
-{ const b = MAP.buildings.find(b => b.id === 63968); b.p.splice(7, 3, [120.8, 154.7], [72, 105.9]); }
+{ const b = MAP.buildings.find(b => b.id === 63968); b.p.splice(7, 3, [120.8, 154.7], [72, 105.9]); planEntre(MAP); }
 // the piece of the map that the town is sown and drawn on. How far you can walk is decided in stangsel.js
 export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262, north: -256 };
 export { trenchLocal, trenchWorld };
-export function groundY(x, z, y = 0) { return x > -50 && x < 66 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + lanY(x, z) + bracY(x, z) + ostY(x, z) + walkY(x, z) + hillY(x, z) + tegY(x, z); }
+export function groundY(x, z, y = 0) { const e = entreY(x, z), g = marken(x, z, y); return e === null ? g : Math.max(e, g); }
+function marken(x, z, y) { return x > -50 && x < 66 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + lanY(x, z) + bracY(x, z) + ostY(x, z) + walkY(x, z) + hillY(x, z) + tegY(x, z); }
 let dug = false; // the walk under the street is dug when all else has its place, so that nothing in the town moves
 
 // ---------------------------------------------------------------- collision (2D segments with a height range)
@@ -215,8 +217,9 @@ export async function buildWorld(scene) {
       else if (b.s === 'log') B('planks').quad([q[0], 0, q[1]], [a[0], 0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2.4, b.h / 2.4, [n[0], 0, n[1]]);
       else if (b.s === 'kfem' && i === 6) { // towards Årevägen it is shut, white glass from the pavement up with one steel door, and shop windows only in the last corner (Street View 2019 and July 2026)
         const N = [n[0], 0, n[1]], g = len - 18, C = at(g), w = g / 14, v = .336, ry = -Math.atan2(q[1] - a[1], q[0] - a[0]), out = (t, d) => { const [x, z] = at(t); return [x + n[0] * d, z + n[1] * d]; }, box = (k, t, y, d, W, H, D, c) => { const [x, z] = out(t, d); B(k).box(x, y, z, W, H, D, ry, c); };
-        face('f_kfem', C, q, 0, b.h, 0, 0, 1.2, 1, N); face('f_kfem', a, C, -2.7, b.h * v, 0, v, w, .58, N); face('f_kfem', a, C, b.h * v, b.h, 0, v, w, 1, N); for (let t = 1; t < g; t += 2) box('dark', t, .16 + vag(...out(t, .5)), .02, 2, .5, .06, [.5, .5, .6]); const D = vag(...out(22, .5));
-        box('dark', 22, 1.3 + D, .03, 3, 2.6, .08, [.5, .52, .6]); for (const s of [-.62, .62]) { box('metal', 22 + s, 1.2 + D, .07, 1.16, 2.3, .06, [.62, .64, .7]); box('dark', 22 + s * .25, 1.1 + D, .12, .05, .26, .05, [.4, .4, .45]); } }
+        face('f_kfem', C, q, 0, b.h, 0, 0, 1.2, 1, N); face('f_kfem', a, C, -2.7, b.h * v, 0, v, w, .58, N); face('f_kfem', a, C, b.h * v, b.h, 0, v, w, 1, N); for (let t = 1; t < g; t += 2) box('dark', t, .16 + vag(...out(t, .5)), .02, 2, .5, .06, [.5, .5, .6]); const dt = 22 - VITT, D = vag(...out(dt, .5));
+        box('dark', dt, 1.3 + D, .03, 3, 2.6, .08, [.5, .52, .6]); for (const s of [-.62, .62]) { box('metal', dt + s, 1.2 + D, .07, 1.16, 2.3, .06, [.62, .64, .7]); box('dark', dt + s * .25, 1.1 + D, .12, .05, .26, .05, [.4, .4, .45]); } }
+      else if (b.s === 'kfem' && i > 2 && i < 6) ; // entre.js
       else if (b.s === 'kfem') face(i > 0 && i < 6 ? 'f_kfemdark' : 'f_kfem', a, q, 0, b.h, 0, 0, len > 7 ? Math.max(1, Math.round(len / 2.8)) / 5 : len / 14, 1, [n[0], 0, n[1]]);
       else if (b.id === COOP) { r(); r(); } // coophuset.js
       else if (b.id === SB && i < 3) { r(); r(); } // the tall house stands here
@@ -349,7 +352,7 @@ export async function buildWorld(scene) {
     big(77704, 13, -66.6, 8.45, 5.4, 'sats'); big(77704, 14, -65.8, 4.75, 4.4, 'hemkopr', { off: 2.36 }); big(77704, 10.6, -69.1, 4.75, 3.4, 'coop', { off: 2.36 }); big(77704, -8.7, -158.9, 4.9, 4.2, 'hemkopr'); big(77704, -4.2, -154.6, 4.95, 3.8, 'coop'); big(77704, -24.5, -103, 7.6, 5, 'polisr'); big(77712, 45, -36, 6.6, 6, 'kappahl'); big(77712, 60, -78, 6.5, 8, 'systembolaget'); big(77712, 82, -8, 6.5, 6, 'systembolaget');
     signOn(68190, 142.7, 21, 6.9, 10, '', { logo: 'mcdBig', em: .7, off: .25 }); signOn(63794, 63, 95, 15.6, 3.6, '', { logo: 'sb', em: .5, off: .25 }); big(63968, 140, 42, 9, 7, 'jysk'); big(63968, 96, 82, 9, 7, 'stadium'); big(63968, 132, 143, 7, 4, 'hm'); big(63968, 114, 148, 5.5, 5, 'stadium'); big(63968, 106.6, 140.6, 5.5, 2.4, 'hm'); big(63968, 80, 114, 5.4, 4, 'kicks'); }
   for (const f of [0, Math.PI]) { const m = sign(W.mast[0] + Math.sin(-.79 + f) * 1.1, 17.2, W.mast[1] + Math.cos(-.79 + f) * 1.1, -.79 + f, 9, '', { logo: 'neon', neon: '#ffffff' }).material; m.color.set(1.9, 1.5, 1.5); m.side = 0; }
-  signOn(63968, 168, 104, 11, 12, '', { logo: 'neon', neon: '#ffffff' }).s.material.color.set(1.8, 1.4, 1.4);
+  { const { s, nx, nz } = signOn(63968, 168, 104, 11, 12, '', { logo: 'neon', neon: '#ffffff' }); s.material.color.set(1.8, 1.4, 1.4); s.position.x += nz * VITT; s.position.z -= nx * VITT; } // out on the corner that hangs over the entrance
   signOn(73882, 35, 233, 2.3, 2.6, 'JAN-PERS STUGA', { ...wood, font: '40px Spartan' }); signOn(33753, 183, 8, 6, 3.5, 'VÄSTERORTS\nKYRKAN', bone);
 
   await andas();
@@ -482,7 +485,7 @@ export async function buildWorld(scene) {
   // while he is up on one of the great ones no crown of a tree may hang between him and the camera: x y z is where he is, w how wide the hole is (game.js). Ragged at the edge
   W.sikt = { value: new THREE.Vector4() }; M.leaves.onBeforeCompile = s => { s.uniforms.uSikt = W.sikt; s.fragmentShader = 'uniform vec4 uSikt;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
     if (uSikt.w > .01) { vec3 q = (viewMatrix * vec4(uSikt.xyz, 1.)).xyz, p = -vViewPosition; float t = dot(p, q) / dot(q, q); if (t < 1.12 && length(p - q * t) < uSikt.w * (.45 + .55 * t) * (.82 + .18 * fract(sin(dot(floor(gl_FragCoord.xy / 3.), vec2(12.99, 78.23))) * 43758.5))) discard; }`); }; M.leaves.customProgramCacheKey = () => 'lov'; M.bark.onBeforeCompile = M.leaves.onBeforeCompile; M.bark.customProgramCacheKey = M.leaves.customProgramCacheKey;
-  W.grows = new Set([M.leaves, M.needles, M.bark]); await raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); await andas(); liftBars(lift); feet(Stad, M, addSeg, scene); await andas(); drawVittplan(Stad, M, scene, W.flat, addSeg); await andas(); drawSol(Stad, M, scene, W.flat, addSeg, addCircle); await andas(); drawLaga(Stad, M, scene, MAP, addHouse, addSeg, addCircle, hillY, (x, z) => !onRoad(x, z)); drawTomas(Stad, M, TX, scene, groundY, addSeg); await andas(); buildGrimsta(W, scene, Batch, TX, areDeep);
+  W.grows = new Set([M.leaves, M.needles, M.bark]); await raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); await andas(); liftBars(lift); feet(Stad, M, addSeg, scene); await andas(); drawVittplan(Stad, M, scene, W.flat, addSeg); await andas(); drawSol(Stad, M, scene, W.flat, addSeg, addCircle); await andas(); drawLaga(Stad, M, scene, MAP, addHouse, addSeg, addCircle, hillY, (x, z) => !onRoad(x, z)); drawTomas(Stad, M, TX, scene, groundY, addSeg); await andas(); buildEntre(W, scene, Batch, M, TX, addSeg, L); buildGrimsta(W, scene, Batch, TX, areDeep);
   await andas('raise');
   storeCollision(W); hallSolid(W); W.out = scene;
   // seen through the doors until the interior has been loaded

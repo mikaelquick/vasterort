@@ -52,7 +52,7 @@ function lay() {
 }
 export const allRails = () => rails || lay();
 // the rails that racken.js has found: town, not laid by hand. They want F held, or that he comes down right on them
-export function moreRails(find, fountains = []) { const L = allRails();
+export function moreRails(find, fountains = [], laid = []) { const L = allRails(); for (const p of laid) both(L, p, 1);
   for (const { x, z, R } of fountains) both(L, Array.from({ length: 33 }, (_, i) => { const a = i / 32 * Math.PI * 2; return [x + Math.sin(a) * (R - .17), .6, z + Math.cos(a) * (R - .17)]; }), 1.4, { loop: 1, c: [x, z, R - .17] }, Array(32).fill(1)); // the rims of the fountains go round and round
   for (const [p, side] of find(L)) both(L, p, 1.4, { town: 1 }, side.slice(0, p.length - 1)); }
 export function onRail(R, s) { if (R.loop) s = (s % R.l + R.l) % R.l; let i = 1; while (i < R.s.length - 1 && R.s[i] < s) i++; if (R.loop) { /* a true circle, not its thirty-two corners: they jolted him and the view ten times a second */ const d = R.back ? -1 : 1, a = d * s / R.l * Math.PI * 2, u = Math.sin(a), v = Math.cos(a); return { i: i - 1, x: R.c[0] + u * R.c[2], y: R.p[0][1], z: R.c[1] + v * R.c[2], dx: v * d, dz: -u * d, dy: 0 }; } const a = R.p[i - 1], b = R.p[i], w = R.s[i] - R.s[i - 1] || 1, k = Math.min(1, Math.max(0, (s - R.s[i - 1]) / w)); return { i: i - 1, x: a[0] + (b[0] - a[0]) * k, y: a[1] + (b[1] - a[1]) * k, z: a[2] + (b[2] - a[2]) * k, dx: (b[0] - a[0]) / w, dz: (b[2] - a[2]) / w, dy: (b[1] - a[1]) / w }; }

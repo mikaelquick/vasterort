@@ -3866,7 +3866,7 @@ G.layRails = () => {
     const d = at(x, z, y, .26);
     q.high = 0;
     return d < .02;
-  } }, L), W.fountains);
+  } }, L), W.fountains, W.entreRails);
   // a rail that nothing stopped him at gets something that does. Only him, see collide
   const thin = (R, k, s) => { const a = R.p[k - 1], b = R.p[k], l = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = (b[2] - a[2]) / l * s, nz = -(b[0] - a[0]) / l * s, x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2, y = (a[1] + b[1]) / 2; q.set(x + nx * .9, 0, z + nz * .9); q.y = groundY(q.x, q.z, y - .9); if (y - q.y < .35 || y - q.y > 1.75) return false; for (let i = 0; i < 15; i++) { q.x -= nx * .12; q.z -= nz * .12; collide(q, .42); } return (q.x - x) * nx + (q.z - z) * nz < -.1; };
   for (const R of allRails()) if (!R.back && !R.loop) for (let k = 1; k < R.p.length; k++) { const a = R.p[k - 1], b = R.p[k]; if (Math.hypot(b[0] - a[0], b[2] - a[2]) < .15 || !(thin(R, k, 1) || thin(R, k, -1))) continue; const y = Math.min(a[1], b[1]); addSeg(a[0], a[2], b[0], b[2], y - 1.4 - Math.abs(a[1] - b[1]), y - .12, false).rack = 1; }
