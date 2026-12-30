@@ -96,6 +96,8 @@ export function nearWall(x, z, y0, y1, r, dx = 0, dz = 0, turn = 0) {
     if (!s.on || s.y0 > y0 + .5 || s.y1 < y1) continue; const ex = s.bx - s.ax, ez = s.bz - s.az, L = Math.hypot(ex, ez); if (L < .05 || Math.abs(ex * dx + ez * dz) < turn * L) continue; const t = Math.max(0, Math.min(1, ((x - s.ax) * ex + (z - s.az) * ez) / (L * L))), X = s.ax + ex * t - x, Z = s.az + ez * t - z, d = Math.hypot(X, Z); if (d < m && d > 1e-4) { m = d; b = { d, x: X / d, z: Z / d, s, end: t === 0 || t === 1 }; }
   } return b;
 }
+// somebody pushes him aside, but never through a wall: once past the middle of it he would be put right on the inside
+export function shove(p, dx, dz) { const l = Math.hypot(dx, dz); if (l < 1e-5) return; const k = (l + .1) / l, y = p.y + 1; if (rayWalls(p.x, y, p.z, p.x + dx * k, y, p.z + dz * k) < 1) return; p.x += dx; p.z += dz; }
 // fraction (0..1) along a ray where a wall is hit, 1 = clear
 let stamp = 0;
 export function rayWalls(ax, ay, az, bx, by, bz, camOnly = false) {

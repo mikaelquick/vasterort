@@ -3,7 +3,7 @@
 import { sank } from './hojd.js';
 import { human, figure, retire, animate, weapon } from './characters.js';
 import { ROOMS, roomWorld } from './rooms.js';
-import { collide, isFree as outdoors, groundY } from './world.js';
+import { collide, isFree as outdoors, groundY, shove } from './world.js';
 import { T, trenchLocal } from './metro.js';
 import { inCar } from './lures.js';
 import { folk } from './people.js';
@@ -133,7 +133,7 @@ export function updWalkers(dt, eye) {
     const ex = eye.x - w.x, ez = eye.z - w.z, d = Math.hypot(ex, ez), q = w.at === 'in' ? w.R : null, seen = d < (q ? 38 : 58) && eye.y - sank(eye.x, eye.z) > -2 && (!q || (eye.x - q.x) * q.nx + (eye.z - q.z) * q.nz > -6.5); if (w.dead > 63) { if (w.r) drop(w); continue; } if (!w.r) { if (!seen) continue; make(w); } else if (d > 66) { drop(w); continue; }
     w.r.root.visible = seen; w.acc = (w.acc || 0) + dt; w.use.x = w.x; w.use.z = w.z; if (!seen) continue;
     if (w.dead) { const t = Math.min(.12, w.acc); w.acc = 0; w.r.root.rotation.y = w.a; w.r.root.position.set(w.x, w.y - Math.max(0, w.dead - 60) * .4, w.z); animate(w.r, { speed: 0, dt: t, dead: Math.min(1, w.dead * 2.4) }); continue; }
-    if (near < .7 && near > .01 && level) { P.p.x += dx / near * (.7 - near); P.p.z += dz / near * (.7 - near); }
+    if (near < .7 && near > .01 && level) { shove(P.p, dx / near * (.7 - near), dz / near * (.7 - near)); }
     if ((w.look = (w.look || 0) - dt) < 0) { w.look = .4; w.fear = !w.duel && !!(q ? q.broken : enemies.some(e => e.st !== 'dead' && Math.abs(e.p.y - w.y) < 2 && Math.hypot(e.p.x - w.x, e.p.z - w.z) < 9)); w.r.mesh.castShadow = !q && d < 30; if (!q) w.y = groundY(w.x, w.z); }
     const talk = G.say && G.with === w, role = w.gab ? w.gab.who === w ? 'say' : null : talk ? G.say.who !== 'DU' ? 'say' : 'gurn' : null; if (!role && !w.gab && !w.duel && (n + w.i) % (d < 14 ? 1 : d < 30 ? 2 : 4)) { w.r.root.position.set(w.x, w.y, w.z); continue; } const t = Math.min(.12, w.acc); w.acc = 0;
     let a = w.a; if (w.gab) { const g = w.gab.who === w ? w.gab.to : w.gab.who; a = Math.atan2(g.x - w.x, g.z - w.z); } else if (talk) a = Math.atan2(G.cam.position.x - w.x, G.cam.position.z - w.z); else if (w.halt > .3 || (q && near < 2.6)) a = Math.atan2(dx, dz);

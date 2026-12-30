@@ -3,7 +3,7 @@
 // Figures exist only for shops close to the player and share one skinned mesh per type, like the dead.
 import { human, figure, retire, animate, SKINS } from './characters.js';
 import { ROOMS, roomWorld } from './rooms.js';
-import { addCircle, collide } from './world.js';
+import { addCircle, collide, shove } from './world.js';
 import { OWN, KINDS, TIP, planTalk, all } from './prat.js';
 import { seat } from './baronen.js';
 import { G, scene, inter, enemies, P, ui, manner } from './game.js';
@@ -42,7 +42,7 @@ export function updPeople(dt, at) {
   n++; for (let i = 0; i < folk.length; i++) {
     const f = folk[i]; if (f.fest) continue; /* he is at the square, see fest.js */ const R = f.R, dx = at.x - R.x, dz = at.z - R.z, d = Math.hypot(dx, dz), seen = d < 38 && dx * R.nx + dz * R.nz > -.7 - R.d; // from behind there is only a wall
     if (!f.r) { if (seen) make(f); else continue; } else if (d > 44) { scene.remove(f.r.root); retire(f.r); f.r = null; continue; }
-    if (f.at === 'out' || f.path || !f.c) { const x = P.p.x - f.x, z = P.p.z - f.z, l = Math.hypot(x, z); if (l < .7 && l > .01 && Math.abs(P.p.y - (R.y0 || 0)) < 1.5) { P.p.x += x / l * (.7 - l); P.p.z += z / l * (.7 - l); } } // you cannot walk through them
+    if (f.at === 'out' || f.path || !f.c) { const x = P.p.x - f.x, z = P.p.z - f.z, l = Math.hypot(x, z); if (l < .7 && l > .01 && Math.abs(P.p.y - (R.y0 || 0)) < 1.5) { shove(P.p, x / l * (.7 - l), z / l * (.7 - l)); } } // you cannot walk through them
    f.r.root.visible = seen; f.acc = (f.acc || 0) + dt; const talk = G.say && G.with?.R === R && (f === G.with || (f.at === G.with.at && !f.path)); if (!seen || (!talk && !f.gab && (n + i) % (d < 12 ? 2 : 4))) continue; const t = Math.min(.12, f.acc); f.acc = 0;
     if ((f.look = (f.look || 0) - t) < 0) { f.look = .5; f.fear = R.broken || enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && Math.hypot(e.p.x - R.x, e.p.z - R.z) < 9); }
     const role = f.gab ? f.gab.who === f ? 'say' : null : !talk ? null : f === G.with && G.say.who !== 'DU' ? 'say' : 'gurn'; f.mate = role && !f.gab && (f === G.with ? folk.find(q => q.R === R && q !== f && q.r && q.at === f.at && !q.path) : G.with); const mn = manner(f, t, role); let speed = 0, a = f.a;

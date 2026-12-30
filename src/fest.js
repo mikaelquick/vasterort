@@ -4,7 +4,7 @@ import { sank } from './hojd.js';
 import * as THREE from 'three';
 import { human, figure, retire, animate, SKINS } from './characters.js';
 import { roomWorld, ROOMS } from './rooms.js';
-import { isFree, groundY, collide } from './world.js';
+import { isFree, groundY, collide, shove } from './world.js';
 import { folk, stroll, way } from './people.js';
 import { walkers, make as armed, road, renewWalkers } from './walkers.js';
 import { G, P, scene, enemies, manner } from './game.js';
@@ -105,7 +105,7 @@ export function updFest(dt, eye) {
     // the body
     const ex = eye.x - f.x, ez = eye.z - f.z, d = Math.hypot(ex, ez), seen = d < 62 && eye.y - sank(eye.x, eye.z) > -2; if (F.st === 'wait' && !f.walker && !f.npc) { /* he is still in there, and nobody has to see him leave through a wall */ if (d > 40) { if (f.r) strip(f); continue; } }
     if (!f.r) { if (!seen) continue; if (f.walker) armed(f); else { f.r = figure('folk:' + f.skin, () => human(SKINS[f.skin])); f.r.mesh.material.emissive.setRGB(.07, .065, .055); f.r.ph = f.ph; f.r.root.rotation.y = f.a; scene.add(f.r.root); } } else if (d > 70) { strip(f); continue; } if (f.r.gun) f.r.gun.scale.setScalar(.001); /* both hands are needed here */
-    f.r.root.visible = seen; f.acc = (f.acc || 0) + dt; f.use.x = f.x; f.use.z = f.z; f.fear = fest.fear; if (!seen) continue; const dx = P.p.x - f.x, dz = P.p.z - f.z, near = Math.hypot(dx, dz); if (near < .62 && near > .01 && Math.abs(P.p.y - (f.y || 0)) < 1.5) { P.p.x += dx / near * (.62 - near); P.p.z += dz / near * (.62 - near); }
+    f.r.root.visible = seen; f.acc = (f.acc || 0) + dt; f.use.x = f.x; f.use.z = f.z; f.fear = fest.fear; if (!seen) continue; const dx = P.p.x - f.x, dz = P.p.z - f.z, near = Math.hypot(dx, dz); if (near < .62 && near > .01 && Math.abs(P.p.y - (f.y || 0)) < 1.5) { shove(P.p, dx / near * (.62 - near), dz / near * (.62 - near)); }
     if (!mine && !talking(f) && (n + (f.i || 0)) % (d < 16 ? 1 : d < 32 ? 2 : 4)) continue; const t = Math.min(.12, f.acc); f.acc = 0; f.y = groundY(f.x, f.z); if (f.r.mesh) f.r.mesh.castShadow = d < 26;
     // two who stand together talk for a while and dance for a while, the same dance
     if (F.st === 'in' && F.slot.k === 'par') { const m = mate(f), chat = m?.fest.st === 'in' && Math.floor((G.t + F.slot.n * 5) / 14) % 2 && !busy(f) && !busy(m); if (chat) { if (!f.gab || G.t > f.gab.t + f.gab.len + .4) { const q = f.gab?.who === f ? m : f, g = { who: q, to: q === f ? m : f, i: R() * 90 | 0, t: G.t, len: 1.4 + R() * 1.8 }; f.gab = m.gab = g; } } else f.gab = null; if (m) F.style = m.fest.style = Math.max(F.style, m.fest.style); }

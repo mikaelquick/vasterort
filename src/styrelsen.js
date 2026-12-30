@@ -3,7 +3,7 @@
 // They throw the cars that stand in the street. When there is a third left of them they quarrel: a blow that misses you, close by, lands on one of their own.
 import * as THREE from 'three';
 import { G, P, enemies, burst, hurtE, hurtPlayer, alertE, sfx_ as sfx } from './game.js';
-import { groundY, isFree, rayWalls } from './world.js';
+import { groundY, isFree, rayWalls, shove } from './world.js';
 import { reach } from './characters.js';
 import { BLOWS, raBegin } from './skogsra.js';
 import { cars, inCar } from './lures.js';
@@ -43,7 +43,7 @@ export function updBilar(dt) {
     if (o.s === 'bars') { const e = o.by; if (!enemies.includes(e) || e.bil !== c) { lay(c, 'hem', ...o.home); continue; } if (now(e) !== 'b') slapp(e); continue; }
     if (o.s === 'luft') { o.t += dt; const q = Math.min(1, o.t / o.T), y = L(o.from.y, o.to.y, q) + 9 * q * (1 - q); c.x = L(o.from.x, o.to.x, q); c.z = L(o.from.z, o.to.z, q); c.a = o.a0 + q * .7; seat(c, y + (o.tip === PI ? 1.42 * q : 0), o.tip * q); varsel(o.to, q, 4); if (!o.cue && o.T - o.t < .42) { o.cue = 1; sfx('cue'); }
       if (q >= 1) { o.cue = 0; lay(c, 'vrak', o.to.x, o.to.z, c.a, o.tip === PI ? PI : 0); if (box(c, P.p.x, P.p.z, .7) && Math.abs(P.p.y - o.to.y) < 1.5 && !(P.roll > 0) && !(P.leap > 0)) hurtPlayer(4, o.by.p); for (const n of [...enemies]) if (n !== o.by && !n.boss && !n.mini && n.st !== 'dead' && n.kind !== 'mas' && !n.frozen && box(c, n.p.x, n.p.z, .6)) sling(o.by, n, n.p.x - c.x, n.p.z - c.z, 5); smack(c); } continue; }
-    { const q = (P.hop || 0) < .6 && Math.abs(P.p.y - groundY(c.x, c.z)) < 1.5 && box(c, P.p.x, P.p.z, .35); if (q) { const k = Math.min(1, dt * 14); P.p.x += q[0] * k; P.p.z += q[1] * k; } }
+    { const q = (P.hop || 0) < .6 && Math.abs(P.p.y - groundY(c.x, c.z)) < 1.5 && box(c, P.p.x, P.p.z, .35); if (q) { const k = Math.min(1, dt * 14); shove(P.p, q[0] * k, q[1] * k); } }
     for (const n of enemies) if (n.st !== 'dead' && n.kind !== 'mas' && Math.abs(n.p.x - c.x) < 4.5 && Math.abs(n.p.z - c.z) < 4.5) { const q = box(c, n.p.x, n.p.z, n.rad); if (q) { n.p.x += q[0] * .3; n.p.z += q[1] * .3; } }
   }
 }
