@@ -9,6 +9,7 @@ import { WALLS, KOL, high as kolHigh } from './kolgrillen.js';
 import { gangLocal, E } from './gangen.js';
 import { onLan } from './langan.js';
 import { nord, inNord, sankMark, jamna } from './parkhojd.js';
+import { vag, inVag, rutor, byggVag } from './bilvag.js';
 import { solY, isSol, onLong, UPP } from './solhojd.js';
 const X0 = -320, Z0 = -70, S = 2, NX = 196, NZ = 186, F = new Float32Array(NX * NZ), LONG = 21567, BANK = 21556, SEA = 29.6;
 const sm = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
@@ -28,13 +29,14 @@ const make = (x, z) => {
   h *= sm((z + 56) / 28) * (1 - sm((z - 216) / 50)) * (1 - sm((x - 22) / 14)); const [e] = off(EDGE, x, z); h *= sm((e + .5) / 7); return h;
 };
 export function plan() {
+  byggVag();
   const G = (i, j) => F[Math.min(NZ - 1, Math.max(0, j)) * NX + Math.min(NX - 1, Math.max(0, i))]; for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) F[j * NX + i] = make(X0 + i * S, Z0 + j * S);
   for (let k = 0; k < 3; k++) { const N = new Float32Array(F.length); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) N[j * NX + i] = (G(i, j) * 4 + (G(i - 1, j) + G(i + 1, j) + G(i, j - 1) + G(i, j + 1)) * 2 + G(i - 1, j - 1) + G(i + 1, j - 1) + G(i - 1, j + 1) + G(i + 1, j + 1)) / 16; F.set(N); }
   each((x, z, h) => { const [g, e] = off(GARDEN, x, z); if (z > 78 && x > -64) h *= g < -.1 ? sm((e - 2) / 16) : 1; return h; }); each(yard); // the garden wall holds the hill back, and so does the one at Vittangiplan
 }
 const each = f => { for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const x = X0 + i * S, z = Z0 + j * S, h = f(x, z, F[j * NX + i]); F[j * NX + i] = h < .02 ? 0 : h; } };
 let up = false; // nothing is raised until the whole town stands
-const field = (x, z) => { if (x > 74) return solY(x, z) || nord(x, z); /* the yard on the garage, and the park behind it */ if (z < -50) { const n = nord(x, z); if (n) return n; } const s = shelf(x, z); if (s !== null) return s; const u = (x - X0) / S, v = (z - Z0) / S; if (u < 0 || v < 0 || u >= NX - 1 || v >= NZ - 1) return 0; const i = u | 0, j = v | 0, k = j * NX + i, a = F[k], b = F[k + 1], c = F[k + NX], d = F[k + NX + 1]; if (!a && !b && !c && !d) return 0; const p = u - i, q = v - j; return p > q ? a + (b - a) * p + (d - b) * q : a + (d - c) * p + (c - a) * q; }; // the same two triangles as are drawn
+const field = (x, z) => { const g = vag(x, z); if (g) return g; if (x > 74) return solY(x, z) || nord(x, z); /* the yard on the garage, and the park behind it */ if (z < -50) { const n = nord(x, z); if (n) return n; } const s = shelf(x, z); if (s !== null) return s; const u = (x - X0) / S, v = (z - Z0) / S; if (u < 0 || v < 0 || u >= NX - 1 || v >= NZ - 1) return 0; const i = u | 0, j = v | 0, k = j * NX + i, a = F[k], b = F[k + 1], c = F[k + NX], d = F[k + NX + 1]; if (!a && !b && !c && !d) return 0; const p = u - i, q = v - j; return p > q ? a + (b - a) * p + (d - b) * q : a + (d - c) * p + (c - a) * q; }; // the same two triangles as are drawn
 // The hill lifts every corner by itself, so a large triangle hangs over the hollows between them, and one's feet go through it. What lies on the ground is cut up where the ground is not flat; an edge is cut or not whatever triangle it belongs to, so no gaps open.
 // b: lists of corners as in a Batch. tol: how far off it may be. long: no edge longer than this. at: from its own coordinates to those of the town, j: which of them is the second
 export function follow(b, tol = .03, long = 1e9, at = (x, z) => [x, z], j = 2) {
@@ -47,7 +49,7 @@ export function follow(b, tol = .03, long = 1e9, at = (x, z) => [x, z], j = 2) {
 const flight = (x, z) => { if (x > -56 || x < -122 || z < -30 || z > 42) return null; for (const f of FLIGHTS) { const [s, n] = f.loc(x, z); if (s >= 0 && s <= f.l && Math.abs(n) <= f.w / 2) return f.at(s / f.l); } return null; };
 export const hillY = (x, z) => up ? flight(x, z) ?? field(x, z) : 0;
 // how far below the square the open ground lies here: whoever stands in the park at five metres down is not under the ground. In Solursgången he is
-export const sank = (x, z) => { if (!up || !inNord(x, z)) return 0; const [t, s] = gangLocal(x, z); return t < E && t > 0 && s > -3.6 && s < 7.8 ? 0 : Math.min(0, field(x, z)); };
+export const sank = (x, z) => { if (up && inVag(x, z)) return vag(x, z); if (!up || !inNord(x, z)) return 0; const [t, s] = gangLocal(x, z); return t < E && t > 0 && s > -3.6 && s < 7.8 ? 0 : Math.min(0, field(x, z)); };
 
 // how high each house stands: at the level of its door, or on the lowest ground it touches
 const TALL = [14051, 63917, 63916], LIFT = new Map(), inside = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
@@ -60,6 +62,8 @@ export function level(MAP, ROOMS) {
     const R = ROOMS.filter(R => R.b === b.id), at = R.map(R => field(R.x + R.nx * 2, R.z + R.nz * 2)), zero = [TRAPPAN, FONTANEN, BANK].includes(b.id); LIFT.set(b.id, { b, y: zero ? 0 : at.length ? at.reduce((a, c) => a + c) / at.length : Math.min(...g), type: ['shop', 'shopflats', 'cinema', 'cream'].includes(b.s) }); R.forEach((R, i) => { if (zero && at[i] > 1) R.gone = true; /* the hill covers this door */ else R.y0 = b.id === LONG ? at[i] : LIFT.get(b.id).y; }); }
   // and round the park: the ground of a house is that of its upper side, and where it falls away from it there is a foot
   for (const b of MAP.buildings) { const [x0, z0, x1, z1] = b.bb; if (LIFT.has(b.id) || !(inNord(x0, z0) || inNord(x1, z1) || inNord(x0, z1) || inNord(x1, z0))) continue; const g = b.p.flatMap((p, i) => { const q = b.p[(i + 1) % b.p.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3); return Array.from({ length: n }, (_, k) => nord(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n)); }).sort((a, b) => a - b); if (g[0] > -.05 && g.at(-1) < .05) continue; let y = g[g.length * .75 | 0]; for (const R of ROOMS) if (R.b === b.id) y = R.y0 = jamna(R); /* and one with a door stands at the height of the door */ LIFT.set(b.id, { b, y }); }
+  // the houses along the streets in the south-east stay where they are, and get a foot
+  for (const b of MAP.buildings) if (!LIFT.has(b.id) && b.p.some((p, i) => { const q = b.p[(i + 1) % b.p.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3); for (let k = 0; k < n; k++) if (vag(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n)) return true; })) LIFT.set(b.id, { b, y: 0, type: b.s === 'kfem' });
   // level ground in front of every door and under the room behind it
   for (const R of ROOMS) if (R.y0 !== undefined && R.x < 74 && !nord(R.x, R.z)) each((x, z, h) => { const X = x - R.x, Z = z - R.z; if (X * X + Z * Z > 520) return h; const u = Math.abs(X * R.ux + Z * R.uz), v = X * R.nx + Z * R.nz, o = R.flat ? Math.hypot(Math.max(0, X * R.ux + Z * R.uz - R.flat[1], R.flat[0] - X * R.ux - Z * R.uz), Math.max(0, v - 4, -v - R.flat[2])) : Math.hypot(Math.max(0, u - 4), Math.max(0, v - 4, -v - 7.5)); return mix(R.y0, h, sm(o / 10)); });
   each(yard); each((x, z, h) => h && onLan(x, z, 2.2) ? 0 : h); // the way behind the long house has its own ground
@@ -71,12 +75,13 @@ export function level(MAP, ROOMS) {
 // the lift of a point: the house it belongs to, or the ground under it. free: grows out of the ground, however near the wall
 const NEAR = new Map(); function houses(x, z) { const k = Math.floor(x / 6) * 1000 + Math.floor(z / 6); let l = NEAR.get(k); if (!l) { const a = Math.floor(x / 6) * 6, c = Math.floor(z / 6) * 6; NEAR.set(k, l = [...LIFT.values()].filter(({ b }) => a + 6 > b.bb[0] - 3 && a < b.bb[2] + 3 && c + 6 > b.bb[1] - 3 && c < b.bb[3] + 3)); } return l; }
 const built = (x, z) => { if (x > -112 && x < -62 && z > -12 && z < 40) { const [u, n] = stairLocal(x, z); return u > 0 && u < 41.3 && n > -.5 && n < 7.2; } if (x > -46 && x < -14 && z > 106 && z < 132) { const [u, n] = KOL.S.from(x, z); return u > -.3 && u < KOL.Z + .1 && Math.abs(n) < 2.75; } return false; }; // the old stairs stand at their true height already
-export const lift = (x, y, z, free) => { if (x > 74 && isSol(x, z) && y >= -.62) { for (const H of houses(x, z)) if ((H.tall || inNord(x, z)) && (inside(x, z, H.b.p) || wallAt(H.b.p, x, z) < (y > 2.45 ? 2.6 : .3))) return H.y; return !free && y > .05 && onLong(x, z) ? 0 : field(x, z); }
+export const lift = (x, y, z, free) => { if (vag(x, z)) { if (y < -.62) return 0; if (!free) { if (y > 10.5) return 0; /* the great red roof reaches out over the street */ for (const H of houses(x, z)) if (inside(x, z, H.b.p) || wallAt(H.b.p, x, z) < (y > 2.45 ? .75 : .3)) return H.y; } return vag(x, z); }
+  if (x > 74 && isSol(x, z) && y >= -.62) { for (const H of houses(x, z)) if ((H.tall || inNord(x, z)) && (inside(x, z, H.b.p) || wallAt(H.b.p, x, z) < (y > 2.45 ? 2.6 : .3))) return H.y; return !free && y > .05 && onLong(x, z) ? 0 : field(x, z); }
   if ((!inNord(x, z) && (x > 40 || z < Z0 || x < X0 || z > 300)) || y < -.62 || built(x, z)) return 0; if (!free) for (const H of houses(x, z)) { const d = wallAt(H.b.p, x, z); if (d < (y > 2.45 ? H.type ? 2.75 : .75 : .3) || inside(x, z, H.b.p)) return H.b.id === LONG ? field(x, z) : H.y; } return field(x, z); };
 
 export async function raise(W, scene, { addSeg, segs, lamps, ground, B, onStreet, MAP }) {
   // a foot of concrete under the houses where the ground falls away, and the steps of the two new stairs
-  for (const { b, y, tall } of LIFT.values()) if (b.id !== LONG) b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]), n = Math.max(1, Math.ceil(l / 2)), N = [(q[1] - a[1]) / l, 0, -(q[0] - a[0]) / l]; for (let k = 0; k < n; k++) { const [p, r] = [k / n, (k + 1) / n].map(t => [a[0] + (q[0] - a[0]) * t, a[1] + (q[1] - a[1]) * t]), g = Math.min(...[p, r].flatMap(q => (tall ? [0, .4, -.4] : [0]).map(e => field(q[0] + N[0] * e, q[1] + N[2] * e)))); /* the yard ends right at the wall: look on both sides of it */ if (g < y - .03) foot.push([p, r, g - .2, y, N, k * 2 / 3]); } });
+  for (const { b, y, tall } of LIFT.values()) if (b.id !== LONG) b.p.forEach((a, i) => { const q = b.p[(i + 1) % b.p.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]), n = Math.max(1, Math.ceil(l / 2)), N = [(q[1] - a[1]) / l, 0, -(q[0] - a[0]) / l]; for (let k = 0; k < n; k++) { const [p, r] = [k / n, (k + 1) / n].map(t => [a[0] + (q[0] - a[0]) * t, a[1] + (q[1] - a[1]) * t]), g = Math.min(...[p, r].flatMap(q => (tall ? [0, .4, -.4] : [0]).map(e => field(q[0] + N[0] * e, q[1] + N[2] * e)))); /* the yard ends right at the wall: look on both sides of it */ if (g < y - .03 && !(b.s === 'kfem' && i === 6 && l * (1 - k / n) > 18.5) && !(b.id === 14349 && i === 2) /* these two walls go down to the pavement by themselves */) foot.push([p, r, g - .2, y, N, k * 2 / 3]); } });
   const seen = new Set(), M = new THREE.Matrix4(), walk = o => { if (o.userData.rise) return void o.userData.rise(field); // written on a wall by somebody who stood on the ground
     if (o.isInstancedMesh) { const a = o.instanceMatrix.array, zero = !o.position.x && !o.position.z; if (zero) for (let i = 0; i < a.length; i += 16) { const x = a[i + 12], y = a[i + 13], z = a[i + 14], h = lift(x, y, z, o.geometry.type !== 'PlaneGeometry'); if (!h) continue; a[i + 13] += h; if (y < .12) { const gx = (field(x + 1, z) - field(x - 1, z)) / 2, gz = (field(x, z + 1) - field(x, z - 1)) / 2; a[i + 1] += gx * a[i] + gz * a[i + 2]; a[i + 9] += gx * a[i + 8] + gz * a[i + 10]; } /* what lies flat leans with the hill */ } o.instanceMatrix.needsUpdate = true; o.boundingSphere = null; o.computeBoundingSphere(); return; }
     if (o.position.x || o.position.z) { o.position.y += lift(o.position.x, o.position.y, o.position.z, false); if (!o.matrixAutoUpdate) o.updateMatrix(); return; }
@@ -89,12 +94,19 @@ export async function raise(W, scene, { addSeg, segs, lamps, ground, B, onStreet
   W.dens = W.dens.filter(D => field(D.x + D.n[0] * 1.5, D.z + D.n[1] * 1.5) < .6); // the hill covers these windows
   for (const l of lamps) l.y += lift(l.x, l.y, l.z, true);
   { const { put, mesh, wet } = W.paving, p = mesh.geometry.attributes.position; put.forEach((q, i) => { if (wet.includes(q.k) && Math.hypot(field(q.x + 1.5, q.z) - field(q.x - 1.5, q.z), field(q.x, q.z + 1.5) - field(q.x, q.z - 1.5)) > .1) for (let j = 0; j < 4; j++) p.setXYZ(i * 4 + j, q.x, -1, q.z); }); } // water does not stand on a slope
-  await andas(); sankMark(ground, THREE); await andas();
+  await andas(); sankMark(ground, THREE); await andas(); sankVag(ground, onStreet); await andas();
   // the ground itself, sunk a little under the streets so that they lie on top of it
   const T = new Map(), H = (i, j) => { const x = X0 + i * S, z = Z0 + j * S, h = F[j * NX + i]; return h - (h && onStreet(x, z) ? .1 : 0); }, nrm = (i, j) => { const a = F[j * NX + Math.max(0, i - 1)] - F[j * NX + Math.min(NX - 1, i + 1)], b = F[Math.max(0, j - 1) * NX + i] - F[Math.min(NZ - 1, j + 1) * NX + i], l = Math.hypot(a, 2 * S, b); return [a / l, 2 * S / l, b / l]; };
   for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const Q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; if (Q.every(([a, b]) => !F[b * NX + a])) continue; const k = (i >> 5) * 100 + (j >> 5); let t = T.get(k); if (!t) T.set(k, t = { p: [], n: [] }); for (const q of [0, 2, 1, 0, 3, 2]) { const [a, b] = Q[q]; t.p.push(X0 + a * S, H(a, b), Z0 + b * S); t.n.push(...nrm(a, b)); } }
   for (const t of T.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(t.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(t.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(t.p.length / 3 * 2), 2)); const m = new THREE.Mesh(g, ground.material); m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); }
   up = true;
+}
+// the flat ground under the streets in the south-east is cut up and let down with them, and a little more where a street lies on top of it
+function sankVag(ground, onStreet) {
+  const g = ground.geometry, P = g.attributes.position.array, N = g.attributes.normal.array, near = { p: [], n: [], u: [], c: [] }, p = [], n = [];
+  for (let i = 0; i < P.length; i += 9) { const xs = [P[i], P[i + 3], P[i + 6]], zs = [P[i + 2], P[i + 5], P[i + 8]], hit = Math.max(...xs) > 36 && Math.min(...xs) < 254 && Math.max(...zs) > -6 && Math.min(...zs) < 212; if (hit) { near.p.push(...P.subarray(i, i + 9)); near.n.push(...N.subarray(i, i + 9)); near.u.push(0, 0, 0, 0, 0, 0); near.c.push(1, 1, 1, 1, 1, 1, 1, 1, 1); } else { p.push(...P.subarray(i, i + 9)); n.push(...N.subarray(i, i + 9)); } }
+  rutor(near); for (let i = 0; i < near.p.length; i += 3) { const x = near.p[i], z = near.p[i + 2], h = near.fri[i / 3] ? 0 : vag(x, z); p.push(x, h ? h - (z > 211.9 ? .03 : onStreet(x, z) ? .1 : .015) : near.p[i + 1], z); if (h) { const a = vag(x - 1, z) - vag(x + 1, z), b = vag(x, z - 1) - vag(x, Math.min(212, z + 1)), l = Math.hypot(a, 2, b); n.push(a / l, 2 / l, b / l); } else n.push(near.n[i], near.n[i + 1], near.n[i + 2]); }
+  const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(p.length / 3 * 2), 2)); g.dispose(); ground.geometry = q;
 }
 const foot = [];
 export function feet(Batch, mats, addSeg, scene) { // drawn last, at the height where they belong

@@ -9,7 +9,8 @@ import { wave, crack, varsel } from './vagor.js';
 const R = Math.random, DOWN = 3.2, RING = .3, STEEL = [2.2, 2.8, 3.6]; // seconds on his knees, seconds from his guard until the answer begins
 export const need = () => 5; // the same as for all the others (TIRED in game.js)
 export function rise(e, B, first) {
-  Object.assign(B, { stage: 2, act: null, twice: 0, intro: 2.2, cd: .8, sum: 2, due: 0, thrown: 0 }); e.kneel = e.tired = e.open = e.miss = e.ex = 0; e.need = 5; e.hurry = 1; P.strike = P.tire = null; e.lvl = 1; if (!first) return; tell(B, 'Då kör jag väl själv.'); wave(e.p.x, e.p.y, e.p.z, 12, 0); G.cam.fov += 9;
+  const kvar = !first ? 0 : e.matt && e.kneel > 0 && !G.brutal?.() ? 4 : Math.min(4, e.miss || 0); // the marks over his life are what you have worked for, and they stay. Was he already on his knees for them, one more parry puts him there again
+  Object.assign(B, { stage: 2, act: null, twice: 0, intro: 2.2, cd: .8, sum: 2, due: 0, thrown: 0 }); e.kneel = e.tired = e.open = e.miss = 0; e.ex = kvar; e.need = 5; e.hurry = 1; P.strike = P.tire = null; e.lvl = 1; if (!first) return; tell(B, 'Då kör jag väl själv.'); wave(e.p.x, e.p.y, e.p.z, 12, 0); G.cam.fov += 9;
   for (const x of enemies) if (x.st !== 'dead' && !x.boss) { x.st = 'dead'; x.t = 0; } const at = k => e.p.clone().setY(e.p.y + k); burst(at(2), 60, '#30323a', 7, .3, 4, 1.6, 1); burst(at(2), 40, '#ff5020', 7, .1, 6, 1, 6); burst(at(.2), 40, '#8a8c94', 9, .16, 1.5, .9, 3); sfx('roar'); sfx('bell'); G.quake(1); for (const k of ['korv', 'korv', 'ammo', 'ammo', 'ammo', 'ammo']) drop(k, e.p);
 }
 // what is left of a hit on him, or nothing at all: then he has met it
@@ -54,7 +55,7 @@ export function talk(e, B, dt) { const q = B.say; if (!q) return; if (G.mode !==
 export const hush = B => { if (B.say) { B.say = null; ui.bubble(null); } };
 // the staff shows how it goes for him: cold at first, hotter for each blow you meet, white just before the guard breaks, and at the end it never cools
 export function hot(e, B, dt) {
-  const w = e.r.staff; if (!w) return; const want = B.stage !== 2 ? 0 : e.kneel > 0 ? .1 : Math.min(1, (B.wild ? .45 : .22) + (e.ex || 0) / need(e) * .75 + (B.act === 'wind' && e.mv?.[e.n] === 'M' ? .5 : 0)); e.heat = (e.heat || 0) + (want - (e.heat || 0)) * Math.min(1, dt * 7); const h = e.heat;
+  const w = e.r.staff; if (!w) return; const want = B.stage !== 2 ? 0 : e.kneel > 0 ? .1 : Math.min(1, (B.wild ? .45 : .22) + (e.ex || 0) / need(e) * .75 + (B.act === 'wind' ? e.mv?.[e.n] === 'M' ? .5 : .4 * Math.min(1, e.t / e.wind) : 0)); e.heat = (e.heat || 0) + (want - (e.heat || 0)) * Math.min(1, dt * 7); const h = e.heat;
   if (!w.mats) { w.mats = []; w.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); w.mats.push(m.material); } }); } for (const m of w.mats) { m.color.setRGB(1 + h * 3.5, 1 + h * 1.2, 1); m.emissive?.setRGB(h * .5, h * h * .2, h ** 4 * .06); }
   if (e.kneel > 0 && !B.crit && R() < dt * 30) burst(e.p.clone().setY(e.p.y + 1.8), 1, [4, 2.8, .7], 2.5, .05, 2, .5, 1); if (B.wild && R() < dt * 16) burst(e.p.clone().setY(e.p.y + 1 + R() * 2.5), 1, [3.5, 1.1, .2], 1.4, .06, 2, .9, -1);
 }
