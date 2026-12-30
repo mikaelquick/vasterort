@@ -2453,7 +2453,7 @@ function updPlayer(dt) {
   {
     const g = P.leap > 0 && P.glid && !P.glid.small && P.glid, q = W.sikt.value;
     q.set(P.p.x, P.p.y + 1.1 + (P.hop || 0), P.p.z, lerp(q.w, g && P.leapAt && (P.leapAt.mini || P.leapAt.boss) ? 3 : 0, Math.min(1, dt * 9)));
-  } const yaw = P.yaw + P.co, cy = Math.cos(yaw), sy = Math.sin(yaw), sf = P.surfcam = lerp(P.surfcam || 0, P.leap > 0 && P.glid?.k === 'surf' ? 1 : 0, Math.min(1, dt * 6)), pt0 = P.pitch + (Math.max(P.pitch, .2) - P.pitch) * sf /* over the row: from low down, against the sky */, pt = lerp(pt0, -.13, rm * (1 - sf)), cp = Math.cos(pt), wide = (G.wide = Math.max(0, (G.wide || 0) - dt / 1.5)) && Math.min(1, G.wide * 2.2) * (1 - P.aim), near = P.near = lerp(P.near || 0, P.eat && P.eat < .85 ? speed < 1 ? 1 : .35 : 0, Math.min(1, dt * 6)), D0 = lerp(P.slide ? 4.4 : P.crouch ? 4 : P.lock?.boss ? 6.4 : lerp(5, 6.4, G.big || 0), 2.7, P.aim) * (1 - .42 * near) * (1 - .93 * (G.kikar = P.gun === 'studsare' && G.aiming && !(P.rel > 0) ? clamp((P.aim - .55) / .4, 0, 1) * (P.kik = clamp((P.kik ?? G.set.kik) + (G.set.kik ? dt : -dt) * 7, 0, 1)) : (P.kik = G.set.kik, 0))) + lerp(4, .5, sf) * wide, sh = lerp(P.sh = lerp(P.sh ?? .45, P.lock ? 1.15 : .45, Math.min(1, dt * 8)), .95, P.aim) * (1 - G.kikar) + wide * .9, pv = $V(P.p.x, P.p.y + (P.ch = lerp(P.ch || 0, P.jump ? P.hop * .55 + Math.max(0, P.hop - 2.6) * .45 /* high up along a wall it goes all the way with him */ + ((P.jump.down ?? P.jump.g ?? -99) - P.p.y > FALL ? clamp(P.hop - .8, 0, 1.8) * .45 : 0) : P.leap > 0 && P.glid?.k === 'surf' ? P.hop * .4 : P.leap > 0 && (P.glid?.k === 'arm' || P.glid?.k === 'horn') ? P.hop * .5 : 0, Math.min(1, dt * 10))) + lerp(1.72, 1.62, P.aim) - Math.max(P.r.cr || 0, (P.r.sl || 0) * 1.5) * .45, P.p.z);
+  } const yaw = P.yaw + P.co, cy = Math.cos(yaw), sy = Math.sin(yaw), sf = P.surfcam = lerp(P.surfcam || 0, P.leap > 0 && P.glid?.k === 'surf' ? 1 : 0, Math.min(1, dt * 6)), pt0 = P.pitch + (Math.max(P.pitch, .2) - P.pitch) * sf /* over the row: from low down, against the sky */, pt = lerp(pt0, -.13, rm * (1 - sf)), cp = Math.cos(pt), wide = (G.wide = Math.max(0, (G.wide || 0) - dt / 1.5)) && Math.min(1, G.wide * 2.2) * (1 - P.aim), near = P.near = lerp(P.near || 0, P.eat && P.eat < .85 ? speed < 1 ? 1 : .35 : 0, Math.min(1, dt * 6)), D0 = lerp(P.kb = lerp(P.kb ?? 5, P.slide ? 4.4 : P.crouch ? 4 : P.lock?.boss ? 6.4 : lerp(5, 6.4, G.big || 0), Math.min(1, dt * 7)), 2.7, P.aim) * (1 - .42 * near) * (1 - .93 * (G.kikar = P.gun === 'studsare' && G.aiming && !(P.rel > 0) ? clamp((P.aim - .55) / .4, 0, 1) * (P.kik = clamp((P.kik ?? G.set.kik) + (G.set.kik ? dt : -dt) * 7, 0, 1)) : (P.kik = G.set.kik, 0))) + lerp(4, .5, sf) * wide, sh = lerp(P.sh = lerp(P.sh ?? .45, P.lock ? 1.15 : .45, Math.min(1, dt * 8)), .95, P.aim) * (1 - G.kikar) + wide * .9, pv = $V(P.p.x, P.p.y + (P.ch = lerp(P.ch || 0, P.jump ? P.hop * .55 + Math.max(0, P.hop - 2.6) * .45 /* high up along a wall it goes all the way with him */ + ((P.jump.down ?? P.jump.g ?? -99) - P.p.y > FALL ? clamp(P.hop - .8, 0, 1.8) * .45 : 0) : P.leap > 0 && P.glid?.k === 'surf' ? P.hop * .4 : P.leap > 0 && (P.glid?.k === 'arm' || P.glid?.k === 'horn') ? P.hop * .5 : 0, Math.min(1, dt * 10))) + lerp(1.72, 1.62, P.aim) - Math.max(P.r.cr || 0, (P.r.sl || 0) * 1.5) * .45, P.p.z);
   let f = rayWalls(pv.x, pv.y, pv.z, pv.x + cy * (sh + .3), pv.y, pv.z - sy * (sh + .3), true);
   const s2 = Math.max(0, sh * f - .02);
   pv.x += cy * s2;
@@ -2463,7 +2463,23 @@ function updPlayer(dt) {
   const need = rm > .01 ? bada(pv, ty, cy, sy, rm) : 0;
   D = lerp(D, need, rm);
   f = rayWalls(pv.x, pv.y, pv.z, pv.x + ty.x * (D + .4), pv.y + ty.y * (D + .4), pv.z + ty.z * (D + .4), true);
-  const want = Math.max(.5, Math.min((D + .4) * f - .4, P.room && ty.y > .02 ? (headroom(P.room) + (P.room.y0 || 0) - .22 - pv.y) / ty.y : 99)); /* never up through the ceiling of a shop */ P.dist = want < P.dist ? want : lerp(P.dist, want, Math.min(1, dt * 7));
+  const want = Math.max(.5, Math.min((D + .4) * f - .4, P.room && ty.y > .02 ? (headroom(P.room) + (P.room.y0 || 0) - .22 - pv.y) / ty.y : 99)); /* never up through the ceiling of a shop */ /* a corner soon to come between them: the camera is on its way in before it is there, instead of leaping a metre in one picture */
+  if (rm > .01) { P.dist = want < P.dist ? want : lerp(P.dist, want, Math.min(1, dt * 7)); P.kv = 0; P.kh = 0; }
+  else if (dt > 0) { /* a corner on its way in between them: the camera is moving in before it is there, stays a moment and glides out again, instead of leaping a metre in one picture */
+    const turn = clamp(angd(P.camyaw ?? yaw, yaw) / dt, -4, 4), d0 = Math.min(P.kr ?? 1, 1) * D, mx = clamp((P.p.x - bx) / dt, -12, 12), mz = clamp((P.p.z - bz) / dt, -12, 12); let need = 0;
+    if (!P.room && want > 1 && d0 > 1) for (const T of [.12, .2]) {
+      const vx = mx * T, vz = mz * T, k = Math.max(0, rayWalls(pv.x, pv.y, pv.z, pv.x + vx * 1.2, pv.y, pv.z + vz * 1.2, true) - .1), x = pv.x + vx * k, z = pv.z + vz * k, u = Math.sin(yaw + turn * T) * cp, v = Math.cos(yaw + turn * T) * cp,
+        s = clamp((D + .4) * rayWalls(x, pv.y, z, x + u * (D + .4), pv.y + ty.y * (D + .4), z + v * (D + .4), true) - .4, .5, want);
+      if (s < d0 - .02) need = Math.max(need, (d0 - s) / T);
+    }
+    P.kh = need > 0 ? .3 : (P.kh || 0) - dt;
+    P.kv = (P.kv || 0) + clamp((need > 0 ? -need * 1.15 : P.kh > 0 ? 0 : clamp((want - d0) * 5, 0, 9)) - (P.kv || 0), -110 * dt, 60 * dt);
+    if (P.kv < 0 && need <= 0) P.kv = lerp(P.kv, 0, Math.min(1, dt * 20));
+    let e = d0 + P.kv * dt;
+    if (e > want) { if (d0 - want > .02) P.kh = .3; e = want; P.kv = Math.max(-6, Math.min(0, (e - d0) / dt)) * .3; }
+    P.dist = Math.max(Math.min(.5, want), e);
+  }
+  P.kr = P.dist / D; P.camyaw = yaw;
   P.high = lerp(P.high || 0, wide * (1 - rm), Math.min(1, dt * 7));
   cam.position.copy(pv).addScaledVector(ty, P.dist);
   cam.position.y = Math.max(cam.position.y, groundY(cam.position.x, cam.position.z, P.p.y) + .25) + P.high * 1.9;

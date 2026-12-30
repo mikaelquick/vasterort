@@ -19,13 +19,18 @@ const deep = (x, z) => { let k = 1; if (z > 292) k = 1 + (sm((x - line(WEST, z))
 export const areDeep = deep, areFall = (x, z) => -fall(x * D[0] + z * D[1]);
 // the stairs from Vilhelminagatan up to the parking and Clas Ohlson, along the wall in the north
 const TRAPP = { x0: 86, x1: 95.2, w: 2.5 }, mur = x => 255.5 + (x - 82.3) * .073, onTrapp = (x, z) => x > TRAPP.x0 && x < 96.1 && z > mur(x) - .05 && z < mur(x) + TRAPP.w, trappY = x => deep(TRAPP.x0, 258) * (1 - Math.min(1, (x - TRAPP.x0) / (TRAPP.x1 - TRAPP.x0)));
-export const areY = (x, z) => z > END && beyond(x, z) ? farY(x, z, deep) : !onAre(x, z, .02) ? 0 : onTrapp(x, z) ? trappY(x) : deep(x, z);
+export const areY = (x, z) => z > END && beyond(x, z) ? farY(x, z, deep) : z <= Z0 /* up to there it is bilvag.js, never both */ || !onAre(x, z, .02) ? 0 : onTrapp(x, z) ? trappY(x) : deep(x, z);
 // the way between the hollow and the flat in the east goes by the stairs, when both are near them. null: straight on
 const FOT = { x: 85, z: mur(85) + TRAPP.w / 2 }, TOPP = { x: 97.2, z: mur(97.2) + TRAPP.w / 2 };
+// the other way is round the north end of the wall, where the street and the parking are level: the shorter of the two
+const N1 = { x: 98.5, z: 191.5 }, N2 = { x: 103, z: 191.8 }, NORR = 194, till = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function trappWay(p, g) {
-  const by = q => q.x > 60 && q.x < 135 && q.z > 236 && q.z < 300; if (!by(p) || !by(g)) return null;
-  const at = q => onTrapp(q.x, q.z) ? 1 : onAre(q.x, q.z) ? 0 : q.x > line(EAST, q.z) ? 2 : -1, a = at(p), b = at(g); if (a === b || a < 0 || b < 0) return null;
-  if (a === 1) return b ? TOPP : FOT; const [near, far] = a ? [TOPP, FOT] : [FOT, TOPP]; return Math.hypot(p.x - near.x, p.z - near.z) > 1.2 ? near : b === 1 ? null : far;
+  const by = q => q.x > 60 && q.x < 135 && q.z > 180 && q.z < 300; if (!by(p) || !by(g)) return null;
+  const at = q => q.z < NORR ? 3 : q.z < Z0 ? q.x < 100.5 ? 0 : 2 : onTrapp(q.x, q.z) ? 1 : onAre(q.x, q.z) ? 0 : q.x > line(EAST, q.z) ? 2 : -1, a = at(p), b = at(g); if (a === b || a < 0 || b < 0) return null;
+  if (a === 1) return b === 2 || b === 3 && g.x > 101 ? TOPP : FOT;
+  if (a === 3) return b === 2 ? p.x < N2.x - 1 ? N2 : null : p.x > N1.x + 1.5 ? N1 : null; if (b === 3) return a ? g.x < 101 ? N2 : null : g.x > 101 ? N1 : null;
+  const [near, far, norr, sen] = a ? [TOPP, FOT, N2, N1] : [FOT, TOPP, N1, N2]; if (b !== 1 && till(p, norr) + 5 + till(sen, g) < till(p, near) + 12 + till(far, g)) return norr;
+  return till(p, near) > 1.2 ? near : b === 1 ? null : far;
 }
 const byTrapp = (x, z) => x > 77.5 && x < 97.5 && z > 254 && z < mur(x) + TRAPP.w + 1.6; // no pavement there, it would lie over the steps
 // the flat ends at the backs of the last houses, and the hollow opens out towards the roundabout: the edge of the ground from east to west
