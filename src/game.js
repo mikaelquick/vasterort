@@ -8,7 +8,7 @@ import { rng } from './textures.js';
 import { inCar, lures, attract, clearLures, updLures, alarm, cars, buildCars } from './lures.js';
 import { buildChef, endChef, chefHurt, chefDead, patrol, nav, updChef, chef } from './chef.js';
 import { rise, meets, met, struck, duelStep, ground, talk, hush, hot, warn } from './stinsen.js';
-import { metroZone, metroCeil, metroSpots } from './metro.js';
+import { metroZone, metroCeil, metroSpots, T as SPAR } from './metro.js';
 import { LANES } from './sparrhall.js';
 import { korWay } from './dack.js';
 import { ROOMS, roomAt, roomWorld, roomLocal, moveRooms, mend, headroom } from './rooms.js';
@@ -2192,6 +2192,14 @@ function kant(dx, dz) {
   if (Math.hypot(q.x - X, q.z - Z) > .3 || rayWalls(P.p.x, g + lip + .5, P.p.z, X, g + lip + .5, Z) < 1) return null;
   return { y: g, lip, wall: 1, n: [-w.x, -w.z], hang: at(-.34), up: at(-.2), on: [q.x, q.z] };
 }
+// where he comes down when he has flown over things: never in the middle of a car, a stall or a bed of flowers, but on the free ground nearest to it, a little further on if there is any
+const overPit = (x, z) => { const [t, s] = trenchLocal(x, z); return (Math.abs(s) < 10.5 && t > SPAR.open - 2 && t < SPAR.len + 2) || onPit(x, z, 1); };
+const spot = (x, z) => { if (inBuilding(x, z) || inCar(x, z) || overPit(x, z) || !inside(x, z, 1.3)) return false; const y = groundY(x, z, P.p.y), q = $V(x, y, z); q.me = 1; collide(q, .42, false, 1); if (Math.hypot(q.x - x, q.z - z) > .02) return false; for (let i = 0; i < 8; i++) if (rayWalls(x, y + .4, z, x + Math.sin(i * .785) * 5, y + .4, z + Math.cos(i * .785) * 5) === 1) return true; return false; };
+function nerom(dt, j) {
+  if (j.vy > 0 || P.hop > 3.4 || j.k !== 'jump') return; const x = P.p.x, z = P.p.z, t = (Math.sqrt(j.vy * j.vy + 30 * P.hop) + j.vy) / 15, X = x + P.v.x * t, Z = z + P.v.z * t;
+  if (!j.to) { if (spot(X, Z)) return; const h = P.p.y + P.hop + .6; let m = 9, v = Math.hypot(P.v.x, P.v.z) || 1; for (let r = .4; r < 6 && r < m; r += .4) for (let i = 0, n = Math.ceil(r * 7); i < n; i++) { const a = i / n * 6.283, sx = Math.sin(a), sz = Math.cos(a), c = r * (1.25 - .25 * (sx * P.v.x + sz * P.v.z) / v); if (c < m && spot(X + sx * r, Z + sz * r) && rayWalls(x, h, z, X + sx * r, h, Z + sz * r) === 1) { m = c; j.to = [X + sx * r, Z + sz * r]; } } if (!j.to) return; }
+  const k = Math.max(t, dt); P.v.x = (j.to[0] - x) / k; P.v.z = (j.to[1] - z) / k; const v = Math.hypot(P.v.x, P.v.z); if (v > 13) { P.v.x *= 13 / v; P.v.z *= 13 / v; } j.max = Math.min(j.max, 8.4);
+}
 const FALL = 2.2; // from higher up than this he rolls off the fall, over one shoulder, and is on his feet again with the speed he had. But only if he asks for it just before he lands (C or space): then he comes out of it faster than he went in. Otherwise he lands heavily and has to get up out of his knees. It never hurts
 const TUNG = .5, ROLLT = .45;
 function rollOut(v) {
@@ -2320,8 +2328,11 @@ function updPlayer(dt) {
   P.p.x += P.v.x * dt;
   P.p.z += P.v.z * dt;
   P.p.high = P.roof ? P.p.y : 0;
-  P.p.me = 1; /* the rails stop him, the dead get through them */ if (!['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) collide(P.p, .42, false, boss ? 1 : 0);
-  if ((P.roof || P.hop > 2.6) && !['climb', 'grind'].includes(P.jump?.k)) { const h = (P.jump?.y ?? P.p.y + (P.hop || 0)) + .3, bare = (x, z) => inBuilding(x, z) && roofAt(x, z, h) === null; if (bare(P.p.x, P.p.z) && !bare(bx, bz)) { P.p.x = bx; P.p.z = bz; } } // a house with no roof to stand on: its wall goes on upwards
+  P.p.me = 1; /* the rails stop him, the dead get through them */ if (!['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) {
+    /* from a roof he flies over what stands in the street: only what is as high as he is stops him, see nerom() */ const j = P.jump; if (j && P.hop > 2.6 && !overPit(P.p.x, P.p.z)) j.over = 1; if (j?.over && !P.roof) nerom(dt, j);
+    collide(P.p, .42, false, boss ? 1 : 0, j?.over && !P.roof ? P.hop : 0);
+  }
+  if ((P.roof || P.hop > 2.6 || P.jump?.over) && !['climb', 'grind'].includes(P.jump?.k)) { const h = (P.jump?.y ?? P.p.y + (P.hop || 0)) + .3, bare = (x, z) => inBuilding(x, z) && roofAt(x, z, h) === null; if (bare(P.p.x, P.p.z) && !bare(bx, bz)) { P.p.x = bx; P.p.z = bz; } } // a house with no roof to stand on: its wall goes on upwards
   if (P.slide > .1 && Math.hypot(P.p.x - bx, P.p.z - bz) < 2 * dt) { P.slide = 0; sfx('thud'); }
   { const R = roomAt(P.p.x, P.p.z); P.room = W.room = R && (P.jump?.y ?? P.p.y + (P.hop || 0)) > (R.y0 || 0) + 3 ? null : R; } // not when he is on the roof over it
   if (fenceIn(P.p) && !(P.bt > G.t)) { P.bt = G.t + 7; ui.toast('rad x'); }
@@ -2329,7 +2340,7 @@ function updPlayer(dt) {
     top = H > 3 && P.p.y - sank(P.p.x, P.p.z) > -1 && J?.k !== 'climb' ? roofAt(P.p.x, P.p.z, H) : null, gy = J?.k === 'climb' && !J.e.wall && J.q > .7 ? J.e.y /* over the edge: he is on the roof now, not in the shop under it */ : top !== null && top > low0 + 1 ? top : low0;
   P.roof = gy !== low0;
   const py = P.p.y;
-  if (J?.y !== undefined) { P.p.y = gy; P.hop = J.y - gy; } else if ((was || P.roof) && Math.abs(gy - P.p.y) > .7) {
+  if (J?.y !== undefined) { P.p.y = gy; P.hop = J.y - gy; } else if ((was || P.roof || J?.over) && Math.abs(gy - P.p.y) > .7) {
     P.p.y = gy;
     P.hop = Math.max(0, H - gy);
     if (!J && P.hop > .7) {
