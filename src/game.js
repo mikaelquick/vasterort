@@ -43,6 +43,7 @@ import { buildPeople, updPeople, warmPeople, dropPeople, folk, folkLines, stroll
 import { stairWay, stairWorld } from './torget.js';
 import { gangZone, gangCeil, gangWays, gangWorld, gangLocal, gangAround } from './gangen.js';
 import { walkY, onRoad } from './gator.js';
+import { satsa, satsSteg, SATS } from './satsa.js';
 import { raBegin, raGreedy, raAngry, raTakt, TAKT, MORSE, helaRaden, HELD, raNext, raRest, raDmg, raReach, raWind, raTurn, raLift, raFly, raPose, raHit, raAll, raStep, raGround, raRow, raArc, raAim, raHop, raSpin, raSwing, raHeavy, BLOWS, MOVES, WILD, longArm, jumpOf, JT } from './skogsra.js';
 import { lighten, weigh, jolt, missed, stuck, mow, crush, fooled, bulk } from './tyngd.js';
 import { buildSvep, updSvep, impact, over as leapt, NOW, SEE, glimt } from './svep.js';
@@ -2934,11 +2935,11 @@ function updEnemies(dt) {
         e.t = 0;
         e.snap = false;
         e.rush = true;
-        e.wind = KIND[e.kind].wind;
+        e.wind = e.kind === 'polis' ? SATS : KIND[e.kind].wind; e.skrap = 0;
         if (e.kind === 'galt') { e.mv = null; e.lj = 3.5; }
         sfx('stomp', d * .4);
       }
-    } else if (e.st === 'wind') { hot = 1; e.t += dt; wind = Math.min(1, e.t / e.wind); if (raRow(e) && !e.rush) speed = raWind(e, d); if ((e.vand || moter(e)) && !e.rush) e.a += angd(e.a, to) * Math.min(1, dt * 11); else e.a += (P.beat === e || (raRow(e) && !raTurn(e)) ? 0 : 1) * angd(e.a, to) * Math.min(1, dt * (e.gun ? 8 : e.kind === 'chef' && e.n ? 13 : e.kind === 'ra' && e.n ? 10 : 4) * (1 - wind * .6)); if (wind >= 1 && e.rush) { e.rush = false; e.st = 'rush'; e.t = 0; e.done = false; if (P.beat !== e) e.a = to; sfx('growl', d * .3); } else if (wind >= 1) { e.st = 'swing'; e.t = 0; e.done = false; if (raRow(e) && !e.leap) raSwing(e, d); else if (!e.gun) sfx('swing', d); } }
+    } else if (e.st === 'wind') { hot = 1; e.t += dt; wind = Math.min(1, e.t / e.wind); if (raRow(e) && !e.rush) speed = raWind(e, d); else if (e.rush) speed = satsSteg(e); if ((e.vand || moter(e)) && !e.rush) e.a += angd(e.a, to) * Math.min(1, dt * 11); else e.a += (P.beat === e || (raRow(e) && !raTurn(e)) ? 0 : 1) * angd(e.a, to) * Math.min(1, dt * (e.gun ? 8 : e.kind === 'chef' && e.n ? 13 : e.kind === 'ra' && e.n ? 10 : 4) * (1 - wind * .6)); if (wind >= 1 && e.rush) { e.rush = false; e.st = 'rush'; e.t = 0; e.done = false; if (P.beat !== e) e.a = to; sfx('growl', d * .3); } else if (wind >= 1) { e.st = 'swing'; e.t = 0; e.done = false; if (raRow(e) && !e.leap) raSwing(e, d); else if (!e.gun) sfx('swing', d); } }
     else if (e.st === 'rush') { // like a bull: hard to turn, flattens anybody in the way, and a wall stops it cold
       hot = 1;
       e.t += dt;
@@ -3033,8 +3034,9 @@ function updEnemies(dt) {
     e.r.root.position.copy(e.p).y += hopE(e, dt) + (raRow(e) ? raLift(e) : 0) + leapY(e) - (e.upp > 0 ? 1.75 * Math.min(1, e.upp -= dt) ** 2 : 0);
     e.r.root.rotation.y = e.a + raSpin(e);
     if (e.blk) { if (!swing) e.blk = false; else if (swing > .3) swing = .3 - (swing - .3) * .35; } /* stopped, and thrown back the way it came */ lighten(e);
-    animate(e.r, { e, gap: e.gap > G.t, kil: P.blk?.e === e && P.blk.st === 'kil', buck: e.buck, speed: Math.hypot(speed, e.lat), dt, wind: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) ? 0 : wind, swing: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) ? 0 : swing, combo: 3, aim: e.gun && !e.kast && (e.st === 'wind' || e.st === 'swing' || e.st === 'chase'), two: (e.gun && !e.kast) || e.boss, tired: e.tired > 0 ? Math.min(1, ((e.tiredT || 2) - e.tired) * 5, e.tired * 5) : e.andas > 0 && !wind && !swing ? Math.min(.8, (e.andasT - e.andas) * 4, e.andas * 4) : 0, gang: e.gang, zombie: !(e.tired > 0 || e.andas > 0) && (['gast', 'ra', 'skrik', 'blind', 'jatte', 'polis', 'krypa', 'mossa'].includes(e.kind) || ((e.kind === 'rulla' || e.kind === 'spark') && !e.har)) && e.st !== 'rush', hurt: (e.st === 'stun' && !(e.tired > 0)) || (e.foe && e.lag > 0) || e.st === 'held' || e.st === 'scream' ? 1 : 0, kneel: e.kneel > 0 && !(e.tired > 0) });
+    animate(e.r, { e, gap: e.gap > G.t, kil: P.blk?.e === e && P.blk.st === 'kil', buck: e.buck, speed: Math.hypot(speed, e.lat), dt, wind: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) || (e.kind === 'polis' && e.rush) ? 0 : wind, swing: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) ? 0 : swing, combo: 3, aim: e.gun && !e.kast && (e.st === 'wind' || e.st === 'swing' || e.st === 'chase'), two: (e.gun && !e.kast) || e.boss, tired: e.tired > 0 ? Math.min(1, ((e.tiredT || 2) - e.tired) * 5, e.tired * 5) : e.andas > 0 && !wind && !swing ? Math.min(.8, (e.andasT - e.andas) * 4, e.andas * 4) : 0, gang: e.gang, zombie: !(e.tired > 0 || e.andas > 0) && (['gast', 'ra', 'skrik', 'blind', 'jatte', 'polis', 'krypa', 'mossa'].includes(e.kind) || ((e.kind === 'rulla' || e.kind === 'spark') && !e.har)) && e.st !== 'rush', hurt: (e.st === 'stun' && !(e.tired > 0)) || (e.foe && e.lag > 0) || e.st === 'held' || e.st === 'scream' ? 1 : 0, kneel: e.kneel > 0 && !(e.tired > 0) });
     if (raRow(e) && e.kind !== 'galt') { raPose(e, dt); weigh(e, dt, Math.hypot(speed, e.lat)); }
+    satsa(e, dt);
     if (e.kind === 'vagnvakt') vakta(e, dt);
     if (e.kind === 'styrelsen') styra(e, dt);
     if (e.kind === 'grannfru') yxan(e, dt, Math.hypot(speed, e.lat));

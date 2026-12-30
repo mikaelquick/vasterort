@@ -8,6 +8,7 @@ import { yard, shelf } from './vittplan.js';
 import { WALLS, KOL, high as kolHigh } from './kolgrillen.js';
 import { gangLocal, E } from './gangen.js';
 import { onLan } from './langan.js';
+import { onOst } from './oster.js';
 import { nord, inNord, sankMark, jamna } from './parkhojd.js';
 import { vag, inVag, rutor, byggVag } from './bilvag.js';
 import { solY, isSol, onLong, UPP } from './solhojd.js';
@@ -75,7 +76,7 @@ export function level(MAP, ROOMS) {
 // the lift of a point: the house it belongs to, or the ground under it. free: grows out of the ground, however near the wall
 const NEAR = new Map(); function houses(x, z) { const k = Math.floor(x / 6) * 1000 + Math.floor(z / 6); let l = NEAR.get(k); if (!l) { const a = Math.floor(x / 6) * 6, c = Math.floor(z / 6) * 6; NEAR.set(k, l = [...LIFT.values()].filter(({ b }) => a + 6 > b.bb[0] - 3 && a < b.bb[2] + 3 && c + 6 > b.bb[1] - 3 && c < b.bb[3] + 3)); } return l; }
 const built = (x, z) => { if (x > -112 && x < -62 && z > -12 && z < 40) { const [u, n] = stairLocal(x, z); return u > 0 && u < 41.3 && n > -.5 && n < 7.2; } if (x > -46 && x < -14 && z > 106 && z < 132) { const [u, n] = KOL.S.from(x, z); return u > -.3 && u < KOL.Z + .1 && Math.abs(n) < 2.75; } return false; }; // the old stairs stand at their true height already
-export const lift = (x, y, z, free) => { if (vag(x, z)) { if (y < -.62) return 0; if (!free) { if (y > 10.5) return 0; /* the great red roof reaches out over the street */ for (const H of houses(x, z)) if (inside(x, z, H.b.p) || wallAt(H.b.p, x, z) < (y > 2.45 ? .75 : .3)) return H.y; } return vag(x, z); }
+export const lift = (x, y, z, free) => { if (vag(x, z)) { if (y < -.62) return onOst(x, z, 1) ? vag(x, z) : 0; /* the hill of Vällingbyvägen goes with it, however deep */ if (!free) { if (y > 10.5) return 0; /* the great red roof reaches out over the street */ for (const H of houses(x, z)) if (inside(x, z, H.b.p) || wallAt(H.b.p, x, z) < (y > 2.45 ? .75 : .3)) return H.y; } return vag(x, z); }
   if (x > 74 && isSol(x, z) && y >= -.62) { for (const H of houses(x, z)) if ((H.tall || inNord(x, z)) && (inside(x, z, H.b.p) || wallAt(H.b.p, x, z) < (y > 2.45 ? 2.6 : .3))) return H.y; return !free && y > .05 && onLong(x, z) ? 0 : field(x, z); }
   if ((!inNord(x, z) && (x > 40 || z < Z0 || x < X0 || z > 300)) || y < -.62 || built(x, z)) return 0; if (!free) for (const H of houses(x, z)) { const d = wallAt(H.b.p, x, z); if (d < (y > 2.45 ? H.type ? 2.75 : .75 : .3) || inside(x, z, H.b.p)) return H.b.id === LONG ? field(x, z) : H.y; } return field(x, z); };
 
@@ -90,7 +91,7 @@ export async function raise(W, scene, { addSeg, segs, lamps, ground, B, onStreet
   for (const o of [...scene.children]) { walk(o); await andas(); }
   // a low wall down a hill is cut into short ones: in one piece it would be as high all the way as at its upper end, and nobody could get over it further down
   for (const s of [...segs]) { const l = Math.hypot(s.bx - s.ax, s.bz - s.az); if (s.y1 >= 1.6 || s.y0 > .2 || s.y0 < -.62 || s.door || l < 3 || Math.abs(field(s.ax, s.az) - field(s.bx, s.bz)) < .25) continue; const n = Math.ceil(l / 2), at = k => [s.ax + (s.bx - s.ax) * k / n, s.az + (s.bz - s.az) * k / n]; s.on = false; segs.delete(s); for (let k = 0; k < n; k++) segs.add(addSeg(...at(k), ...at(k + 1), s.y0, s.y1, s.cam)); }
-  for (const s of segs) { const x = (s.ax + s.bx) / 2, z = (s.az + s.bz) / 2, h = lift(x, s.y0 > 2 ? 3 : 0, z, false), g = Math.max(field(s.ax, s.az), field(s.bx, s.bz)); if (!h && !g || s.y0 < -.62) continue; if (s.y0 > .2 || h < 0 || g < 0) s.y0 += s.y0 > .2 ? h : Math.min(h, field(s.ax, s.az), field(s.bx, s.bz)); s.y1 += s.y0 > 2 ? h : Math.max(h, s.y1 < 3 ? g : Math.min(g, h + 3)); }
+  for (const s of segs) { const x = (s.ax + s.bx) / 2, z = (s.az + s.bz) / 2, h = lift(x, s.y0 > 2 ? 3 : 0, z, false), g = Math.max(field(s.ax, s.az), field(s.bx, s.bz)); if (s.y0 < -.62 && s.y0 > -6 && h && onOst(x, z)) { s.y0 += h - .3; s.y1 += Math.max(field(s.ax, s.az), field(s.bx, s.bz)); continue; } if (!h && !g || s.y0 < -.62) continue; if (s.y0 > .2 || h < 0 || g < 0) s.y0 += s.y0 > .2 ? h : Math.min(h, field(s.ax, s.az), field(s.bx, s.bz)); s.y1 += s.y0 > 2 ? h : Math.max(h, s.y1 < 3 ? g : Math.min(g, h + 3)); }
   W.dens = W.dens.filter(D => field(D.x + D.n[0] * 1.5, D.z + D.n[1] * 1.5) < .6); // the hill covers these windows
   for (const l of lamps) l.y += lift(l.x, l.y, l.z, true);
   { const { put, mesh, wet } = W.paving, p = mesh.geometry.attributes.position; put.forEach((q, i) => { if (wet.includes(q.k) && Math.hypot(field(q.x + 1.5, q.z) - field(q.x - 1.5, q.z), field(q.x, q.z + 1.5) - field(q.x, q.z - 1.5)) > .1) for (let j = 0; j < 4; j++) p.setXYZ(i * 4 + j, q.x, -1, q.z); }); } // water does not stand on a slope

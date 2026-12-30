@@ -1,6 +1,7 @@
 // How the great ones move when they are not striking: each in his own way, so that you know who it is before the first blow.
 // Skogsrået is big and heavy: a few steps round you, then he stands and gets his breath after what he has done. Hurt, he is gone in a cloud of leaves and comes out of the wood somewhere else. The manager is slippery, hops aside and away from your club and throws knives when you run.
 // The policeman never gives way and does not go round anything; behind his back you get the back of his hand, and hurt, he charges again and again. The trolley man backs off to get room for his row. Stinsen walks slowly round you with the staff up.
+import { OM } from './satsa.js';
 import { G, P, burst, shoot, sfx_ as sfx } from './game.js';
 import { raBegin, raAngry } from './skogsra.js';
 import { weapon } from './characters.js';
@@ -33,7 +34,7 @@ export function steg(e, d, to, speed, dt, free) {
 // Stinsen: only between his blows, and only while he stands on his own legs
 export const smyg = (e, d, dt) => { G.dtE = dt; e.lat = d < 8 && d > 2.4 ? turn(e, 1.8, 2) * 1.9 : 0; };
 // the policeman has missed: hurt, he turns on his heel and comes again, three times at the most
-export const again = (e, d) => { if ((e.kind !== 'polis' && e.kind !== 'galt') || !raAngry(e) || (e.runs = (e.runs || 0) + 1) > 2 || d > 24 || P.dead) { e.runs = 0; return false; } e.st = 'wind'; e.t = 0; e.snap = false; e.rush = true; e.mv = null; e.wind = .62; sfx('stomp', d * .3); return true; };
+export const again = (e, d) => { if ((e.kind !== 'polis' && e.kind !== 'galt') || !raAngry(e) || (e.runs = (e.runs || 0) + 1) > 2 || d > 24 || P.dead) { e.runs = 0; return false; } e.st = 'wind'; e.t = 0; e.snap = false; e.rush = true; e.mv = null; e.wind = e.kind === 'polis' ? OM : .62; e.skrap = 0; if (e.kind !== 'polis') sfx('stomp', d * .3); return true; };
 export function knives(e) { const n = raAngry(e) ? [-.17, 0, .17] : [0], a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), d = Math.hypot(P.p.x - e.p.x, P.p.z - e.p.z); for (const o of n) { const m = weapon.kniv(); m.scale.setScalar(1.5); shoot(e, e.p.x + Math.sin(a + o) * d, P.p.y + 1.15, e.p.z + Math.cos(a + o) * d, { m, sp: 19, dmg: 2 }); } }
 // what flies when you get the better of one of them
 export const flavour = (e, p) => { if (e.kind === 'ra') leaves(e.p, 9, 4); else if (e.kind === 'polis') { burst(p, 22, [.4, 1, 4], 8, .035, 3, .5, 5); } else if (e.kind === 'chef') burst(p, 20, [2.6, 2.8, 3.2], 9, .025, 2, .4, 7); else if (e.kind === 'vagnvakt') { burst(p, 16, [3, 2.1, .4], 6, .075, 5, 1, 12); sfx('coin'); } else if (e.kind === 'styrelsen') burst(p, 22, [2.6, 2.6, 2.4], 6, .09, 4, 1.1, 4); else if (e.kind === 'grannfru') burst(p, 24, [4, 2.3, .6], 9, .035, 4, .6, 8); else if (e.kind === 'galt') { burst(p, 18, '#3a2a22', 6, .07, 3, .9, 6); burst(p, 8, [3, 2.8, 2.2], 7, .04, 4, .5, 9); } else if (e.kind === 'stins') burst(p, 24, [4, 1.3, .2], 9, .04, 4, .7, 6); };
