@@ -30,7 +30,8 @@ import { buildVitrines } from './vitrines.js';
 import { buildWindows } from './windows.js';
 import { buildPaving } from './paving.js';
 import { HIGH, RUST, vittFacades, vittFace, buildVittangi } from './vittangi.js';
-import { liktFacades, liktFace, liktRoof, noRoof, liktBare, liktGround, liktSkip, DARKLAMPS, OLDLAMPS, KTAK, liktSkin, streetLamps, buildLikt, buildLikt2 } from './likt.js';
+import { buildFoton } from './foton.js';
+import { frame, liktFacades, liktFace, liktRoof, noRoof, liktBare, liktGround, liktSkip, DARKLAMPS, OLDLAMPS, KTAK, liktSkin, streetLamps, buildLikt, buildLikt2 } from './likt.js';
 import { buildMark, buildBands, buildCurb, slabbed, inSlabs, arcTex, slabTex, under, over, LAT } from './mark.js';
 import { RUINS, planRuin, buildRuins } from './ruins.js';
 import { KONTOR, HILL, backY, backHole, backGround, onHill, kontorFacade, buildBacken } from './backen.js';
@@ -347,6 +348,7 @@ export async function buildWorld(scene) {
       if (!best) return; const { X, Z, nx, nz, t, U } = best; U.push([t - w / 2, t + w / 2]); W.signs.push({ k: logo, x: X, z: Z, nx, nz, w, out: best.id === METRO ? 4 : [63968, 14349].includes(best.id) ? 0 : 2.3 }); };
     SHOPS.forEach(([k, x, z, w], i) => { if (k !== 'mcdText' && k !== 'forex' && !ROOMS.some(R => R.s === i)) shop(k, x, z, w); });
     shop('pallas', 3, 60, 6); 
+    W.signs.push({ k: 'meliva', x: 8.45, z: -38.75, nx: -.728, nz: -.686, w: 2.3, out: 2.3 }); signOn(77711, 19.7, 104.4, 4.85, 5, '', { logo: 'fastighet', em: .45, off: .22 }); // over the door that leads up to it; the estate agent has the floor above the canopy
     W.signs.push({ k: 'kawa', x: 126.6, z: 50, nx: -.7146, nz: -.6995, w: 2.6, out: 0 }); // it lies in the passage through Kfem; the sign hangs on the glass between the corner and Kicks
     // the big ones on the upper storey
     const big = (id, x, z, y, w, logo, o = {}) => signOn(id, x, z, y, w, '', { logo, em: .6, off: .3, ...o });
@@ -475,7 +477,7 @@ export async function buildWorld(scene) {
   buildPaving(W, scene, reader(g2), { isFree: (x, z, q) => !onAre(x, z, 1) && !onLan(x, z, 1) && !onKir(x, z, 1) && !onOst(x, z, 1) && isFree(x, z, q), BOUNDS });
   await andas('Vittangi');
   buildVittangi(B, byId, addSeg, addCircle, sign); buildAronsson(B, addCircle, sign); buildTomas(B, addCircle, addSeg); buildVittplan(B, addCircle, sign);
-  buildLikt(W, scene, B, Batch, { byId, addSeg, addCircle, tree: leafTree }); buildLikt2(W, scene, B, Batch, { byId, addSeg, addCircle, tree: leafTree, car: volvo }); for (const l of circGrid.values()) for (const c of olds) { const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); } streetLamps(W, B, MAP.roads, { addCircle, isFree, onRoad, inBuilding, inPoly, free: (x, z) => z < 205 && !onLan(x, z, 3) && !onKir(x, z, 3) && !onOst(x, z, 3) });
+  buildLikt(W, scene, B, Batch, { byId, addSeg, addCircle, tree: leafTree }); buildLikt2(W, scene, B, Batch, { byId, addSeg, addCircle, tree: leafTree, car: volvo }); buildFoton(W, scene, byId, frame); for (const l of circGrid.values()) for (const c of olds) { const i = l.indexOf(c); if (i >= 0) l.splice(i, 1); } streetLamps(W, B, MAP.roads, { addCircle, isFree, onRoad, inBuilding, inPoly, free: (x, z) => z < 205 && !onLan(x, z, 3) && !onKir(x, z, 3) && !onOst(x, z, 3) });
   await andas('mat');
   // ---- materials for all batches
   const M = { shopfront: L(TX.shopfront.map, { emissive: 0xffffff, emissiveMap: TX.shopfront.glow, emissiveIntensity: 1.1 }), awning: L(TX.concrete, { color: 0x7f9ed8, transparent: true, forceSinglePass: true, opacity: .42, depthWrite: false, emissive: 0x0e1830, side: 2 }), churchbrick: L(TX.churchbrick), mosaic: L(TX.mosaic, { emissive: 0x2a1c04 }), pinkwall: L(TX.pinkwall), planks: L(TX.planks), rooftile: L(TX.rooftile), rooftar: L(TX.rooftar), teal: L(TX.concrete, { color: 0x9ad0c4, emissive: 0x1c3430, side: 2 }), cream: L(TX.concrete, { color: 0xffeccc, emissive: 0x4a4234, side: 2 }), leaves: L(TX.leaf, { color: 0x6a9a48, flatShading: true }), cloth: L(TX.noise, { side: 2, emissive: 0x2a2826 }), granit: L(wallTex()), concrete: L(TX.concrete), solbase: L(TX.concrete, { color: 0x7a7c82 }), metal: L(TX.metal), redglass: L(TX.redglass, { emissive: 0x3a0503 }), stone: L(TX.stone), dark: L(TX.noise, { color: 0x2a2522 }), bark: L(TX.bark, { color: 0x4a3a30 }), needles: L(TX.needle, { color: 0x2c3a26, flatShading: true }), rust: L(TX.noise), canvas: L(TX.noise, { side: 2 }), green: L(TX.noise), dustm: L(TX.dust) };

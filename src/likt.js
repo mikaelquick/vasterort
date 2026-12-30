@@ -46,7 +46,7 @@ export function liktFace(face, b, i, a, q, n, len, low = b.h) {
   if (b.id === ROSA && i === 11) { face('f_rosagavel', a, q, 0, b.h, 0, 0, 1, 1, N); return true; }
   return false;
 }
-const frame = (a, q) => { const L = Math.hypot(q[0] - a[0], q[1] - a[1]), d = [(q[0] - a[0]) / L, (q[1] - a[1]) / L], n = [d[1], -d[0]]; return { L, d, n, A: -Math.atan2(d[1], d[0]), at: (t, o = 0) => [a[0] + d[0] * t + n[0] * o, a[1] + d[1] * t + n[1] * o] }; };
+export const frame = (a, q) => { const L = Math.hypot(q[0] - a[0], q[1] - a[1]), d = [(q[0] - a[0]) / L, (q[1] - a[1]) / L], n = [d[1], -d[0]]; return { L, d, n, A: -Math.atan2(d[1], d[0]), at: (t, o = 0) => [a[0] + d[0] * t + n[0] * o, a[1] + d[1] * t + n[1] * o] }; };
 export function buildLikt(W, scene, B, Batch, { byId, addSeg, addCircle, tree }) {
   const plate = (map, F, t, y, o, w, h, em = .3) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: .3, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: em })), [x, z] = F.at(t, o); m.position.set(x, y, z); m.rotation.y = Math.atan2(F.n[0], F.n[1]); scene.add(m); return m; };
   // ---- Kirunagatan 4. t runs from the right end to the left, as you see it from the street
