@@ -27,6 +27,7 @@ import { updCall, call, callOff, callDue, callLines, answer, tear, eyes } from '
 import { onHill as onHill1, backWorld } from './backen.js';
 import { pack, unload, once, still, gone as emptied } from './latt.js';
 import { onAre, trappWay } from './arevagen.js';
+import { letaVag, omvag } from './omvag.js';
 import { onLan } from './langan.js';
 import { solWay } from './solhojd.js';
 import { lagWay } from './lagahus.js';
@@ -2857,6 +2858,7 @@ function updEnemies(dt) {
   if ((streamT -= dt) < 0) { streamT = .12; stream(); }
   for (const e of enemies) if (!e.gun && (e.st === 'wind' || e.st === 'swing')) atk++;
   respekt(enemies, dt);
+  letaVag();
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i], dx = P.p.x - e.p.x, dz = P.p.z - e.p.z, d = Math.hypot(dx, dz), ez = e.frozen ? e.ez ||= zoneOf(e.p) : zoneOf(e.p),
       vis = d < (G.level > 1 ? 90 : 60) && !(pz === 'coop' && ez === 'out') && !(ez === 'coop' && pz === 'out');
@@ -2985,7 +2987,7 @@ function updEnemies(dt) {
         e.go = null;
       }
       const g0 = e.kind === 'plank' && (e.see || e.lost < 2.5) && !apart && Math.abs(P.p.y - e.p.y) < 1 ? P.p : route(e, e.last || P.p),
-        g = BIG.includes(e.kind) ? around(e, g0, dt) : g0, tg = Math.atan2(g.x - e.p.x, g.z - e.p.z), gd = Math.hypot(g.x - e.p.x, g.z - e.p.z);
+        g = BIG.includes(e.kind) ? around(e, g0, dt) : e.boss || e.mini || e.kind === 'plank' || ez !== pz || e.room !== P.room ? g0 : omvag(e, g0, e.last || P.p, dt), tg = Math.atan2(g.x - e.p.x, g.z - e.p.z), gd = Math.hypot(g.x - e.p.x, g.z - e.p.z);
       e.a += angd(e.a, e.stuck > 0 ? tg + e.side : tg) * Math.min(1, dt * (e.kind === 'skold' && !e.bare ? 1.9 : 7)); /* the one with the shield is slow to turn */
       if (e.see && d < e.rng && e.cd <= 0 && e.only !== 'rush' && (e.gun || (atk < 3 && !apart))) {
         if (!e.gun) atk++;
