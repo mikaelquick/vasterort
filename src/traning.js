@@ -4,7 +4,7 @@ import { sank } from './hojd.js';
 import * as THREE from 'three';
 import { G, P, enemies, spawn, burst, scene, unspawn, sfx_ as sfx } from './game.js';
 import { isFree, groundY, rayWalls } from './world.js';
-import { figure, human } from './characters.js';
+import { figure, human, retire } from './characters.js';
 import { WOMEN } from './women.js';
 import { ui } from './ui.js';
 const ME = 'DU', A = 'AMINA', R = Math.random, SMOKE = ['#d8d4e0', '#a8a2b8', '#efeaf4'];
@@ -45,9 +45,9 @@ const HOME = [-43.1, 12.3, Math.atan2(4.5, 13)]; let FROM = HOME, LOOK = HOME[2]
 let worn = null;
 export function ninjas(on) {
   const l = (G.npcs || []).slice(0, 2); if (l.length < 2 || !on && !worn) return;
-  if (!on) { l.forEach((n, i) => { scene.remove(n.r.root); Object.assign(n, worn[i]); scene.add(n.r.root); n.gab = null; }); worn = null; return; }
+  if (!on) { l.forEach((n, i) => { scene.remove(n.r.root); retire(n.r); Object.assign(n, worn[i]); scene.add(n.r.root); n.gab = null; }); worn = null; return; }
   worn ||= l.map(({ r, x, z, a, y }) => ({ r, x, z, a, y })); // where there is room for both of them, and in sight
-  const see = q => free(...q, .3) && Math.abs(high(...q) - high(FROM[0], FROM[1])) < .6 && rayWalls(FROM[0], high(FROM[0], FROM[1]) + 1.5, FROM[1], q[0], high(...q) + 1.5, q[1]) === 1, [D, S] = FROM === HOME ? [6.5, 3.4] : [[6, 3], [6, -3], [4, 3], [4, -3], [2.5, 3], [2.5, -3], [1, 2.5], [1, -2.5], [-1, 2.5], [-1, -2.5], [6, 0], [4, 0]].find(([d, s]) => see(at(d, s)) && see(at(d, s + (s < 0 ? -1.5 : 1.5)))) || [2, 2]; l.forEach((n, i) => { const k = i ? 'amina' : 'gunilla', r = figure('npc:ninja-' + k, () => human(dress(k))); r.mesh.castShadow = true; r.mesh.material.emissive.setRGB(.07, .065, .07); scene.remove(n.r.root); const [x, z] = at(D, S + (S < 0 ? -1.5 : 1.5) * i); Object.assign(n, { r, x, z, y: high(x, z), a: FROM === HOME ? LOOK + Math.PI + .6 : Math.atan2(FROM[0] - x, FROM[1] - z) }); r.root.position.set(x, n.y, z); r.root.rotation.y = n.a; scene.add(r.root); });
+  const see = q => free(...q, .3) && Math.abs(high(...q) - high(FROM[0], FROM[1])) < .6 && rayWalls(FROM[0], high(FROM[0], FROM[1]) + 1.5, FROM[1], q[0], high(...q) + 1.5, q[1]) === 1, [D, S] = FROM === HOME ? [6.5, 3.4] : [[6, 3], [6, -3], [4, 3], [4, -3], [2.5, 3], [2.5, -3], [1, 2.5], [1, -2.5], [-1, 2.5], [-1, -2.5], [6, 0], [4, 0]].find(([d, s]) => see(at(d, s)) && see(at(d, s + (s < 0 ? -1.5 : 1.5)))) || [2, 2]; l.forEach((n, i) => { const k = i ? 'amina' : 'gunilla', r = figure('npc:ninja-' + k, () => human(dress(k))); r.mesh.castShadow = true; r.mesh.material.emissive.setRGB(.07, .065, .07); scene.remove(n.r.root); if (n.r !== worn[i].r) retire(n.r); /* from one chapter straight to another */ const [x, z] = at(D, S + (S < 0 ? -1.5 : 1.5) * i); Object.assign(n, { r, x, z, y: high(x, z), a: FROM === HOME ? LOOK + Math.PI + .6 : Math.atan2(FROM[0] - x, FROM[1] - z) }); r.root.position.set(x, n.y, z); r.root.rotation.y = n.a; scene.add(r.root); });
 }
 const puff = (x, z) => { const y = groundY(x, z, P.p.y); for (let i = 0; i < 26; i++) burst(new THREE.Vector3(x + (R() - .5) * 1.4, y + R() * 2.2, z + (R() - .5) * 1.4), 1, SMOKE[i % 3], 1.6, .34, 1.6, .9, -.6); sfx('thud'); };
 // ---- the floor of the dojo: in front of the two of them, a bit away, so that you see them behind the one you fight

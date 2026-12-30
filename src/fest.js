@@ -65,7 +65,7 @@ function begin(now) {
   const l = shuffled(all()), u = usable(), free = shuffled(u.filter(s => s.k === 'ring')).concat(u.filter(s => s.k === 'par')); l.slice(0, free.length).forEach((f, i) => come(f, free[i], now)); fest.next = 8; fest.show = null; fest.pause = 3;
 }
 // everybody back to where he was: another game is played
-function end() { for (const f of [...guests]) { leave(f); strip(f); f.fest = null; if (f.npc) { back(f); continue; } f.y = 0; if (!f.walker) stroll(f, false, true); else f.home_ = 1; } fest.show = null; if (walkers.some(w => w.home_)) renewWalkers(); }
+function end() { for (const f of [...guests]) { leave(f); strip(f); f.fest = null; if (f.npc) { back(f); continue; } f.y = undefined; /* the height of the square is not that of his shop */ if (!f.walker) stroll(f, false, true); else f.home_ = 1; } fest.show = null; if (walkers.some(w => w.home_)) renewWalkers(); }
 // from the shop to the square, or back. The street part is looked for once, one of them at a time
 const roads = new Map(); // everybody in a shop goes the same way, so it is looked for once
 // out from a table far in: between the furniture, in steps of 40 cm. Null if he stands behind something closed
@@ -76,7 +76,7 @@ function between(f) {
     for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = key(i + a, j + b); if (from.has(k) || hits(x + a * S, z + b * S)) continue; from.set(k, key(i, j)); q.push([i + a, j + b]); } } return null;
 }
 function plan(f) { const F = f.fest; if (!F.goal) F.goal = gates.map(a => [a, ...spot(a, 8.9)]).filter(([, x, z]) => isFree(x, z, .5)).sort((p, q) => Math.hypot(p[1] - f.R.x, p[2] - f.R.z) - Math.hypot(q[1] - f.R.x, q[2] - f.R.z))[0]; let l = roads.get(f.R); if (!l) { l = road(f, f.R, F.goal[1], F.goal[2]); if (l === undefined) return; if (l) roads.set(f.R, l); }
-  if (!l) { F.no = (F.no || 0) + 1; if (F.no > 2) { if (f.npc) { [f.x, f.z] = at(F.slot); F.st = 'in'; return; } leave(f); f.fest = null; if (f.walker) { f.home_ = 1; renewWalkers(); } else stroll(f, false, true); } return; }
+  if (!l) { F.no = (F.no || 0) + 1; if (F.no > 2) { if (f.npc) { [f.x, f.z] = at(F.slot); F.st = 'in'; return; } leave(f); f.fest = null; if (f.walker) { f.home_ = 1; renewWalkers(); } else { f.y = undefined; stroll(f, false, true); } } return; }
   const inn = f.walker || f.npc ? [[0, 1.2]].map(p => roomWorld(f.R, ...p)) : (f.pin && between(f)) || way(f).slice().reverse(), door = roomWorld(f.R, 0, -.9), s = f.fest.slot; F.path = [...inn, door, ...l, ...round(F.goal[0], s.a, s.r), at(s)]; F.k = 0; F.st = 'go'; if (f.npc) [f.x, f.z] = F.path[0]; }
 function walk(f, dt, v) { const F = f.fest; let left = v * dt; while (left > 0 && F.path) { const [x, z] = F.path[F.k], l = Math.hypot(x - f.x, z - f.z), s = Math.min(l, left); if (l > .01) { f.a = Math.atan2(x - f.x, z - f.z); f.x += (x - f.x) / l * s; f.z += (z - f.z) / l * s; } left -= s + .001; if (l - s < .03 && ++F.k >= F.path.length) F.path = null; } return !F.path; }
 // ---- the contest: two from the ring, one after the other, and then everybody shouts for one of them

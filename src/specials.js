@@ -6,8 +6,9 @@ import { G, W, scene, picks } from './game.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 // ---- found on the ground, where the boss fell
 export const LOOTS = { smg: { name: 'K-PIST', from: 'polis' }, armborst: { name: 'ARMBORST', from: 'ra' }, gevar: { name: 'M16', from: 'chef' }, spikpistol: { name: 'SPIKPISTOL', from: 'vagnvakt' }, magnum: { name: 'REVOLVER', from: 'styrelsen' }, studsare: { name: 'ÄLGSTUDSARE', from: 'grannfru' }, halvauto: { name: 'HALVAUTOMAT', from: 'galt' }, minigun: { name: 'MINIGUN', from: 'stins' } };
+const made = {};
 export function dropSpecial(k, p, make) {
-  if (picks.some(q => q.k === k)) return; const g = new THREE.Group(), m = make(); m.scale.setScalar(k === 'minigun' ? 1.3 : k === 'smg' || k === 'armborst' || k === 'gevar' || k === 'studsare' || k === 'halvauto' ? 1.5 : 2); g.add(m, new THREE.Mesh(new THREE.TorusGeometry(.62, .035, 6, 26).rotateX(Math.PI / 2).translate(0, -.25, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, .7) }))); g.position.copy(p); g.position.y += .9; scene.add(g); picks.push({ k, m: g, v: V(0, 0, 0), t: 0, still: 1, special: 1 });
+  if (picks.some(q => q.k === k)) return; if (!made[k]) { const g = made[k] = new THREE.Group(), m = make(); m.scale.setScalar(k === 'minigun' ? 1.3 : k === 'smg' || k === 'armborst' || k === 'gevar' || k === 'studsare' || k === 'halvauto' ? 1.5 : 2); g.add(m, new THREE.Mesh(new THREE.TorusGeometry(.62, .035, 6, 26).rotateX(Math.PI / 2).translate(0, -.25, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 1.7, .7) }))); } const g = made[k].clone(); /* the shape is built once */ g.position.copy(p); g.position.y += .9; scene.add(g); picks.push({ k, m: g, v: V(0, 0, 0), t: 0, still: 1, special: 1 });
 }
 // a boss is dead but its weapon was never picked up (or the save is older than the weapon): put it back
 export function owed(make) {
