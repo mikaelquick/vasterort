@@ -32,6 +32,7 @@ import { onLan } from './langan.js';
 import { solWay } from './solhojd.js';
 import { lagWay } from './lagahus.js';
 import { updTeg } from './tegel.js';
+import { tju, updTju, tjuFri, tjuCeil, tjuWay } from './tjugosju.js';
 import { begin as rhythm } from './takt.js';
 import { onKir, onPit, kirAt, PIT } from './bracke.js';
 import { onOst, ostAt, ostFall } from './oster.js';
@@ -231,7 +232,7 @@ export async function init(canvas) {
   mkSpots();
   buildWalkers();
   await andas('platser');
-  for (const i of inter) i.y = groundY(i.x, i.z);
+  for (const i of inter) i.y = i.h ?? groundY(i.x, i.z);
   dress();
   toTotem();
   spawnAll();
@@ -374,7 +375,7 @@ function buildPlayer() {
   P.w.revolver.add(P.up.damp[0]);
   scene.add(P.r.root);
 }
-const hasGun = () => S.q.revolver, zoneOf = p => storeZone(p.x, p.z, p.y) || metroZone(p.x, p.z, p.y) || gangZone(p.x, p.z, p.y) || garZone(p.x, p.z, p.y) || korZone(p.x, p.z, p.y) || kolZone(p.x, p.z) || hallZone(p.x, p.z) || 'out', ceilAt = (x, z, y) => metroCeil(x, z, y) ?? gangCeil(x, z, y) ?? garCeil(x, z, y) ?? korCeil(x, z, y) ?? arkCeil(x, z, y) ?? hallCeil(x, z, y), heard = p => { const z = zoneOf(p); return z === 'gn' || z === 'gs' ? 'out' : z; }, muffle = (e, p) => under(e.p, p) ? 0 : heard(e.p) !== heard(p) ? .4 : roomAt(p.x, p.z) !== roomAt(e.p.x, e.p.z) ? .55 : 1, front = (R, k = 0) => { const [x, z] = roomWorld(R, k, -1.3); return $V(x, 0, z); }, outer = p => { const R = roomAt(p.x, p.z); return R && !R.broken ? front(R) : p.clone(); }, noise = (r) => {
+const hasGun = () => S.q.revolver, zoneOf = p => storeZone(p.x, p.z, p.y) || metroZone(p.x, p.z, p.y) || gangZone(p.x, p.z, p.y) || garZone(p.x, p.z, p.y) || korZone(p.x, p.z, p.y) || kolZone(p.x, p.z) || hallZone(p.x, p.z) || 'out', ceilAt = (x, z, y) => metroCeil(x, z, y) ?? gangCeil(x, z, y) ?? garCeil(x, z, y) ?? korCeil(x, z, y) ?? arkCeil(x, z, y) ?? hallCeil(x, z, y) ?? tjuCeil(x, z, y), heard = p => { const z = zoneOf(p); return z === 'gn' || z === 'gs' ? 'out' : z; }, muffle = (e, p) => under(e.p, p) ? 0 : heard(e.p) !== heard(p) ? .4 : roomAt(p.x, p.z) !== roomAt(e.p.x, e.p.z) ? .55 : 1, front = (R, k = R.mid || 0) => { const [x, z] = roomWorld(R, k, -1.3); return $V(x, 0, z); }, outer = p => { const R = roomAt(p.x, p.z); return R && !R.broken ? front(R) : p.clone(); }, noise = (r) => {
   startle(r);
   const far = Math.min(r, 8 + r * .3);
   for (const e of enemies) {
@@ -2336,7 +2337,7 @@ function updPlayer(dt) {
   }
   if ((P.roof || P.hop > 2.6 || P.jump?.over) && !['climb', 'grind'].includes(P.jump?.k)) { const h = (P.jump?.y ?? P.p.y + (P.hop || 0)) + .3, bare = (x, z) => inBuilding(x, z) && roofAt(x, z, h) === null; if (bare(P.p.x, P.p.z) && !bare(bx, bz)) { P.p.x = bx; P.p.z = bz; } } // a house with no roof to stand on: its wall goes on upwards
   if (P.slide > .1 && Math.hypot(P.p.x - bx, P.p.z - bz) < 2 * dt) { P.slide = 0; sfx('thud'); }
-  { const R = roomAt(P.p.x, P.p.z); P.room = W.room = R && (P.jump?.y ?? P.p.y + (P.hop || 0)) > (R.y0 || 0) + 3 ? null : R; } // not when he is on the roof over it
+  { const R = roomAt(P.p.x, P.p.z); P.room = W.room = R && (P.jump?.y ?? P.p.y + (P.hop || 0)) > (R.y0 || 0) + (R.hog || 3) ? null : R; } // not when he is on the roof over it
   if (fenceIn(P.p) && !(P.bt > G.t)) { P.bt = G.t + 7; ui.toast('rad x'); }
   const J = P.jump, was = P.roof, H = J?.y !== undefined ? J.y : P.p.y + (P.hop || 0), low0 = groundY(P.p.x, P.p.z, P.p.y),
     top = H > LOW && P.p.y - sank(P.p.x, P.p.z) > -1 && J?.k !== 'climb' ? roofAt(P.p.x, P.p.z, H) : null, gy = J?.k === 'climb' && !J.e.wall && J.q > .7 ? J.e.y /* over the edge: he is on the roof now, not in the shop under it */ : top !== null && top > low0 + 1 ? top : low0;
@@ -2464,7 +2465,7 @@ function updPlayer(dt) {
   const need = rm > .01 ? bada(pv, ty, cy, sy, rm) : 0;
   D = lerp(D, need, rm);
   f = rayWalls(pv.x, pv.y, pv.z, pv.x + ty.x * (D + .4), pv.y + ty.y * (D + .4), pv.z + ty.z * (D + .4), true);
-  const want = Math.max(.5, Math.min((D + .4) * f - .4, P.room && ty.y > .02 ? (headroom(P.room) + (P.room.y0 || 0) - .22 - pv.y) / ty.y : 99)); /* never up through the ceiling of a shop */ /* a corner soon to come between them: the camera is on its way in before it is there, instead of leaping a metre in one picture */
+  const want = Math.max(.5, Math.min((D + .4) * f - .4, P.room && ty.y > .02 ? (headroom(P.room) + (P.room.y0 || 0) - .22 - pv.y) / ty.y : 99, P.room?.hog ? tjuFri(pv, ty, 12) : 99)); /* never up through the ceiling of a shop */ /* a corner soon to come between them: the camera is on its way in before it is there, instead of leaping a metre in one picture */
   if (rm > .01) { P.dist = want < P.dist ? want : lerp(P.dist, want, Math.min(1, dt * 7)); P.kv = 0; P.kh = 0; }
   else if (dt > 0) { /* a corner on its way in between them: the camera is moving in before it is there, stays a moment and glides out again, instead of leaping a metre in one picture */
     const turn = clamp(angd(P.camyaw ?? yaw, yaw) / dt, -4, 4), d0 = Math.min(P.kr ?? 1, 1) * D, mx = clamp((P.p.x - bx) / dt, -12, 12), mz = clamp((P.p.z - bz) / dt, -12, 12); let need = 0;
@@ -2799,11 +2800,12 @@ const route0 = (e, g) => {
 };
 function way2(e, g) {
   const ra = e.room, rb = roomAt(g.x, g.z);
+  { const t = (ra?.hog || rb?.hog) && tjuWay(e.p, g); if (t) return t; }
   if (ra && ra !== rb) return front(ra);
   if (rb && ra !== rb) {
     const [u, v] = roomLocal(rb, e.p.x, e.p.z);
-    if (rb.broken && Math.abs(u) < 1.3 && v > -2.4) { const [x, z] = roomWorld(rb, 0, 1.6); return { x, z }; }
-    g = front(rb, rb.broken ? 0 : e.off ??= (R_() - .5) * (rb.lo ? 1 : 4));
+    if (rb.broken && Math.abs(u - (rb.mid || 0)) < (rb.mid ? .4 : 1.3) && v > -2.4) { const [x, z] = roomWorld(rb, rb.mid || 0, 1.6); return { x, z }; }
+    g = front(rb, rb.broken ? rb.mid || 0 : e.off ??= (R_() - .5) * (rb.lo ? 1 : 4));
   }
   const st = stairWay(e.p, g) || solWay(e.p, g) || lagWay(e.p, g) || kolWay(e.p, g) || baronWay(e.p, g) || learysWay(e.p, g) || metroWay(e.p, g) || korWay(e.p, g);
   if (st) return st;
@@ -2987,7 +2989,7 @@ function updEnemies(dt) {
         e.go = null;
       }
       const g0 = e.kind === 'plank' && (e.see || e.lost < 2.5) && !apart && Math.abs(P.p.y - e.p.y) < 1 ? P.p : route(e, e.last || P.p),
-        g = BIG.includes(e.kind) ? around(e, g0, dt) : e.boss || e.mini || e.kind === 'plank' || ez !== pz || e.room !== P.room ? g0 : omvag(e, g0, e.last || P.p, dt), tg = Math.atan2(g.x - e.p.x, g.z - e.p.z), gd = Math.hypot(g.x - e.p.x, g.z - e.p.z);
+        g = BIG.includes(e.kind) ? around(e, g0, dt) : e.boss || e.mini || e.kind === 'plank' || ez !== pz || e.room !== P.room || e.room?.hog ? g0 : omvag(e, g0, e.last || P.p, dt), tg = Math.atan2(g.x - e.p.x, g.z - e.p.z), gd = Math.hypot(g.x - e.p.x, g.z - e.p.z);
       e.a += angd(e.a, e.stuck > 0 ? tg + e.side : tg) * Math.min(1, dt * (e.kind === 'skold' && !e.bare ? 1.9 : 7)); /* the one with the shield is slow to turn */
       if (e.see && d < e.rng && e.cd <= 0 && e.only !== 'rush' && (e.gun || (atk < 3 && !apart))) {
         if (!e.gun) atk++;
@@ -3798,7 +3800,7 @@ function ambience(dt) {
   updGab(dt);
   updBaron(dt);
   updJm();
-  updTeg(dt);
+  updTeg(dt); updTju();
   updFest(dt, f);
   updPeople(dt, f);
   updWalkers(dt, f);
@@ -3959,4 +3961,4 @@ G.layRails = () => {
   for (const R of allRails()) if (!R.back && !R.loop) for (let k = 1; k < R.p.length; k++) { const a = R.p[k - 1], b = R.p[k]; if (Math.hypot(b[0] - a[0], b[2] - a[2]) < .15 || !(thin(R, k, 1) || thin(R, k, -1))) continue; const y = Math.min(a[1], b[1]); addSeg(a[0], a[2], b[0], b[2], y - 1.4 - Math.abs(a[1] - b[1]), y - .12, false).rack = 1; }
   trimTops(allSegs());
 };
-Object.assign(G, { lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
+Object.assign(G, { tju, lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });

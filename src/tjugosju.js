@@ -1,0 +1,135 @@
+// Vittangigatan 27 and 25, after Street View July 2026. At 27 the door of oak stands open to a flight of stairs that goes all the way up: nobody opens, but they do answer. The stairwell itself is a guess, after others in Vällingby from the fifties.
+// At 25 the pale bay stands on a pillar, and one can walk in under the house as far as a gate towards the yard.
+import * as THREE from 'three';
+import { tex, sketch, rng } from './textures.js';
+import { LANGA, doors } from './vittangi.js';
+import { roomWorld, roomLocal, ROOMS } from './rooms.js';
+import { HALLS } from './stangsel.js';
+import { G, P, inter, ui, drop } from './game.js';
+import { sfx } from './audio.js';
+
+// u along the wall towards the pale bay, v into the house, y from the ground at the door. The windows in the front are for the landings half a floor up: 3.1 and 5.9
+const W2 = 2.2, D = 6.6, G0 = .1, F0 = 1.5, F1 = 4.3, WELL = .4, FLOORS = [1.7, 4.5, 7.3], HALF = [3.1, 5.9], TOP = 9.95, BACK = 2.9; // BACK: the wall under the stairs
+const PORT = [7.95, 11.3], NICHE = [11.55, 12.9], LOW = 2.5, NIN = .9; let R = null, P0 = null, group = null, gard = null;
+export function planTju(b) {
+  if (!b) return; const L = doors(b.p).map(q => [Math.hypot(q[0] + 99.9, q[1] - 98.2), q]).sort((a, c) => a[0] - c[0])[0][1], [x, z, nx, nz, i, t] = L; P0 = b.p;
+  ROOMS.push(R = { b: LANGA, i, t, w: 2 * W2, d: D, ux: -nz, uz: nx, nx, nz, x, z, kind: 'port', logo: 'tju', door: 'vitt', dw: 1.7, gap: 1.7, hog: 10.4, mid: .25 /* the way in is beside the narrow leaf */, sen: true, flat: [-2.5, 13.2, 11.2], far: 60, n: ROOMS.length, open: 0, shake: 0, hp: 7, broken: false });
+  const [X, Z] = roomWorld(R, (PORT[0] + PORT[1]) / 2, 0); HALLS.push({ x: X, z: Z, nx, nz, ux: R.ux, uz: R.uz, w: PORT[1] - PORT[0], d: 10.9 });
+}
+// where the way under the house cuts its walls, front and back: [from, to] along side i
+export function gardGaps(i) {
+  if (!R) return []; const a = P0[i], q = P0[(i + 1) % P0.length], l = Math.hypot(q[0] - a[0], q[1] - a[1]), [ua, va] = roomLocal(R, ...a), [uq, vq] = roomLocal(R, ...q), out = []; if (Math.abs(uq - ua) < .8 * l || Math.max(va, vq) > 14 || Math.min(va, vq) < -2) return [];
+  const T = u => (u - ua) / (uq - ua) * l; for (const [c, e] of (va + vq) / 2 < 3 ? [PORT, NICHE] : [PORT]) { const s = Math.max(0, Math.min(T(c), T(e))), f = Math.min(l, Math.max(T(c), T(e))); if (f - s > .02) out.push([s, f]); } return out.sort((a, b) => a[0] - b[0]);
+}
+// how deep the house is here
+const deep = u => { for (let i = 0; i < P0.length; i++) { const [a, v] = roomLocal(R, ...P0[i]), [b, w] = roomLocal(R, ...P0[(i + 1) % P0.length]); if (v > 6 && w > 6 && v < 14 && w < 14 && (a - u) * (b - u) <= 0) return v + (w - v) * (u - a) / (b - a); } return 10.7; };
+
+// ---- the floors. Every flight is one leg: [side, y at the front, y at the back]
+const LEGS = [[-1, G0, FLOORS[0]], [1, HALF[0], FLOORS[0]], [-1, HALF[0], FLOORS[1]], [1, HALF[1], FLOORS[1]], [-1, HALF[1], FLOORS[2]]];
+const levels = (u, v) => { const out = [G0]; if (v >= F1) out.push(...FLOORS); else if (v <= F0) out.push(...HALF); else if (Math.abs(u) > WELL) for (const [s, a, b] of LEGS) if (s * u > 0) out.push(a + (b - a) * (v - F0) / (F1 - F0)); return out; };
+const near = (x, z) => R && Math.abs(x - R.x) < 9 && Math.abs(z - R.z) < 9;
+export function tjuY(x, z, y) {
+  if (!near(x, z)) return 0; const [u, v] = roomLocal(R, x, z); if (v < .02 || v > D || Math.abs(u) > W2) return 0;
+  const h = y - (R.y0 || 0) + .7; let b = G0; for (const l of levels(u, v)) if (l <= h && l > b) b = l; return b;
+}
+// the lowest thing over his head
+const above = (u, v, h) => { let b = TOP; for (const l of levels(u, v)) if (l > h + .9 && l - .2 < b) b = l - .2; return b; };
+export const tjuTak = () => { if (!P?.p || !near(P.p.x, P.p.z)) return TOP; const h = P.p.y - R.y0, [u, v] = roomLocal(R, P.p.x, P.p.z), c = G.cam && roomLocal(R, G.cam.position.x, G.cam.position.z); return Math.max(h + 1.9, Math.min(TOP, c && c[1] > 0 && c[1] < D && Math.abs(c[0]) < W2 ? Math.max(above(u, v, h), above(c[0], c[1], h)) : above(u, v, h))); };
+// how far the camera can go back before it meets a floor or a flight of stairs
+export function tjuFri(o, d, max) { if (P.room !== R || !R) return max; for (let t = .1; t < max; t += .08) { const [u, v] = roomLocal(R, o.x + d.x * t, o.z + d.z * t), y = o.y + d.y * t - R.y0; if (v < 0 || v > D || Math.abs(u) > W2) return max; for (const l of levels(u, v)) if (y > l - .36 && y < l + .16) return Math.max(.5, t - .1); } return max; }
+export const tjuCeil = (x, z, y) => { if (!R || Math.abs(x - R.x) > 16 || Math.abs(z - R.z) > 20) return null; const [u, v] = roomLocal(R, x, z); return u > PORT[0] && u < PORT[1] && v > 0 && v < 10.7 && y - R.y0 < LOW ? R.y0 + LOW : null; };
+// the way up and down for the dead. Legs and landings by number from the ground: 0 the hall, 1 the first flight, 2 the first floor, 3 a flight, 4 a landing...
+const step = (u, v, h) => { let b = 0, m = 1e9; const c = [[0, G0]]; if (v >= F1) FLOORS.forEach((y, i) => c.push([2 + i * 4, y])); else if (v <= F0) HALF.forEach((y, i) => c.push([4 + i * 4, y])); else LEGS.forEach(([s, a, e], i) => { if (s * u > WELL - .3) c.push([1 + i * 2, a + (e - a) * (v - F0) / (F1 - F0)]); }); for (const [k, y] of c) { const d = Math.abs(y - h); if (d < m) { m = d; b = k; } } return b; };
+export function tjuWay(p, g) {
+  if (!R || !near(p.x, p.z)) return null; const [u, v] = roomLocal(R, p.x, p.z), inn = (u, v) => v > .05 && v < D && Math.abs(u) < W2; if (!inn(u, v)) return null; const [gu, gv] = roomLocal(R, g.x, g.z), a = step(u, v, p.y - R.y0), b = inn(gu, gv) ? step(gu, gv, (g.y ?? R.y0) - R.y0) : 0; const to = (u, v) => { const [x, z] = roomWorld(R, u, v); return { x, z }; }; if (a === b) return a || inn(gu, gv) ? null : Math.abs(u - R.mid) > .3 ? to(R.mid, 1) : to(R.mid, -1.3);
+  const up = b > a, flight = a % 2 ? a : up ? a + 1 : a - 1, s = LEGS[(flight - 1) / 2][0] * 1.3, high = LEGS[(flight - 1) / 2][2] > LEGS[(flight - 1) / 2][1] /* it rises inwards */, end = up === high ? F1 + .5 : F0 - .5;
+  if (a % 2) return to(s, end); const start = end > 3 ? F0 : F1, mid = start === F0 ? .8 : F1 + 1; return Math.abs(u - s) > .5 ? to(s, mid) : to(s, start + (start === F0 ? .5 : -.5));
+}
+
+// ---- who lives here, floor by floor: what the door says, and what comes out through the letter slot
+const HEM = [
+  ['INGEN REKLAM', ['Ingen reklam, tack.', ['DU', 'Jag säljer inget.'], 'Det sa den förra också. Han bet i brevlådan.'], ['Fortfarande ingen reklam.']],
+  ['EJ HEMMA', ['Vi är inte hemma.', ['DU', 'Jag hör ju dig.'], 'Det är radion.', ['DU', 'Radion svarade mig.'], 'Det är en bra radio.'], ['Radion är trött nu.']],
+  ['VARNING FÖR KATTEN', ['Mjau.', ['DU', 'Är det katten som pratar?'], 'Nej. Mjau.'], ['Mjau, sa jag.']],
+  ['TVÄTTSTUGAN: PASSA TIDEN', ['Är det du som tog min tvättid?', ['DU', 'Det är zombier på gatan.'], 'Och ingen av dem rensar luddfiltret.'], ['Tisdag klockan sju. Min tid. Min.']],
+  ['VI KÖPER INGET', ['Vad kostar det?', ['DU', 'Vadå?'], 'Det du inte säljer.', ['DU', 'Inget.'], 'För dyrt.'], ['Har du sänkt priset?']],
+  ['RING INTE PÅ', ['Kan du inte läsa?', ['DU', 'Jo.'], 'Då är det något annat fel på dig.'], ['En gång till och jag ringer värden. Han är också död.']],
+  ['MORMOR', ['Har du ätit?', ['DU', 'Jag jagas av döda.'], 'Det var inte det jag frågade.', 'Ta de här. En nu och en till kvällen.', ['DU', 'Tack.'], 'Och torka av fötterna.'], ['Ät nu. Du är blek.', ['DU', 'Det är månen.'], 'Det är blodbrist.']],
+  ['STYRELSEN HAR NYCKEL', ['Hör du till styrelsen?', ['DU', 'Nej.'], 'Bra. De höjde hyran och åt upp vaktmästaren.'], ['Hälsa dem från trean. Med något hårt.']],
+  ['...', ['Grrrh.', ['DU', 'Fel dörr. Förlåt.']], ['Grrrh?', ['DU', 'Nej. Fortfarande fel dörr.']]],
+];
+const SPOT = [[-W2, 5.5, 1, 0], [0, D, 0, -1], [W2, 5.5, -1, 0]]; // where on the landing, and which way the door looks
+
+// everything flat on one sheet
+const ART = { n27: [0, 0, 120, 96], n25: [124, 0, 120, 96], tvatt: [248, 0, 150, 190], cykel: [402, 0, 108, 96], gard: [0, 100, 244, 90] };
+function sheet() {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'), at = (k, f) => { const [x, y, w, h] = ART[k]; g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.translate(x, y); f(w, h); g.restore(); }, F = (k, x, y, w, h) => { g.fillStyle = k; g.fillRect(x, y, w, h); }, t = (s, x, y, px, col = '#1b1b22', f = '800', w) => { g.font = `${f} ${px}px Spartan, "Avenir Next", Arial`; g.textAlign = 'center'; g.fillStyle = col; g.fillText(s, x, y, w); };
+  for (const [k, s] of [['n27', '27'], ['n25', '25']]) at(k, (w, h) => { F('#1b1b22', 0, 0, w, h); F('#f4f3ec', 7, 7, w - 14, h - 14); t(s, w / 2, 71, 66); });
+  at('tvatt', (w, h) => { F('#f6e9b0', 0, 0, w, h); t('TVÄTTSTUGAN', w / 2, 26, 17, '#8c2f20'); ['Rensa filtret.', 'Blod tvättas', 'i KALLT vatten.', 'Den som bits', 'förlorar sin tid.'].forEach((s, i) => t(s, w / 2, 62 + i * 25, 16, '#2a2630', '700', w - 14)); });
+  at('cykel', (w, h) => { F('#f4f3ec', 0, 0, w, h); ['INGA', 'BARNVAGNAR', 'INGA LIK'].forEach((s, i) => t(s, w / 2, 30 + i * 25, 17, '#c02a20', '800', w - 10)); });
+  at('gard', (w, h) => { F('#e8c020', 0, 0, w, h); F('#1b1b22', 5, 5, w - 10, h - 10); F('#e8c020', 9, 9, w - 18, h - 18); t('GÅRDEN ÄR STÄNGD', w / 2, 40, 22, '#1b1b22', '800', w - 28); t('Grillen lever.', w / 2, 68, 18, '#1b1b22', '700'); });
+  HEM.forEach(([s], i) => { const x = (i % 3) * 170, y = 200 + (i / 3 | 0) * 46; ART['d' + i] = [x, y, 166, 42]; F('#cbb77a', x, y, 166, 42); F('#f6f3e4', x + 4, y + 4, 158, 34); t(s, x + 83, y + 28, 20, '#1b1b22', '800', 148); });
+  FLOORS.forEach((_, i) => { ART['v' + i] = [i * 100, 344, 96, 96]; t(['1 tr', '2 tr', '3 tr'][i], i * 100 + 48, 410, 46, '#3a4a44'); });
+  return tex(c, { repeat: false });
+}
+export function buildTju(W, scene, Batch, addSeg, addCircle) {
+  if (!R) return; const y0 = R.y0 ||= 0, ang = -Math.atan2(R.uz, R.ux), at = (u, v) => roomWorld(R, u, v), r = rng(27); R.sen = false;
+  const S = new Batch(), L = new Batch(), N = new Batch(), A = new Batch(), Q = new Batch(), V = new Batch(), bx = (u, y, v, w, h, d, c, B = L, rx = 0, ry = 0) => { const [x, z] = at(u, v); B.box(x, y0 + y, z, w, h, d, ang + ry, c, 1, rx); }, seg = (a, b, c, d, lo, hi, cam = true) => addSeg(...at(a, b), ...at(c, d), y0 + lo, y0 + hi, cam);
+  const pic = (k, u, y, v, w, h, fu, fv, B = A) => { const [X, Y, a, b] = ART[k], [x, z] = at(u, v), nx = R.ux * fu - R.nx * fv, nz = R.uz * fu - R.nz * fv, p = (a, b) => [x + nz * a, y0 + y + b, z - nx * a]; B.quad(p(-w / 2, -h / 2), p(w / 2, -h / 2), p(w / 2, h / 2), p(-w / 2, h / 2), (X + 1) / 512, 1 - (Y + b - 1) / 512, (X + a - 1) / 512, 1 - (Y + 1) / 512, [nx, 0, nz]); };
+  const sh = sheet(), white = [.86, .85, .8], green = [.42, .56, .48], stone = [.5, .5, .49], edge = [.36, .36, .36], dark = [.12, .12, .14], oak = [.5, .28, .13], oakD = [.36, .19, .09], steel = [.62, .64, .67], grey = [.72, .73, .73], glow = [1.6, 1.4, 1];
+
+  // ---- outside at 27: a white frame, the narrow leaf that never opens, the number up to the right and the grey cabinet under it
+  for (const s of [-1, 1]) bx(s * .97, 1.28, .02, .24, 2.56, .2, [.9, .89, .85], S); bx(0, 2.6, .02, 2.18, .22, .2, [.9, .89, .85], S); bx(-.6, 1.25, .03, .5, 2.5, .08, oak, S); for (let i = 0; i < 4; i++) bx(-.44 - i * .11, 1.25, -.013, .012, 2.42, .01, oakD, S); bx(-.38, 1.25, 0, .05, 2.5, .13, oakD, S); bx(-.62, 1.25, -.02, .1, .26, .05, steel, S); seg(-.85, .02, -.38, .02, -.3, LOW);
+  bx(0, .05, -.35, 1.9, .1, .7, [.6, .59, .57], S); bx(-1.4, 2.45, -.05, .4, .34, .1, dark, S); pic('n27', -1.4, 2.45, -.105, .34, .27, 0, -1, Q);
+  bx(-1.75, .62, -.13, .95, .86, .26, [.7, .71, .71], S); bx(-1.75, 1.07, -.14, 1, .05, .3, [.55, .56, .57], S); bx(-1.75, .62, -.262, .012, .8, .01, dark, S); bx(-1.68, .66, -.268, .03, .12, .02, dark, S); seg(-2.23, -.26, -1.27, -.26, -.3, 1.1, false); for (const u of [-2.23, -1.27]) seg(u, -.26, u, 0, -.3, 1.1, false);
+  { const [x, z] = at(0, -.5); bx(0, 2.86, -.12, .34, .16, .2, glow, N); W.lamps.push({ x, y: y0 + 2.7, z, c: 0xffd890, i: 5, f: 27 }); }
+
+  // ---- the stairwell. The walls: green up to the shoulder, white above, and a dark line between them that follows the stairs
+  const wal = (u, v, w, d, a, b, c) => bx(u, (a + b) / 2, v, w, b - a, d, c, V), H = TOP;
+  for (const s of [-1, 1]) { wal(s * (W2 + .05), D / 2 + .05, .1, D - .1, 0, H, white); const x = s * (W2 - .004), nx = -s, strip = (v0, v1, a, b, lo, hi, c) => { const p = (v, y) => { const [X, Z] = at(x, v); return [X, y0 + y, Z]; }, n = [R.ux * nx, 0, R.uz * nx], q = [p(v0, a + lo), p(v1, b + lo), p(v1, b + hi), p(v0, a + hi)]; L.quad(...(s < 0 ? [q[1], q[0], q[3], q[2]] : q), 0, 0, 1, 1, n, c); };
+    const legs = LEGS.filter(l => l[0] === s); for (const [, a, b] of legs) { strip(F0, F1, a, b, 0, 1.25, green); strip(F0, F1, a, b, 1.25, 1.3, dark); } for (const y of s < 0 ? HALF : HALF) { strip(.12, F0, y, y, 0, 1.25, green); strip(.12, F0, y, y, 1.25, 1.3, dark); } strip(.12, F0, G0, G0, 0, 1.25, green); strip(.12, F0, G0, G0, 1.25, 1.3, dark); if (s > 0) { strip(F0, BACK, G0, G0, 0, 1.25, green); strip(F0, BACK, G0, G0, 1.25, 1.3, dark); } for (const y of FLOORS) { strip(F1, D, y, y, 0, 1.25, green); strip(F1, D, y, y, 1.25, 1.3, dark); } }
+  wal(0, D + .05, 2 * W2 + .2, .1, 0, H, white); for (const y of FLOORS) { bx(0, y + .625, D - .006, 2 * W2, 1.25, .012, green); bx(0, y + 1.275, D - .008, 2 * W2, .05, .012, dark); }
+  for (const s of [-1, 1]) wal(s * (W2 + .85) / 2, .15, W2 - .85, .1, 0, 2.6, white); wal(0, .15, 2 * W2, .1, LOW, 3.05, white); wal(0, .15, 2 * W2, .1, 3.05, H, white); bx(0, H + .05, D / 2, 2 * W2 + .2, .1, D + .1, white);
+  for (const y of HALF) { bx(0, y + 1.6, .2, 1.4, 1.45, .06, white); bx(0, y + 1.6, .235, 1.15, 1.2, .02, [.5, .34, .62], N); bx(0, y + 1.3, .242, 1.15, .6, .02, [.78, .42, .6], N); bx(0, y + .92, .3, 1.5, .05, .22, [.8, .79, .75]); for (const s of [-1, 1]) bx(s * .45, y + 1.02, .3, .16, .16, .16, [.62, .3, .18]); for (let i = 0; i < 9; i++) bx((i % 2 ? .45 : -.45) + (r() - .5) * .2, y + 1.16 + r() * .2, .3 + (r() - .5) * .1, .04, .2, .03, [.2, .36 + r() * .2, .2], L, (r() - .5) * .6); }
+  seg(-W2, .1, -W2, D, -.3, H + 1); seg(W2, .1, W2, D, -.3, H + 1); seg(-W2, D, W2, D, -.3, H + 1);
+  // the floors: slabs of terrazzo, a grey one and a paler one
+  const slab = (a, b, c, d, y) => { const n = Math.round((c - a) / .73), m = Math.max(1, Math.round((d - b) / .73)); bx((a + c) / 2, y - .11, (b + d) / 2, c - a, .18, d - b, white); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const k = .94 + r() * .1 + ((i + j) % 2 ? .1 : 0); bx(a + (i + .5) * (c - a) / n, y - .01, b + (j + .5) * (d - b) / m, (c - a) / n, .02, (d - b) / m, stone.map(v => v * k)); } };
+  slab(-W2, .02, W2, D, G0); for (const y of FLOORS) slab(-W2, F1, W2, D, y); for (const y of HALF) slab(-W2, .2, W2, F0, y);
+  for (const [s, a, b] of LEGS) { const n = Math.round(Math.abs(b - a) / .175), d = (F1 - F0) / n, up = b > a, m = s * (WELL + W2) / 2, w = W2 - WELL; for (let i = 0; i < n; i++) { const y = Math.min(a, b) + (i + 1) * Math.abs(b - a) / n, v = up ? F0 + (i + .5) * d : F1 - (i + .5) * d; bx(m, y - .13, v, w, .24, d + .01, stone); bx(m, y - .012, v + (up ? -1 : 1) * (d / 2 - .02), w, .03, .05, edge); }
+    const l = Math.hypot(F1 - F0, b - a), tilt = -Math.atan2(b - a, F1 - F0); bx(m, (a + b) / 2 - .2, (F0 + F1) / 2, w, .12, l, white, L, tilt); // and the rail along the well
+    const u = s * WELL; bx(u, (a + b) / 2 + .98, (F0 + F1) / 2, .07, .06, l + .1, oak, L, tilt); bx(u, (a + b) / 2 + .14, (F0 + F1) / 2, .03, .03, l, dark, L, tilt); for (let i = 0; i <= 18; i++) { const q = i / 18; bx(u, a + (b - a) * q + .54, F0 + (F1 - F0) * q, .022, .88, .022, dark); }
+    for (let i = 0; i < 4; i++) { const v = [i, i + 1].map(k => F0 + (F1 - F0) * k / 4), y = v.map(v => a + (b - a) * (v - F0) / (F1 - F0)); seg(u, v[0], u, v[1], Math.min(...y) - .1, Math.max(...y) + 1, false); seg(u, v[0], u, v[1], Math.max(...y) + 1, Math.max(...y) + 2, false).rack = 1; } }
+  // across the well at each landing, and at the top where no more stairs go
+  const rail = (a, b, v, y) => { bx((a + b) / 2, y + .98, v, b - a, .06, .07, oak); bx((a + b) / 2, y + .14, v, b - a, .03, .03, dark); for (let u = a; u < b + .01; u += (b - a) / Math.round((b - a) / .16)) bx(u, y + .54, v, .022, .88, .022, dark); seg(a, v, b, v, y - .1, y + 1, false); seg(a, v, b, v, y + 1, y + 2, false).rack = 1; };
+  rail(-WELL, WELL, F1, FLOORS[0]); rail(-WELL, WELL, F1, FLOORS[1]); rail(-WELL, W2, F1, FLOORS[2]); for (const y of HALF) rail(-WELL, WELL, F0, y); rail(-WELL, WELL, F0 + .02, G0 - .02);
+  // the wall under the stairs with the door to the cellar, letter boxes and what people leave behind
+  wal((W2 - WELL) / 2, BACK + .05, W2 + WELL, .1, 0, 2.4, white); seg(-WELL, BACK, W2, BACK, -.3, 2.2); seg(-WELL, F0, -WELL, BACK, -.3, .9, false); bx((W2 - WELL) / 2, G0 + .625, BACK - .006, W2 + WELL, 1.25, .012, green); bx(1.35, 1.1, BACK - .03, .85, 2, .05, [.5, .53, .55]); bx(1.05, 1.1, BACK - .08, .04, .16, .05, dark); pic('cykel', 1.35, 1.65, BACK - .06, .42, .37, 0, -1); pic('tvatt', .35, 1.72, BACK - .03, .5, .63, 0, -1);
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { bx(W2 - .1, 1.05 + i * .3, .5 + j * .42, .16, .27, .39, grey); bx(W2 - .19, 1.1 + i * .3, .5 + j * .42, .02, .03, .24, dark); } bx(W2 - .3, .16, 1.1, .3, .02, .22, [.9, .88, .8], L, 0, .4); bx(W2 - .42, .15, .8, .3, .02, .2, [.85, .3, .2], L, 0, 1);
+  // ---- the doors of the flats
+  FLOORS.forEach((y, f) => { pic('v' + f, -1.35, y + 1.75, D - .02, .5, .5, 0, -1); SPOT.forEach(([u, v, fu, fv], j) => { const i = f * 3 + j, side = !!fu, q = (a, h, o, w, hh, d, c, B) => bx(u + (side ? fu * o : a), y + h, v + (side ? a * -fu : fv * o), side ? d : w, hh, side ? w : d, c, B);
+    q(0, 1.04, .03, 1.06, 2.08, .1, oakD); q(0, 1.02, .08, .9, 2, .05, f === 2 && j === 0 ? [.3, .42, .5] : oak); q(0, 1.05, .115, .34, .08, .03, [.8, .66, .3]); q(0, 1.05, .132, .26, .03, .01, dark); q(0, 1.55, .11, .05, .05, .03, [.8, .66, .3]); q(.36, 1.02, .13, .05, .05, .09, steel); q(.62, 1.2, .03, .08, .12, .04, white); q(.62, 1.2, .055, .03, .03, .02, [1.4, .4, .2], N); q(0, .012, .5, .8, .025, .46, [[.4, .3, .2], [.5, .2, .18], [.26, .34, .4]][(f + j) % 3]);
+    pic('d' + i, u + (side ? fu * .115 : 0), y + 1.33, v + (side ? 0 : fv * .115), .56, .142, fu, fv);
+    const [x, z] = at(u + fu * .75, v + fv * .75); let n = 0; inter.push({ x, z, h: y0 + y, r: 1.15, label: 'Ring på', if: () => P.room === R, fn() {
+      const S = G.S.q, mor = i === 6 && !S.t27, l = i === 6 ? HEM[i][mor ? 1 : 2] : HEM[i][n++ ? 2 : 1]; sfx('ring'); if (i === 8) sfx('growl', 3); ui.talk('BREVINKASTET', l, mor ? () => { G.mode = 'play'; if (S.t27) return; S.t27 = 1; G.S.korv += 2; sfx('pick'); G.save(); } : undefined); } }); }); });
+  // light: one lamp to each floor, and the one at the top is on its way out
+  const lamp = (u, y, v, i, on, k, flick) => { bx(u, y - .06, v, .34, .1, .34, glow, N); const [x, z] = at(u, v); W.lamps.push({ x, y: y0 + y - .5, z, c: 0xffd8a0, i, f: k, on, flick }); }, inn = () => W.room === R; lamp(.9, 2.85, .8, 3.4, inn, 1); FLOORS.forEach((y, i) => lamp(0, (FLOORS[i + 1] || TOP + .2) - .2, 5.4, 4.4, inn, 2 + i, i === 2));
+
+  // ---- under the house at 25: concrete, yellow brick, a pillar with the number, and a gate towards the yard
+  const [a, b] = PORT, E0 = deep(a), E1 = deep(b), E = Math.min(E0, E1), ye = [.8, .62, .32], con = [.56, .56, .55], g = new Batch(), gl = new Batch(), gb = (...q) => bx(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7] || g, q[8], q[9]);
+  { const n = 5, m = 9; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const k = .9 + r() * .12; gb(a + (i + .5) * (b - a) / n, -.005, (j + .5) * E / m, (b - a) / n, .07, E / m, [.34 * k, .35 * k, .38 * k]); } } gb((a + b) / 2, LOW + .05, E / 2, b - a, .1, E, con); for (const v of [2.4, 5.2, 8]) gb((a + b) / 2, LOW - .07, v, b - a, .16, .3, con.map(v => v * .9));
+  const brick = (u, s, l) => { gb(u + s * .06, LOW / 2, l / 2, .12, LOW, l, [.5, .42, .3]); let k = 0; for (let y = .06; y < LOW; y += .125, k++) for (let v = (k % 2) * .19; v < l; v += .38) { const h = .86 + r() * .28, w = Math.min(.36, l - v); if (w > .06) gb(u - s * .005, y + .05, v + w / 2, .02, .105, w, ye.map(c => c * h)); } }; brick(a, -1, E0); brick(b, 1, E1);
+  gb((b + NICHE[0]) / 2, LOW / 2 + .1, .12, NICHE[0] - b, LOW + .3, .34, [.66, .66, .64]); pic('n25', (b + NICHE[0]) / 2, 1.9, -.06, .23, .19, 0, -1, Q);
+  { const [c, e] = NICHE, m = (c + e) / 2; gb(m, LOW / 2, NIN + .05, e - c, LOW, .1, ye.map(v => v * .8)); let k = 0; for (let y = .06; y < LOW; y += .125, k++) for (let u = c + (k % 2) * .19; u < e; u += .38) { const w = Math.min(.36, e - u), h = .86 + r() * .28; if (w > .06) gb(u + w / 2, y + .05, NIN - .005, w, .105, .02, ye.map(v => v * h)); } for (const u of [c, e]) gb(u, LOW / 2, NIN / 2, .06, LOW, NIN, con); gb(m, LOW + .03, NIN / 2, e - c, .06, NIN, con); gb(m, 0, NIN / 2, e - c, .08, NIN, [.6, .59, .57]);
+    gb(m, 1.08, NIN - .05, 1.02, 2.16, .1, [.86, .85, .8]); gb(m, 1.06, NIN - .09, .9, 2.06, .05, oak); gb(m, 1.45, NIN - .12, .5, .9, .02, [.2, .27, .36]); gb(m - .36, 1.05, NIN - .14, .04, .34, .05, steel); seg(c, NIN, e, NIN, -.3, LOW); seg(c, 0, c, NIN, -.3, LOW); seg(e, 0, e, NIN, -.3, LOW); }
+  seg(a, 0, a, E0, -.3, LOW); seg(b, 0, b, E1, -.3, LOW); seg(a, E0 - .25, b, E1 - .25, -.3, LOW, false);
+  { const n = 22, v = u => E0 + (E1 - E0) * (u - a) / (b - a) - .25; for (let i = 0; i <= n; i++) { const u = a + (b - a) * i / n; gb(u, 1.2, v(u), i % 11 ? .026 : .08, 2.4, i % 11 ? .026 : .08, [.2, .24, .22]); } for (const y of [.14, 1.2, 2.38]) gb((a + b) / 2, y, v((a + b) / 2), b - a, .06, .05, [.2, .24, .22]); pic('gard', (a + b) / 2 + .75, 1.45, v((a + b) / 2) - .05, 1.1, .41, 0, -1); }
+  gb(a + .5, .42, E - 1.1, .62, .85, .6, [.12, .3, .2]); gb(a + .5, .87, E - 1.1, .66, .06, .64, [.09, .22, .15]); { const [x, z] = at(a + .5, E - 1.1); addCircle(x, z, .4, y0 + .9); } // a bin by the gate
+  for (const v of [2, 7]) { gb((a + b) / 2, LOW - .04, v, .9, .07, .16, glow, gl); const [x, z] = at((a + b) / 2, v); W.lamps.push({ x, y: y0 + 2.2, z, c: 0xffe0b0, i: 6, f: v, flick: v > 5 }); }
+
+  // ---- what it is made of. No sun inside: it would shine straight through the walls
+  const map = sketch(), inne = THREE.ShaderChunk.lights_fragment_begin.replace('( NUM_DIR_LIGHTS > 0 )', '( 0 > 1 )'), lit = (k, o = {}) => { const m = new THREE.MeshLambertMaterial({ vertexColors: true, ...o }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', inne).replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * vec3(${k}, ${k * .92}, ${k * .8});`); }; m.customProgramCacheKey = () => 'tju' + k; return m; };
+  group = new THREE.Group(); gard = new THREE.Group(); const add = (b, m, to = group) => { if (!b.p.length) return; const o = b.mesh(m, false); to.add(o); return o; }, inre = lit(.2, { map }), flat = new THREE.MeshBasicMaterial({ vertexColors: true });
+  add(L, inre); add(V, lit(.21)); add(N, flat); add(A, lit(.35, { map: sh, alphaTest: .4 })); add(S, new THREE.MeshLambertMaterial({ vertexColors: true, map }), gard); add(g, inre, gard); add(gl, flat, gard); add(Q, new THREE.MeshLambertMaterial({ vertexColors: true, map: sh, emissive: 0x8a8478, emissiveMap: sh }), gard); scene.add(group, gard);
+}
+export function updTju() { if (!group) return; const c = G.cam.position, d = Math.hypot(c.x - R.x, c.z - R.z); group.visible = d < 34; gard.visible = d < 130; }
+export const tju = () => ({ R, FLOORS, HALF, PORT, step, group, gard, inne: (u, v, h) => levels(u, v).some(l => h > l - .2 && h < l) || h > TOP });

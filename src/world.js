@@ -29,7 +29,7 @@ import { buildShades } from './shades.js';
 import { buildVitrines } from './vitrines.js';
 import { buildWindows } from './windows.js';
 import { buildPaving } from './paving.js';
-import { HIGH, RUST, vittFacades, vittFace, buildVittangi } from './vittangi.js';
+import { LANGA, HIGH, RUST, vittFacades, vittFace, buildVittangi } from './vittangi.js';
 import { buildFoton } from './foton.js';
 import { frame, liktFacades, liktFace, liktRoof, noRoof, liktBare, liktGround, liktSkip, DARKLAMPS, OLDLAMPS, LAMPTO, KTAK, liktSkin, streetLamps, buildLikt, buildLikt2 } from './likt.js';
 import { buildMark, buildBands, buildCurb, slabbed, inSlabs, arcTex, slabTex, under, over, LAT } from './mark.js';
@@ -47,6 +47,7 @@ import { addRoof, addTop, overHead, roofCorners } from './rorelse.js';
 import { planEntre, buildEntre, entreY, VITT } from './entre.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { tegY } from './tegel.js';
+import { tjuY, gardGaps, buildTju } from './tjugosju.js';
 import { buildGrimsta } from './grimsta.js';
 import { onLan, lanY, lanEdge, lanFace, lanGround, lanSink, buildLan } from './langan.js';
 import { HALLEN, TEGEL, GLAS, areY, areEdgeLine, areDeep, areGround, onAre, areTrees, sink, hallFacade, glasFacade, buildAre } from './arevagen.js';
@@ -59,7 +60,7 @@ import { storeZone, storeY, storeHole, storeCollision, storeWorld, DOORS } from 
 export const BOUNDS = { x0: -232, x1: 248, z0: -232, z1: 262, north: -256 };
 export { trenchLocal, trenchWorld };
 export function groundY(x, z, y = 0) { const e = entreY(x, z), g = marken(x, z, y); return e === null ? g : Math.max(e, g); }
-function marken(x, z, y) { return x > -50 && x < 66 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + lanY(x, z) + bracY(x, z) + ostY(x, z) + walkY(x, z) + hillY(x, z) + tegY(x, z); }
+function marken(x, z, y) { return x > -50 && x < 66 && z > -164 && z < -62 && storeZone(x, z, y) ? storeY(x, z, y) : onStair(x, z) ? stairY(x, z) : metroY(x, z, y) || gangY(x, z, y) || korY(x, z, y) || kolY(x, z) || garY(x, z, y) || backY(x, z) + areY(x, z) + lanY(x, z) + bracY(x, z) + ostY(x, z) + walkY(x, z) + hillY(x, z) + tegY(x, z) + tjuY(x, z, y); }
 let dug = false; // the walk under the street is dug when all else has its place, so that nothing in the town moves
 
 // ---------------------------------------------------------------- collision (2D segments with a height range)
@@ -181,7 +182,7 @@ export async function buildWorld(scene) {
   for (const R of ROOMS) if (!R.gone && R.kind === 'port' && inside(R.x + R.nx * 1.4, R.z + R.nz * 1.4) && !inside(R.x - R.nx * (R.d - .3), R.z - R.nz * (R.d - .3))) HALLS.push(R);
   // one face of a wall from a to b, leaving out the doorways
   let gaps = [], cuts = [];
-  const face = (k, a, b, y0, y1, u0, v0, u1, v1, n, col) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y, Y = y1) => { if (t1 - t0 < .01 || y >= Y) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], Y, p[1]], [q[0], Y, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v0 + (v1 - v0) * (Y - y0) / (y1 - y0), n, col); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1, lo, hi] of cuts.length ? [...gaps, ...cuts].sort((a, b) => a[0] - b[0]) : gaps) { put(t, g0, y0); if (lo) put(g0, g1, y0, lo); put(g0, g1, hi || DOOR_H); t = g1; } put(t, l, y0); };
+  const face = (k, a, b, y0, y1, u0, v0, u1, v1, n, col, own) => { const gs = own || gaps; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), at = t => [a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l], put = (t0, t1, y, Y = y1) => { if (t1 - t0 < .01 || y >= Y) return; const p = at(t0), q = at(t1), U = t => u1 + (u0 - u1) * t / l; B(k).quad([q[0], y, q[1]], [p[0], y, p[1]], [p[0], Y, p[1]], [q[0], Y, q[1]], U(t1), v0 + (v1 - v0) * (y - y0) / (y1 - y0), U(t0), v0 + (v1 - v0) * (Y - y0) / (y1 - y0), n, col); }; let t = 0; if (y0 < DOOR_H) for (const [g0, g1, lo, hi] of cuts.length ? [...gs, ...cuts].sort((a, b) => a[0] - b[0]) : gs) { put(t, g0, y0); if (lo) put(g0, g1, y0, lo); put(g0, g1, hi || DOOR_H); t = g1; } put(t, l, y0); };
   const wall = (k, a, b, y0, y1, bay, fh, style, col) => {
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [(b[1] - a[1]) / len, 0, -(b[0] - a[0]) / len], f = Math.max(1, Math.round((y1 - y0) / fh)), c = Math.max(1, Math.round(len / bay));
     const o = style === 'kfem' ? 0 : (r() * 4 | 0) / 4, ov = style === 'kfem' ? 0 : (r() * 4 | 0) / 4;
@@ -206,8 +207,8 @@ export async function buildWorld(scene) {
       let segs; const gap = b.id === 77704 && DOORS[i], at = t => [a[0] + (q[0] - a[0]) * t / len, a[1] + (q[1] - a[1]) * t / len];
       if (gap) { addSeg(...a, ...at(gap[0]), -.5, b.h); addSeg(...at(gap[1]), ...q, -.5, b.h); addSeg(...at(gap[0]), ...at(gap[1]), 3.1, b.h); for (const [t0, t1] of coopFront(i, len, [[0, gap[0]], [gap[1], len]])) { const u = at(t0), v = at(t1), c = Math.max(1, Math.round((t1 - t0) / 4)); B('shopfront').quad([v[0], 0, v[1]], [u[0], 0, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], .25, rowV(FOOD)[0], .25 + c / 8, rowV(FOOD)[1], [n[0], 0, n[1]]); } const u = at(gap[0]), v = at(gap[1]); B('concrete').quad([v[0], 3.1, v[1]], [u[0], 3.1, u[1]], [u[0], 3.8, u[1]], [v[0], 3.8, v[1]], 0, 0, 1, .2, [n[0], 0, n[1]], [.2, .2, .22]); }
       else if (b.id === GARAGE && i >= FRONT - 1) { gaps = []; addSeg(...a, ...q, BASE - .6, b.h); } // the ground floor is built in garage.js
-      else { gaps = b.id === METRO ? [...gapsOf(b.id, i), ...metroGaps(i, len)].sort((a, b) => a[0] - b[0]) : b.id === HALLEN ? [...gapsOf(b.id, i), ...hallGaps(i)] : gapsOf(b.id, i); segs = []; let t = 0; for (const [g0, g1] of gaps) { if (g0 > t) segs.push([t, g0, addSeg(...at(t), ...at(g0), -.5, b.h)]); addSeg(...at(g0), ...at(g1), DOOR_H, b.h); t = g1; } if (t < len - .01) segs.push([t, len, addSeg(...at(t), ...q, -.5, b.h)]); }
-      gaps = (gaps.length || b.id === 63795) && ROOMS.some(R => R.b === b.id && (R.i === i || R.also?.[0] === i) && R.logo) ? [...gapsOf(b.id, i, true), ...(b.id === METRO ? metroGaps(i, len) : [])].sort((a, b) => a[0] - b[0]) : gaps;
+      else { gaps = b.id === METRO ? [...gapsOf(b.id, i), ...metroGaps(i, len)].sort((a, b) => a[0] - b[0]) : b.id === HALLEN ? [...gapsOf(b.id, i), ...hallGaps(i)] : b.id === LANGA ? [...gapsOf(b.id, i), ...gardGaps(i)].sort((a, b) => a[0] - b[0]) : gapsOf(b.id, i); segs = []; let t = 0; for (const [g0, g1] of gaps) { if (g0 > t) segs.push([t, g0, addSeg(...at(t), ...at(g0), -.5, b.h)]); addSeg(...at(g0), ...at(g1), DOOR_H, b.h); t = g1; } if (t < len - .01) segs.push([t, len, addSeg(...at(t), ...q, -.5, b.h)]); }
+      gaps = (gaps.length || b.id === 63795) && b.id !== LANGA && ROOMS.some(R => R.b === b.id && (R.i === i || R.also?.[0] === i) && R.logo) ? [...gapsOf(b.id, i, true), ...(b.id === METRO ? metroGaps(i, len) : [])].sort((a, b) => a[0] - b[0]) : gaps;
       if (blind) { r(); face('churchbrick', a, q, 0, b.h, 0, 0, len / 3, b.h / 3, [n[0], 0, n[1]]); }
       if (shop && !blind) {
         const c = Math.max(1, Math.round(len / 4)), o = (r() * 8 | 0) / 8; if (!gap && !(b.id === COOP && i === 2)) (W.fronts ||= []).push({ id: b.id, i, a, q, n, c, o, gaps, segs });
@@ -233,7 +234,7 @@ export async function buildWorld(scene) {
       else if (b.id === GLAS) { r(); r(); face('f_glas', a, q, 0, b.h, 0, 0, len / 12, 1, [n[0], 0, n[1]]); }
       else if (b.id === TRAPPAN) { r(); r(); const [m, vs, us, c] = trappWall(i); face(m, a, q, 0, TRAPP_Y, 0, 0, c ? len / us : Math.max(1, Math.round(len / 1.75)) / 8, TRAPP_Y / vs, [n[0], 0, n[1]], c); }
       else if (b.id === FONTANEN) { r(); r(); if (!blind) { B('mosaic').quad([q[0], y0, q[1]], [a[0], y0, a[1]], [a[0], b.h, a[1]], [q[0], b.h, q[1]], 0, 0, len / 2, 2.6, [n[0], 0, n[1]]); B('dark').box((a[0] + q[0]) / 2 + n[0] * .3, b.h - .35, (a[1] + q[1]) / 2 + n[1] * .3, len + .5, 1.3, .8, -Math.atan2(q[1] - a[1], q[0] - a[0]), [1.2, 1.1, 1.1], 1); } }
-      else if (HIGH[b.id]) { r(); r(); vittFace(face, b, i, a, q, n, len); }
+      else if (HIGH[b.id]) { r(); r(); vittFace(face, b, i, a, q, n, len, gaps); }
       else if (lanFace(b.id, i)) { const [k, n] = lanFace(b.id, i); wall(k, a, q, -b.h / 3 * n, b.h, 3.4, 3.1); }
       else wall('f_' + (b.s === 'shopflats' ? 'white' : b.s), a, q, y0, ruin ? ruin.low : b.h, 3.4, ['shop', 'cream', 'grek', 'bronze', 'tbana', 'cinema'].includes(b.s) ? 5.2 : 3.1, undefined, tint(b.id, i));
     });
@@ -489,7 +490,7 @@ export async function buildWorld(scene) {
   // while he is up on one of the great ones no crown of a tree may hang between him and the camera: x y z is where he is, w how wide the hole is (game.js). Ragged at the edge
   W.sikt = { value: new THREE.Vector4() }; M.leaves.onBeforeCompile = s => { s.uniforms.uSikt = W.sikt; s.fragmentShader = 'uniform vec4 uSikt;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
     if (uSikt.w > .01) { vec3 q = (viewMatrix * vec4(uSikt.xyz, 1.)).xyz, p = -vViewPosition; float t = dot(p, q) / dot(q, q); if (t < 1.12 && length(p - q * t) < uSikt.w * (.45 + .55 * t) * (.82 + .18 * fract(sin(dot(floor(gl_FragCoord.xy / 3.), vec2(12.99, 78.23))) * 43758.5))) discard; }`); }; M.leaves.customProgramCacheKey = () => 'lov'; M.bark.onBeforeCompile = M.leaves.onBeforeCompile; M.bark.customProgramCacheKey = M.leaves.customProgramCacheKey;
-  W.grows = new Set([M.leaves, M.needles, M.bark]); await raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); await andas(); liftBars(lift); feet(Stad, M, addSeg, scene); await andas(); drawVittplan(Stad, M, scene, W.flat, addSeg); await andas(); drawSol(Stad, M, scene, W.flat, addSeg, addCircle); await andas(); drawLaga(Stad, M, scene, MAP, addHouse, addSeg, addCircle, hillY, (x, z) => !onRoad(x, z)); drawTomas(Stad, M, TX, scene, groundY, addSeg); await andas(); buildEntre(W, scene, Batch, M, TX, addSeg, L); buildGrimsta(W, scene, Batch, TX, areDeep);
+  W.grows = new Set([M.leaves, M.needles, M.bark]); await raise(W, scene, { addSeg, segs: new Set([...segGrid.values()].flat()), lamps: W.lamps, ground: W.flat, onStreet: (x, z) => onRoad(x, z) || walkY(x, z) > 0 }); await andas(); liftBars(lift); feet(Stad, M, addSeg, scene); await andas(); drawVittplan(Stad, M, scene, W.flat, addSeg); await andas(); drawSol(Stad, M, scene, W.flat, addSeg, addCircle); await andas(); drawLaga(Stad, M, scene, MAP, addHouse, addSeg, addCircle, hillY, (x, z) => !onRoad(x, z)); drawTomas(Stad, M, TX, scene, groundY, addSeg); await andas(); buildEntre(W, scene, Batch, M, TX, addSeg, L); buildTju(W, scene, Batch, addSeg, addCircle); buildGrimsta(W, scene, Batch, TX, areDeep);
   await andas('raise');
   storeCollision(W); hallSolid(W); W.out = scene;
   // seen through the doors until the interior has been loaded
