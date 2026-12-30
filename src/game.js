@@ -1040,6 +1040,8 @@ function updEat(dt) {
 // sprint and drop: fast, low under the bullets, and it takes the legs off anybody in the way
 // Space at the very moment somebody strikes, with a loaded gun in hand: a leap backwards in slow motion, gun up, instead of a roll
 const loaded = () => hasGun() && (P.eq === P.gun || G.aiming) && P.rel <= 0 && S[GUN[P.gun].clip] > 0;
+// pressed in the very last moment: the arms are still on their way up. The blow waits for them the few hundredths it takes and lands on them; or it went into the ground, and he stood there with his arms up and nothing came
+const snart = e => P.blk?.e === e && P.leap > 0 && !P.blk.hit && P.blk.t <= .07 && !e.leap && !e.done && !e.boom;
 const moter = e => (e.kind === 'polis' || raTakt(e)) && P.blk?.e === e && P.leap > 0 && !P.blk.hit;
 function threat() {
   const at = e => {
@@ -2985,6 +2987,7 @@ function updEnemies(dt) {
       e.t += dt;
       stuck(e, dt);
       if (e.mini) mow(e);
+      if (longArm(e) && snart(e)) e.t = Math.min(e.t, raHit(e) - .001);
       const ra = longArm(e), met = ra ? e.t >= raHit(e) : e.t / (e.leap ? JT : .38) > .3;
       swing = Math.min(1, e.t / (e.leap ? JT : ra ? raAll(e) : .38));
       if (ra) { speed = raStep(e, d); if (moter(e)) { /* you were right in time, so the two of you meet: he comes the last bit and it lands on your guard, never beside you */ if (e.t < raHit(e)) { e.a += angd(e.a, to) * Math.min(1, dt * 16); const n = e.fri > G.t ? 3.45 /* you have got yourself some room and keep it, see rum() */ : 2.6; speed = d > n + .1 ? Math.min(20, Math.max(speed, (d - n) / Math.max(.03, raHit(e) - e.t))) : 0; } } else if (raAim(e) && P.beat !== e) e.a += angd(e.a, to) * Math.min(1, dt * 7); }
@@ -3120,6 +3123,7 @@ function spade(e, dt, d, to) {
     if (q >= 1) { B.act = 'swing'; e.t = 0; e.done = false; raSwing(e, d); }
     return [v, q, 0];
   }
+  if (snart(e)) e.t = Math.min(e.t, raHit(e) - .001);
   const v = raStep(e, d), q = Math.min(1, e.t / raAll(e));
   if (raAim(e) && P.beat !== e) e.a += angd(e.a, to) * Math.min(1, dt * 7);
   if (e.t >= raHit(e)) {
