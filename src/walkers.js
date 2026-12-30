@@ -60,9 +60,14 @@ let job = null; // one at a time, at most a third of a millisecond in each pictu
 function look() { if (!job) return; const t = performance.now(); do { const r = job.run.next(); if (r.done) { job.w.found = r.value; if (r.value && job.key) ways.set(job.key, r.value); return job = null; } } while (performance.now() - t < .3); }
 const ask = (w, a, b, key) => { if (job) return; w.found = undefined; count(); job = { w, key, run: search(a, b) }; };
 function wayTo(w, a, b) { if (w.asked !== b) { const g = outside(a), h = outside(b); if (g < 0 || h < 0) return null; if (job) return; w.asked = b; ask(w, g, h, w.name); } return w.found; }
-// the way from a shop out to a place in the open, for somebody else: undefined as long as it is looked for, null if there is none
-export function road(w, q, x, z) { if (road.last.has(w)) return road.last.get(w); if (w.road) { if (job?.w === w) return; const l = w.found; w.road = 0; w.found = undefined; if (l) road.last.set(w, l); return l ?? null; } if (job) return; const g = outside(q), h = at(x, z); if (g < 0 || !open(h)) return null; w.road = 1; ask(w, g, h); }
-road.last = new Map();
+// the way from a shop out to a place in the open, for somebody else: undefined as long as it is looked for, null if there is none. It is kept for the shop and not for him: those who go between the shops are in another one next time
+const utvag = new Map();
+export function road(q, x, z) {
+  const o = utvag.get(q);
+  if (o) { if (o.found) return o.found; if (job?.w === o) return; utvag.delete(q); if (o.found === null) return null; }
+  if (job) return; const g = outside(q), h = at(x, z); if (g < 0 || !open(h)) return null;
+  const w = {}; utvag.set(q, w); ask(w, g, h);
+}
 // ---- where to stand in there, and with whom: somebody who is at home and not already busy
 function visit(q) {
   const l = folk.filter(f => f.R === q && !f.rant && !f.to); if (!l.length) return null; const f = l[R() * l.length | 0], home = roomWorld(q, ...f.home), use = f.staff ? roomWorld(q, ...(f.desk || [-1.5, 4.1])) : home; let best = 9, spot = null;
