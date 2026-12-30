@@ -17,7 +17,7 @@ import { planPress, buildPress, oldFront, PRESS } from './pressbyran.js';
 import { buildOlearys } from './olearys.js';
 import { furnishOwn, hangSigns } from './skamt.js';
 // O'Learys has the whole ground floor under the box of teak: the door is by one end, and the windows go on along the next wall
-const HALL = { lo: -20.3, hi: 3.1, w: 23.4, d: 11, far: 600, also: [1, 2.6, 18.9] };
+const HALL = { lo: -20.3, hi: 3.1, w: 23.4, d: 11, far: 600, also: [1, 3.12, 18.9] };
 export const ROOMS = [], DOOR_H = 2.5, HIGH = 3.6, TALL = 5, TILL = 4.7, headroom = R => R.logo === 'baron' ? 3.3 : R.logo === 'pressbyran' ? PRESS.high : R.logo === 'jmtobak' ? JMH : R.logo === 'tegel' ? tegTak() : R.kind === 'port' ? 2.9 : R.logo === 'olearys' ? HIGH : TALL; // a shop has more air over it than a stairwell
 export const roomAt = (x, z) => { for (const R of ROOMS) { const dx = x - R.x, dz = z - R.z; if (dx * dx + dz * dz > (R.far || 60) || R.gone) continue; const v = -(dx * R.nx + dz * R.nz), u = dx * R.ux + dz * R.uz; if (v > 0 && v < R.d && u > (R.lo ?? -R.w / 2) && u < (R.hi ?? R.w / 2)) return R; } return null; };
 export const roomWorld = (R, u, v) => [R.x + R.ux * u - R.nx * v, R.z + R.uz * u - R.nz * v];

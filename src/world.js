@@ -347,6 +347,7 @@ export async function buildWorld(scene) {
       if (!best) return; const { X, Z, nx, nz, t, U } = best; U.push([t - w / 2, t + w / 2]); W.signs.push({ k: logo, x: X, z: Z, nx, nz, w, out: best.id === METRO ? 4 : [63968, 14349].includes(best.id) ? 0 : 2.3 }); };
     SHOPS.forEach(([k, x, z, w], i) => { if (k !== 'mcdText' && k !== 'forex' && !ROOMS.some(R => R.s === i)) shop(k, x, z, w); });
     shop('pallas', 3, 60, 6); 
+    W.signs.push({ k: 'kawa', x: 126.6, z: 50, nx: -.7146, nz: -.6995, w: 2.6, out: 0 }); // it lies in the passage through Kfem; the sign hangs on the glass between the corner and Kicks
     // the big ones on the upper storey
     const big = (id, x, z, y, w, logo, o = {}) => signOn(id, x, z, y, w, '', { logo, em: .6, off: .3, ...o });
     big(77704, 13, -66.6, 8.45, 5.4, 'sats'); big(77704, 14, -65.8, 4.75, 4.4, 'hemkopr', { off: 2.36 }); big(77704, 10.6, -69.1, 4.75, 3.4, 'coop', { off: 2.36 }); big(77704, -8.7, -158.9, 4.9, 4.2, 'hemkopr'); big(77704, -4.2, -154.6, 4.95, 3.8, 'coop'); big(77704, -24.5, -103, 7.6, 5, 'polisr'); big(77712, 45, -36, 6.6, 6, 'kappahl'); big(77712, 60, -78, 6.5, 8, 'systembolaget'); big(77712, 82, -8, 6.5, 6, 'systembolaget');
