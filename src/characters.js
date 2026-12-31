@@ -455,6 +455,15 @@ export function animate(r, s) {
     for (const [l, x, k] of [[r.lR, -.55, .35], [r.lL, -.3, .5]]) { l.rotation.x = L(l.rotation.x, x, w); l.rotation.z = -m * .22 * w; l.f.rotation.x = L(l.f.rotation.x, k, w); }
     for (const [q, k] of [[r.aR, 1], [r.aL, -1]]) { q.rotation.set(L(q.rotation.x, k === m ? -2.75 : -2.35, w), 0, L(q.rotation.z, k * .22, w)); q.f.rotation.x = L(q.f.rotation.x, -.25, w); }
   } else if (r.poled) { r.poled = 0; r.torso.rotation.z = r.head.rotation.z = r.head.rotation.y = r.lR.rotation.z = r.lL.rotation.z = r.body.rotation.z = 0; }
+  if (r.air > .01 && r.ak === 'lina') { // hanging in the bat over a string of bulbs: both arms straight up, the legs swept back by the speed, pulled up over a canopy
+    const w = r.air, a = s.air?.k === 'lina' ? s.air : r.lina || {}, f = Math.min(1, (a.fart || 0) / 12), u = a.tuck || 0, b = Math.sin(s.t * 5) * .07; r.lina = a; r.hang = 1; r.body.rotation.x = L(0, .1 + f * .3, w) * (1 - u); r.body.rotation.z = b * w; r.torso.rotation.set(L(r.torso.rotation.x, -.06, w), 0, 0); r.head.rotation.x = L(r.head.rotation.x, -.3, w);
+    for (const [l, k] of [[r.lR, 1], [r.lL, -1]]) { l.rotation.x = L(l.rotation.x, L(.12 + f * .25 + k * (.14 + b), -1.5, u), w); l.f.rotation.x = L(l.f.rotation.x, L(.4 + k * .15, 2, u), w); }
+    for (const [q, k] of [[r.aR, 1], [r.aL, -1]]) if (k < 0 || !s.aim) { q.rotation.set(L(q.rotation.x, -3 - f * .25, w), 0, L(q.rotation.z, k * -.12, w)); q.f.rotation.x = L(q.f.rotation.x, -.08, w); }
+  } else if (r.hang) { r.hang = 0; r.body.rotation.x = r.body.rotation.z = 0; }
+  if (r.air > .01 && r.ak === 'huvud') { // running on their shoulders: long strides, the arms out
+    const w = r.air, a = s.air?.k === 'huvud' ? s.air : r.huv || {}, q = Math.min(1, (a.t || 0) / (a.T || 1)), m = a.fot || 1, c = Math.cos(q * Math.PI) * m; r.huv = a; r.lR.rotation.x = L(r.lR.rotation.x, -.35 - c * .75, w); r.lL.rotation.x = L(r.lL.rotation.x, -.35 + c * .75, w); r.lR.f.rotation.x = L(r.lR.f.rotation.x, .55 + c * .4, w); r.lL.f.rotation.x = L(r.lL.f.rotation.x, .55 - c * .4, w); r.torso.rotation.x = L(r.torso.rotation.x, .22, w);
+    if (!s.aim && !s.swing) for (const [p, k] of [[r.aR, 1], [r.aL, -1]]) { p.rotation.set(L(p.rotation.x, c * k * .7 - .3, w), 0, L(p.rotation.z, -k * -.75, w)); p.f.rotation.x = L(p.f.rotation.x, -.5, w); }
+  }
   if (s.dip) { const d = Math.sin(Math.min(1, s.dip) * Math.PI * .8) * .22; r.body.position.y -= d * .5; for (const l of [r.lR, r.lL]) { l.rotation.x -= d * 1.6; l.f.rotation.x += d * 3; } }
   if (r.spun) { r.spun = 0; r.body.rotation.y = 0; }
   if (r.air > .01 && r.ak === 'grind') { // side on, low, arms out for balance, as on a board

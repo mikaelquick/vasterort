@@ -1,6 +1,7 @@
 // Vällingby torg after photographs: the stone stairs between Fontänen and Kulturhuset Trappan, market stalls and strings of bulbs.
 // Stair axes: u from the square up the hill along the wall of Fontänen, n from that wall towards Trappan.
 import { addTent } from './rorelse.js';
+import { hangLinor } from './lina.js';
 import * as THREE from 'three';
 import { rng } from './textures.js';
 const O = [-70.5, -2.6], U = [-.6938, .7202], N = [-.7202, -.6938], N0 = .35, N1 = 6.2;
@@ -71,6 +72,6 @@ export function buildTorget(W, scene, B, addSeg, addCircle, sign, place) {
   for (const p of [[-29, -6], [-26, -9], [-23, -12]]) { const [x, z] = place(...p, 1.2); B('dark').cyl(x, .37, z, .04, .22, .74, 6); B('metal').cyl(x, .75, z, .45, .45, .04, 10, [1, 1, 1]); B('metal').cyl(x, 1.5, z, .025, .025, 2.6, 5); B('cloth').cyl(x, 2.05, z, .05, .24, 1.4, 7, [.95, .08, .16]); addCircle(x, z, .45, 1.6); for (let i = 0; i < 3; i++) { const a = i * 2.1 + r(), X = x + Math.cos(a) * .85, Zz = z + Math.sin(a) * .85; B('metal').box(X, .45, Zz, .4, .04, .4, -a, [.35, .75, .8]); B('metal').box(X + Math.cos(a) * .19, .7, Zz + Math.sin(a) * .19, .04, .46, .4, -a, [.35, .75, .8]); for (const s of [-.16, .16]) B('metal').box(X + Math.cos(a) * s, .22, Zz + Math.sin(a) * s, .04, .44, .34, -a, [.35, .75, .8]); } }
   for (let i = 0; i < 3; i++) r(); // there was a fourth, alone in the middle of the square: the dice are thrown all the same, so that nothing else moves
   // strings of bulbs fan out over the fountains from the corner of Åhlénshuset
-  const top = [-33.2, 8.4, .6]; for (const [x, y, z] of [[-52, 5.4, -30], [-66, 5.4, -22], [-64.6, 8.4, 4.4], [-57.4, 8.4, 12], [-30, 5.4, -28]]) { const l = Math.hypot(x - top[0], z - top[2]), n = Math.round(l / 1.15); let last; for (let i = 0; i <= n; i++) { const t = i / n, p = [top[0] + (x - top[0]) * t, top[1] + (y - top[1]) * t - Math.sin(t * Math.PI) * l * .045, top[2] + (z - top[2]) * t]; if (i && i < n) bulbs.push([p[0], p[1] - .1, p[2], .42]); if (last) { const d = Math.hypot(p[0] - last[0], p[2] - last[2]); B('dark').box((p[0] + last[0]) / 2, (p[1] + last[1]) / 2, (p[2] + last[2]) / 2, Math.hypot(d, p[1] - last[1]), .025, .025, -Math.atan2(p[2] - last[2], p[0] - last[0]), [1, 1, 1], 1, 0, Math.atan2(p[1] - last[1], d)); } last = p; } }
+  hangLinor(W, scene);
   const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.13, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.9, 1.25, .6) }), bulbs.length); bulbs.forEach(([x, y, z, s], i) => m.setMatrixAt(i, new THREE.Matrix4().makeScale(s, s, s).setPosition(x, y, z))); m.computeBoundingSphere(); scene.add(m);
 }

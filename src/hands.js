@@ -22,6 +22,7 @@ export function updHands(dt) {
 const ALONG = Q(0, 0, 0).setFromUnitVectors(V(0, 0, 1), V(0, -1, .22).normalize());
 const REST = V(.12, .5, -1).normalize(), CROSS = V(-.62, .78, .12).normalize(), Z = V(0, 0, 1), C = V(), rq = new THREE.Quaternion(), tw = new THREE.Quaternion();
 function lean() {
+  if (P.jump?.k === 'lina') { /* across the string, from one hand to the other */ P.r.root.updateMatrixWorld(true); P.r.handL.getWorldQuaternion(q).invert(); P.r.hand.getWorldPosition(p).sub(P.r.handL.getWorldPosition(C)); if (G.aiming) p.set(-Math.cos(P.a), 0, Math.sin(P.a)); else p.y *= .3; P.w.bat.quaternion.setFromUnitVectors(Z, p.normalize()).premultiply(q); return; }
   const b = P.w.bat, w = P.guard?.c || 0, k = Math.max(S(P.prop || 0), w); b.rotation.set(-.15, 0, 0); if (P.look ? P.look !== 'haka' : P.move && P.move !== 'ivag') if (P.swing > 0) b.quaternion.slerp(ALONG, S(P.swing * 7) * (1 - S((P.swing - .74) * 4))); /* the wrist follows, so that the wood is a longer arm */ if (k <= 0) return; P.r.root.updateMatrixWorld(true); P.r.torso.getWorldQuaternion(tw); P.r.handL.getWorldQuaternion(q).invert(); rq.setFromUnitVectors(Z, p.copy(REST).lerp(P.guard && TRA(P.guard) ? C.set(...TRA(P.guard)) : CROSS, w).normalize()).premultiply(tw).premultiply(q); b.quaternion.slerp(rq, k);
 }
 // after he is drawn: carry it there

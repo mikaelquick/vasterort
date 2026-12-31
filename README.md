@@ -84,9 +84,10 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/scener.js` | Händelser som verkar slumpade men är planerade: när Butikschefen är död samlas tio där uppe och kommer nerför rulltrappan när du är på väg ut |
 | `src/prat.js` | Allt folk säger: egna samtal för var och en i butikerna, gemensamma för varje sorts person och de beväpnades. En rad är ett samtal, lätt att fylla på |
 | `src/taget.js` | Tåget som inte är i trafik: är man ensam på perrongen en stund rullar det in, dörrarna öppnas och tolv kliver av |
+| `src/lina.js` | Ljusslingorna över torget: var de hänger, hur de ritas och hur de ger efter. Håll in F när händerna når en slinga (från Åhléns tak, Fontänens tak eller skärmtaken) så åker man den med slagträet över, släpp F för att släppa taget (`updLina` i `game.js`). Med F hållen över en hop springer man vidare från axel till axel, och de man trampat på faller (`updHuvud`; testas av `/check183.js`) |
 | `src/taken.js` | Det som står på de platta taken i centrum, efter bilden från ovan: lanterninen på stationshuset, glaskupolen och solpanelerna på Åhléns, fläktar och takfönster. Det höga är massivt och går att stå på. Kanten runt taken kliver man upp på, och går man stannar man där (`uppe` i `rorelse.js`; testas av `/check174.js`) |
 | `src/coophuset.js` | Huset med Coop, Hemköp och SATS efter Street View: två låga våningar, betongväggen mot Ångermannagatan, glaslådan och sexvåningsdelen där Polisen sitter |
-| `src/grillen.js` | V-Grillen efter foton 2021 och 2024: hus med sju sidor och Korv-Göte i luckan, barstolar, glasskylt och parasoller (testas av `/check57.js`) |
+| `src/grillen.js` | V-Grillen efter foton 2021 och 2024: hus med sju sidor och Korv-Göte i luckan, barstolar, glasskylt och parasoller (testas av `/check57.js`). Fontänen framför, den ljusa pelaren och de svarta bänkarna står i `src/world.js` (`GRILLF`), efter kartan, satellitbilden och ett foto (testas av `/check172.js`) |
 | `src/paving.js` | Uppdragna stenar, ogräs, pölar, löv och krita på marken, och brunnslocken: svenska lock efter foton, med A, K eller Stockholm Vatten, och två sorters galler |
 | `src/women.js` | Kvinnorna vid sparplatserna: Gunilla, Amina, Marisol, Britt-Marie och Ebele |
 | `src/wheel.js` | Vapenhjulet (håll in Tab), med bilder tagna av spelets egna modeller |

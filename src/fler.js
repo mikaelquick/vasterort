@@ -73,9 +73,13 @@ export function step3(e, dt, d, to) {
 }
 // a place in front of him, seen from his chest
 const Q = new THREE.Quaternion(), T = V(); const grip = (r, x, y, z, w = 1) => { Q.copy(r.torso.quaternion).invert(); for (const s of [-1, 1]) { T.set(s * x, y - r.body.position.y, z).applyQuaternion(Q); reach(s > 0 ? r.aL : r.aR, T, s, w); } };
+// flat on his face: e.fall is what is left of it, e.down the whole of it
+export function platt(e) { const r = e.r; const g = Math.min(S((e.down - e.fall) / .22), S(e.fall / .75)); r.body.rotation.x = 1.42 * g; r.body.position.y = L(r.body.position.y, .24, g); r.torso.rotation.set(L(r.torso.rotation.x, .02, g), 0, 0); r.head.rotation.x = L(r.head.rotation.x, -.5, g); for (const [a, s] of [[r.aR, -1], [r.aL, 1]]) { a.rotation.set(L(a.rotation.x, -2.5 + .12 * Math.sin(G.t * 5 + s), g), 0, L(a.rotation.z, s * .5, g)); a.f.rotation.x = L(a.f.rotation.x, -.5, g); } for (const [l, k] of [[r.lR, .12], [r.lL, -.1]]) { l.rotation.x = L(l.rotation.x, k, g); l.f.rotation.x = L(l.f.rotation.x, .15 + Math.max(0, k), g); } }
+// an ordinary one that somebody has run over the shoulders of (updHuvud in game.js)
+export function trampad(e, dt) { e.fall -= dt; if (e.st !== 'stun' || e.fall <= 0) { e.fall = 0; e.r.body.rotation.x = 0; } else { e.t = Math.max(e.t, e.fall); platt(e); } }
 // after everybody has been given his arms and legs
 export function dress3(e, dt) {
-  const r = e.r; if (e.fall > 0) { const g = Math.min(S((e.down - e.fall) / .22), S(e.fall / .75)); r.body.rotation.x = 1.42 * g; r.body.position.y = L(r.body.position.y, .24, g); r.torso.rotation.set(L(r.torso.rotation.x, .02, g), 0, 0); r.head.rotation.x = L(r.head.rotation.x, -.5, g); for (const [a, s] of [[r.aR, -1], [r.aL, 1]]) { a.rotation.set(L(a.rotation.x, -2.5 + .12 * Math.sin(G.t * 5 + s), g), 0, L(a.rotation.z, s * .5, g)); a.f.rotation.x = L(a.f.rotation.x, -.5, g); } for (const [l, k] of [[r.lR, .12], [r.lL, -.1]]) { l.rotation.x = L(l.rotation.x, k, g); l.f.rotation.x = L(l.f.rotation.x, .15 + Math.max(0, k), g); } return; }
+  const r = e.r; if (e.fall > 0) return platt(e);
   if (e.st === 'held') return;
   if (e.kind === 'rulla' && e.har) { const j = e.klang = Math.max(0, (e.klang || 0) - dt * 6), w = e.st === 'wind' ? S(e.t / e.wind) : 0, q = e.st === 'swing' ? S(e.t / .11) * (1 - S((e.t - .2) / .18)) : 0; r.torso.rotation.x = .5 + .2 * q - .16 * w; r.torso.rotation.y *= .4; r.head.rotation.x = -.42; r.rull.position.z = -.14 * w + .52 * q - .07 * j; r.rull.rotation.x = -.16 * w + .05 * j; r.body.position.z = .24 * q - .06 * w; grip(r, .24, .99 + .05 * w, .3 + r.rull.position.z - r.body.position.z); }
   else if (e.kind === 'rulla') r.body.position.z = 0;
