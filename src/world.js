@@ -44,7 +44,8 @@ import { plan, level, raise, feet, hillY, lift, sank } from './hojd.js';
 import { solPaint, drawSol } from './solhojd.js';
 import { thin, squares } from './latt.js';
 import { drawLaga, tint } from './lagahus.js';
-import { addRoof, addTop, overHead, roofCorners } from './rorelse.js';
+import { TAR, rim, buildTaken } from './taken.js';
+import { addRoof, addTop, addSlope, overHead, roofCorners } from './rorelse.js';
 import { planEntre, buildEntre, entreY, VITT } from './entre.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { tegY } from './tegel.js';
@@ -245,20 +246,20 @@ export async function buildWorld(scene) {
     });
     if (ruin) continue;
     if (b.tile) hip(P, b.h, Math.min(5, 2 * area / per * .46), b.s === 'log' ? 1.9 : 2.8, b.s === 'log' ? 'planks' : b.id === 83854 ? 'teal' /* the nursery school behind the long house has a green roof */ : 'rooftile');
-    else if (b.id !== TRAPPAN) { if (b.h < 12 && !NOTOP.includes(b.id)) addTop(b.id, P, b.h); flat('rooftar', P, b.h - .3, .2, b.id === 63795 ? [2, 1.95, 1.8] : [1, 1, 1]); P.forEach((a, i) => { const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]); if (len > .8) B('concrete').box((a[0] + q[0]) / 2, b.h, (a[1] + q[1]) / 2, len + .3, .35, .4, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.42, .38, .35]); }); }
+    else if (b.id !== TRAPPAN) { if (b.h < 12 && !NOTOP.includes(b.id)) addTop(b.id, P, b.h); flat('rooftar', P, b.h - .3, .2, TAR[b.id] || [1, 1, 1]); P.forEach((a, i) => { const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]); if (len > .8) B('concrete').box((a[0] + q[0]) / 2, b.h, (a[1] + q[1]) / 2, len + .3, .35, .4, -Math.atan2(q[1] - a[1], q[0] - a[0]), rim(b.id)); }); }
     if (b.s.startsWith('tower') && b.h > 25) { const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length; B('concrete').box(cx, b.h + 1.4, cz, 6, 3, 5, .78, [.6, .55, .5]); B('concrete').box(cx + 1, b.h + 5, cz, .12, 6, .12, 0, [.2, .2, .2]); }
   }
   await andas();
   // the grey house of five floors that rises out of the back of the shops along Vännäsgången, with its name on the gable
   { const p = byId[SB].p, d = [(p[3][0] - p[1][0]), (p[3][1] - p[1][1])], Q = [p[0], p[1], p[3], [p[0][0] + d[0], p[0][1] + d[1]]], y1 = 17.5, ang = -Math.atan2(p[1][1] - p[0][1], p[1][0] - p[0][0]), cx = (Q[0][0] + Q[2][0]) / 2, cz = (Q[0][1] + Q[2][1]) / 2; gaps = []; Q.forEach((a, i) => { const b = Q[(i + 1) % 4], n = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]); addSeg(...a, ...b, 9.2, y1); face('f_sb', a, b, i === 2 ? 9.5 : 3.8, y1, 0, 0, Math.round(l / 2.9) / 4, (i === 2 ? 2 : 4) / 4, [n[0], 0, n[1]]); B('concrete').box((a[0] + b[0]) / 2, y1, (a[1] + b[1]) / 2, l + .3, .35, .4, -Math.atan2(b[1] - a[1], b[0] - a[0]), [.5, .48, .46]); }); flat('rooftar', Q, y1 - .1, .2); B('concrete').box(cx, y1 + 1.4, cz, 44, 2.8, 5, ang, [.95, .94, .92]); for (const k of [-9, 4, 15]) B('metal').box(cx + Math.cos(ang) * k, y1 + 3.2, cz - Math.sin(ang) * k, 2.4, 1, 2, ang, [.8, .8, .84]); B('dark').box(cx, y1 + 5.6, cz, .1, 6, .1, 0); for (const y of [6.6, 7.6, 8.4]) B('dark').box(cx, y1 + y - .2, cz, 1.8, .05, .05, ang + y); }
   roofCorners((p, R) => { const m = byId[R.id].s === 'tbana' ? 'metal' : (liktRoof(R.id, R.i) || roofOf(R.id, R.i)).m; for (const up of [1, -1]) flat(m, p, 3.75 + up * .06, .25, [1, 1, 1], up); for (const [a, q] of [[p[1], p[2]], [p[2], p[3]]]) B('concrete').box((a[0] + q[0]) / 2, 3.8, (a[1] + q[1]) / 2, Math.hypot(q[0] - a[0], q[1] - a[1]) + .1, .26, .12, -Math.atan2(q[1] - a[1], q[0] - a[0]), [.2, .2, .24]); });
-  gaps = []; buildCoop(byId[COOP].p, { B, face, flat, nrm, addSeg });
+  gaps = []; buildCoop(byId[COOP].p, { B, face, flat, nrm, addSeg }); buildTaken(B, byId, addSeg);
   // tower block on top of the bank building beside Fontänen
   { const c = [-60, 47], q = [[-10, 0], [0, -10], [9, 0], [0, 10]].map(p => [c[0] + p[0], c[1] + p[1]]); let a = q; const s = a.reduce((v, p, i) => { const n = a[(i + 1) % 4]; return v + p[0] * n[1] - n[0] * p[1]; }, 0); if (s < 0) a = a.reverse(); const u = planRuin(a, 7.6, 37, RUINS.square); plans.push({ ...u, style: 'f_tower' }); a.forEach((p, i) => addSeg(...p, ...a[(i + 1) % 4], 7.2, u.low)); a.forEach((p, i) => wall('f_tower', p, a[(i + 1) % 4], 7.6, u.low, 3.4, 3.1)); }
   await andas();
   // Åhlénshuset towards the square: two teak boxes with a balcony between them
   { const O = [-31.6, 2.3], U = [.714, .7], V = [.698, -.717], at = (u, v) => [O[0] + U[0] * u + V[0] * v, O[1] + U[1] * u + V[1] * v];
-    const teak = (c) => { let P = c.map(([u, v, h]) => [...at(u, v), h]); if (P.reduce((s, p, i) => { const q = P[(i + 1) % 4]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) < 0) P.reverse(); P.forEach((a, i) => { const b = P[(i + 1) % 4], n = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]); B('f_teak').quad([b[0], 3.85, b[1]], [a[0], 3.85, a[1]], [a[0], a[2], a[1]], [b[0], b[2], b[1]], 0, 0, Math.max(1, Math.round(l / 1.75)) / 8, 1, [n[0], 0, n[1]]); B('concrete').box((a[0] + b[0]) / 2, (a[2] + b[2]) / 2 + .08, (a[1] + b[1]) / 2, l + .1, .2, .25, -Math.atan2(b[1] - a[1], b[0] - a[0]), [.9, .88, .84], 1, 0, Math.atan2(b[2] - a[2], l)); addSeg(a[0], a[1], b[0], b[1], 3.9, 9.4); });
+    const teak = (c) => { let P = c.map(([u, v, h]) => [...at(u, v), h]); if (P.reduce((s, p, i) => { const q = P[(i + 1) % 4]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) < 0) P.reverse(); P.forEach((a, i) => { const b = P[(i + 1) % 4], n = nrm(a, b), l = Math.hypot(b[0] - a[0], b[1] - a[1]); B('f_teak').quad([b[0], 3.85, b[1]], [a[0], 3.85, a[1]], [a[0], a[2], a[1]], [b[0], b[2], b[1]], 0, 0, Math.max(1, Math.round(l / 1.75)) / 8, 1, [n[0], 0, n[1]]); B('concrete').box((a[0] + b[0]) / 2, (a[2] + b[2]) / 2 + .08, (a[1] + b[1]) / 2, l + .1, .2, .25, -Math.atan2(b[1] - a[1], b[0] - a[0]), [.9, .88, .84], 1, 0, Math.atan2(b[2] - a[2], l)); addSeg(a[0], a[1], b[0], b[1], 3.9, Math.min(a[2], b[2]) - .05); }); addSlope('teak', P);
       const [p, q, r2, s] = P.map(p => [p[0], p[2], p[1]]), uv = [0, 0]; for (const [a, b, c2] of [[p, r2, q], [p, s, r2]]) B('rooftar').tri(a, b, c2, uv, [3, 0], [3, 3], [0, 1, 0], [1, 1, 1]); };
     teak([[-2.2, -2.2, 11.2], [17, -2.2, 10.4], [17, 19, 9.5], [-2.2, 19, 9.7]]); teak([[35, -2.2, 10.2], [44, -2.2, 10.6], [44, 8, 10], [35, 8, 10]]);
     const ang = -Math.atan2(U[1], U[0]), [bx, bz] = at(26, -1.1), [rx, rz] = at(26, -2.1); B('concrete').box(bx, 3.95, bz, 18, .25, 2.3, ang, [1.1, 1.08, 1]); B('dark').box(rx, 5.05, rz, 18, .07, .07, ang); for (let u = 17.4; u < 35; u += .6) { const [x, z] = at(u, -2.1); B('dark').box(x, 4.55, z, .04, 1, .04, ang); }

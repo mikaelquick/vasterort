@@ -22,7 +22,7 @@ export function metroY(x, z, y) {
   if (t < T.stairs) return Math.abs(a - T.st) <= 1.55 && (low || t < 8.8) ? -T.d * t / T.stairs : 0;
   if (t < T.open && !low) return 0; const d = Math.max(T.edge - a, a - T.out); return -T.d - Math.min(1, Math.max(0, d / .5)) * .9;
 }
-export function metroZone(x, z, y = 0) { const [t, s] = trenchLocal(x, z), a = Math.abs(s); if (y > -1.8 && t > SIDE.t0 && t < SIDE.t1 && a >= 3.6 && s > SIDE.w && s < SIDE.e) return s > 0 ? 'mge' : 'mgw'; if (y < -1.8 && t > 0 && t < FAR.end + .5 && a < T.w + .2) return 'mlow'; if (y > -1.8 && inPress(t, s)) return 'mhall'; if (a > 9.1) return null; return t > T.a && t < T.b + .1 ? paid(t, s) ? s > 0 ? 'mr' : 'ml' : 'mhall' : null; }
+export function metroZone(x, z, y = 0) { if (y > 3) return null; const [t, s] = trenchLocal(x, z), a = Math.abs(s); if (y > -1.8 && t > SIDE.t0 && t < SIDE.t1 && a >= 3.6 && s > SIDE.w && s < SIDE.e) return s > 0 ? 'mge' : 'mgw'; if (y < -1.8 && t > 0 && t < FAR.end + .5 && a < T.w + .2) return 'mlow'; if (y > -1.8 && inPress(t, s)) return 'mhall'; if (a > 9.1) return null; return t > T.a && t < T.b + .1 ? paid(t, s) ? s > 0 ? 'mr' : 'ml' : 'mhall' : null; }
 // where the ceiling is, or null under the open sky
 export const metroCeil = (x, z, y) => { const q = metroZone(x, z, y), t = trenchLocal(x, z)[0]; return !q ? null : q !== 'mlow' ? t > HIGH && Math.abs(trenchLocal(x, z)[1]) < 9 ? 6.4 : 3.45 : t > FAR.s1 - 1.5 ? -5.86 : t > T.len ? -1.2 : t > T.open ? Math.abs(Math.abs(trenchLocal(x, z)[1]) - 4.65) < 3.3 ? -1.05 : null : t > 9 ? -1.2 : 3.45; };
 export const METRO = 63800, metroGaps = (i, len) => ({ 0: [[len - 3, len]], 1: [[0, 3]], 2: [[len - 2, len]], 3: [[0, 2]], 4: [[len - 3, len]], 5: [[0, 3]], 6: [[len - 3.9, len]] })[i] || [];

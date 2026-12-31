@@ -6,7 +6,7 @@
   const T = G.allTops(), H = () => P.jump?.y !== undefined ? P.jump.y : P.p.y + (P.hop || 0);
   // run at it, jump, F again on the way up, and hold on
   const climb = (goal, late) => { G.keys.KeyW = G.keys.ShiftLeft = true; run(.12); G.keys.KeyF = true; G.press('jump'); let t = 0, second = 0, hi = 0; run(2.6, () => { t += 1 / 60; if (!second && t > late) { second = 1; G.press('jump'); } hi = Math.max(hi, H()); if (P.roof && !P.jump && Math.abs(P.p.y - goal) < .3) return false; }); G.keys = {}; return { ok: Math.abs(P.p.y - goal) < .3 && !P.jump, hi }; };
-  o.tops = {}; for (const R of T.tops) {
+  o.tops = {}; for (const R of T.tops) { if (R.Q) continue; /* it leans */
     const y = T.yOf(R), c = R.p.reduce((s, p) => [s[0] + p[0] / R.p.length, s[1] + p[1] / R.p.length], [0, 0]); if (Math.abs(c[0]) > 150 || Math.abs(c[1]) > 175) continue;
     let n = 0, ok = 0, low = 0; const miss = []; for (const e of T.edges.filter(e => e.R === R)) for (let t = 2; t < e.l - 2 && n < 40; t += Math.max(4, e.l / 5)) {
       const at = k => [e.a[0] + e.u[0] * t + e.n[0] * k, e.a[1] + e.u[1] * t + e.n[1] * k], [x, z] = at(1.7), g = G.groundY(x, z, y), r = G.roofAt(x, z, y - .5); if (r === null || r < g + 1 || y - r > 6.2 || y - r < 2 || G.rayWalls(...[at(.5)[0], y + 1.5, at(.5)[1]], ...[at(-1)[0], y + 1.5, at(-1)[1]]) < 1) continue; /* a taller part of the house stands there */

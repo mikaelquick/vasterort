@@ -20,6 +20,7 @@ const DW = TILL_COOP.map(t => storeLocal(...gangWorld(t, KANT))), PU = [3.6, 7.5
 const passage = (u, v, x, z) => (u > PU[0] && u <= PU[1] && v > PV[0] && v < PV[1]) || (u <= PU[0] && u > -7 && v > PIN - .3 && v < PV[1] + .3 && gangLocal(x, z)[1] <= KANT);
 export function passWay(p, g) { const a = storeLocal(p.x, p.z), b = storeLocal(g.x, g.z), leg = q => q[1] < PIN + .3 ? 0 : q[0] < PU[0] + .3 ? 1 : 2, i = leg(a), j = leg(b); if (i === 2 || j === 2 || i === j) return g; const [x, z] = storeWorld(5.5, PMID); return { x, z }; }
 export function storeZone(x, z, y = 0) {
+  if (y > 3) return null; // up on the roof he is out of doors
   const [u, v] = storeLocal(x, z); if (y < -2 && passage(u, v, x, z)) return 'pass'; if (u < 1 || u > 85 || v < 0 || v > 50.5 || (y > -1 && v < JM[3] && u > JM[0] && u < JM[2])) return null;
   if (u > WELL[0] && u < WELL[2] && v > WELL[1] && v < WELL[3]) return 'ramp'; if (y < -2) { if (below(u, v)) return 'down'; if (u >= FRONT && v > 2 && v < 44) return 'coop'; }
   if (u <= 23) return u > 2 ? 'hall' : null; if (u <= 43) return v > 2 ? 'hemkop' : null; return v > 2 && v < 44 ? 'coop' : null;

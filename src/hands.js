@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { P, G } from './game.js';
 import { gratis } from './sista.js';
+import { TRA } from './parad.js';
 const V = (...a) => new THREE.Vector3(...a), Q = (...a) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...a)), S = t => (t = Math.min(1, Math.max(0, t))) * t * (3 - 2 * t);
 // places as seen from r.back, between the shoulder blades
 const BACK = [V(.2, .33, -.04), Q(1.66, -.36, 0)], ARM = [V(.27, -.06, -.02), Q(.22, -.1, 0)];
@@ -19,9 +20,9 @@ export function updHands(dt) {
 }
 // while he aims or loads with the other hand it rests on his shoulder like a batter's between two balls: the fist in front of the chest, the wood over the shoulder and up behind him
 const ALONG = Q(0, 0, 0).setFromUnitVectors(V(0, 0, 1), V(0, -1, .22).normalize());
-const REST = V(.12, .5, -1).normalize(), CROSS = V(-.62, .78, .12).normalize(), Z = V(0, 0, 1), rq = new THREE.Quaternion(), tw = new THREE.Quaternion();
+const REST = V(.12, .5, -1).normalize(), CROSS = V(-.62, .78, .12).normalize(), Z = V(0, 0, 1), C = V(), rq = new THREE.Quaternion(), tw = new THREE.Quaternion();
 function lean() {
-  const b = P.w.bat, w = P.guard?.c || 0, k = Math.max(S(P.prop || 0), w); b.rotation.set(-.15, 0, 0); if (P.look ? P.look !== 'haka' : P.move && P.move !== 'ivag') if (P.swing > 0) b.quaternion.slerp(ALONG, S(P.swing * 7) * (1 - S((P.swing - .74) * 4))); /* the wrist follows, so that the wood is a longer arm */ if (k <= 0) return; P.r.root.updateMatrixWorld(true); P.r.torso.getWorldQuaternion(tw); P.r.handL.getWorldQuaternion(q).invert(); rq.setFromUnitVectors(Z, p.copy(REST).lerp(CROSS, w).normalize()).premultiply(tw).premultiply(q); b.quaternion.slerp(rq, k);
+  const b = P.w.bat, w = P.guard?.c || 0, k = Math.max(S(P.prop || 0), w); b.rotation.set(-.15, 0, 0); if (P.look ? P.look !== 'haka' : P.move && P.move !== 'ivag') if (P.swing > 0) b.quaternion.slerp(ALONG, S(P.swing * 7) * (1 - S((P.swing - .74) * 4))); /* the wrist follows, so that the wood is a longer arm */ if (k <= 0) return; P.r.root.updateMatrixWorld(true); P.r.torso.getWorldQuaternion(tw); P.r.handL.getWorldQuaternion(q).invert(); rq.setFromUnitVectors(Z, p.copy(REST).lerp(P.guard && TRA(P.guard) ? C.set(...TRA(P.guard)) : CROSS, w).normalize()).premultiply(tw).premultiply(q); b.quaternion.slerp(rq, k);
 }
 // after he is drawn: carry it there
 export function carry() {

@@ -14,6 +14,10 @@ export function roofCorners(draw) {
   for (const A of [...roofs]) for (const B of roofs) { if (!A.n || !B.n || A.id !== B.id || Math.hypot(A.q[0] - B.a[0], A.q[1] - B.a[1]) > .05 || roofLift(A.id)) continue; const c = A.n[0] * B.n[0] + A.n[1] * B.n[1], out = A.u[0] * B.n[0] + A.u[1] * B.n[1]; if (out < .25 || c < -.4) continue;
     const v = A.q, d = Math.min(A.d, B.d), m = [A.n[0] + B.n[0], A.n[1] + B.n[1]], k = d / (1 + c), P = [v, [v[0] + A.n[0] * d, v[1] + A.n[1] * d], [v[0] + m[0] * k, v[1] + m[1] * k], [v[0] + B.n[0] * d, v[1] + B.n[1] * d]]; put(A.id, P); draw(P, A); }
 }
+// a roof that leans: four corners with their heights [x, z, h], in the two halves it is drawn in
+const lut = (Q, x, z) => { const [p, q, r, s] = Q, H = (a, b, c) => { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]), u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (z - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (z - c[1])) / d; return [u, v, u * a[2] + v * b[2] + (1 - u - v) * c[2]]; }, A = H(p, r, q), B = H(p, s, r); return A[0] + A[1] <= 1.001 && A[0] > -.001 && A[1] > -.001 ? A[2] : B[2]; };
+export function addSlope(id, Q) { addTop(id, Q.map(q => [q[0], q[1]]), Math.max(...Q.map(q => q[2])), true); tops.at(-1).Q = Q; }
+const yAt = (R, x, z) => R.Q ? lut(R.Q, x, z) : yOf(R);
 const yOf = R => R.y ??= (R.h ?? TOP) + roofLift(R.id);
 // the flat roofs of the houses themselves: up on them where the ground behind is high enough, or from a canopy. lip: how far the edge stands up over the tar
 const tops = [], LIP = .45; // low: the roof of a bus or a shelter, with nothing standing up round its edge
@@ -24,13 +28,19 @@ export function trimTops(segs) { for (const s of segs) for (const R of tops) { c
 export const allTops = () => ({ tops, edges, yOf });
 const inside = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
 // the roof under somebody whose feet are at height h, or null
-export function roofAt(x, z, h) { if (h < LOW) return null; let b = null; for (const R of roofs) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; const y = yOf(R); if (y <= h + .25 && (b === null || y > b) && inside(x, z, R.p)) b = y; } return b; }
+export function roofAt(x, z, h) { if (h < LOW) return null; let b = null; best = null; for (const R of roofs) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; const y = yAt(R, x, z); if (y <= h + .25 && (b === null || y > b) && inside(x, z, R.p)) { b = y; best = R; } } return b === null || !best.lip ? b : b + uppe(best, x, z); }
+// the edge that stands up round a roof: he steps up on it, instead of wading through it
+let best = null; const uppe = (R, x, z) => { let m = 9; for (let i = 0; i < R.p.length; i++) { const a = R.p[i], b = R.p[(i + 1) % R.p.length], X = b[0] - a[0], Z = b[1] - a[1], L = X * X + Z * Z || 1, t = Math.min(1, Math.max(0, ((x - a[0]) * X + (z - a[1]) * Z) / L)); m = Math.min(m, Math.hypot(x - a[0] - X * t, z - a[1] - Z * t)); } const k = Math.min(1, Math.max(0, (.62 - m) / .3)); return R.lip * k * k * (3 - 2 * k); };
+// is it one of the great roofs he stands on, one with an edge round it?
+export const pahus = (x, z, h) => roofAt(x, z, h) !== null && !!best.lip;
+// the red house by the buses stands half outside the fence: all of its roof is his, but nobody comes down on the far side
+export const udda = (x, z, h) => roofAt(x, z, h) !== null && (best.id === 77705 || (best.id === 'lada' && z < -165));
 // the lowest roof over somebody with his feet at h: he gets no higher than under it
-export function overHead(x, z, h) { let b = Infinity; for (const R of roofs) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; const y = yOf(R); if (y > h + .3 && y < b && inside(x, z, R.p)) b = y; } return b; }
+export function overHead(x, z, h) { let b = Infinity; for (const R of roofs) { const q = R.bb; if (x < q[0] || x > q[2] || z < q[1] || z > q[3]) continue; const y = yAt(R, x, z); if (y > h + .3 && y < b && inside(x, z, R.p)) b = y; } return b; }
 // an edge to grab: he stands in the street just outside it and wants in over it (dx, dz)
 // y: where he stands, h: how high his feet are just now. From the ground he takes what a jump reaches, and anywhere in the air whatever his hands reach
 const HANDS = 2.25; export function ledgeAt(x, z, y, dx, dz, h = y) {
-  for (const L of [roofs, edges]) for (const R of L) { if (!R.n) continue; const q = R.bb, low = R.R ? 1 : 2.7, far = R.R?.low ? 1.35 : .95; /* over a bin or a kerb to a shelter */ if (x < q[0] - 1.4 || x > q[2] + 1.4 || z < q[1] - 1.4 || z > q[3] + 1.4 || dx * R.n[0] + dz * R.n[1] > -.35) continue; const top = yOf(R.R || R), px = x - R.a[0], pz = z - R.a[1], o = px * R.n[0] + pz * R.n[1] - R.d, t = px * R.u[0] + pz * R.u[1]; if (o < (R.R ? -.1 : -.5) || o > far || t < .3 || t > R.l - .3 || top - y < low || top - h < -.2 || (top - y > 4.3 && top - h > HANDS)) continue; /* never one that is under his feet */
+  for (const L of [roofs, edges]) for (const R of L) { if (!R.n) continue; const q = R.bb, low = R.R ? 1 : 2.7, far = R.R?.low ? 1.35 : .95; /* over a bin or a kerb to a shelter */ if (x < q[0] - 1.4 || x > q[2] + 1.4 || z < q[1] - 1.4 || z > q[3] + 1.4 || dx * R.n[0] + dz * R.n[1] > -.35) continue; const top = yAt(R.R || R, x - R.n[0], z - R.n[1]), px = x - R.a[0], pz = z - R.a[1], o = px * R.n[0] + pz * R.n[1] - R.d, t = px * R.u[0] + pz * R.u[1]; if (o < (R.R ? -.1 : -.5) || o > far || t < .3 || t > R.l - .3 || top - y < low || top - h < -.2 || (top - y > 4.3 && top - h > HANDS)) continue; /* never one that is under his feet */
     const at = k => [R.a[0] + R.u[0] * t + R.n[0] * (R.d + k), R.a[1] + R.u[1] * t + R.n[1] * (R.d + k)]; return { y: top, low: R.R?.low, lip: R.R ? R.R.lip : 0, id: R.id, n: R.n, hang: at(.34), up: at(.2), on: at(-.65) }; }
   return null;
 }
