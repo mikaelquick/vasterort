@@ -1,5 +1,5 @@
 // Pajalagatan and Åhléns after Street View from May 2016: the canopy is dusty green on the side of Åhléns with black cones for lamps, and cream with a ribbed edge and flat round lamps on the other.
-// In the middle stand one long bench with red ends and two dark ones, boxes full of pansies with posters round them, and two balls of stone. Åhléns has its own row of windows in brass and red letters.
+// In the middle stand one long bench with red ends and two dark ones, boxes full of pansies with posters round them, and two long stones with round ends and a round back, like pills, a metre and a half each. Åhléns has its own row of windows in brass and red letters.
 import * as THREE from 'three';
 import { rng, tex, penOf, shade } from './textures.js';
 import { xzOf } from './mark.js';
@@ -41,9 +41,16 @@ function posters() {
     g.fillStyle = '#fff'; g.font = '900 25px "Avenir Next","Trebuchet MS",sans-serif'; g.textAlign = 'center'; g.fillText('VÄLKOMMEN', x + 128, 158); g.fillStyle = '#ff5a64'; g.font = '800 14px "Avenir Next","Trebuchet MS",sans-serif'; g.fillText('vällingby city', x + 128, 180); if (i === 0) { p.curve([x + 132, 84, x + 141, 78, x + 150, 84], 3, INK); p.curve([x + 150, 84, x + 159, 78, x + 168, 84], 3, INK); } if (i === 1) { p.line(x + 143, 62, x + 135, 74, 3, INK); p.line(x + 135, 62, x + 143, 74, 3, INK); p.line(x + 165, 62, x + 157, 74, 3, INK); p.line(x + 157, 62, x + 165, 74, 3, INK); } if (i === 2) f('#d8405c', () => g.ellipse(x + 153, 104, 6, 13, .1, 0, TAU)); p.crack(x + 30 + i * 60, 30, 60, '#efe8dc'); });
   return tex(c, { repeat: false });
 }
-const BENCH = [[-10.2, 1], [12.2, 0], [37, 0]], LEN = 6.2, BOXES = [-13, 9.6, 33.8, 55], BALLS = [51.6, 58.6], BIN = -2.7;
+const BENCH = [[-10.2, 1], [12.2, 0], [37, 0]], LEN = 6.2, BOXES = [-13, 9.6, 33.8, 55], PILLER = [51.6, 58.6], BIN = -2.7;
 // the walls stand a little askew to the grid: where they are at p
 const EAST = p => 57.42 + (p + 14) * .0246, WEST = p => 49.07 + (p + 21.5) * .0107;
+// a stone like a pill that lies down: straight sides at the bottom, round on top and in both ends. half: from the middle to where the ends begin
+function pill(R = .33, half = .45, side = .37) {
+  const L = [[0, R - .02], [.03, R], [side, R], ...[1, 2, 3, 4, 5, 6].map(i => { const t = i / 6 * Math.PI / 2; return [side + Math.sin(t) * R, Math.cos(t) * R]; })], K = 24, P = [], U = [], I = [];
+  L.forEach(([y, r]) => { for (let k = 0; k <= K; k++) { const a = k / K * TAU, c = Math.cos(a), h = k % (K / 2) === K / 4 ? 0 : Math.sign(c) * half; P.push(h + c * r, y, Math.sin(a) * r); U.push((h + c * r) * .5, (y + Math.sin(a) * r) * .5); } });
+  for (let i = 0; i + 1 < L.length; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + K + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals(); return g;
+}
 export function buildPajala(W, scene, B, Batch, addSeg, addCircle) {
   // ---- the front of Åhléns
   { const { c, e, uv } = paint(), G = new Batch(); FRONT.forEach(([i, t0, t1], n) => { const F = W.fronts.find(f => f.id === HUS && f.i === i), l = Math.hypot(F.q[0] - F.a[0], F.q[1] - F.a[1]), at = t => [F.a[0] + (F.q[0] - F.a[0]) * t / l, F.a[1] + (F.q[1] - F.a[1]) * t / l], a = at(t0), b = at(t1); G.quad([b[0], 0, b[1]], [a[0], 0, a[1]], [a[0], TOP, a[1]], [b[0], TOP, b[1]], uv[n][0], uv[n][1], uv[n][2], uv[n][3], [F.n[0], 0, F.n[1]]);
@@ -62,8 +69,8 @@ export function buildPajala(W, scene, B, Batch, addSeg, addCircle) {
       { const [x, z] = [cx, cz]; B('green').box(x, H + .02, z, w - .06, .1, d - .06, T, [.16, .3, .12]); } for (let k = 0; k < 84; k++) { const [x, z] = wd((r() - .5) * (w + .04), (r() - .5) * (d + .04)), y = H + .09 + r() * .13, col = SAT[r() * 6 | 0], s = .09 + r() * .04; if (k % 3) { B('green').box(x, y, z, s * 1.5, .035, s, r() * 6, col, 1, (r() - .5) * .9, (r() - .5) * .9); B('green').box(x, y + .012, z, s * .45, .036, s * .45, r() * 6, [.12, .06, .16], 1); } else B('green').box(x, y - .05, z, .05, .16, .16, r() * 6, [.22, .46, .16], 1, (r() - .5)); }
       const Q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => wd(u * w / 2, v * d / 2)); Q.forEach((s, k) => addSeg(...s, ...Q[(k + 1) % 4], -.3, H, false)); });
     const m = P.mesh(new THREE.MeshLambertMaterial({ map: posters(), emissive: 0x201c20 }), false); m.name = 'posters'; scene.add(m); }
-  // ---- two balls of stone and a bin
-  for (const p of BALLS) { const [x, z] = xzOf(p, EAST(p) - 3.4); B('concrete').geom(new THREE.SphereGeometry(.4, 14, 10).translate(x, .34, z), null, [1.35, 1.32, 1.28]); addCircle(x, z, .4, .75); }
+  // ---- two long stones and a bin
+  for (const p of PILLER) { const q = EAST(p) - 3.4, [x, z] = xzOf(p, q); B('concrete').geom(pill(), new THREE.Matrix4().makeRotationY(ROT).setPosition(x, 0, z), [1.35, 1.32, 1.26]); for (const d of [-.44, 0, .44]) addCircle(...xzOf(p + d, q), .33, .7); }
   { const [x, z] = xzOf(BIN, EAST(BIN) - 2.4); B('dark').geom(new THREE.CylinderGeometry(.3, .27, .9, 12).translate(x, .45, z), null, [1.1, 1.1, 1.25]); B('dark').geom(new THREE.SphereGeometry(.31, 12, 6, 0, TAU, 0, Math.PI / 2).scale(1, .55, 1).translate(x, 1, z), null, [1.1, 1.1, 1.25]); B('dark').box(x, .95, z, .4, .12, .4, ROT, [.15, .15, .15]); addCircle(x, z, .32, 1.1); }
   scene.add(glow.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }), false));
 }
