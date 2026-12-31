@@ -3086,12 +3086,14 @@ function updEnemies(dt) {
     e.kb.multiplyScalar(Math.exp(-dt * 7));
     const mv = e.stuck > 0 ? e.a : e.a;
     glida(e.p, (Math.sin(mv) * speed + Math.cos(mv) * e.lat + e.kb.x) * dt, (Math.cos(mv) * speed - Math.sin(mv) * e.lat + e.kb.z) * dt, e.rad, e.boss, e.st === 'idle' ? 0 : 1, e.kind === 'plank' && e.leap ? .9 : 0);
+    const kx = e.p.x, kz = e.p.z;
     if (d < 50) for (const o of enemies) if (o !== e && o.st !== 'dead' && Math.abs(o.p.x - e.p.x) < 2 && Math.abs(o.p.y - e.p.y) < 2) {
       const ex = e.p.x - o.p.x, ez = e.p.z - o.p.z, l = Math.hypot(ex, ez), q = e.rad + o.rad;
       if (l < q && l > .01) { e.p.x += ex / l * (q - l) * .5; e.p.z += ez / l * (q - l) * .5; }
     }
     const q = e.rad + .35;
     if (d < q && d > .01 && !P.roll && !P.grab && !(P.leap > 0 && through(P.glid)) && Math.abs(P.p.y - e.p.y) < 2) { e.p.x -= dx / d * (q - d); e.p.z -= dz / d * (q - d); }
+    if (e.p.x !== kx || e.p.z !== kz) { const X = e.p.x - kx, Z = e.p.z - kz; e.p.x = kx; e.p.z = kz; collide(e.p, e.rad, e.boss, e.st === 'idle' ? 0 : 1, e.kind === 'plank' && e.leap ? .9 : 0); glida(e.p, X, Z, e.rad, e.boss, e.st === 'idle' ? 0 : 1, e.kind === 'plank' && e.leap ? .9 : 0); } // his own step and the shove together would carry him past the middle of a wall: each is felt for itself
     e.stuck = (e.stuck || 0) - dt;
     const wall = collide(e.p, e.rad, e.boss, e.st === 'idle' && !(e.srch > 0) && (ez === 'out') === !e.zone ? 2 : 1, e.kind === 'plank' && e.leap ? .9 : 0) && speed > 1 && Math.hypot(e.p.x - ox, e.p.z - oz) < speed * dt * (e.st === 'rush' ? .88 : .45);
     if (wall && e.st === 'rush') {
