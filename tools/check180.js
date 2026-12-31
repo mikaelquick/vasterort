@@ -1,0 +1,14 @@
+// The shadows that are kept: the picture is the same, dot for dot, as when every shadow is drawn anew, wherever he stands; far less is drawn; and a thing in the town that is moved or hidden takes its shadow with it at once
+(async () => {
+  const G = __blod, P = G.P, K = G.skugga, bad = [], o = {}; localStorage.clear(); G.manual = true; G.films = false; G.begin(false); G.S.q.met = 1; const gl = G.ren.getContext(), W = G.ren.domElement.width, H = G.ren.domElement.height, a = new Uint8Array(W * H * 4), b = new Uint8Array(W * H * 4), info = G.ren.info;
+  const grab = q => { for (let i = 0; i < 4; i++) G.render(0); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, q); }, diff = () => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 12) n++; return n; };
+  const both = () => { K.off = false; grab(a); K.off = true; grab(b); K.off = false; return diff(); }, step = n => { for (let i = 0; i < n; i++) { P.hp = 12; P.inv = 9; G.step(1 / 60); } }; let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647; let n = 0; o.worst = 0;
+  while (n < 60) { const x = -240 + rnd() * 480, z = -240 + rnd() * 480; if (!G.isFree(x, z, .6)) continue; P.p.set(x, G.groundY(x, z), z); P.v.set(0, 0, 0); P.yaw = rnd() * 6.283; step(5); n++; const d = both(); o.worst = Math.max(o.worst, d); if (d > 12) bad.push('BAD another picture ' + [x | 0, z | 0, d]); }
+  // he walks: the window follows, still the same
+  P.p.set(-40, G.groundY(-40, 10), 10); for (let i = 0; i < 12; i++) { P.p.x += 3; P.p.y = G.groundY(P.p.x, 10); step(3); const d = both(); if (d > 12) bad.push('BAD walking ' + i + ' ' + d); }
+  info.autoReset = false; const tris = () => { let m = 0; for (let i = 0; i < 4; i++) { info.reset(); G.render(0); m = Math.max(m, info.render.triangles); } return m; }; G.render(0); G.render(0); o.kept = tris(); K.off = true; o.every = tris(); K.off = false; info.autoReset = true; if (o.kept > o.every * .8) bad.push('BAD no less to draw');
+  // the nearest big thing that throws a shadow is hidden, and shown again
+  const all = K.all; G.render(0); G.render(0); if (K.all !== all) bad.push('BAD drawn anew though nothing has happened'); let t = null, best = 1e9; G.W.out.traverse(q => { const s = q.isMesh && q.castShadow && q.visible && q.geometry.boundingSphere; if (s) { const d = Math.hypot(s.center.x - P.p.x, s.center.z - P.p.z) + s.radius * .2; if (d < best) { best = d; t = q; } } });
+  t.visible = false; G.render(0); G.render(0); if (K.all === all) bad.push('BAD the shadow stays when the thing is gone'); if (both() > 12) bad.push('BAD hidden: another picture'); t.visible = true; if (both() > 12) bad.push('BAD shown: another picture');
+  o.all = K.all; o.some = K.some; G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify({ bad, ...o });
+})()
