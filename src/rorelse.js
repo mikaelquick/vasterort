@@ -17,7 +17,10 @@ export function roofCorners(draw) {
 // a roof that leans: four corners with their heights [x, z, h], in the two halves it is drawn in
 const lut = (Q, x, z) => { const [p, q, r, s] = Q, H = (a, b, c) => { const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]), u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (z - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (z - c[1])) / d; return [u, v, u * a[2] + v * b[2] + (1 - u - v) * c[2]]; }, A = H(p, r, q), B = H(p, s, r); return A[0] + A[1] <= 1.001 && A[0] > -.001 && A[1] > -.001 ? A[2] : B[2]; };
 export function addSlope(id, Q) { addTop(id, Q.map(q => [q[0], q[1]]), Math.max(...Q.map(q => q[2])), true); tops.at(-1).Q = Q; }
-const yAt = (R, x, z) => R.Q ? lut(R.Q, x, z) : yOf(R);
+// a market tent: four sides that lean up to a point in the middle. a: how it is turned, hu, hv: half of it each way, y0 at the edge and y1 at the top. The cloth gives a little, so his feet are just over it
+export function addTent(x, z, a, hu, hv, y0, y1) { const c = Math.cos(a), s = Math.sin(a), q = (u, v) => [x + u * c + v * s, z - u * s + v * c]; addTop('talt', [q(-hu, -hv), q(hu, -hv), q(hu, hv), q(-hu, hv)], y1, true); tops.at(-1).tent = { x, z, c, s, hu, hv, y0: y0 + .06, y1: y1 + .03 }; }
+const spets = (T, x, z) => { const X = x - T.x, Z = z - T.z, k = Math.max(Math.abs(X * T.c - Z * T.s) / T.hu, Math.abs(X * T.s + Z * T.c) / T.hv); return T.y1 - (T.y1 - T.y0) * Math.min(1, k); };
+const yAt = (R, x, z) => R.tent ? spets(R.tent, x, z) : R.Q ? lut(R.Q, x, z) : yOf(R);
 const yOf = R => R.y ??= (R.h ?? TOP) + roofLift(R.id);
 // the flat roofs of the houses themselves: up on them where the ground behind is high enough, or from a canopy. lip: how far the edge stands up over the tar
 const tops = [], LIP = .45; // low: the roof of a bus or a shelter, with nothing standing up round its edge
@@ -40,7 +43,7 @@ export function overHead(x, z, h) { let b = Infinity; for (const R of roofs) { c
 // an edge to grab: he stands in the street just outside it and wants in over it (dx, dz)
 // y: where he stands, h: how high his feet are just now. From the ground he takes what a jump reaches, and anywhere in the air whatever his hands reach
 const HANDS = 2.25; export function ledgeAt(x, z, y, dx, dz, h = y) {
-  for (const L of [roofs, edges]) for (const R of L) { if (!R.n) continue; const q = R.bb, low = R.R ? 1 : 2.7, far = R.R?.low ? 1.35 : .95; /* over a bin or a kerb to a shelter */ if (x < q[0] - 1.4 || x > q[2] + 1.4 || z < q[1] - 1.4 || z > q[3] + 1.4 || dx * R.n[0] + dz * R.n[1] > -.35) continue; const top = yAt(R.R || R, x - R.n[0], z - R.n[1]), px = x - R.a[0], pz = z - R.a[1], o = px * R.n[0] + pz * R.n[1] - R.d, t = px * R.u[0] + pz * R.u[1]; if (o < (R.R ? -.1 : -.5) || o > far || t < .3 || t > R.l - .3 || top - y < low || top - h < -.2 || (top - y > 4.3 && top - h > HANDS)) continue; /* never one that is under his feet */
+  for (const L of [roofs, edges]) for (const R of L) { if (!R.n) continue; const q = R.bb, low = R.R ? 1 : 2.7, far = R.R?.low ? 1.35 : .95; /* over a bin or a kerb to a shelter */ if (x < q[0] - 1.4 || x > q[2] + 1.4 || z < q[1] - 1.4 || z > q[3] + 1.4 || dx * R.n[0] + dz * R.n[1] > -.35) continue; const px = x - R.a[0], pz = z - R.a[1], in_ = R.R?.tent ? .65 + px * R.n[0] + pz * R.n[1] - R.d : 1, top = yAt(R.R || R, x - R.n[0] * in_, z - R.n[1] * in_), o = px * R.n[0] + pz * R.n[1] - R.d, t = px * R.u[0] + pz * R.u[1]; if (o < (R.R ? -.1 : -.5) || o > far || t < .3 || t > R.l - .3 || top - y < low || top - h < -.2 || (top - y > 4.3 && top - h > HANDS)) continue; /* never one that is under his feet */
     const at = k => [R.a[0] + R.u[0] * t + R.n[0] * (R.d + k), R.a[1] + R.u[1] * t + R.n[1] * (R.d + k)]; return { y: top, low: R.R?.low, lip: R.R ? R.R.lip : 0, id: R.id, n: R.n, hang: at(.34), up: at(.2), on: at(-.65) }; }
   return null;
 }

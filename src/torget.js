@@ -1,5 +1,6 @@
 // Vällingby torg after photographs: the stone stairs between Fontänen and Kulturhuset Trappan, market stalls and strings of bulbs.
 // Stair axes: u from the square up the hill along the wall of Fontänen, n from that wall towards Trappan.
+import { addTent } from './rorelse.js';
 import * as THREE from 'three';
 import { rng } from './textures.js';
 const O = [-70.5, -2.6], U = [-.6938, .7202], N = [-.7202, -.6938], N0 = .35, N1 = 6.2;
@@ -61,7 +62,7 @@ export function buildTorget(W, scene, B, addSeg, addCircle, sign, place) {
 
   // ---- the market: cream tents with flower racks, clothes rails and fruit
   const stall = (x, z, a, kind) => { [x, z] = place(x, z, 2.2); const q = (dx, dz) => [x + dx * Math.cos(a) + dz * Math.sin(a), z - dx * Math.sin(a) + dz * Math.cos(a)], b = (k, dx, y, dz, w, h, d, c, rx = 0) => { const [X, Z] = q(dx, dz); B(k).box(X, y, Z, w, h, d, a, c, 1, rx); }, cream = [1.2, 1.15, 1.02];
-    for (const i of [-1.6, 1.6]) for (const j of [-1.3, 1.3]) { b('metal', i, 1.15, j, .06, 2.3, .06); addCircle(...q(i, j), .08, 2); } B('cloth').geom(new THREE.ConeGeometry(2.55, 1, 4, 1, true).rotateY(Math.PI / 4).scale(1, 1, .84), new THREE.Matrix4().makeRotationY(a).setPosition(x, 2.75, z), cream);
+    for (const i of [-1.6, 1.6]) for (const j of [-1.3, 1.3]) { b('metal', i, 1.15, j, .06, 2.3, .06); addCircle(...q(i, j), .08, 2); } B('cloth').geom(new THREE.ConeGeometry(2.55, 1, 4, 1, true).rotateY(Math.PI / 4).scale(1, 1, .84), new THREE.Matrix4().makeRotationY(a).setPosition(x, 2.75, z), cream); addTent(x, z, a, 1.803, 1.514, 2.25, 3.25);
     for (const s of [-1, 1]) { b('cloth', 0, 2.14, s * 1.5, 3.5, .26, .03, cream); b('cloth', s * 1.78, 2.14, 0, .03, .26, 3, cream); } b('concrete', 0, 1.15, -1.32, 3.2, 2.1, .03, [1.7, 1.6, 1.4]);
     if (kind === 'kläder') { for (const j of [-.7, .5]) { b('metal', 0, 1.62, j, 2.8, .04, .04); const c = [[.75, .1, .2], [.12, .22, .6], [.85, .8, .7], [.1, .4, .3], [.12, .12, .14], [.9, .55, .1]]; for (let i = -9; i < 10; i++) b('cloth', i * .145, 1.15 + r() * .08, j, .09, .85, .42, c[r() * 6 | 0]); for (const s of [-1, 0, 1]) addCircle(...q(s, j), .3, 1.5); } }
     else { const c = kind === 'blommor' ? [[1.1, .15, .2], [1.15, .5, .75], [1.2, .9, .2], [.7, .3, .9], [1.2, 1.15, 1.1]] : [[1, .3, .12], [1.1, .7, .1], [.35, .75, .2], [.6, .12, .35], [1, .85, .3]]; for (let j = 0; j < 3; j++) { b('planks', 0, .3 + j * .34, -.75 + (2 - j) * .42 - .1, 3, .07, .5, [1.4, 1.1, .8]); for (let i = -6; i < 7; i++) { const C = c[(i + 9 + j * 2) * 3 % 5]; if (kind === 'blommor') { b('leaves', i * .22, .46 + j * .34, -.45 + (1 - j) * .42, .16, .2, .16, [.7, .95, .6]); b('cloth', i * .22, .6 + j * .34, -.45 + (1 - j) * .42, .14, .12, .14, C); } else b('cloth', i * .22, .41 + j * .34, -.45 + (1 - j) * .42, .19, .14, .3, C); } } for (const s of [-1, 0, 1]) addCircle(...q(s, -.35), .55, 1.2); } };

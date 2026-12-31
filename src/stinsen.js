@@ -3,7 +3,7 @@
 // until he has been met three times (four towards the end). Then the guard breaks, he is down on his knees and everything bites half as hard again. When he gets up he clears the ground round him, and it begins again.
 // What you can do all the time: hit him while he is still coming out of a blow that went wide. Bullets glance off the guard but bite when he strikes.
 import { G, P, enemies, burst, drop, hold_, sfx_ as sfx } from './game.js';
-import { raBegin, raGreedy, raHit, helaRaden, TAKT, WILD } from './skogsra.js';
+import { raBegin, raGreedy, raHit, TAKT, WILD } from './skogsra.js';
 import { ui } from './ui.js';
 import { wave, crack, varsel } from './vagor.js';
 const R = Math.random, DOWN = 3.2, RING = .3, STEEL = [2.2, 2.8, 3.6]; // seconds on his knees, seconds from his guard until the answer begins
@@ -25,7 +25,7 @@ export function meets(e, B, by) {
 const spot = e => { const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); return P.p.clone().set(e.p.x + Math.sin(a) * 1.1, e.p.y + 1.75, e.p.z + Math.cos(a) * 1.1); }, glance = e => { burst(spot(e), 5, STEEL, 6, .025, 2, .25, 7); return .25; };
 // you met one of his. Enough of them and he has nothing left to hold it up with
 export function met(e, B) {
-  e.need = Math.max(e.need, need(e)); ++e.ex; { const s = spot(e), k = Math.min(3, 1 + (e.ex - 1) * 2 / Math.max(1, e.need - 1)); burst(s, 16 + k * 14, STEEL, 7 + k * 2, .035, 3, .5, 7); burst(s, 8 * k, [4, 1.6, .3], 5 + k, .05, 3, .8, 6); wave(e.p.x, e.p.y, e.p.z, 2 + k * 1.3, 0); sfx('klang'); G.quake(.2 + k * .14); if (e.ex === 2 || e.ex >= e.need) G.wide = 1; else G.cam.fov -= 2 + k * 2; } /* louder and brighter for every one, and at the second and the last you get to see the whole of it from further off */ if (e.ex < e.need || helaRaden(e)) return; /* what he telegraphs you get to hear to the end */ B.crit = 0; if (!B.sore) { B.sore = 1; tell(B, 'Aj. Det där anmäler jag.'); } e.ex = e.open = 0; e.need = need(e); e.kneel = DOWN; e.matt = G.t || 1; /* brutal.js */ B.act = null; B.cd = .6; B.due = 1; const s = spot(e); burst(s, 50, [4, 2.8, .8], 11, .045, 4, .8, 6); burst(e.p.clone().setY(e.p.y + .1), 26, '#8a8c94', 6, .13, 2, .9, 3); sfx('klang'); sfx('thud'); sfx('growl'); G.quake(.8); hold_(.16);
+  e.need = Math.max(e.need, need(e)); ++e.ex; { const s = spot(e), k = Math.min(3, 1 + (e.ex - 1) * 2 / Math.max(1, e.need - 1)); burst(s, 16 + k * 14, STEEL, 7 + k * 2, .035, 3, .5, 7); burst(s, 8 * k, [4, 1.6, .3], 5 + k, .05, 3, .8, 6); wave(e.p.x, e.p.y, e.p.z, 2 + k * 1.3, 0); sfx('klang'); G.quake(.2 + k * .14); if (e.ex === 2 || e.ex >= e.need) G.wide = 1; else G.cam.fov -= 2 + k * 2; } /* louder and brighter for every one, and at the second and the last you get to see the whole of it from further off */ if (e.ex < e.need) return; B.crit = 0; if (!B.sore) { B.sore = 1; tell(B, 'Aj. Det där anmäler jag.'); } e.ex = e.open = 0; e.need = need(e); e.kneel = DOWN; e.matt = G.t || 1; /* brutal.js */ B.act = null; B.cd = .6; B.due = 1; const s = spot(e); burst(s, 50, [4, 2.8, .8], 11, .045, 4, .8, 6); burst(e.p.clone().setY(e.p.y + .1), 26, '#8a8c94', 6, .13, 2, .9, 3); sfx('klang'); sfx('thud'); sfx('growl'); G.quake(.8); hold_(.16);
 }
 export const struck = e => { e.ex = Math.max(0, (e.ex || 0) - 1); };
 // between his blows. cast: the stamp or the train

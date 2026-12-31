@@ -45,7 +45,7 @@ import { solPaint, drawSol } from './solhojd.js';
 import { thin, squares } from './latt.js';
 import { drawLaga, tint } from './lagahus.js';
 import { TAR, rim, buildTaken } from './taken.js';
-import { addRoof, addTop, addSlope, overHead, roofCorners } from './rorelse.js';
+import { addRoof, addTent, addTop, addSlope, overHead, roofCorners } from './rorelse.js';
 import { planEntre, buildEntre, entreY, VITT } from './entre.js';
 import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
 import { tegY } from './tegel.js';
@@ -429,7 +429,7 @@ export async function buildWorld(scene) {
     bench(-17.8, 26.2, 2.356, ...green); bench(-16, 28, 2.356, ...green); bench(-9, 34, -2.356); bench(18, 78, 2.356, ...white); bench(19.8, 79.8, 2.356, ...white); }
   await andas();
   // market stalls between the metro and Åhlénshuset
-  const tent = (x, z, col, a = .78) => { [x, z] = place(x, z, 2.1); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = x + (i * Math.cos(a) + j * Math.sin(a)) * 1.5, Z = z + (-i * Math.sin(a) + j * Math.cos(a)) * 1.5; B('metal').box(X, 1.15, Z, .06, 2.3, .06, a); addCircle(X, Z, .08, 2); } B('cloth').geom(new THREE.ConeGeometry(2.45, 1.1, 4, 1, true).rotateY(Math.PI / 4), mat4(x, 2.8, z, 0, a), col); const bx = x - Math.sin(a) * .8, bz = z - Math.cos(a) * .8; B('cloth').box(bx, .5, bz, 2.6, 1, .8, a, col); for (let i = -3; i < 4; i++) { const c = [[.9, .25, .15], [.95, .65, .15], [.3, .65, .2], [.75, .15, .4]][(r() * 4) | 0]; B('cloth').box(bx + Math.cos(a) * i * .35, 1.08, bz - Math.sin(a) * i * .35, .28, .18, .6, a, c); } for (const s of [-.8, 0, .8]) addCircle(bx + Math.cos(a) * s, bz - Math.sin(a) * s, .5, 1); };
+  const tent = (x, z, col, a = .78) => { [x, z] = place(x, z, 2.1); for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const X = x + (i * Math.cos(a) + j * Math.sin(a)) * 1.5, Z = z + (-i * Math.sin(a) + j * Math.cos(a)) * 1.5; B('metal').box(X, 1.15, Z, .06, 2.3, .06, a); addCircle(X, Z, .08, 2); } B('cloth').geom(new THREE.ConeGeometry(2.45, 1.1, 4, 1, true).rotateY(Math.PI / 4), mat4(x, 2.8, z, 0, a), col); addTent(x, z, a, 1.732, 1.732, 2.25, 3.35); const bx = x - Math.sin(a) * .8, bz = z - Math.cos(a) * .8; B('cloth').box(bx, .5, bz, 2.6, 1, .8, a, col); for (let i = -3; i < 4; i++) { const c = [[.9, .25, .15], [.95, .65, .15], [.3, .65, .2], [.75, .15, .4]][(r() * 4) | 0]; B('cloth').box(bx + Math.cos(a) * i * .35, 1.08, bz - Math.sin(a) * i * .35, .28, .18, .6, a, c); } for (const s of [-.8, 0, .8]) addCircle(bx + Math.cos(a) * s, bz - Math.sin(a) * s, .5, 1); };
   for (const p of [[-24, -34, [1.15, 1.13, 1.08]], [-21.5, -36.5, [1.15, 1.13, 1.08]], [-12.5, -44.5, [1.15, 1.13, 1.08]], [-9.5, -47.5, [.25, .75, .65]], [-30, -28, [1.15, 1.13, 1.08]]]) tent(...p);
   buildGrillen(W, scene, B, Batch, addSeg, addCircle);
   // café tables in the square, in a row along the house as in Street View 2016. None before the doors of the hall: there it is open (2016), nor any ping-pong by the doors of the houses

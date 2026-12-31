@@ -50,7 +50,7 @@ import { stairWay, stairWorld } from './torget.js';
 import { gangZone, gangCeil, gangWays, gangWorld, gangLocal, gangAround } from './gangen.js';
 import { walkY, onRoad } from './gator.js';
 import { satsa, satsSteg, SATS } from './satsa.js';
-import { slog, lugna, LUGN, raBegin, raGreedy, raAngry, raTakt, TAKT, MORSE, helaRaden, HELD, raNext, raRest, raDmg, raReach, raWind, raTurn, raLift, raFly, raPose, raHit, raAll, raStep, raGround, raRow, raArc, raAim, raHop, raSpin, raSwing, raHeavy, BLOWS, MOVES, WILD, longArm, jumpOf, JT } from './skogsra.js';
+import { slog, lugna, LUGN, raBegin, raGreedy, raAngry, raTakt, TAKT, MORSE, HELD, raNext, raRest, raDmg, raReach, raWind, raTurn, raLift, raFly, raPose, raHit, raAll, raStep, raGround, raRow, raArc, raAim, raHop, raSpin, raSwing, raHeavy, BLOWS, MOVES, WILD, longArm, jumpOf, JT } from './skogsra.js';
 import { lighten, weigh, jolt, missed, stuck, mow, crush, fooled, bulk } from './tyngd.js';
 import { buildSvep, updSvep, impact, over as leapt, NOW, SEE, glimt } from './svep.js';
 import { wave as eld, buildVagor, updVagor, coming, calm as calmGround, vagor, varning } from './vagor.js';
@@ -1224,7 +1224,7 @@ function evade() {
     breath();
     if (big(e) && !(e.kneel > 0) && !(e.boss && boss.stage === 2)) {
       e.miss = (e.miss || 0) + 1;
-      if (e.miss >= (e.mini || e.boss ? TIRED + varje(e) : 3) && !helaRaden(e)) P.tire = e;
+      if (e.miss >= (e.mini || e.boss ? TIRED + varje(e) : 3)) P.tire = e; /* also in the middle of one of the long ones: the last parry is what does it */
     }
   }
   const mitt = last && P.blk && raTakt(e) && e.n + 1 < e.mv.length; /* in the middle of a row to a beat nothing stops the tune: your blow back comes after the last one */
@@ -1475,6 +1475,7 @@ function reward() {
 // five blows (three for the big ones without a name) into the empty air and he has no breath left: hands on his knees, and every hit counts double
 G.tror = e => TIRED + varje(e); // how many it takes, for the marks over his life (ui.js)
 function tire(e, mine) {
+  mine ||= !!(e.mini || e.boss) && e.miss >= TIRED + varje(e); /* out of breath just as you had earned it: it is still yours */
   if (mine || !(e.mini || e.boss)) e.miss = 0; /* what you have worked for is kept when he only runs out of breath */ e.matt = mine ? G.t || 1 : 0;
   e.tired = 2;
   const T = e.tiredT = matt(e) ? TID : 2;
