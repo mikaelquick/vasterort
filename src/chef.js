@@ -1,6 +1,6 @@
 // The manager of Coop. A few steps in the grille comes down and the lights go out, and he stands chopping behind the counter with the post, out on the open floor. Nobody has to go to him at once:
 // the others are among the shelves and can be taken one by one in the dark. Come near and he climbs over the counter. While you fight, the others only watch (respekt.js).
-// When he has lost half his life it goes all black, there is nothing but his eyes, and then he stands in front of you with a cleaver in each hand. What you have parried still counts.
+// When he has lost half his life the light goes, his eyes burn, and where he stands he pulls out a second cleaver. He never leaves the spot, so you always know where he is. What you have parried still counts.
 import * as THREE from 'three';
 import { addSeg, rayWalls, isFree, Batch } from './world.js';
 import { storeWorld, storeLocal, DEEP } from './store.js';
@@ -45,21 +45,20 @@ export function kliv(e, k) { const a = at3(DISK), b = at3(FRAM), h = 1.12 * S((k
 function kliver(e, dt) { e.kl += dt / 1.1; const low = kliv(e, Math.min(1, e.kl)); animate(e.r, { speed: 3.4, dt, combo: 3, crouch: low }); e.r.root.position.copy(e.p); e.r.root.rotation.y = e.a; if (e.kl >= 1) { e.p.y = DEEP; e.own = null; e.disk = 0; e.cd = .5; sfx('roar'); } return null; }
 // ---- his eyes: they burn in the dark, and flare up while he winds himself up
 let glow; const glowArt = () => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), q = g.createRadialGradient(32, 32, 0, 32, 32, 32); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.18, 'rgba(255,120,60,.8)'); q.addColorStop(.5, 'rgba(255,40,10,.22)'); q.addColorStop(1, 'rgba(255,20,0,0)'); g.fillStyle = q; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); };
-function ogon(e) { glow ||= new THREE.SpriteMaterial({ map: glowArt(), color: new THREE.Color(2.6, 1.5, 1.1), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); e.ogon = [-.06, .06].map(x => { const s = new THREE.Sprite(glow); s.position.set(x, .158, .175); s.scale.setScalar(.2); e.r.head.add(s); return s; }); }
+function ogon(e) { glow ||= new THREE.SpriteMaterial({ map: glowArt(), color: new THREE.Color(2.6, 1.5, 1.1), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }); e.ogon = [-.06, .06].map(x => { const s = new THREE.Sprite(glow); s.position.set(x, .158, .175); s.scale.setScalar(.2); e.r.head.add(s); return s; }); e.r.glod = e.ogon; }
 // ---- half his life gone
-const TVA = { slack: .8, fram: 2, slut: 3.3 };
+const MORK = .82, TVA = { slack: .8, fram: 2, slut: 3.3 };
 function dubbel(e) { if (e.fas) return; e.fas = 1; const w = e.r.hand.children[0]; if (w) { e.r.yxa = w.clone(); e.r.handL.add(e.r.yxa); } }
-function klar(e) { const [x, z] = plats(e); if (!e.flyttad) { e.p.x = x; e.p.z = z; } dubbel(e); G.svart = 0; if (shop(e.p)) spot.c = ROD; e.a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); e.st = 'chase'; e.cd = .8; e.last = P.p.clone(); e.rush = false; P.inv = Math.max(P.inv, .8); lens(62); G.relight = 1; }
-// where he comes out of the dark: in front of you, a few steps off, with nothing in between. Otherwise where he is
-function plats(e) { const a = Math.atan2(e.p.x - P.p.x, e.p.z - P.p.z); for (const d of [4, 3.4]) for (const o of [0, .5, -.5, 1, -1, 1.6, -1.6]) { const x = P.p.x + Math.sin(a + o) * d, z = P.p.z + Math.cos(a + o) * d; if ([.45, 1.5].every(h => [-.6, 0, .6].every(w => rayWalls(P.p.x + Math.cos(a + o) * w, P.p.y + h, P.p.z - Math.sin(a + o) * w, x + Math.sin(a + o) * .8 + Math.cos(a + o) * w, P.p.y + h, z + Math.cos(a + o) * .8 - Math.sin(a + o) * w) === 1))) return [x, z]; } return [e.p.x, e.p.z]; }
+function klar(e) { dubbel(e); G.svart = 0; if (shop(e.p)) spot.c = ROD; e.a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z); e.st = 'chase'; e.cd = .8; e.last = P.p.clone(); e.rush = false; P.inv = Math.max(P.inv, .8); lens(62); G.relight = 1; }
 function morker(e) {
-  const from = e.p.clone(); e.flyttad = 0; e.st = 'chase'; e.open = 0; sfx('growl');
+  e.st = 'chase'; e.open = 0; sfx('growl');
   spela(e, (F, dt) => {
-    const t = F.t += dt, r = e.r, one = k => F[k] ? false : (F[k] = 1); if (t < TVA.slack) G.svart = t > .5 && Math.sin(t * 60) > -.2 ? 1 : 0; // a flicker, and out
-    if (t >= TVA.slack && one('ut')) { G.svart = 1; sfx('door', 3); const [x, z] = plats(e); from.set(e.p.x, e.p.y, e.p.z); e.p.x = x; e.p.z = z; e.flyttad = 1; } if (t >= TVA.fram && one('in')) { G.svart = 0; if (shop(e.p)) spot.c = ROD; G.relight = 1; dubbel(e); sfx('roar'); sfx('klang'); F.shake = .8; }
-    const to = e.a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), fx = Math.sin(to), fz = Math.cos(to), n = t < TVA.slack ? 0 : t < TVA.fram ? 1 : 2, q = n === 1 ? (t - TVA.slack) / (TVA.fram - TVA.slack) : (t - TVA.fram) / (TVA.slut - TVA.fram), back = n === 1 ? 3.2 * (1 - S(q)) : 0;
-    P.a = to + Math.PI; P.r.root.rotation.y = P.a; animate(P.r, { speed: 0, dt, idle: 1 }); P.r.root.visible = true; for (const o of enemies) if (o !== e && o.p.distanceTo(P.p) < 9) o.r.root.visible = n < 1;
-    r.root.visible = true; r.root.position.set(e.p.x - fx * back, e.p.y, e.p.z - fz * back); r.root.rotation.y = e.a; animate(r, { speed: n === 1 ? 2.4 : 0, dt, jaw: n === 2 ? .7 * S(q * 4) * (1 - S(q * 3 - 2)) : 0, combo: 3 });
+    const t = F.t += dt, r = e.r, one = k => F[k] ? false : (F[k] = 1); if (t < TVA.slack) G.svart = t > .4 && Math.sin(t * 60) > -.2 ? MORK : 0; // a flicker, and nearly out
+    if (t >= TVA.slack && one('ut')) { G.svart = MORK; sfx('door', 3); } if (t >= TVA.fram && one('in')) { G.svart = 0; if (shop(e.p)) spot.c = ROD; G.relight = 1; dubbel(e); sfx('roar'); sfx('klang'); F.shake = .8; }
+    const to = e.a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), fx = Math.sin(to), fz = Math.cos(to), n = t < TVA.slack ? 0 : t < TVA.fram ? 1 : 2, q = n === 1 ? (t - TVA.slack) / (TVA.fram - TVA.slack) : (t - TVA.fram) / (TVA.slut - TVA.fram);
+    P.a = to + Math.PI; P.r.root.rotation.y = P.a; animate(P.r, { speed: 0, dt, idle: 1 }); P.r.root.visible = n < 1; /* the camera stands where you do */ for (const o of enemies) if (o !== e && o.p.distanceTo(P.p) < 9) o.r.root.visible = n < 1;
+    r.root.visible = true; r.root.position.copy(e.p); r.root.rotation.y = e.a; animate(r, { speed: 0, dt, jaw: n === 2 ? .7 * S(q * 4) * (1 - S(q * 3 - 2)) : 0, combo: 3 });
+    if (n === 1 && e.brutal && (F.gn = (F.gn || 0) - dt) < 0) { F.gn = .3; burst(V(e.p.x + fx * .7, e.p.y + 1.5, e.p.z + fz * .7), 12, [4, 2.6, 1], 5, .03, 4, .4, 8); sfx('klang', 3); } /* without his eyes there is nothing to see of him in the dark but the sparks from his cleaver */ if (n < 2) { const k = n ? 1 - S(q * 1.6 - .5) : S(t / TVA.slack); r.torso.rotation.x = .5 * k; r.head.rotation.x = .45 * k; } // doubled up, and then he slowly looks up at you
     if (n === 2) { const k = S(q / .22) * (1 - S((q - .8) / .2)), u = Math.sin(Math.min(1, q / .55) * Math.PI * 3) * .13; r.torso.rotation.x = .22 * k; reach(r.aR, V(.1 + u, .62, .5), -1, k); reach(r.aL, V(-.1 - u, .7, .44), 1, k); r.head.rotation.x = -.25 * k; if (q < .55 && Math.random() < dt * 60) { const y = e.p.y + 2.05; burst(V(e.p.x + fx * .75, y, e.p.z + fz * .75), 6, [4, 2.6, 1], 6, .03, 4, .45, 8); if (Math.random() < .3) sfx('klang', 5); } } r.dirty = true;
     F.shake = Math.max(0, (F.shake || 0) - dt * 1.4); const j = () => (Math.random() - .5) * F.shake * .3, sx = Math.cos(to) * F.side, sz = -Math.sin(to) * F.side; let c, m;
     if (n === 0) { c = V(P.p.x + fx * 2.3 + sx * 1.1, P.p.y + 1.5, P.p.z + fz * 2.3 + sz * 1.1); m = V(e.p.x, e.p.y + 1.5, e.p.z); lens(50); } // over your shoulder
@@ -89,6 +88,6 @@ export function updChef(lights) {
   if (chefWaits()) start(); if (!e || e.st === 'dead') return; const f = e.r.head;
   if (!e.fas && e.hp <= e.max / 2) e.vill ??= G.t; const brad = G.t - (e.vill ?? G.t) > .7; // he waits for a good moment, but not for long: whoever hammers away would otherwise have him down before it came
   if (!e.fas && !e.own && !e.only && e.hp > 0 && e.hp <= e.max / 2 && (e.st === 'chase' || (brad && (e.st === 'stun' || e.st === 'wind'))) && G.mode === 'play' && !P.dead && !e.dying && !(e.kneel > 0) && !(e.tired > 0) && !(P.leap > 0) && !(P.swing > 0 && !brad) && !P.strike && !P.tire && !P.grab) { if (G.manual && !G.films) klar(e); else morker(e); }
-  const w = e.st === 'wind' ? Math.min(1, e.t / e.wind) : e.st === 'swing' ? .7 : 0, k = .17 + .13 * w + (G.svart ? .05 : 0) + Math.random() * .015; e.ogon?.forEach(s => s.scale.setScalar(k));
+  const w = e.st === 'wind' ? Math.min(1, e.t / e.wind) : e.st === 'swing' ? .7 : 0, k = .17 + .13 * w + (G.svart ? .05 : 0) + Math.random() * .015; if (e.brutal) return; /* torn out: they shine no more, not on him anyway */ e.ogon?.forEach(s => s.scale.setScalar(k));
   if (!shop(e.p) || !e.r.root.visible) return; const l = lights[4]; f.getWorldPosition(l.position); l.position.x += Math.sin(e.a) * .5; l.position.z += Math.cos(e.a) * .5; l.color.setHex(0xff2a14); l.intensity = (.35 + 1.5 * w) * (1 - .8 * (G.svart || 0)); // a little of it falls on what he has in front of him
 }

@@ -25,6 +25,6 @@ export function buildShades(W, scene, facades, { isFree, BOUNDS, inBuilding, ray
         if(two>.5){ m=max(man(vec2(q.x+k.y*.25,q.y),fract(k.x*5.),look,t),man(vec2(-(q.x-k.y*.25),q.y*1.08),fract(k.x*11.),look,t+3.)); } else m=man(vec2(q.x*(sin(t*.23)>0.?1.:-1.),q.y),fract(k.x*5.),look,t);
         m*=step(.001,in_); vec3 c=(k.x<.2?vec3(1.5,.42,.2):vec3(1.55,.88,.36))*(.72+.12*sin(p.x*60.)*smoothstep(.12,.45,abs(p.x)/k.y)+.25*p.y); c=mix(c,vec3(.045,.012,.02),m*.96); c*=smoothstep(.022,.03,abs(p.x))*smoothstep(0.,.02,p.y)*smoothstep(1.,.98,p.y);
         gl_FragColor=vec4(mix(c,fog,1.-exp(-d*d*.00011)),1.); }` }));
-  m.frustumCulled = false; scene.add(m); W.update.push(dt => uT.value += dt); W.shades = S; W.shadeT = uT;
+  m.frustumCulled = false; scene.add(m); W.update.push(dt => uT.value += dt); W.shades = S; W.fonster = all.filter(p => p.y < 10.5 && p.w > .8 && !S.includes(p)); /* where somebody can lean out, see liv.js */ W.shadeT = uT;
   W.shadeOn = i => { const p = S[i]; return uT.value / (38 + p.q * 40) + p.q * 7.3 + i * .31; }; // part of its round, for the tests
 }

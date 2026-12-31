@@ -13,7 +13,7 @@ export const MITT = [-45, 19], RING = 4.7, PAIR = 8, OUT = 10.8, BEAT = 1.75 * M
 export const fest = { guests: [], show: null, S: null }; const guests = fest.guests;
 // ---- the dances. A pose is one row of numbers: height, body x y z, chest x y z, head x y z, then arm x z, forearm x z, right and left, then leg x z, knee, right and left
 const N = 24, POSE = new Float32Array(N), rnd = n => { const v = Math.sin(n * 91.7) * 4375.5; return v - Math.floor(v); };
-const put = (...v) => { for (let i = 0; i < N; i++) POSE[i] = v[i] || 0; }, low = a => .95 - .84 * (1 - Math.cos(a));
+export const put = (...v) => { for (let i = 0; i < N; i++) POSE[i] = v[i] || 0; }, low = a => .95 - .84 * (1 - Math.cos(a));
 export const STEPS = [
   b => { const s = Math.sin(b / 2), u = Math.max(0, s), v = Math.max(0, -s), k = .28 + .12 * Math.abs(Math.sin(b)); put(low(k), 0, 0, s * .07, .1, s * .3, -s * .1, .12 * Math.abs(Math.sin(b)), 0, s * .12, -1 - s * .5, -.25, -1.3, 0, -1 + s * .5, .25, -1.3, 0, -k - u * .7, -.08, k * 2 + u * .7, -k - v * .7, .08, k * 2 + v * .7); }, // two steps
   b => { const s = Math.sin(b / 2), k = .2 + .16 * Math.abs(Math.sin(b)); put(low(k), 0, 0, s * .1, -.08, 0, s * .12, -.15, 0, -s * .1, -2.75, -.3 + s * .3, -.35, 0, -2.75, .3 + s * .3, -.35, 0, -k, -.14, k * 2, -k, .14, k * 2); }, // both arms in the air
@@ -77,7 +77,7 @@ function between(f) {
 }
 function plan(f) { const F = f.fest; if (!F.goal) F.goal = gates.map(a => [a, ...spot(a, 8.9)]).filter(([, x, z]) => isFree(x, z, .5)).sort((p, q) => Math.hypot(p[1] - f.R.x, p[2] - f.R.z) - Math.hypot(q[1] - f.R.x, q[2] - f.R.z))[0]; let l = roads.get(f.R); if (!l) { l = road(f.R, F.goal[1], F.goal[2]); if (l === undefined) return; if (l) roads.set(f.R, l); }
   if (!l) { F.no = (F.no || 0) + 1; if (F.no > 2) { if (f.npc) { [f.x, f.z] = at(F.slot); F.st = 'in'; return; } leave(f); f.fest = null; if (f.walker) { f.home_ = 1; renewWalkers(); } else { f.y = undefined; stroll(f, false, true); } } return; }
-  const inn = F.ute ? F.ute : f.walker || f.npc ? [[0, 1.2]].map(p => roomWorld(f.R, ...p)) : (f.pin && between(f)) || way(f).slice().reverse(), door = roomWorld(f.R, 0, -.9), s = f.fest.slot; F.path = [...inn, door, ...l, ...round(F.goal[0], s.a, s.r), at(s)]; F.k = 0; F.st = 'go'; if (f.npc) [f.x, f.z] = F.path[0]; }
+  const inn = F.ute ? F.ute : f.walker || f.npc ? [[0, 1.2]].map(p => roomWorld(f.R, ...p)) : (f.pin && !f.vag && between(f)) || way(f).slice().reverse(), door = roomWorld(f.R, 0, -.9), s = f.fest.slot; F.path = [...inn, door, ...l, ...round(F.goal[0], s.a, s.r), at(s)]; F.k = 0; F.st = 'go'; if (f.npc) [f.x, f.z] = F.path[0]; }
 function walk(f, dt, v) { const F = f.fest; let left = v * dt; while (left > 0 && F.path) { const [x, z] = F.path[F.k], l = Math.hypot(x - f.x, z - f.z), s = Math.min(l, left); if (l > .01) { f.a = Math.atan2(x - f.x, z - f.z); f.x += (x - f.x) / l * s; f.z += (z - f.z) / l * s; } left -= s + .001; if (l - s < .03 && ++F.k >= F.path.length) F.path = null; } return !F.path; }
 // ---- the contest: two from the ring, one after the other, and then everybody shouts for one of them
 const ROW = ['sex', 'kvarn', 'huvud'], turnOf = () => { const l = shuffled(ROW); return ['upp', l[0], l[1], 'frys']; };

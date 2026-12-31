@@ -7,6 +7,6 @@
   // dying in there: the lights are on again, and he waits for you to come back
   fresh(); at(40, 30); step(5); G.begin(false); step(5); if (G.chef() || G.blackout) bad.push('BAD dark after a new start'); at(40, 30); step(5); if (!G.chef()) bad.push('BAD not the second time');
   // the ceiling
-  fresh(); let top = 0; for (const R of G.ROOMS) { if (R.gone || !R.logo) continue; const [x, z] = G.roomWorld(R, 0, 2.4); for (const p of [-.3, -.8, -1.1]) { P.pitch = p; P.yaw = 0; for (let i = 0; i < 16; i++) { P.yaw += .4; P.p.set(x, .02, z); P.v.set(0, 0, 0); P.inv = 9; G.step(1 / 60); top = Math.max(top, G.cam.position.y - (R.logo === 'baron' ? -.3 : R.y0 || 0)); } } if (P.room !== R) bad.push('BAD not in ' + R.logo); } o.top = top.toFixed(2); if (top > 3.5) bad.push('BAD through the ceiling ' + top);
+  fresh(); let top = 0; for (const R of G.ROOMS) { if (R.gone || !R.logo) continue; const [x, z] = G.roomWorld(R, 0, 2.4); for (const p of [-.3, -.8, -1.1]) { P.pitch = p; P.yaw = 0; for (let i = 0; i < 16; i++) { P.yaw += .4; P.p.set(x, .02, z); P.v.set(0, 0, 0); P.inv = 9; G.step(1 / 60); top = Math.max(top, G.cam.position.y - (R.logo === 'baron' ? -.3 : R.logo === 'bio' ? 1.9 /* the foyer is 5.3 high there */ : R.y0 || 0)); } } if (P.room !== R) bad.push('BAD not in ' + R.logo); } o.top = top.toFixed(2); if (top > 3.5) bad.push('BAD through the ceiling ' + top);
   G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify(o);
 })()

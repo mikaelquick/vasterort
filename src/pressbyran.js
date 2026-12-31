@@ -25,6 +25,6 @@ export function buildPress(R, W, { bx, solid, GL, G }) {
   const [x, z] = roomWorld(R, w + .47, m); W.signs.push({ k: R.logo, x, z, nx: R.ux, nz: R.uz, w: 5, room: len, out: 4, side: -1 });
 }
 // the openings that wall used to have. The windows in town are drawn by lot as if the door were still there, or every other one would be another
-const WAS = [[0, 3], [14.2, 16.6]]; export const lotGaps = F => F.id === METRO && F.i === 1 ? WAS : F.gaps, cutBy = (l, a, b) => l.some(([g, k]) => k > a && g < b);
+const WAS = [[0, 3], [14.2, 16.6]]; export const lotGaps = F => F.id === METRO && F.i === 1 ? WAS : F.id === 68149 ? [] /* the same */ : F.gaps, cutBy = (l, a, b) => l.some(([g, k]) => k > a && g < b);
 // is the point by the door the shop once had towards the square? What was laid out there keeps clear of it still
 export const oldFront = (x, z) => Math.hypot(-37.4174 + .71175 * 1.8 - x, -39.339 + .70243 * 1.8 - z) < 2.1;

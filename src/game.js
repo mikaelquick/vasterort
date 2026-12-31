@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { inBuilding, buildWorld, groundY, collide, glida, trangt, rayWalls, nearWall, allSegs, isFree, place, addSeg, addCircle, trenchWorld, trenchLocal, Batch, mat4, inPoly } from './world.js';
 import { hillY, sank } from './hojd.js';
 import { updGull, dropLoot } from './gulls.js';
-import { human, dog, gull, vagnvakt, styrelsen, grannfru, stins, weapon, SKINS, DEAD, animate, flash, figure, retire } from './characters.js';
+import { human, dog, gull, vagnvakt, styrelsen, grannfru, stins, chefen, weapon, SKINS, DEAD, animate, flash, figure, retire } from './characters.js';
 import { wellWay, aisleWay, gateWay, passWay, storeZone, storeLocal, storeWorld, storeCeil, buildStore, moveDoors, LOOT } from './store.js';
 import { rng } from './textures.js';
 import { inCar, lures, attract, clearLures, updLures, alarm, cars, buildCars } from './lures.js';
@@ -18,6 +18,8 @@ import { buildWild, updWild, clearWild, startle, wild, sendRat, land as gullsAt,
 import { updDay, DAWN, lightOf } from './dygn.js';
 import { shotAt, hitLiving, updFlags, yieldNow, sore, angry } from './flag.js';
 import { updGab, gabbing } from './gab.js';
+import { buildLiv, updLiv, lugnt } from './liv.js';
+import { bossTip, updBosstips, tyst, tipsar, TIPS } from './bosstips.js';
 import { updJm, sweetsAt } from './jmtobak.js';
 import { updBaron, baronWay, redness, warmBaron } from './baronen.js';
 import { learysWay } from './olearys.js';
@@ -32,6 +34,7 @@ import { onLan } from './langan.js';
 import { solWay } from './solhojd.js';
 import { lagWay } from './lagahus.js';
 import { updTeg } from './tegel.js';
+import { updBio } from './fontanen.js';
 import { tju, updTju, tjuFri, tjuCeil, tjuWay } from './tjugosju.js';
 import { begin as rhythm } from './takt.js';
 import { onKir, onPit, kirAt, PIT } from './bracke.js';
@@ -89,7 +92,7 @@ import { spelat, visaAntal } from './raknare.js';
 import { EGNA, FAST as ISTALLET, plats, egen, SPARK, NER, RITT } from './egna.js';
 import { FOTEN, SMALL, wayOf, fromOf, pace as gone, lift, landed, whirl, PATH, MISS, BACK_, rushWay, through } from './parad.js';
 import { bli, dela, oppen, hemma, hemfrid, jag, kropp, kvar, paret, mitt, kjol, ut } from './vem.js';
-import { steg, smyg, again, knives, flavour } from './steg.js';
+import { steg, smyg, again, flavour } from './steg.js';
 import { MOVE, LINK, WAIT, early, beat as takt, force, haste, calm, airborne, send, updFly } from './kombo.js';
 import { tips, visaRor, tipHit, tipDue, tipsOff, tipKey, updTips, aimTips, drawTips, learnt, tipLines, PLACE } from './tips.js';
 import { welcome, fallen, beaten, can, forget as anew, dod } from './hemkomst.js';
@@ -218,6 +221,7 @@ export async function init(canvas) {
   buildQuests();
   await andas('spelare');
   buildPeople(pharmacy);
+  buildLiv();
   await andas('folk');
   buildDwellers(W);
   buildWild(W);
@@ -498,7 +502,7 @@ export function hurtPlayer(d, from) {
       G.save();
       ui.deathOff();
       sfx('bell');
-      setTimeout(() => { if (S === game) welcome(); }, 450); /* first he stands there again */
+      setTimeout(() => { if (S === game) { tyst(); welcome(); } }, 450); /* first he stands there again */
     }, 3600);
   }
 }
@@ -1273,7 +1277,6 @@ function clash(e) {
     if (raTakt(e) && e.n + 1 < e.mv.length) P.evc = Math.min(P.evc, .06);
     return;
   } /* it never touched him */
-  if (b.st === 'retur') { b.hit = 0; e.slam = true; return; } /* he waits for the knife, see updShots() */
   P.la = a + (b.st === 'bort' ? -b.x * .8 : 0);
   e.blk = true;
   parry(e, true);
@@ -2452,7 +2455,7 @@ function updPlayer(dt) {
   const need = rm > .01 ? bada(pv, ty, cy, sy, rm) : 0;
   D = lerp(D, need, rm);
   f = rayWalls(pv.x, pv.y, pv.z, pv.x + ty.x * (D + .4), pv.y + ty.y * (D + .4), pv.z + ty.z * (D + .4), true);
-  const want = Math.max(.5, Math.min((D + .4) * f - .4, P.room && ty.y > .02 ? (headroom(P.room) + (P.room.y0 || 0) - .22 - pv.y) / ty.y : 99, P.room?.hog ? tjuFri(pv, ty, 12) : 99)); /* never up through the ceiling of a shop */ /* a corner soon to come between them: the camera is on its way in before it is there, instead of leaping a metre in one picture */
+  const want = Math.max(.5, Math.min((D + .4) * f - .4, P.room && ty.y > .02 ? (headroom(P.room) + (P.room.y0 || 0) - .22 - pv.y) / ty.y : 99, P.room?.logo === 'tju' ? tjuFri(pv, ty, 12) : 99)); /* never up through the ceiling of a shop */ /* a corner soon to come between them: the camera is on its way in before it is there, instead of leaping a metre in one picture */
   if (rm > .01) { P.dist = want < P.dist ? want : lerp(P.dist, want, Math.min(1, dt * 7)); P.kv = 0; P.kh = 0; }
   else if (dt > 0) { /* a corner on its way in between them: the camera is moving in before it is there, stays a moment and glides out again, instead of leaping a metre in one picture */
     const turn = clamp(angd(P.camyaw ?? yaw, yaw) / dt, -4, 4), d0 = Math.min(P.kr ?? 1, 1) * D, mx = clamp((P.p.x - bx) / dt, -12, 12), mz = clamp((P.p.z - bz) / dt, -12, 12); let need = 0;
@@ -2484,7 +2487,7 @@ function updPlayer(dt) {
       if (h !== null || (h2 !== null && P.p.y < -1.8)) cam.position.y = Math.min(cam.position.y, Math.min(h ?? 99, h2 ?? 99) - .22);
     }
     if (P.roof) cam.position.y = Math.max(cam.position.y, P.p.y + .3, (roofAt(cam.position.x, cam.position.z, P.p.y + .3) ?? -99) + .3); /* looking up he does not see in through the tar */
-    if (P.room) cam.position.y = Math.min(cam.position.y, (P.room.y0 || 0) + (P.room.flat ? headroom(P.room) - .22 : 2.68));
+    if (P.room) cam.position.y = Math.min(cam.position.y, (P.room.y0 || 0) + (P.room.flat || P.room.logo === 'bio' ? headroom(P.room) - .22 : 2.68));
   } P.r.root.visible = P.dist > .9 && !(G.kikar > .5);
   // the nearest thing to interact with
   let best = 2.6;
@@ -2504,7 +2507,7 @@ const GAIT = { 0: 1.3, 1: 1.2, 2: 1.12, tant: .85, gubbe: .92, bygg: 1.05, konto
 export const KIND = { galt: { hp: 190, sp: 4.6, rad: 1, h: 2, rng: 3.2, dmg: 4, wind: .95, view: 26, sc: 1, mini: 'VILDSVINET' }, grannfru: { hp: 180, sp: 4.1, rad: .6, h: 2.55, rng: 3.1, dmg: 4, wind: .8, view: 20, sc: 1.42, mini: 'GRANNFRUN' }, lopare: { hp: 4, sp: 7, rad: .36, h: 1.72, rng: 2.6, dmg: 1, wind: .32, view: 30 }, jatte: { hp: 28, sp: 2.9, rad: .7, h: 2.55, rng: 2.5, dmg: 4, wind: .85, view: 24, sc: 1.42 }, polis: { hp: 200, sp: 3.4, rad: .95, h: 3.45, rng: 3.3, dmg: 4, wind: .75, view: 26, sc: 1.95, mini: 'POLISEN' }, mas: { hp: 2, sp: 9, rad: .5, h: .7, rng: 1, dmg: 1, wind: .75, view: 20 }, gast: { hp: 6, sp: 3.7, rad: .4, h: 1.75, rng: 1.75, dmg: 2, wind: .55, view: 21 }, skytt: { hp: 5, sp: 2.8, rad: .4, h: 1.8, rng: 23, dmg: 2, wind: .95, view: 32, gun: 1 }, hund: { hp: 4, sp: 7.6, rad: .42, h: 1.05, rng: 2.5, dmg: 1, wind: .32, view: 25 }, ra: { hp: 190, sp: 3.9, rad: .95, h: 4.2, rng: 4.2, dmg: 3, wind: .7, view: 28, sc: 2.24, mini: 'SKOGSRÅET' }, skrik: { hp: 4, sp: 4.9, rad: .36, h: 1.7, rng: 1.7, dmg: 1, wind: .5, view: 28 }, blind: { hp: 12, sp: 5.4, rad: .46, h: 1.95, rng: 2, dmg: 4, wind: .5, view: 20 }, chef: { hp: 60, sp: 4.4, rad: .46, h: 2.2, rng: 2.2, dmg: 4, wind: .6, view: 22, sc: 1.24, mini: 'BUTIKSCHEFEN' }, vagnvakt: { hp: 170, sp: 4.9, rad: .85, h: 3.05, rng: 3.6, dmg: 4, wind: .7, view: 24, sc: 1.72, mini: 'VAGNVAKTEN' }, styrelsen: { hp: 190, sp: 4, rad: 1.2, h: 3.7, rng: 3.7, dmg: 4, wind: .8, view: 16, sc: 2.05, mini: 'STYRELSEN' }, stins: { hp: 260, sp: 4.2, rad: 1.05, h: 4.5, rng: 4.6, dmg: 4, wind: .85, view: 90, sc: 2.35, boss: 1 }, ...SORTER };
 // the body of one of them with what he carries, and nothing more: spawn() puts somebody in it, tips.js only shows it
 export function bodyOf(kind, o = {}) {
-  const r = MAKE[kind] ? figure(kind, MAKE[kind]) : kind === 'vagnvakt' ? figure(kind, vagnvakt) : kind === 'galt' ? figure(kind, galt) : kind === 'grannfru' ? figure(kind, grannfru) : kind === 'styrelsen' ? figure(kind, styrelsen) : kind === 'stins' ? stins() : kind === 'hund' ? figure('hund', dog) : kind === 'mas' ? figure('mas', gull) : kind === 'gast' ? (n => figure('gast' + n, () => n < 3 ? armed(SKINS.gast[n], weapon.cleaver, 1.2) : human(SKINS.gast[n])))(o.skin ?? (R() * SKINS.gast.length | 0)) : figure(kind, () => kind === 'skytt' ? armed(SKINS.skytt, weapon.rifle, 1.5) : kind === 'polis' ? armed(SKINS.polis, weapon.baton, 1.2) : kind === 'chef' ? armed(SKINS.chef, weapon.cleaver, 1.2) : human(SKINS[kind]));
+  const r = MAKE[kind] ? figure(kind, MAKE[kind]) : kind === 'vagnvakt' ? figure(kind, vagnvakt) : kind === 'galt' ? figure(kind, galt) : kind === 'grannfru' ? figure(kind, grannfru) : kind === 'styrelsen' ? figure(kind, styrelsen) : kind === 'stins' ? stins() : kind === 'hund' ? figure('hund', dog) : kind === 'mas' ? figure('mas', gull) : kind === 'gast' ? (n => figure('gast' + n, () => n < 3 ? armed(SKINS.gast[n], weapon.cleaver, 1.2) : human(SKINS.gast[n])))(o.skin ?? (R() * SKINS.gast.length | 0)) : figure(kind, () => kind === 'skytt' ? armed(SKINS.skytt, weapon.rifle, 1.5) : kind === 'polis' ? armed(SKINS.polis, weapon.baton, 1.2) : kind === 'chef' ? armed(chefen(), weapon.cleaver, 1.2) : human(SKINS[kind]));
   if (kind === 'stins') { const w = weapon.spade(); w.rotation.x = .9; r.hand.add(w); r.staff = w; r.handL.add(weapon.lantern()); }
   if (kind === 'polis' && !r.sign) {
     r.sign = W.sign(0, 0, 0, Math.PI, .62, 'POLIS', { bg: '#e4f030', fg: '#0c1020', font: 'bold 60px Arial', em: .5 });
@@ -2525,7 +2528,7 @@ function spawn(kind, x, z, o = {}) {
   enemies.push(e);
   return e;
 }
-const armed = (skin, w, a) => { const r = human(skin), g = w(); g.rotation.x = a; r.hand.add(g); return r; };
+const armed = (skin, w, a) => { const r = skin.root ? skin : human(skin), g = w(); g.rotation.x = a; r.hand.add(g); return r; };
 const PACK = [ // hand-placed around the real places
   ['gast', -143, 2], ['gast', -158, -4], ['gast', -174, 3], ['gast', -120, -46], ['gast', -104, -36], ['gast', -90, -66], ['gast', -112, -96], ['skytt', -128, -78], ['gast', -40, -36], ['gast', -8, -50], ['gast', 14, 74], ['gast', 40, 96], ['gast', 12, -52], ['gast', 30, -36], ['skytt', 48, -20], ['gast', 62, -4], ['gast', 78, 14], ['hund', 90, 24], ['gast', 26, -22],
   ['skytt', 118, 200], ['skytt', 136, 236], ['skytt', 108, 238], ['gast', 104, 212], ['gast', 126, 226], ['gast', 92, 190], ['hund', 84, 224], ['gast', 60, 150], ['gast', 78, 128], ['hund', 178, 14], ['hund', 184, 26], ['hund', 192, 20], ['gast', 170, 40], ['skytt', 196, -24], ['gast', 140, -52], ['gast', 112, -150], ['gast', 178, -116], ['skytt', 84, -106],
@@ -2741,8 +2744,8 @@ function hurtE(e, d, from, crit, by) {
   e.det = 1;
   if (!e.boss && (!e.mini || (crit && R() < .5 && e.st !== 'wind' && e.st !== 'swing')) && e.st !== 'stun' && e.kind !== 'polis' && e.kind !== 'vagnvakt' && e.kind !== 'styrelsen' && e.kind !== 'grannfru' && e.kind !== 'galt' && (e.kind !== 'jatte' || d > 9)) { e.st = 'stun'; e.t = .38; }
 }
-export function shoot(e, tx, ty, tz, how) { // how: something else than a bullet, m what it looks like
-  const safe = P.beat === e; if (safe && !how?.retur) { P.from ||= P.p.clone(); /* over him with a leap before he has ever dodged anything */ const a = Math.atan2(P.from.x - e.p.x, P.from.z - e.p.z), k = R() < .5 ? -.9 : .9; tx = P.from.x + Math.cos(a) * k; tz = P.from.z - Math.sin(a) * k; } const o = $V(e.p.x + Math.sin(e.a) * .9, e.p.y + 1.35, e.p.z + Math.cos(e.a) * .9), m = how?.m || new THREE.Mesh(box, shotMat); if (!how) m.scale.set(.09, .09, .55); m.position.copy(o); const d = $V(tx, ty, tz).sub(o).normalize(); m.lookAt(o.clone().add(d)); scene.add(m); shots.push({ m, p: m.position, d, sp: how?.sp || 27, t: 3, dmg: how?.dmg || e.dmg, by: e, safe, spin: !!how, retur: how?.retur }); sfx(how ? 'swing' : 'rifle', e.p.distanceTo(P.p) * .7); if (!how) burst(o, 5, '#ff9040', 2, .06, 1, .15, 0); }
+export function shoot(e, tx, ty, tz) {
+  const safe = P.beat === e; if (safe) { P.from ||= P.p.clone(); /* over him with a leap before he has ever dodged anything */ const a = Math.atan2(P.from.x - e.p.x, P.from.z - e.p.z), k = R() < .5 ? -.9 : .9; tx = P.from.x + Math.cos(a) * k; tz = P.from.z - Math.sin(a) * k; } const o = $V(e.p.x + Math.sin(e.a) * .9, e.p.y + 1.35, e.p.z + Math.cos(e.a) * .9), m = new THREE.Mesh(box, shotMat); m.scale.set(.09, .09, .55); m.position.copy(o); const d = $V(tx, ty, tz).sub(o).normalize(); m.lookAt(o.clone().add(d)); scene.add(m); shots.push({ m, p: m.position, d, sp: 27, t: 3, dmg: e.dmg, by: e, safe }); sfx('rifle', e.p.distanceTo(P.p) * .7); burst(o, 5, '#ff9040', 2, .06, 1, .15, 0); }
 const shotMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1, .3) });
 let frame = 0, streamT = 0, beat = 0; const R_ = R;
 // ways between the street, the hall and the two shops: from, to, u, v, direction
@@ -2787,7 +2790,7 @@ const route0 = (e, g) => {
 };
 function way2(e, g) {
   const ra = e.room, rb = roomAt(g.x, g.z);
-  { const t = (ra?.hog || rb?.hog) && tjuWay(e.p, g); if (t) return t; }
+  { const t = (ra?.logo === 'tju' || rb?.logo === 'tju') && tjuWay(e.p, g); if (t) return t; }
   if (ra && ra !== rb) return front(ra);
   if (rb && ra !== rb) {
     const [u, v] = roomLocal(rb, e.p.x, e.p.z);
@@ -2976,7 +2979,7 @@ function updEnemies(dt) {
         e.go = null;
       }
       const g0 = e.kind === 'plank' && (e.see || e.lost < 2.5) && !apart && Math.abs(P.p.y - e.p.y) < 1 ? P.p : route(e, e.last || P.p),
-        g = BIG.includes(e.kind) ? around(e, g0, dt) : e.boss || e.mini || e.kind === 'plank' || ez !== pz || e.room !== P.room || e.room?.hog ? g0 : omvag(e, g0, e.last || P.p, dt), tg = Math.atan2(g.x - e.p.x, g.z - e.p.z), gd = Math.hypot(g.x - e.p.x, g.z - e.p.z);
+        g = BIG.includes(e.kind) ? around(e, g0, dt) : e.boss || e.mini || e.kind === 'plank' || ez !== pz || e.room !== P.room || e.room?.logo === 'tju' ? g0 : omvag(e, g0, e.last || P.p, dt), tg = Math.atan2(g.x - e.p.x, g.z - e.p.z), gd = Math.hypot(g.x - e.p.x, g.z - e.p.z);
       e.a += angd(e.a, e.stuck > 0 ? tg + e.side : tg) * Math.min(1, dt * (e.kind === 'skold' && !e.bare ? 1.9 : 7)); /* the one with the shield is slow to turn */
       if (e.see && d < e.rng && e.cd <= 0 && e.only !== 'rush' && (e.gun || (atk < 3 && !apart))) {
         if (!e.gun) atk++;
@@ -3000,6 +3003,7 @@ function updEnemies(dt) {
       if (e.back > 0) { e.back -= dt; speed = -5; }
       if (e.mini && raRow(e) && ((e.see && !apart) || e.gone > 0) && e.st === 'chase') speed = steg(e, d, to, speed, dt, isFree2);
       if (e.kind === 'vagnvakt' && e.st === 'chase' && !apart && e.see && d > 6 && d < 15 && e.cd <= 0 && !(e.lj > 0) && R() < .5 && lane(e.p, P.p, .5, 1.4)) raBegin(e, d, 'Z'); // too far off for the row: then one of them comes by itself
+      if (e.kind === 'chef' && e.st === 'chase' && !apart && !e.only && e.see && d > 3.2 && d < 9 && e.cd <= 0 && !(e.lj > 0) && lane(e.p, P.p, e.rad + .1, 1.4)) { raBegin(e, d, raAngry(e) ? '0qVD' : '0CK'); e.lj = raAngry(e) ? 3.5 : 5; } // the cleaver dragged over the floor behind him, all the way to you
       if (e.kind === 'grannfru' && e.st === 'chase' && !apart && e.see && d > e.rng + 1 && d < 12 && e.cd <= 0 && !(e.lj > 0) && lane(e.p, P.p, e.rad + .1, 1.4)) {
         raBegin(e, d, raAngry(e) && R() < .5 ? 'sy' : 's');
         e.lj = 5;
@@ -3057,7 +3061,6 @@ function updEnemies(dt) {
           crush(e);
           if (e.kind === 'vagnvakt' && e.mv?.[e.n] === 'Z') kickCart(e, raAngry(e));
           if (e.kind === 'galt' && e.mv?.[e.n] === 'r') stampa(e, e.done || P.beat === e);
-          if (e.kind === 'chef' && e.mv?.[e.n] === 'Y') knives(e);
         }
       }
       if (e.gun) { if (!e.done) {
@@ -3126,23 +3129,7 @@ function updEnemies(dt) {
     if (n < 15) { beat = .62 + n * .035; sfx('heart'); if (R() < .16) sfx('groan', n); } else beat = .3;
   }
 }
-// the manager's knife: he stands with the club over his shoulder until it is there, and then it goes back where it came from
-function atervand(s, i) {
-  const e = s.by, b = P.blk;
-  if (e.st === 'dead') return false;
-  if (!s.hem) {
-    if (b?.e !== e || b.st !== 'retur' || !(P.leap > 0)) return s.retur = false;
-    P.leap = Math.min(P.leap, .6); P.inv = Math.max(P.inv, .3); b.lo = .45;
-    if (Math.hypot(s.p.x - P.p.x, s.p.z - P.p.z) > 1.15) return false;
-    b.hit = b.t; s.hem = true; s.t = 2; s.sp = 30; s.whiz = true; sfx('klang'); sfx('bones'); hitstop = .1; shake = Math.max(shake, .4); burst(s.p.clone(), 34, [3.6, 3, 2], 9, .035, 3, .5, 6);
-  }
-  const to = $V(e.p.x, e.p.y + 1.5, e.p.z);
-  if (s.p.distanceTo(to) > .9) { s.d.copy(to).sub(s.p).normalize(); return false; }
-  hurtE(e, 4, P.p, false, 'stick'); burst(to.clone(), 26, BLOOD, 6); sfx('growl');
-  if (e.st !== 'dead') { parry(e, true); e.st = 'stun'; e.t = 1.5; e.cd = Math.max(e.cd, .8); }
-  scene.remove(s.m); shots.splice(i, 1); return true;
-}
-function updShots(dt) { for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i], a = s.p.clone(), b = a.clone().addScaledVector(s.d, s.sp * dt); s.t -= dt; const w = rayWalls(a.x, a.y, a.z, b.x, b.y, b.z), hit = Math.hypot(b.x - P.p.x, b.z - P.p.z) < .5 && b.y > P.p.y && b.y < P.p.y + (P.slide ? .8 : P.crouch ? 1.25 : 1.85) && P.roll <= 0 && !s.safe; if (s.safe && !s.whiz && b.distanceTo(P.p) < 3.5) { s.whiz = true; sfx('whiz'); } s.p.copy(b); if (s.spin) s.m.rotateX(dt * 19); if (s.retur && atervand(s, i)) continue;
+function updShots(dt) { for (let i = shots.length - 1; i >= 0; i--) { const s = shots[i], a = s.p.clone(), b = a.clone().addScaledVector(s.d, s.sp * dt); s.t -= dt; const w = rayWalls(a.x, a.y, a.z, b.x, b.y, b.z), hit = Math.hypot(b.x - P.p.x, b.z - P.p.z) < .5 && b.y > P.p.y && b.y < P.p.y + (P.slide ? .8 : P.crouch ? 1.25 : 1.85) && P.roll <= 0 && !s.safe; if (s.safe && !s.whiz && b.distanceTo(P.p) < 3.5) { s.whiz = true; sfx('whiz'); } s.p.copy(b);
   // a bullet does not care whose side you are on
   const mate = !hit && enemies.find(o => {
     if (o === s.by || o.st === 'dead' || !o.r.root.visible) return false;
@@ -3500,7 +3487,7 @@ function talkCam(dt) {
   if (G.mode === 'play') tcam = null;
   else if (!tcam) tcam = { p: cam.position.clone(), q: cam.quaternion.clone() };
   if (n) {
-    const y = n.y ?? .03 + (n.R?.y0 || 0) /* the shops on the hill have their floor up there */, m2 = n.who && n.mate, mx = m2 ? lerp(n.x, m2.x, .42) : n.x, mz = m2 ? lerp(n.z, m2.z, .42) : n.z, side = G.say.i % 2 ? 1 : -1,
+    const y = n.y ?? .03 + (n.R?.y0 || 0) + (n.at === 'in' && n.h || 0) /* the shops on the hill have their floor up there */, m2 = n.who && n.mate, mx = m2 ? lerp(n.x, m2.x, .42) : n.x, mz = m2 ? lerp(n.z, m2.z, .42) : n.z, side = G.say.i % 2 ? 1 : -1,
       far = (m2 ? 2.75 : n === me ? 1.75 : 2.15) - Math.min(.5, (G.t - G.say.t) * .07), o = n === me && voice(G.say.to), cut = (n === me) !== wasMe,
       reach = q => Math.min(1, ...(n === G.with ? [1.5, 1.32] : [1.5]).map(h => rayWalls(mx, y + h, mz, mx + Math.sin(q) * far, y + h, mz + Math.cos(q) * far, true))),
       a0 = o ? Math.atan2(o.x - mx, o.z - mz) + (o.hatch ? 1.3 : .7) * side : n.hatch ? n.a + .16 * side : Math.atan2(P.p.x - mx, P.p.z - mz) + .5 * side,
@@ -3606,7 +3593,7 @@ function hostTalk(t, i) {
     S.q['host' + i] = 1;
     G.save();
     h.n = (h.n ?? -1) + 1;
-    return ui.talk(h.who, [...(first ? [...h.hi, 'Här sparar du spelet.', 'Dör du så vaknar du hos mig. Tyvärr.', [ME, 'Tack.']] : [SAVED, FULL, [ME, 'Något tips?']]), h.tips[h.n % h.tips.length]], () => S.q.win && fraga(h.who));
+    return ui.talk(h.who, [...(first ? [...h.hi, 'Här sparar du spelet.', 'Dör du så vaknar du hos mig. Tyvärr.', [ME, 'Tack.']] : [SAVED, FULL, [ME, 'Något tips?']]), h.tips[h.n % h.tips.length], bossTip()].filter(Boolean), () => S.q.win && fraga(h.who));
   }
   // the task is yours from the start; met only says whether they have introduced themselves
   if (ready() || S.q.win) S.q.met = S.q.ringt = 1;
@@ -3700,7 +3687,7 @@ const hel = d => {
   return d;
 };
 G.begin = (cont, vem) => { if (!cont) lugna(); if (!G.hunt?.train) endTraning(); startAudio(); callOff(); tipsOff(); ui?.closeTalk(); /* a talk left open would go on taking the keys */ ui?.deathOff(); let d; if (cont) try { d = hel(JSON.parse(localStorage.getItem('blod-i-vasterort'))); } catch { } S = G.S = Object.assign(FRESH(), d?.S); for (const k of ['cans', 'bangs', 'kotteN', 'surN']) delete S[k]; /* a save from when he could throw things */ if (!S.q.revolver) { S.q.revolver = 1; S.ammo += 12; } if (!S.q.shotgun) { S.q.shotgun = 1; S.shells += 4; S.sclip = 2; } if (!S.q.pilbage) { S.q.pilbage = 1; S.pilar = Math.max(S.pilar, 7); S.pclip = 1; } if (!S.q[P.gun]) P.gun = 'revolver'; // everyone starts with the pistol, the shotgun and the bow
-  if (!d && vem) S.vem = vem; if (S.q.win && !G.hunt) vunnit(); if (d && !G.manual && !G.hunt) S.vem ||= 'bla'; /* a game saved before you could choose */ bli(S.vem, G.hunt && !G.hunt.train ? dela() : S.vem); if (!d && !G.hunt) { P.eq = P.was = 'bat'; P.gun = 'revolver'; } /* what he held in the game before is not in his hand in a new one */ anew(); if (!d && !G.hunt && vem === 'algen') { beltad(); P.gun = P.eq = 'minigun'; } if (d) G.stats = d.stats; else { G.stats = { kills: 0, deaths: 0, time: 0 }; renewWalkers(); } for (const q of picks) scene.remove(q.m); picks.length = 0; for (const q of fx) scene.remove(q.m); fx.length = 0; stadaLosa(); for (const c of chests) c.lid.rotation.x = c.open() ? -1.9 : 0; { const q = S.q, r = S.relics; if ((r.B && !q.igen) || S.dead.ra) q.ra = 1; if (q.ra) S.dead.ra ||= [134, -192, 0]; if (q.fallen && !q.chef) { q.chef = 1; S.kr += 40; if (!q.win) S.hpMax += 2; } delete q.fallen; /* the game was closed while the manager said his last words */ if (S.dead.polis) q.polis = 1; if (S.dead.vagnvakt) q.vagnvakt = 1; if (S.dead.styrelsen) q.styrelsen = 1; if (S.dead.grannfru) q.grannfru = 1; if (S.dead.galt) q.galt = 1; if ((r.A && r.B && r.C) || q.ringt || q.boss || q.st2 || q.win) q.ready = 1; /* he was on his way already when three were enough */ } for (const q of ROOMS) if (!S.q['r' + q.n]) { const [x, z] = q.loot ? roomWorld(q, ...q.loot) : roomWorld(q, q.kind === 'port' ? -.2 : q.lo ? -1.9 : 1.6, q.d - .8); drop(['korv', 'ammo', 'shells', 'kr'][q.n % 4], $V(x, 0, z), true); Object.assign(picks.at(-1), { room: q.n, still: 1 }); } for (const [k, x, z, n] of HALL_LOOT) if (!S.q['r' + n]) { drop(k, $V(x, 0, z), true); Object.assign(picks.at(-1), { room: n, still: 1 }); } if (S.q.win && !S.q.igen) for (const s of SPOTS) S.dead[s.id] ||= [+s.x.toFixed(1), +s.z.toFixed(1), 0, s.y]; G.dawnT = S.q.win ? 1 : 0; clearLures(); clearWild(); clearOdd(); layAll(); G.lmb = false; toTotem(); if (!d) hemma(); spawnAll(); owed(k => SPECIAL[k]()); { let i = 0; for (const q of picks) if (q.special) { q.mine = 1.2 + i++ * 1.2; q.m.visible = false; } } /* what he has won is his, also after a pause */ G.mode = 'play'; G.tip = 0; if (!d && G.hunt && !G.hunt.train && G.set.tips && !G.set.ror) G.vapenTip(); };
+  if (!d && vem) S.vem = vem; if (S.q.win && !G.hunt) vunnit(); if (d && !G.manual && !G.hunt) S.vem ||= 'bla'; /* a game saved before you could choose */ bli(S.vem, G.hunt && !G.hunt.train ? dela() : S.vem); if (!d && !G.hunt) { P.eq = P.was = 'bat'; P.gun = 'revolver'; } /* what he held in the game before is not in his hand in a new one */ anew(); tyst(); lugnt(); if (!d && !G.hunt && vem === 'algen') { beltad(); P.gun = P.eq = 'minigun'; } if (d) G.stats = d.stats; else { G.stats = { kills: 0, deaths: 0, time: 0 }; renewWalkers(); } for (const q of picks) scene.remove(q.m); picks.length = 0; for (const q of fx) scene.remove(q.m); fx.length = 0; stadaLosa(); for (const c of chests) c.lid.rotation.x = c.open() ? -1.9 : 0; { const q = S.q, r = S.relics; if ((r.B && !q.igen) || S.dead.ra) q.ra = 1; if (q.ra) S.dead.ra ||= [134, -192, 0]; if (q.fallen && !q.chef) { q.chef = 1; S.kr += 40; if (!q.win) S.hpMax += 2; } delete q.fallen; /* the game was closed while the manager said his last words */ if (S.dead.polis) q.polis = 1; if (S.dead.vagnvakt) q.vagnvakt = 1; if (S.dead.styrelsen) q.styrelsen = 1; if (S.dead.grannfru) q.grannfru = 1; if (S.dead.galt) q.galt = 1; if ((r.A && r.B && r.C) || q.ringt || q.boss || q.st2 || q.win) q.ready = 1; /* he was on his way already when three were enough */ } for (const q of ROOMS) if (!S.q['r' + q.n]) { const [x, z] = q.loot ? roomWorld(q, ...q.loot) : roomWorld(q, q.kind === 'port' ? -.2 : q.lo ? -1.9 : 1.6, q.d - .8); drop(['korv', 'ammo', 'shells', 'kr'][q.n % 4], $V(x, 0, z), true); Object.assign(picks.at(-1), { room: q.n, still: 1 }); } for (const [k, x, z, n] of HALL_LOOT) if (!S.q['r' + n]) { drop(k, $V(x, 0, z), true); Object.assign(picks.at(-1), { room: n, still: 1 }); } if (S.q.win && !S.q.igen) for (const s of SPOTS) S.dead[s.id] ||= [+s.x.toFixed(1), +s.z.toFixed(1), 0, s.y]; G.dawnT = S.q.win ? 1 : 0; clearLures(); clearWild(); clearOdd(); layAll(); G.lmb = false; toTotem(); if (!d) hemma(); spawnAll(); owed(k => SPECIAL[k]()); { let i = 0; for (const q of picks) if (q.special) { q.mine = 1.2 + i++ * 1.2; q.m.visible = false; } } /* what he has won is his, also after a pause */ G.mode = 'play'; G.tip = 0; if (!d && G.hunt && !G.hunt.train && G.set.tips && !G.set.ror) G.vapenTip(); };
 // how to change weapon: once, for whoever has not seen the film of how to move (tips.js), never in every new game
 G.vapenTip = () => { G.tip = G.t + 8; ui.toast('Håll in k:Tab = revolver shotgun pilbage bat', 8); };
 let lampT = 0, shop3d = null; const near = [];
@@ -3802,10 +3789,10 @@ function ambience(dt) {
   W.you = P.p;
   for (const u of W.update) u(dt);
   updFlags(dt);
-  updGab(dt);
+  updGab(dt); updBosstips(); updLiv(dt);
   updBaron(dt);
   updJm();
-  updTeg(dt); updTju();
+  updTeg(dt); updBio(dt); updTju();
   updFest(dt, f);
   updPeople(dt, f);
   updWalkers(dt, f);
@@ -3837,7 +3824,7 @@ function ambience(dt) {
   updCall(dt);
   updAuras(dt);
 }
-const isFree2 = (x, z, y, m = .45) => {
+export const isFree2 = (x, z, y, m = .45) => {
   if (!inside(x, z)) return false;
   const p = $V(x, groundY(x, z, y), z);
   collide(p, .42);
@@ -3966,4 +3953,4 @@ G.layRails = () => {
   for (const R of allRails()) if (!R.back && !R.loop) for (let k = 1; k < R.p.length; k++) { const a = R.p[k - 1], b = R.p[k]; if (Math.hypot(b[0] - a[0], b[2] - a[2]) < .15 || !(thin(R, k, 1) || thin(R, k, -1))) continue; const y = Math.min(a[1], b[1]); addSeg(a[0], a[2], b[0], b[2], y - 1.4 - Math.abs(a[1] - b[1]), y - .12, false).rack = 1; }
   trimTops(allSegs());
 };
-Object.assign(G, { updPicks, tju, lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
+Object.assign(G, { updPicks, tju, lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, bossTip, tipsar, TIPS, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });

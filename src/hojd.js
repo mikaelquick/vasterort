@@ -11,6 +11,7 @@ import { onLan } from './langan.js';
 import { onOst } from './oster.js';
 import { nord, inNord, sankMark, jamna } from './parkhojd.js';
 import { vag, inVag, rutor, byggVag } from './bilvag.js';
+import { iBion, bioHus } from './fontanen.js';
 import { solY, isSol, onLong, UPP } from './solhojd.js';
 const X0 = -320, Z0 = -70, S = 2, NX = 196, NZ = 186, F = new Float32Array(NX * NZ), LONG = 21567, BANK = 21556, SEA = 29.6;
 const sm = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
@@ -48,7 +49,7 @@ export function follow(b, tol = .03, long = 1e9, at = (x, z) => [x, z], j = 2) {
   const V = i => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2], n[i * 3], n[i * 3 + 1], n[i * 3 + 2], u[i * 2], u[i * 2 + 1], c[i * 3], c[i * 3 + 1], c[i * 3 + 2]]; for (let i = 0; i < p.length / 3; i += 3) go(V(i), V(i + 1), V(i + 2), 0); [b.p, b.n, b.u, b.c] = out; return b;
 }
 const flight = (x, z) => { if (x > -56 || x < -122 || z < -30 || z > 42) return null; for (const f of FLIGHTS) { const [s, n] = f.loc(x, z); if (s >= 0 && s <= f.l && Math.abs(n) <= f.w / 2) return f.at(s / f.l); } return null; };
-export const hillY = (x, z) => up ? flight(x, z) ?? field(x, z) : 0;
+export const hillY = (x, z) => up && !iBion(x, z) ? flight(x, z) ?? field(x, z) : 0;
 // how far below the square the open ground lies here: whoever stands in the park at five metres down is not under the ground. In Solursgången he is
 export const sank = (x, z) => { if (up && inVag(x, z)) return vag(x, z); if (!up || !inNord(x, z)) return 0; const [t, s] = gangLocal(x, z); return t < E && t > 0 && s > -3.6 && s < 7.8 ? 0 : Math.min(0, field(x, z)); };
 
@@ -74,7 +75,7 @@ export function level(MAP, ROOMS) {
   // the houses along the streets in the south-east stay where they are, and get a foot
   for (const b of MAP.buildings) if (!LIFT.has(b.id) && b.p.some((p, i) => { const q = b.p[(i + 1) % b.p.length], n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 3); for (let k = 0; k < n; k++) if (vag(p[0] + (q[0] - p[0]) * k / n, p[1] + (q[1] - p[1]) * k / n)) return true; })) LIFT.set(b.id, { b, y: 0, type: b.s === 'kfem' });
   // level ground in front of every door and under the room behind it
-  for (const R of ROOMS) if (R.y0 !== undefined && R.x < 74 && !nord(R.x, R.z)) each((x, z, h) => { const X = x - R.x, Z = z - R.z; if (X * X + Z * Z > 520) return h; const u = Math.abs(X * R.ux + Z * R.uz), v = X * R.nx + Z * R.nz, o = R.flat ? Math.hypot(Math.max(0, X * R.ux + Z * R.uz - R.flat[1], R.flat[0] - X * R.ux - Z * R.uz), Math.max(0, v - 4, -v - R.flat[2])) : Math.hypot(Math.max(0, u - 4), Math.max(0, v - 4, -v - 7.5)); return mix(R.y0, h, sm(o / 10)); });
+  for (const R of ROOMS) if (R.y0 !== undefined && R.logo !== 'bio' /* the ground is level there already */ && R.x < 74 && !nord(R.x, R.z)) each((x, z, h) => { const X = x - R.x, Z = z - R.z; if (X * X + Z * Z > 520) return h; const u = Math.abs(X * R.ux + Z * R.uz), v = X * R.nx + Z * R.nz, o = R.flat ? Math.hypot(Math.max(0, X * R.ux + Z * R.uz - R.flat[1], R.flat[0] - X * R.ux - Z * R.uz), Math.max(0, v - 4, -v - R.flat[2])) : Math.hypot(Math.max(0, u - 4), Math.max(0, v - 4, -v - 7.5)); return mix(R.y0, h, sm(o / 10)); });
   each(yard); each((x, z, h) => h && onLan(x, z, 2.2) ? 0 : h); // the way behind the long house has its own ground
   // under the long stairs by Fontänen, and where they come up
   each((x, z, h) => { if (x > -62 || x < -112 || z < -12 || z > 40) return h; const [u, n] = stairLocal(x, z); if (u < -1 || u > 48 || n < -3 || n > 9) return h; const o = Math.max(0, -.6 - n, n - 6.8, u - 41.5); return mix(stairHigh(Math.min(41, Math.max(3, u))) - (u < 40.5 ? .3 : 0), h, sm(o / 3)); });
@@ -102,14 +103,16 @@ export async function raise(W, scene, { addSeg, segs, lamps, ground, B, onStreet
   for (const s of segs) { const x = (s.ax + s.bx) / 2, z = (s.az + s.bz) / 2, h = lift(x, s.y0 > 2 ? 3 : 0, z, false), g = Math.max(field(s.ax, s.az), field(s.bx, s.bz)); if (s.y0 < -.62 && s.y0 > -6 && h && onOst(x, z)) { s.y0 += h - .3; s.y1 += Math.max(field(s.ax, s.az), field(s.bx, s.bz)); continue; } if (!h && !g || s.y0 < -.62) continue; if (s.y0 > .2 || h < 0 || g < 0) s.y0 += s.y0 > .2 ? h : Math.min(h, field(s.ax, s.az), field(s.bx, s.bz)); s.y1 += s.y0 > 2 ? h : Math.max(h, s.y1 < 3 ? g : Math.min(g, h + 3)); }
   W.dens = W.dens.filter(D => field(D.x + D.n[0] * 1.5, D.z + D.n[1] * 1.5) < .6); // the hill covers these windows
   for (const l of lamps) l.y += lift(l.x, l.y, l.z, true);
-  { const { put, mesh, wet } = W.paving, p = mesh.geometry.attributes.position; put.forEach((q, i) => { if (wet.includes(q.k) && Math.hypot(field(q.x + 1.5, q.z) - field(q.x - 1.5, q.z), field(q.x, q.z + 1.5) - field(q.x, q.z - 1.5)) > .1) for (let j = 0; j < 4; j++) p.setXYZ(i * 4 + j, q.x, -1, q.z); }); } // water does not stand on a slope
+  { const { put, mesh, wet } = W.paving, p = mesh.geometry.attributes.position; put.forEach((q, i) => { if (wet.includes(q.k) && Math.hypot(field(q.x + 1.5, q.z) - field(q.x - 1.5, q.z), field(q.x, q.z + 1.5) - field(q.x, q.z - 1.5)) > .1) for (let j = 0; j < 4; j++) p.setXYZ(i * 4 + j, q.x, -1, q.z); if (q.k < 2) { const h = [0, 1, 2, 3].map(j => p.getY(i * 4 + j)); if (Math.max(...h) - Math.min(...h) > .3) { q.borta = 1; for (let j = 0; j < 4; j++) p.setXYZ(i * 4 + j, q.x, -1, q.z); } } }); } // water does not stand on a slope, and nobody puts a lid in one
   await andas(); sankMark(ground, THREE); await andas(); sankVag(ground, onStreet); await andas();
   // the ground itself, sunk a little under the streets so that they lie on top of it
-  const T = new Map(), H = (i, j) => { const x = X0 + i * S, z = Z0 + j * S, h = F[j * NX + i]; return h - (h && onStreet(x, z) ? .1 : 0); }, nrm = (i, j) => { const a = F[j * NX + Math.max(0, i - 1)] - F[j * NX + Math.min(NX - 1, i + 1)], b = F[Math.max(0, j - 1) * NX + i] - F[Math.min(NZ - 1, j + 1) * NX + i], l = Math.hypot(a, 2 * S, b); return [a / l, 2 * S / l, b / l]; };
-  for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const Q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; if (Q.every(([a, b]) => !F[b * NX + a])) continue; const k = (i >> 5) * 100 + (j >> 5); let t = T.get(k); if (!t) T.set(k, t = { p: [], n: [] }); for (const q of [0, 2, 1, 0, 3, 2]) { const [a, b] = Q[q]; t.p.push(X0 + a * S, H(a, b), Z0 + b * S); t.n.push(...nrm(a, b)); } }
+  const bio = bioHus(), T = new Map(), H = (i, j) => { const x = X0 + i * S, z = Z0 + j * S, h = F[j * NX + i]; return h - (h && onStreet(x, z) ? .1 : 0); }, nrm = (i, j) => { const a = F[j * NX + Math.max(0, i - 1)] - F[j * NX + Math.min(NX - 1, i + 1)], b = F[Math.max(0, j - 1) * NX + i] - F[Math.min(NZ - 1, j + 1) * NX + i], l = Math.hypot(a, 2 * S, b); return [a / l, 2 * S / l, b / l]; };
+  for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const Q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]]; if (Q.every(([a, b]) => !F[b * NX + a])) continue; const k = (i >> 5) * 100 + (j >> 5); let t = T.get(k); if (!t) T.set(k, t = { p: [], n: [] }); if (bio && X0 + i * S < -54 && X0 + i * S > -100 && Z0 + j * S > -6 && Z0 + j * S < 38) { for (const l of [[0, 2, 1], [0, 3, 2]]) utom(l.map(q => { const [a, b] = Q[q]; return [X0 + a * S, H(a, b), Z0 + b * S, ...nrm(a, b)]; }), bio, t); continue; } for (const q of [0, 2, 1, 0, 3, 2]) { const [a, b] = Q[q]; t.p.push(X0 + a * S, H(a, b), Z0 + b * S); t.n.push(...nrm(a, b)); } }
   for (const t of T.values()) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(t.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(t.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(t.p.length / 3 * 2), 2)); const m = new THREE.Mesh(g, ground.material); m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); }
   up = true;
 }
+// what is left of a triangle outside a house with no corners inwards: one side of the house at a time cuts off what lies outside it. A point: x, y, z and its normal
+function utom(p, hus, t) { for (let i = 0; i < hus.length && p.length; i++) { const a = hus[i], q = hus[(i + 1) % hus.length], side = v => (q[0] - a[0]) * (v[2] - a[1]) - (q[1] - a[1]) * (v[0] - a[0]), ut = [], in_ = []; for (let k = 0; k < p.length; k++) { const A = p[k], B = p[(k + 1) % p.length], s = side(A), e = side(B); (s < 0 ? ut : in_).push(A); if (s < 0 !== e < 0) { const m = A.map((v, n) => v + (B[n] - v) * s / (s - e)); ut.push(m); in_.push(m); } } for (let k = 1; k < ut.length - 1; k++) for (const v of [ut[0], ut[k], ut[k + 1]]) { t.p.push(v[0], v[1], v[2]); t.n.push(v[3], v[4], v[5]); } p = in_; } }
 // the flat ground under the streets in the south-east is cut up and let down with them, and a little more where a street lies on top of it
 function sankVag(ground, onStreet) {
   const g = ground.geometry, P = g.attributes.position.array, N = g.attributes.normal.array, near = { p: [], n: [], u: [], c: [] }, p = [], n = [];

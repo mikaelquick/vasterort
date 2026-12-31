@@ -9,6 +9,7 @@ import { inCar } from './lures.js';
 import { folk } from './people.js';
 import { ARMED } from './prat.js';
 import { gabbing } from './gab.js';
+import { livGang, livKropp } from './liv.js';
 import { duel, duelStep, updDuel, endDuel, fresh } from './duell.js';
 import { G, P, scene, inter, enemies, ui, manner } from './game.js';
 const R = Math.random, D = q => ['DU', q], col = (coat, pants, skin, hair, o = {}) => ({ coat, pants, shirt: coat, belt: '#1c1a18', metal: '#8a8a80', skin, hair, boots: '#1c1814', ...o });
@@ -122,13 +123,14 @@ export const renewWalkers = () => { endDuel(); for (const w of walkers) if (w.he
 export const dropWalkers = () => { for (const w of walkers) if (w.r) drop(w); };
 let n = 0;
 export function updWalkers(dt, eye) {
-  n++; if (G.hunt || G.getBoss?.()) { endDuel(); return dropWalkers(); } look(); const live = G.mode === 'play' || G.mode === 'title'; updDuel(dt, walkers.filter(w => w.at === 'out' && street(w)));
+  n++; if (G.hunt || G.getBoss?.()) { endDuel(); return dropWalkers(); } look(); const live = G.mode === 'play' || G.mode === 'title'; updDuel(dt, walkers.filter(w => !w.liv && w.at === 'out' && street(w)));
   for (const w of walkers) { if (w.fest) continue;
     const dx = P.p.x - w.x, dz = P.p.z - w.z, near = Math.hypot(dx, dz), level = Math.abs(P.p.y - w.y) < 1.5; let speed = 0;
     if (w.g && !live) hushW(w);
     // the feet: along the line, slower and crouching past the dead, and he waits a moment if you stand in the way
     if (w.dead) { if (G.mode === 'play' && (w.dead += dt) > w.back) heir(w); }
     else if (w.duel) { if (G.mode === 'play') { if (job?.w === w) job = null; speed = duelStep(w, dt, stride, goBack); } }
+    else if (w.liv) { if (G.mode === 'play' && !(G.say && G.with === w)) speed = livGang(w, dt); }
     else if (live && !w.flag) {
       if (w.at === 'in') { if (!w.R.broken) { gossip(w, dt); if ((w.stay -= dt) < 0) { if (!w.plan) choose(w); if (w.plan) leave(w); else w.stay = 8; } } }
       else { beware(w, dt); const [x, z] = w.path[w.k], l = Math.hypot(x - w.x, z - w.z), ahead = near < 1.15 && level && (dx * (x - w.x) + dz * (z - w.z)) > 0; w.halt = ahead ? (w.halt || 0) + dt : 0; if ((!ahead || w.halt > 2.5) && !w.stop) { speed = w.fear ? .95 : 1.45; const s = Math.min(l, speed * dt); if (l > .01) { w.a = Math.atan2(x - w.x, z - w.z); w.x += (x - w.x) / l * s; w.z += (z - w.z) / l * s; } if (l - s < .05 && ++w.k >= w.path.length) enter(w, w.plan, w.next); }
@@ -142,6 +144,6 @@ export function updWalkers(dt, eye) {
     if ((w.look = (w.look || 0) - dt) < 0) { w.look = .4; w.fear = !w.duel && !!(q ? q.broken : enemies.some(e => e.st !== 'dead' && Math.abs(e.p.y - w.y) < 2 && Math.hypot(e.p.x - w.x, e.p.z - w.z) < 9)); w.r.mesh.castShadow = !q && d < 30; if (!q) w.y = groundY(w.x, w.z); }
     const talk = G.say && G.with === w, role = w.gab ? w.gab.who === w ? 'say' : null : talk ? G.say.who !== 'DU' ? 'say' : 'gurn' : null; if (!role && !w.gab && !w.duel && (n + w.i) % (d < 14 ? 1 : d < 30 ? 2 : 4)) { w.r.root.position.set(w.x, w.y, w.z); continue; } const t = Math.min(.12, w.acc); w.acc = 0;
     let a = w.a; if (w.gab) { const g = w.gab.who === w ? w.gab.to : w.gab.who; a = Math.atan2(g.x - w.x, g.z - w.z); } else if (talk) a = Math.atan2(G.cam.position.x - w.x, G.cam.position.z - w.z); else if (w.halt > .3 || (q && near < 2.6)) a = Math.atan2(dx, dz);
-    let k = (a - w.r.root.rotation.y) % 6.2832; if (k > Math.PI) k -= 6.2832; if (k < -Math.PI) k += 6.2832; w.r.root.rotation.y += k * Math.min(1, t * 7); w.r.root.position.set(w.x, w.y, w.z); const aim = !!w.duel && !w.run && !(w.rel > 0); w.r.gun.rotation.x = aim ? 1.5 : .6; animate(w.r, { speed, dt: t, crouch: w.fear && !role, aim, two: aim && w.gun !== 'revolver', hurt: w.duel && w.shook > 0 ? .6 : 0, ...manner(w, t, role) });
+    let k = (a - w.r.root.rotation.y) % 6.2832; if (k > Math.PI) k -= 6.2832; if (k < -Math.PI) k += 6.2832; w.r.root.rotation.y += k * Math.min(1, t * 7); w.r.root.position.set(w.x, w.y, w.z); const aim = !!w.duel && !w.run && !(w.rel > 0); w.r.gun.rotation.x = aim ? 1.5 : .6; animate(w.r, { speed, dt: t, crouch: w.fear && !role, aim, two: aim && w.gun !== 'revolver', hurt: w.duel && w.shook > 0 ? .6 : 0, ...manner(w, t, role) }); if (w.liv || w.dans?.w) livKropp(w, w.r, t);
   }
 }

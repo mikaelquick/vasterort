@@ -191,6 +191,13 @@ export const OWN = book({
   'tegel:1': `Sparka på bollen.|Räknas mål?|Målet står på scenen. Tänk själv.
     Vi har en låt på gång i studion.|Vad handlar den om?|Västerort. Och zombies. Mest Västerort.
     Jag är målvakt.|Du står mitt i salen.|Därför har vi aldrig vunnit.`,
+  'bio:0': `En biljett.|Vad går det?|De levande döda.|Den ser jag gratis utanför.
+    Popcorn?|Hur gamla är de?|Vilket år är det?
+    Salong ett. Förbi duken och uppför backen.|Backen?|Huset är byggt i en kulle. Klaga på femtiotalet.
+    Mobilen av.|Det finns inget nät.|Vi säger det ändå.`,
+  'bio:1': `Sch.|Jag sa inget.|Du andas.
+    Är den bra?|Jag har sett den fyrahundra gånger.|Och?|Han i hatten dör.
+    Det sitter någon i rad fyra.|Där är tomt.|Det är det alla säger.`,
   'baron:0': `Han har skrikit sedan nittiotvå.|Om vad?|Först om räkor.
     Vi har en öl kvar.|Då tar jag den.|Den är hans. Prova, om du vågar.
     Jag är egentligen skådis.|Vad har du spelat?|Nöjd.
@@ -315,6 +322,7 @@ export const TIP = book({
   olearys: `Du får inget att dricka.|Hur slår man Stinsen?|Parera tills han går ner på knä. Sen har du bråttom.`,
   jmtobak: `Det kostar 5,99 hektot.|Världen har gått under.|Då blir det 6,99.`,
   tegel: `Skriv upp dig på listan.|Något tips?|Göm dig inte på scenen. Där syns man. Det är hela idén.`,
+  bio: `Är du ensam?|Något tips?|Salongen har två ingångar. Är du jagad, spring runt duken.`,
   baron: `Bry dig inte om honom.|Är han alltid så där?|Nej. Idag är han på bra humör.`,
   nostalgi: `Fingrarna bort från hyllan.|Har du något att slå med?|Det ligger skräp på stan. Ta ett, lämna ditt. Jag städar inte.`,
   clas: `Vi har rast. Alltid.|Något tips?|Slå på en bil så tjuter larmet. Då springer de dit, inte hit.`,
