@@ -72,7 +72,7 @@ import { KT, korZone, korCeil, korWays } from './kortunnel.js';
 import { OPEN, DEEP, garZone, garCeil, garWays, garWorld, garLocal } from './garage.js';
 import { buildSky, FOG } from './sky.js';
 import { order, lamps } from './ordning.js';
-import { audio, sfx, start as startAudio } from './audio.js';
+import { audio, sfx, railSfx, start as startAudio } from './audio.js';
 import { ui, inView } from './ui.js';
 import { SLOTS, pic, warmWheel, updWheel, aimWheel, wheel, owned, equip } from './wheel.js';
 import { buildAuras, updAuras } from './aura.js';
@@ -1983,8 +1983,8 @@ function cling(j, m) {
     P.next = null;
     P.tripped = new Set();
     trick('rail');
-    sfx('slide');
-    sfx('parry');
+    railSfx('slide');
+    railSfx('parry');
     return true;
   }
   if (!(G.keys.KeyF || G.keys.Mouse4) || P.st < 6 || P.hop < (isLow() ? .25 : .38) || P.room || !calmed()) return false;
@@ -2031,6 +2031,7 @@ function updClimb(dt, j) {
 const shift = () => G.keys.ShiftLeft || G.keys.ShiftRight;
 function slideSeat(a, v) {
   if (!shift() || P.winded || P.room || isLow() || !calmed()) return false;
+  if (G.W.fountains.some(f => Math.hypot(P.p.x - f.x, P.p.z - f.z) < f.R + 1.4)) return false; // between a bench and the water it is the rim he wants
   const q = seatAt(P.p.x, P.p.z, P.p.y, Math.sin(a), Math.cos(a), 2.4); if (!q) return false;
   const r = onRail(q.R, q.s); if (rayWalls(P.p.x, P.p.y + 1.3, P.p.z, r.x, P.p.y + 1.3, r.z) < 1) return false;
   P.st -= ORK * 6; onto(q, clamp(v, 7.5, 12), clamp(Math.hypot(r.x - P.p.x, r.z - P.p.z) / Math.max(v, 7.5), .16, .34)); return true;
@@ -2046,7 +2047,7 @@ function updOnto(dt, j) {
   P.v.x = (lerp(j.x0, r.x, q) - P.p.x) / dt; P.v.z = (lerp(j.z0, r.z, q) - P.p.z) / dt; j.y = j.y0 + j.vu * j.in * q - 7.5 * (j.in * q) ** 2; j.air.vy = j.vu - 15 * j.t;
   if (j.from && q < .7 && (m.x * X + m.z * Z) / l < -.2) { /* no, not there */ P.v.x = X / l * j.v * .6; P.v.z = Z / l * j.v * .6; P.jump = { k: 'jump', t: 0, max: j.v, vy: j.air.vy, wt: 0, no: .3, kicks: 0, wall: 0 }; return; }
   if (q < 1) return;
-  const ask = j.ask !== undefined && j.t - j.ask < .2; j.in = 0; j.air = undefined; j.t = .5; j.a = Math.atan2(r.dx, r.dz); j.y = r.y; P.tripped = new Set(); trick(j.R.seat ? 'seat' : 'rail'); P.dip = .35; sfx('slide'); sfx('parry'); burst($V(r.x, r.y + .03, r.z), 9, j.R.seat ? DUST : [3.4, 2, .5], 3, .04, 3, .4, 6); if (ask) hopRail();
+  const ask = j.ask !== undefined && j.t - j.ask < .2; j.in = 0; j.air = undefined; j.t = .5; j.a = Math.atan2(r.dx, r.dz); j.y = r.y; P.tripped = new Set(); trick(j.R.seat ? 'seat' : 'rail'); P.dip = .35; railSfx('slide'); railSfx('parry'); burst($V(r.x, r.y + .03, r.z), 9, j.R.seat ? DUST : [3.4, 2, .5], 3, .04, 3, .4, 6); if (ask) hopRail();
 }
 // from one rail to the next: steered at, or straight ahead
 function toNext(j, r, m, tight) {
@@ -2090,12 +2091,12 @@ function updGrind(dt, j) {
     P.dip = .35;
     P.tripped = new Set();
     trick('rail');
-    sfx('slide');
-    sfx('parry');
+    railSfx('slide');
+    railSfx('parry');
     burst($V(r.x, r.y + .03, r.z), 9, [3.4, 2, .5], 4.2, .03, 3, .4, 6);
   }
   if (R() < dt * 70) burst($V(r.x, r.y + .03, r.z), 2, [3.4, 2, .5], 3.4, .03, 3, .35, 6);
-  if ((j.sf = (j.sf || 0) + dt) > .34) { j.sf = 0; sfx('slide'); hear(P.p, 9, .3); }
+  if ((j.sf = (j.sf || 0) + dt) > .34) { j.sf = 0; railSfx('slide'); hear(P.p, 9, .3); }
   tripAll();
   if (!j.R.loop && j.s >= j.R.l) offRail(3.4);
 }
@@ -2154,7 +2155,7 @@ function updBal(dt, j, m) {
   if (!on || Math.abs(along) > .75) j.free = 1; /* he came up with the key held: that is not a step down on the other side */
   if (up && Math.abs(along) > .6 && (G.keys.ShiftLeft || G.keys.ShiftRight) && !P.winded && j.R.rev) {
     const R = along > 0 ? j.R : j.R.rev, s = along > 0 ? j.s : turned(j.R, j.s);
-    if (R.loop || R.l - s > 1.5) { const r = onRail(R, s); P.jump = { k: 'grind', t: 0, a: Math.atan2(r.dx, r.dz), R, s, v: R.loop ? 5.5 : 8, y: r.y, wall: 0, vy: 0, ox: 0, oy: 0, oz: 0 }; P.tripped = new Set(); trick('slide'); sfx('slide'); sfx('parry'); return; }
+    if (R.loop || R.l - s > 1.5) { const r = onRail(R, s); P.jump = { k: 'grind', t: 0, a: Math.atan2(r.dx, r.dz), R, s, v: R.loop ? 5.5 : 8, y: r.y, wall: 0, vy: 0, ox: 0, oy: 0, oz: 0 }; P.tripped = new Set(); trick('slide'); railSfx('slide'); railSfx('parry'); return; }
   }
   j.v = lerp(j.v, up && Math.abs(along) > .4 ? along * 3.4 : 0, 1 - Math.exp(-dt * 9));
   j.s += j.v * dt;
