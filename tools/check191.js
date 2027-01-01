@@ -1,0 +1,9 @@
+// Grannfrun, the policeman, Skogsrået and the manager get their breath back, and so do you: never more than two tricky rows on end, never two calm ones, every row comes, and a calm one has few blows and a long time between them
+(() => {
+  const G = __blod, P = G.P, o = {}, bad = o.bad = []; localStorage.clear(); G.manual = true; G.films = false; G.begin(false); G.S.q.met = 1; P.p.set(-36, 0, 20); const BEAT = { grannfru: .64, polis: .39, ra: .435, chef: .56 };
+  for (const k in BEAT) { const v = G.VILA[k]; for (const mv of v) { const t = G.TAKT[mv]; if (mv.length > 3) bad.push('BAD long ' + mv); if (t && Math.min(...t) * BEAT[k] < (k === 'grannfru' ? 1.4 : 1)) bad.push('BAD quick ' + mv); if (!G.MOVES[k].flat().includes(mv)) bad.push('BAD nobody has ' + mv); }
+    for (const hurt of [0, 1]) { const e = G.spawn(k, -36, 17, { raw: 1 }), seen = {}; e.hp = e.max * (hurt ? .4 : .9); let calm = 0, max = 0, on = 0, last = 0, two = 0; for (let i = 0; i < 3000; i++) { G.raBegin(e, 2.5); seen[e.mv] = 1; if (v.includes(e.mv)) { calm++; if (last) two++; last = 1; on = 0; } else { last = 0; max = Math.max(max, ++on); } } const miss = G.MOVES[k][hurt].filter(q => !seen[q]); o[k + hurt] = [+(calm / 3000).toFixed(2), max]; if (max > 2) bad.push(`BAD hard on end ${k}${hurt} ${max}`); if (two) bad.push(`BAD calm on end ${k}${hurt} ${two}`); if (miss.length) bad.push(`BAD never comes ${k}${hurt} ${miss}`); if (calm < 1050 || calm > 1500) bad.push(`BAD how often ${k}${hurt} ${calm}`); } }
+  // the others choose as before
+  for (const k of ['vagnvakt', 'styrelsen', 'galt']) { const e = G.spawn(k, -36, 17, { raw: 1 }); G.raBegin(e, 2.5); if (e.svar !== undefined) bad.push('BAD rests ' + k); }
+  G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify(o);
+})()
