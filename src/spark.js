@@ -1,11 +1,13 @@
-// Whoever has won the game once can take the electric scooter that the one on Ångermannagatan comes off, and ride it. Nothing in the game says so. W is the throttle, S the brake, A, D and the mouse steer, F is a hop and E gets off.
+// Whoever has won the game once can take the electric scooter that the one on Ångermannagatan comes off, and ride it. Nothing in the game says so. W is the throttle, S the brake, A, D and the mouse steer, F is a hop and E gets off. With the right button he aims: then the mouse only points the gun, and A and D steer.
 // How it rides is here; what the scooter looks like, how one stands on it and the ones that lie about are in fler.js. P.spark is his while he rides: a where it points, v how fast, w how fast it turns
+import * as THREE from 'three';
 import { G, P, enemies, burst, hurtE, sfx_ as sfx, hold_ } from './game.js';
 import { groundY } from './world.js';
 import { losa, slapp, rida, nySpark, HEM3, rensat } from './fler.js';
 import { rull } from './audio.js';
 export const TOPP = 16; // nearly twice as fast as he runs
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), L = (a, b, t) => a + (b - a) * t, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), DUST = '#8a7a68';
+const QA = new THREE.Quaternion(), QF = new THREE.Quaternion(), QT = new THREE.Quaternion(), E = new THREE.Euler();
 let m = null, lagda = null, nar = -1; // the one he stands on, and in which game, and after which clearing, the two were parked
 export const fri = () => !!G.set.vunnit && !G.hunt;
 // two of them are always parked where he comes riding, in every game, and they are back whenever the street has been cleared (he died, rested or woke the town)
@@ -13,11 +15,11 @@ export function lagg() { const S = G.S; if (!fri() || (lagda === S && nar === re
 export const narSpark = () => { if (!fri()) return null; let b = null, d = 2.4; for (const q of losa) if (q.kind === 'spark' && q.lie >= 1 && Math.abs(q.p.y - P.p.y) < 1.2) { const l = Math.hypot(q.p.x - P.p.x, q.p.z - P.p.z); if (l < d) { d = l; b = q; } } return b && { label: 'Ta elsparkcykeln', fn: () => ta(b) }; };
 export function ta(q) {
   const i = losa.indexOf(q); if (i < 0 || P.roof || P.room || P.jump || P.leap > 0) return; q.m.removeFromParent(); losa.splice(i, 1);
-  P.spark = { a: P.yaw + Math.PI, v: 2, w: 0, lut: 0, k: 0, vy: 0, t: 0, n: 0 }; P.v.set(0, 0, 0); P.a = P.spark.a; P.crouch = false; P.slide = P.roll = P.eat = P.rel = P.swing = P.hard = 0; P.look = P.move = P.lock = P.next = null; G.aimT = false; sfx('klang', 5); sfx('swing');
+  P.spark = { a: P.yaw + Math.PI, v: 2, w: 0, lut: 0, k: 0, vy: 0, t: 0, n: 0, sikt: 0, hem: 0, vrid: 0, blick: 0 }; P.v.set(0, 0, 0); P.a = P.spark.a; P.crouch = false; P.slide = P.roll = P.eat = P.rel = P.swing = P.hard = 0; P.look = P.move = P.lock = P.next = null; G.aimT = false; sfx('klang', 5); sfx('swing');
 }
 // off it. how: 'av' he steps down, 'flyg' he goes over the handlebars, 'bort' it is simply gone (another game, or he woke up somewhere else)
 export function av(how = 'av') {
-  const s = P.spark; if (!s) return; P.spark = null; P.hop = Math.max(0, P.hop || 0); m?.removeFromParent(); P.r.body.position.x = P.r.body.position.z = P.r.body.rotation.z = 0; if (how === 'bort') return;
+  const s = P.spark; if (!s) return; P.spark = null; P.r.torso.rotation.order = 'XYZ'; P.hop = Math.max(0, P.hop || 0); m?.removeFromParent(); P.r.body.position.x = P.r.body.position.z = P.r.body.rotation.z = 0; if (how === 'bort') return;
   const x = Math.sin(s.a), z = Math.cos(s.a), y = P.p.y, fast = how === 'flyg';
   if (fast) { slapp({ x: P.p.x, y: y + .3, z: P.p.z }, s.a, -x * 2 + z * 2, 3, -z * 2 - x * 2, 0); if (!P.dead && !P.grab) { P.v.set(-x * 3.2, 0, -z * 3.2); P.jump = { k: 'jump', t: 0, max: 0, vy: 4.4, wt: 9, no: 9, kicks: 9, wall: 0, g: y + 3 /* he lands as from a height, and gets up out of his knees */ }; } sfx('bang', 4); sfx('skrap'); burst(P.p.clone().setY(y + .5), 12, DUST, 3, .12, 1.6, .6, 4); G.quake(.45); }
   else { slapp({ x: P.p.x + z * .5, y: y + .1, z: P.p.z - x * .5 }, s.a, x * s.v * .5, 0, z * s.v * .5, 0); P.v.set(x * s.v * .5, 0, z * s.v * .5); if (P.hop > 0 && !P.jump && !P.dead) P.jump = { k: 'jump', t: 0, max: 5, vy: s.vy, wt: 9, no: 9, kicks: 9, wall: 0 }; }
@@ -29,7 +31,8 @@ export function rulla(dt, act) {
   // how far did he get since the last picture? Straight into something and he flies, along something and it only costs speed
   if (s.px !== undefined && s.pv > 1) { const d = (P.p.x - s.px) * Math.sin(s.pa) + (P.p.z - s.pz) * Math.cos(s.pa), q = d / (s.pv * s.pd); if (q < .62) { if (++s.n > 1) { if (s.pv > 7) { P.hurt = .6; return av('flyg'); } s.v = Math.min(s.v, 1.5); } } else { s.n = 0; if (q < .97) { /* along it: the wheel follows the wall */ s.v *= Math.exp(-dt * 9 * (1 - q)); s.a += turn(s.a, Math.atan2(P.p.x - s.px, P.p.z - s.pz)) * Math.min(1, dt * 14); if (s.v > 4 && !(s.skr > G.t)) { s.skr = G.t + .3; sfx('skrap', 6); } } } }
   const gas = act && (k.KeyW || k.w8), stop = act && k.KeyS, side = act ? (k.KeyA ? 1 : 0) - (k.KeyD ? 1 : 0) : 0, air = P.hop > 0, W = L(3.1, 1.9, clamp(s.v / TOPP, 0, 1));
-  P.yaw += side * W * .85 * dt; const q = gas || side ? turn(s.a, P.yaw + Math.PI) : 0; s.w = L(s.w, air ? 0 : clamp(q * 5, -W, W) * clamp(Math.abs(s.v) / 2.5, .25, 1), Math.min(1, dt * 10)); s.a += s.w * dt;
+  /* he aims: the eyes are free and only A and D steer. Afterwards he looks back to the road, the scooter does not turn to where he looked */ if (G.aiming) s.hem = 1; else if (s.hem) { const d = turn(P.yaw + Math.PI, s.a); P.yaw += d * Math.min(1, dt * 9); if (Math.abs(d) < .02) s.hem = 0; }
+  const fri_ = G.aiming || s.hem; if (!fri_) P.yaw += side * W * .85 * dt; const q = fri_ ? side * W / 5 : gas || side ? turn(s.a, P.yaw + Math.PI) : 0; s.w = L(s.w, air ? 0 : clamp(q * 5, -W, W) * clamp(Math.abs(s.v) / 2.5, .25, 1), Math.min(1, dt * 10)); s.a += s.w * dt;
   if (!air) { if (stop) s.v = s.v > 0 ? Math.max(0, s.v - 17 * dt) : Math.max(-2, s.v - 4 * dt); else if (gas) s.v += 10 * (1 - Math.max(0, s.v) / (TOPP + .6)) * dt; else s.v -= Math.sign(s.v) * Math.min(Math.abs(s.v), 2 * dt); s.v -= Math.abs(s.w) * Math.max(0, s.v) * .1 * dt;
     if (stop && s.v > 7 && !(s.skr > G.t)) { s.skr = G.t + .3; sfx('skrap', 5); burst(P.p.clone().setY(P.p.y + .06), 3, DUST, 1.4, .1, 1, .5, 2); } }
   // stairs: it shakes, and nobody gets down them at full speed
@@ -44,5 +47,10 @@ export function rulla(dt, act) {
 }
 // after he is drawn: how he stands
 export function staPa(dt) {
-  const s = P.spark, r = P.r; m ||= nySpark(); if (m.parent !== r.root) r.root.add(m); const f = Math.min(1, dt * 8); s.lut = L(s.lut, -s.w * clamp(s.v / 9, 0, 1.25) * .15, f); s.k = L(s.k, P.hop > 0 ? 1 : clamp((s.v - 4) / 14, 0, .7) + (P.dip || 0) * .5, f); m.position.y = -.15; m.rotation.z = s.lut; m.rotation.x = P.hop > 0 ? clamp(-s.vy * .05, -.2, .2) : 0; rida(r, s.k, s.lut);
+  const s = P.spark, r = P.r; m ||= nySpark(); if (m.parent !== r.root) r.root.add(m); const f = Math.min(1, dt * 8); s.lut = L(s.lut, -s.w * clamp(s.v / 9, 0, 1.25) * .15, f); s.k = L(s.k, P.hop > 0 ? 1 : clamp((s.v - 4) / 14, 0, .7) + (P.dip || 0) * .5, f); m.position.y = -.15; m.rotation.z = s.lut; m.rotation.x = P.hop > 0 ? clamp(-s.vy * .05, -.2, .2) : 0;
+  // the right hand lets go of the handlebars to aim and to load
+  const on = G.aiming || P.kick > 0; s.sikt = clamp(s.sikt + (on ? dt : -dt) / .16, 0, 1); const w = s.sikt * s.sikt * (3 - 2 * s.sikt), to = turn(s.a, P.yaw + Math.PI), lad = P.rel > 0; s.vrid = L(s.vrid, clamp(to, -1.15, .7), w < .1 ? 1 : f * 1.6); s.blick = L(s.blick, clamp(to, -2, 2), w < .1 ? 1 : f * 1.6); /* straight behind him he turns from one shoulder to the other */ if (lad) { QA.copy(r.aR.quaternion); QF.copy(r.aR.f.quaternion); }
+  rida(r, s.k * (1 - .5 * w), s.lut, s.vrid * w, s.blick * w);
+  if (lad) { r.aR.quaternion.copy(QA); r.aR.f.quaternion.copy(QF); }
+  else if (w > 0) { QT.copy(r.body.quaternion).multiply(r.torso.quaternion).invert().multiply(QA.setFromEuler(E.set(-Math.PI / 2 - P.pitch - P.kick * .25, to, 0, 'YXZ'))); r.aR.quaternion.slerp(QT, w); r.aR.f.quaternion.slerp(QF.identity(), w); }
 }

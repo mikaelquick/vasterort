@@ -10,7 +10,7 @@ export const STEG = [
   { k: 'jump', keys: 'k:Shift k:F m:4', act: 9, end: 23, say: ['GUNILLA', 'Hoppa med k:F eller m:4'], now: ['AMINA', 'Bara coola använder m:4 så du tar väl k:F'] },
   { k: 'slide', keys: 'k:Shift k:C', act: 9, end: 23, say: ['AMINA', 'Sedan glider man. Byxorna är ändå fula.'], now: ['AMINA', 'Tryck k:C när du springer.'] }
 ];
-export const NASTA = ['GUNILLA', 'Fattat, sengångare? Tryck k:Space'], FART = [4.6, 8.2], TUNG = 15, HOPP = 5.5, GLID = .8;
+export const NASTA = ['GUNILLA', 'Fattat, sengångare? Tryck k:Space'], SIST = ['GUNILLA', 'Går du vilse: k:M är kartan. Tryck k:Space'] /* the map is told of here and nowhere else in the game */, FART = [4.6, 8.2], TUNG = 15, HOPP = 5.5, GLID = .8;
 export const borja = (i = 0) => ({ i, n: 0, l: 0, v: FART[+(i > 0)], hop: 0, vy: 0, air: false, slide: 0, did: false, t: 0, dip: 0, ready: false });
 // one picture further on. dt: real seconds. Gives how long it was for him, and what is to be said
 export function vidare(R, dt) {

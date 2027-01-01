@@ -76,7 +76,7 @@ export function motor(n) {
 let ru = null;
 export function rull(n) {
   if (!ready) return; const t = now(); if (!ru) { ru = { g: A.createGain(), o: A.createOscillator(), v: A.createGain(), s: A.createBufferSource(), f: A.createBiquadFilter() }; ru.g.gain.value = 0; ru.o.type = 'sine'; ru.v.gain.value = .09; ru.s.buffer = noise; ru.s.loop = true; ru.f.type = 'bandpass'; ru.f.Q.value = .6; ru.o.connect(ru.v).connect(ru.g); ru.s.connect(ru.f).connect(ru.g); ru.g.connect(out); ru.o.start(); ru.s.start(); }
-  const r = audio.rate; ru.o.frequency.setTargetAtTime((240 + 520 * n) * r, t, .08); ru.f.frequency.setTargetAtTime((350 + 650 * n) * r, t, .08); const g = ru.g.gain; g.cancelScheduledValues(t); g.setTargetAtTime(.045 * n, t, .06); g.setTargetAtTime(0, t + .12, .05);
+  const r = audio.rate; ru.o.frequency.setTargetAtTime((240 + 520 * n) * r, t, .08); ru.f.frequency.setTargetAtTime((350 + 650 * n) * r, t, .08); const g = ru.g.gain; g.cancelScheduledValues(t); g.setTargetAtTime(.018 * n, t, .06); g.setTargetAtTime(0, t + .12, .05);
 }
 // on a rail: the scrape and the ring when he lands on it, well under the rest. He hears it three times a second for as long as he slides
 const RAIL = { slide: .4, parry: .5 }; export function railSfx(n) { if (!ready) return; const o = out, e = rev, [g, h] = [o, e].map(to => { const q = A.createGain(); q.gain.value = RAIL[n]; q.connect(to); return q; }); out = g; rev = h; /* the echo too */ try { S[n](now()); } finally { out = o; rev = e; } }

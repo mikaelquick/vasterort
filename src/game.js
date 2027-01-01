@@ -593,6 +593,7 @@ function skjut(g, e) {
 }
 // the gun he has something in: the one he carries, or else another
 const charged = () => { const l = [P.gun, ...Object.keys(GUN)].filter(k => GUN[k] && k !== 'pilbage' && owned(k) && S[GUN[k].clip] > 0); return l[0]; };
+/* where the barrel ends. On the scooter he points it where you look, not where he rides */ const pipan = l => { const a = P.spark ? P.yaw + Math.PI : P.a; return P.p.clone().add($V(Math.sin(a) * l - Math.cos(a) * .3, 1.42 + (P.hop || 0) + (P.spark ? .15 : 0) - (P.r.cr || 0) * .35, Math.cos(a) * l + Math.sin(a) * .3)); };
 function fire(go) {
   if (P.gun === 'minigun' && !go) return; // the barrels have to turn first: minigun.js
   if (P.gun === 'armborst') return loose_();
@@ -619,7 +620,7 @@ function fire(go) {
   if (P.room) P.room.hp -= 1.5;
   P.pitch += grov ? .075 : halv ? .03 : two ? .05 : mini ? .0007 : auto ? .006 : tri ? .008 : .022;
   if (auto) P.yaw += (R() - .5) * .012;
-  const mz = P.p.clone().add($V(Math.sin(P.a) * .9 - Math.cos(P.a) * .3, 1.42 + (P.hop || 0) - (P.r.cr || 0) * .35, Math.cos(P.a) * .9 + Math.sin(P.a) * .3)),
+  const mz = pipan(.9),
     [o, d] = sights(mz);
   if (mini) muzzle(mz); /* out of the barrels, wherever they point */ G.muzzle.position.copy(mz);
   G.muzzle.intensity = 42;
@@ -654,7 +655,7 @@ function loose_() {
   sfx('bow');
   noise(4);
   P.pitch += .008;
-  const mz = P.p.clone().add($V(Math.sin(P.a) * .9 - Math.cos(P.a) * .3, 1.42 + (P.hop || 0) - (P.r.cr || 0) * .35, Math.cos(P.a) * .9 + Math.sin(P.a) * .3)),
+  const mz = pipan(.9),
     [o, d] = sights(mz), at = hitscan(o, d, 4.2, mz, true);
   if (at && (!at.hit || R() < .75)) drop('pil', at.p.addScaledVector(d, -.5).setY(Math.max(at.p.y - .6, groundY(at.p.x, at.p.z, P.p.y) - .3))); // now and then one breaks in a body
 }
@@ -669,7 +670,7 @@ function nail() {
   sfx('nail');
   noise(5);
   P.pitch += .004;
-  const mz = P.p.clone().add($V(Math.sin(P.a) * .8 - Math.cos(P.a) * .3, 1.42 + (P.hop || 0) - (P.r.cr || 0) * .35, Math.cos(P.a) * .8 + Math.sin(P.a) * .3)),
+  const mz = pipan(.8),
     [o, d] = sights(mz);
   d.add($V((R() - .5) * .018, (R() - .5) * .018, (R() - .5) * .018)).normalize();
   burst(mz, 2, [1.6, 1.6, 1.8], 1.5, .035, 1, .1, 0);
@@ -940,7 +941,7 @@ function updGrab(dt) {
 function use() { const n = G.near; if (n) { n.fn(); G.near = null; } }
 export function press(k) {
   if (G.mode !== 'play' || P.dead || wheel()) return;
-  if (P.grab) return; if (P.spark) return k === 'jump' ? hoppa() : k === 'use' ? avSpark() : undefined; // both hands on the handlebars
+  if (P.grab) return; if (P.spark && !['attack', 'reload', 'aimtoggle', 'swap', 'next', 'prev', 'kikare'].includes(k) && !k.startsWith('pick ')) return k === 'jump' ? hoppa() : k === 'use' ? avSpark() : undefined; if (P.spark && k === 'attack') return G.aiming ? fire() : undefined; // one hand for the gun, the other stays on the handlebars
   if (k.startsWith('pick ')) return equip(k.slice(5));
   if (k === 'next' || k === 'prev') {
     const l = SLOTS.filter(owned), i = l.indexOf(P.eq), n = l[i < 0 ? 0 : (i + (k === 'next' ? 1 : -1) + l.length) % l.length];
@@ -2282,13 +2283,15 @@ export function look(dx, dy) {
   P.yaw -= dx * s;
   P.pitch = clamp(P.pitch - dy * s, -1.15, .75);
 }
+const TVA = new Set(['pilbage', 'minigun']);
 function updPlayer(dt) {
   const k = G.keys, act = G.mode === 'play' && !P.dead && !P.grab, m = act ? moveDir() : $V(), moving = m.lengthSq() > .1;
   for (const L of LINOR) if (L.on && P.jump?.L !== L) L.on = 0; /* whatever took him from it */
   if (P.spark) { if (P.dead || P.grab) avSpark('flyg'); else if (P.room || P.roof || P.jump || !['out', 'gang', 'gst'].includes(zoneOf(P.p)) || !calmed()) avSpark(); } // out of doors only, and never against a boss
   if (P.dead || P.grab) { P.leap = P.hop = 0; P.jump = null; }
   P.dip = Math.max(0, (P.dip || 0) - dt * 4); P.tung = Math.max(0, (P.tung || 0) - dt); if (P.tung) P.dip = Math.max(P.dip, Math.min(1, P.tung * 3.2));
-  G.aiming = act && !P.spark && hasGun() && (G.rmb || G.aimT || (P.leap > 0 && P.gunUp)) && !P.eat && !P.roll && !P.swing;
+  if (P.spark && act && (G.rmb || G.aimT) && TVA.has(P.gun)) { const n = Object.keys(GUN).filter(g => owned(g) && !TVA.has(g)).sort((a, b) => (rounds(b) > 0) - (rounds(a) > 0))[0]; if (n) equip(n); } /* those two take both hands */
+  G.aiming = act && !(P.spark && TVA.has(P.gun)) && hasGun() && (G.rmb || G.aimT || (P.leap > 0 && P.gunUp)) && !P.eat && !P.roll && !P.swing;
   P.light = lerp(P.light || 0, lightAt(P.p), Math.min(1, dt * 6));
   if (act) {
     const q = 2.1 * dt;
@@ -2439,10 +2442,10 @@ function updPlayer(dt) {
     for (const m of P.up.tråd) m.visible = wood && S.q.spik > 1;
   } P.up.damp[0].visible = !!S.q.damp;
   if (!owned(P.eq)) P.eq = P.was || 'bat';
-  const swing = P.swing > 0, gun = !swing && !P.spark && (G.aiming || P.salva || P.rel > 0 || P.kick > 0 || P.eq === P.gun);
+  const swing = P.swing > 0, gun = !swing && (G.aiming || P.salva || P.rel > 0 || P.kick > 0 || (P.eq === P.gun && !P.spark));
   P.out = gun;
   const inR = hasGun();
-  for (const g in GUN) P.w[g].visible = inR && P.gun === g && !P.spark;
+  for (const g in GUN) P.w[g].visible = inR && P.gun === g && (!P.spark || gun || P.spark.sikt > .3);
   P.prop = go(P.prop || 0, (G.aiming && !longGun(P.gun)) || (P.rel > 0 && hold.out <= 0 && !swing) ? 1 : 0, dt / .18);
   updHands(dt);
   updReload(dt);

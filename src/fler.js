@@ -96,5 +96,5 @@ function stand(r, k, lut, zig = 0) {
   for (const [l, z] of [[r.lL, .127], [r.lR, -.2]]) { const d = Math.min(.948, Math.hypot(h, z)), a = Math.acos((.2025 + d * d - .25) / (.9 * d)), b = Math.PI - Math.acos((.4525 - d * d) / .45); l.rotation.set(-Math.atan2(z, h) - a, 0, l === r.lL ? -.08 : .08); /* in over the board, it is narrow */ l.f.rotation.set(b, 0, 0); } /* thigh .45, from the knee to the sole .5 */
   const n = lut + zig; r.body.rotation.z = n; r.body.position.x = -Math.sin(n) * (h + .168); r.body.position.y = Math.cos(n) * (h + .168) - .15;
 }
-// you on it: as he stands, only not as low. k: how far down he bends, lut: how much he leans
-export function rida(r, k, lut) { r.root.position.y += .15; r.torso.rotation.set(.14 + .5 * k, 0, 0); r.head.rotation.set(-.08 - .4 * k, 0, 0); stand(r, k, lut); }
+// you on it: as he stands, only not as low. k: how far down he bends, lut: how much he leans, vrid and blick: how far he has turned his chest and his eyes to aim
+export function rida(r, k, lut, vrid = 0, blick = 0) { r.root.position.y += .15; r.torso.rotation.set(.14 + .5 * k, vrid, 0, 'YXZ'); r.head.rotation.set(-.08 - .4 * k, blick - vrid, 0); stand(r, k, lut); }

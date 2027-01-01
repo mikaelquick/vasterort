@@ -14,7 +14,7 @@ import { EDGE, SEE, glimt } from './svep.js';
 import { groundY } from './world.js';
 import { row } from './icons.js';
 import { sfx } from './audio.js';
-import { BANA, STEG, NASTA, borja, vidare, plats } from './ror.js';
+import { BANA, STEG, NASTA, SIST, borja, vidare, plats } from './ror.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), sm = t => (t = cl(t)) * t * (3 - 2 * t), ang = a => Math.atan2(Math.sin(a), Math.cos(a)), $ = q => document.querySelector(q);
 // one plain blow each, and the way the club meets it
 const SHOW = { polis: ['P', 'tak'], ra: ['R', 'stolp'], chef: ['C', 'bort'], vagnvakt: ['F', 'stolp'], styrelsen: ['h', 'stolp'], grannfru: ['y', 'sida'], galt: ['g', 'kil'], stins: ['S', 'vrid'] };
@@ -50,7 +50,7 @@ function startRor() {
 }
 const keysOf = () => $('#tips .key').replaceChildren(row(STEG[T.ror.i].keys, 54));
 function rorTips(dt) {
-  const R = T.ror, { d, say: l } = vidare(R, dt), { h } = T, [x, y, z] = plats(R); if (l) say(l === 'go' ? R.i < STEG.length - 1 ? NASTA : 'go' : l);
+  const R = T.ror, { d, say: l } = vidare(R, dt), { h } = T, [x, y, z] = plats(R); if (l) say(l === 'go' ? R.i < STEG.length - 1 ? NASTA : SIST : l);
   h.root.position.set(x, y + R.hop, z); h.root.rotation.y = BANA.a; animate(h, { speed: R.air ? 0 : R.v, dt: d, left: 1, idle: 0, hop: R.hop, air: R.air ? { k: 'jump', vy: R.vy, wall: 0 } : null, slide: R.slide > 0, dip: R.dip }); h.dirty = true; talkers(dt); $('#tips .key').className = 'key' + (R.key === 2 ? ' down' : R.key ? ' now' : '');
 }
 function rorKey() { const R = T.ror; if (!R.ready) return; sfx('click'); if (R.i < STEG.length - 1) { T.ror = borja(R.i + 1); keysOf(); return rorTips(0); } close(); G.set.ror = 1; G.keep?.(); P.inv = Math.max(P.inv, 1.2); }
