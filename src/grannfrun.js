@@ -56,7 +56,7 @@ const REST = [-2.85, -.5, .76, .06, 0, -.37, .3], ROW = {
   s: { u: [-2.7, -.5, .72, .12, PI, -.3, .36], m: [-.12, .02, .85, .44, PI, 0, .4], b: [.3, 1.35, 1.35, .3, PI, 0, .4] },
   p: { u: [1.5, .3, 1.05, .2, 0, -.42, .85], m: [1.5, .3, 1.12, .66, 0, -.42, .85], b: [1.5, .3, 1.1, .6, 0, -.42, .85] },
   c: { u: [-1.35, .28, 1.2, .24, PI / 2, 0, .42], m: [.02, -.08, 1.05, .62, PI / 2, 0, .42], b: [.12, -.12, 1, .02, PI / 2, 0, .42] }
-}, FELL = [.5, .02, .06, .5, PI / 2, -.4, .3], HEAD = 1.42;
+}, FELL = [.5, .02, .06, .5, PI / 2, -.4, .3], LAGD = [-2.75, .02, .06, .1, PI / 2, -.62, .3], HEAD = 1.42;
 const QA = new THREE.Quaternion(), QM = new THREE.Quaternion(), X = V(1), Y = V(0, 1), Z = V(0, 0, 1), C = V(), T = V(), INV = new THREE.Matrix4(), tip = V();
 const turn = (q, o) => q.setFromAxisAngle(Y, o[0]).multiply(QA.setFromAxisAngle(X, -o[1])).multiply(QA.setFromAxisAngle(Z, o[4]));
 // from one way of holding it to another. Each number for itself, so that the axe goes round in front of her or past her right side, and never the short way through her back
@@ -75,13 +75,15 @@ function utanfor(e, q, ax, dt) {
 }
 // where on the shaft a hand can hold: where it should, or as near that as the arm is long. The right one never above the left
 const grepp = (r, ax, arm, l, s) => { arm.getWorldPosition(LP); ax.worldToLocal(LP); const h = .68 * .68 - LP.x * LP.x - LP.y * LP.y, k = h > 0 ? Math.sqrt(h) : 0; return Math.max(s < 0 ? -.1 : .12, Math.min(s < 0 ? .55 : .9, Math.max(LP.z - k, Math.min(LP.z + k, l)))); };
+// while something is done to her she has let go of it: it drops beside her, pointing away from whoever stands in front of her, and is not in his way
+export function slappYxan(e, t) { const r = e.r, q = r.yx ||= { s: [...REST], s0: [...REST], q: new THREE.Quaternion(), p: V(), l: .3, both: 0 }, k = Math.min(1, t / .3); satt(q, LAGD); q.key = ''; q.both = 0; q.o?.set(0, 0, 0); r.rad.position.copy(q.p); r.rad.position.y += .7 * (1 - k * k); r.rad.quaternion.copy(q.q); }
 export function yxan(e, dt, speed = 0) {
   const r = e.r, ax = r.rad, bo = e.bock || 0; if (e.pull > 0) dra(e, dt); if (!ax) return; const st = e.st, now = st === 'wind' || st === 'swing' ? e.mv?.[e.n] : '', B = ROW[now], low = st === 'dead' || e.kneel > 0 || st === 'held', q = r.yx ||= { s: [...REST], s0: [...REST], q: new THREE.Quaternion(), p: V(), l: .3, both: 0 }; if (!Number.isFinite(q.p.y)) r.yx = null;
   // the last of a row goes down in the ground whether it hit anything or not, unless it hit you
-  if ((now === 'y' || now === 'G') && st === 'swing' && e.boom && !e.done && !e.blk && !e.fastnat && e.n + 1 >= e.mv.length) { e.fastnat = 1; e.fast = now === 'G' ? 1.9 : 1.25; e.tug = 0; e.open = Math.max(e.open || 0, e.fast + .45); } if (st === 'wind') e.fastnat = 0;
+  if ((now === 'y' || now === 'G') && st === 'swing' && e.boom && !e.done && !e.blk && !e.fastnat && e.n + 1 >= e.mv.length && (e.fastnat = 1) && (e.only || (e.mv.length > 2 && (e.fastn = (e.fastn || 0) + 1) % 2))) { /* only after a long row, and every other time */ e.fast = now === 'G' ? 1.9 : 1.25; e.tug = 0; e.open = Math.max(e.open || 0, e.fast + .45); } if (st === 'wind') e.fastnat = 0;
   const key = B ? st + e.n + e.mv : ''; if (key !== q.key) { q.key = key; q.s0 = [...q.s]; } let skak = 0;
   if (e.kar > G.t) place(ROW.x.m, q, 1); /* he hangs in the shaft, see egna.js */ else if (B && st === 'swing') { const h = BLOWS[now].hit, z = Math.min(1, e.t / h), by = 1 - (1 - sm((e.t - h) / .26)) ** 1.4; if (e.t < h) { satt(q, q.s0); place(B.m, q, now === 'x' || now === 'w' ? sm(z * 3) : z ** 1.6); } else if (!(now === 'x' && e.mv[e.n + 1] === 'x')) { satt(q, B.m); if (e.blk) place(B.u, q, by * .4); else place(B.b, q, by); if (e.fast > 0) skak = Math.sin(G.t * 50) * .012; } }
-  else if (B && now === 'x' && e.n) place(B.m, q, 1); else place(B ? B.u : low ? FELL : REST, q, 1 - Math.exp(-dt * (B ? 5 + 7 * Math.min(1, e.t / e.wind) : 9)));
+  else if (B && now === 'x' && e.n) place(B.m, q, 1); else place(B ? B.u : low ? (st === 'dead' && e.brutal ? LAGD : FELL) : REST, q, 1 - Math.exp(-dt * (B ? 5 + 7 * Math.min(1, e.t / e.wind) : 9)));
   ax.position.copy(q.p); ax.quaternion.copy(q.q); if (skak) ax.quaternion.multiply(QM.setFromAxisAngle(X, skak)); if (B && st === 'wind' && e.snap && now !== 'x') ax.quaternion.multiply(QM.setFromAxisAngle(X, Math.sin(e.t * 46) * .012));
   q.both = Math.max(0, Math.min(1, q.both + (B ? dt * 8 : -dt * 4))); if (!B && !low && !now) { r.torso.rotation.x = L(r.torso.rotation.x, .2 + bo * .3, .7); if (bo) sjunk(r, bo); r.torso.rotation.y = L(r.torso.rotation.y, -.28, .7); r.torso.rotation.z = L(r.torso.rotation.z, -.08, .7); }
   if ((!low || st === 'stun') && !(e.kar > G.t)) utanfor(e, q, ax, dt); // both hands on the shaft when she strikes, only the right one while it drags after her

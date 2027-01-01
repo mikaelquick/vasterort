@@ -8,6 +8,7 @@ import { animate, antler, limb, weapon } from './characters.js';
 import { spela, look, lens, clear, film } from './film.js';
 import { DOM, saret } from './domar.js';
 import { jolt } from './tyngd.js';
+import { slappYxan } from './grannfrun.js';
 import { putAway, carry } from './hands.js';
 // is there room to stand there? isFree only knows the street, and down at Coop everything was inside a house: there nobody ever got to do this to the manager. Indoors it is the floor he stands on that counts, with no shelf in between
 const isFree = (x, z, r, e) => ute(x, z, r) && Math.abs(groundY(x, z) - e.p.y) < 1.5 || (G.zoneOf(e.p) !== 'out' && isFree2(x, z, e.p.y, .05) && G.zoneOf({ x, y: e.p.y, z }) === G.zoneOf(e.p) && [.5, 1.3].every(h => rayWalls(e.p.x, e.p.y + h, e.p.z, x, e.p.y + h, z) === 1));
@@ -59,6 +60,7 @@ export function dom(F, real, D) {
   // the great one
   utan(r); const G0 = vid(D.boss, t, c), [hx, hy, hz, tx, ty, tz, arm, yaw, bak, ner] = G0; e.a = F.a0 + Math.atan2(Math.sin(f - F.a0), Math.cos(f - F.a0)) * S((t - F.t0) / (.35 - F.t0)); r.root.visible = true; r.root.position.copy(ut(-bak, 0, -ner)); r.root.rotation.set(0, e.a + yaw, 0); r.pose = null; r.mix = 0; animate(r, { speed: 0, dt: real, kneel: true, jaw: Math.min(1, .15 + arm), hurt: 0 });
   mer(r.head, hx, hy, hz); mer(r.kind === 'galt' ? r.body : r.torso, tx, ty, tz); if (r.aR) for (const [u, k] of [[r.aR, -1], [r.aL, 1]]) { mer(u, -arm * .9, 0, k * arm); mer(u.f, -arm); } if (D.huv) { const h = vid(D.huv, t, c); mer(r.headR, 0, 0, h); mer(r.headL, 0, 0, -h); } if (D.drag) { /* one of several, and it is being pulled off: the neck gets longer */ const h = c.hv ||= D.mitt ? r.head : s < 0 ? r.headR : r.headL, q = vid(D.drag, t, c); mer(h, q[0], q[1], q[2]); h.position.y = (D.mitt ? r.hals ?? .8 : .7) + q[3]; } r.dirty = true; r.root.updateMatrixWorld(true);
+  if (r.kind === 'grannfru' || e.kind === 'grannfru') { slappYxan(e, t); if (t > .3 && first('yxa')) sfx('thud', 3); r.root.updateMatrixWorld(true); }
   // what he is hit with. Until it is wrung loose it follows the hand it sits in
   const o = D.prop && (F.prop ||= (() => { const old = D.dolj && !D.mitt && n > 1 && r.i_?.[0]; c.tagg = D.tag?.(r, s); if (old) { c.tagg = old; F.gammal = 1; } const g = D.prop(s); g.scale.setScalar(D.size); g.traverse(q => { q.frustumCulled = false; }); g.visible = false; G.scene.add(g); losa.push(g); return g; })()); let v = null;
   if (o) { const tag = c.tagg, bort = t > (D.slapp ?? 0); tag.updateWorldMatrix(true, false); if (!bort || !F.lost) { const p = V().setFromMatrixPosition(tag.matrixWorld), d = r.kind === 'galt' && !F.gammal ? r.jaw.localToWorld(V(s * .47, .62, 1.28)).sub(p) : V(0, 0, 1).transformDirection(tag.matrixWorld), q = inn(p), w = inn(d.normalize().add(e.p)); c.eget = [...q, ...w]; } /* the last place it had */

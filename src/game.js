@@ -3186,12 +3186,14 @@ export function startBoss() {
 // half beaten he sends the others away and does it himself
 function alone(e) { S.q.st2 = 1; if (boss.train) { scene.remove(boss.train.m, boss.train.r); boss.train = null; } rise(e, boss, true); G.save(); }
 export const hold_ = v => { hitstop = Math.max(hitstop, v); }, sfx_ = (...a) => sfx(...a);
-// You need not be perfect. Whoever gets away from a whole row by rolling, jumping or stepping aside has worn him out just as well: he stands and pants, bullets bite, and Stinsen holds his staff down. The fifth time (Stinsen on his own: the third) he has to rest his hands on his knees
-function pusta(e, d) {
+// You need not be perfect. Whoever gets away from a whole row by rolling, jumping or stepping aside has worn him out just as well: he stands and pants, bullets bite, and Stinsen holds his staff down. The third time (Stinsen with the others about him: the fifth) he has to rest his hands on his knees
+const SLIT = 8; function pusta(e, d) {
   if (!(e.mini || e.boss) || e.kind === 'galt' && e.gom || e.only || e.tog || e.par || P.dead || d > 10 || e.kneel > 0 || e.tired > 0) return;
+  if (!e.boss && (e.slit = (e.slit || 0) + e.mv.length) < SLIT) return; /* it takes some blows, not some rows: a short one alone wears nobody out. Only Stinsen needs it after every row: it is then that his staff is down */
+  e.slit = 0;
   e.andas = e.andasT = raAngry(e) ? 1.25 : 1.5;
   sfx('pant', 2);
-  if ((e.und = (e.und || 0) + 1) < (e.boss && boss.stage === 2 ? 3 : 5)) return;
+  if ((e.und = (e.und || 0) + 1) < (e.boss && boss.stage !== 2 ? 5 : 3)) return;
   e.und = 0;
   e.andas = 0;
   if (e.boss) boss.crit = 0;
