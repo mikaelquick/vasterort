@@ -89,11 +89,11 @@ import { clearScene, updScene, scene_, coopScene } from './scener.js';
 import { buildTrain, trainScene, train_ } from './taget.js';
 import { LOOTS, dropSpecial, owed, arms, buildPolice } from './specials.js';
 import { HOSTS } from './women.js';
-import { look as hugget, rund, hugger, rows, heavy, running, far as stride, beatAt } from './hugg.js';
+import { look as hugget, rund, hugger, rows, running, far as stride, beatAt } from './hugg.js';
 import { luft } from './parad.js';
 import { spelat, visaAntal } from './raknare.js';
 import { EGNA, FAST as ISTALLET, plats, egen, SPARK, NER, RITT } from './egna.js';
-import { FOTEN, SMALL, wayOf, fromOf, pace as gone, lift, landed, whirl, PATH, MISS, BACK_, rushWay, through } from './parad.js';
+import { FOTEN, SMALL, wayOf, fromOf, pace as gone, lift, landed, whirl, PATH, MISS, rushWay, through } from './parad.js';
 import { bli, dela, oppen, hemma, hemfrid, jag, kropp, kvar, paret, mitt, kjol, ut } from './vem.js';
 import { steg, smyg, again, flavour } from './steg.js';
 import { MOVE, LINK, WAIT, early, beat as takt, force, haste, calm, airborne, send, updFly } from './kombo.js';
@@ -459,7 +459,7 @@ export function toTotem() {
   P.lock = null;
   P.slide = P.rel = P.leap = P.hop = 0;
   P.jump = P.next = null;
-  P.beat = P.strike = null;
+  P.beat = null;
   P.hard = 0;
   P.sprint = false;
   calm();
@@ -472,7 +472,6 @@ export function hurtPlayer(d, from) {
   if (by?.boss && boss?.stage === 2 && P.inv <= 0) struck(by);
   if (by && P.inv <= 0) by.tog = 1; // a blow that lands gives him some of his breath back
   if (P.inv > 0 || P.dead || G.mode !== 'play' || enemies.some(e => e.dying && !e.said && e.st !== 'dead') /* a boss is beaten and about to say his last words: nobody dies now and has it all to do again */) return;
-  P.par = 0;
   P.hp -= d;
   if (by && raRow(by)) slog(by);
   tipHit(by);
@@ -783,36 +782,10 @@ function stowed(dt) {
   }
   if (P.out && !P.salva && P.rel <= 0 && !P.swing && S[GUN[P.gun].clip] === 0) reload();
 }
-// a perfect dodge with something to hit with in your hand: he comes straight back with all his weight, and the world holds its breath a little
 const landAt = () => P.hard ? .46 : P.sweep ? .2 : P.move || !hugger(P.look) ? .28 : P.combo === 3 ? .42 : .38; /* an ordinary blow takes its time on the way up and is quick on the way down, see beatAt */
 const SLAG = { T: [.46, .64, .9], d: [3, 5, 6] },
   slagI = () => P.combo === 3 ? rund(P.look) ? 2 : 1 : 0; // how long a blow takes and what it does: the first two of a row, the last, and the last when he goes round once
-const slagD = () => P.hard === 1 ? 3.4 : P.hard ? 5 : SLAG.d[slagI()]; /* the one after a perfect dodge is as it was: it is no slower */
-function counter() {
-  const row = Math.min(3, P.par || 0); P.par = 0;
-  const e = P.strike;
-  P.strike = null;
-  if (!e || e.st === 'dead' || P.dead || P.grab || G.aiming) return false;
-  const dx = e.p.x - P.p.x, dz = e.p.z - P.p.z, d = Math.hypot(dx, dz);
-  if (d > 4.6 + e.rad || Math.abs(e.p.y - P.p.y) > 1.5 || rayWalls(P.p.x, P.p.y + 1, P.p.z, e.p.x, e.p.y + 1, e.p.z) < 1) return false;
-  P.leap = P.hop = P.rel = 0;
-  P.move = null;
-  P.n = 0;
-  P.hard = 1;
-  P.row = 1 + .15 * Math.max(0, row - 1);
-  P.look = null;
-  P.swing = .001;
-  P.combo = 3;
-  P.hitDone = false;
-  P.a = Math.atan2(dx, dz);
-  const v = clamp((d - .95 - e.rad) * 7, 0, 18); /* also from where a somersault took him */ P.v.x = dx / d * v;
-  P.v.z = dz / d * v;
-  P.look = P.met && BACK_[P.met] || heavy();
-  P.met = null;
-  P.inv = Math.max(P.inv, .5);
-  sfx('swing');
-  return true;
-}
+const slagD = () => P.hard === 1 ? 3.4 /* his own special ones, kombo.js */ : P.hard ? 5 : SLAG.d[slagI()];
 // V with something to hit with in your hand: from low down and up under the chin with both hands. It takes a good deal of breath
 function upper(dt) {
   if (!(P.upw > 0) || (P.ask && P.swing > 0)) return;
@@ -853,7 +826,7 @@ function hopE(e, dt) {
 }
 // somebody close in front while he sprints: he cuts him down and runs on
 function slash() {
-  if (!P.sprint || P.strike || P.jump || P.leap > 0 || P.roll > 0 || P.slide || P.swing > 0 || P.st < 8) return false;
+  if (!P.sprint || P.jump || P.leap > 0 || P.roll > 0 || P.slide || P.swing > 0 || P.st < 8) return false;
   const dir = Math.atan2(P.v.x, P.v.z);
   let e = null, b = 2.7;
   for (const q of enemies) {
@@ -912,11 +885,10 @@ function away(e) {
 // the button held down with something to hit with: as if he clicked, blow after blow with no wait between them, and as quick as for whoever clicks in time. Only the harder blows are for the one who does
 let holds = 0; function held(dt) {
   if (!G.lmb && !G.keys.KeyJ) { holds = P.hl = 0; return; }
-  if (P.spark || G.aiming || P.dead || P.grab || P.eat || P.jump || P.leap > 0 || P.slide || P.roll > 0 || P.strike || (holds += dt) < .22) return;
+  if (P.spark || G.aiming || P.dead || P.grab || P.eat || P.jump || P.leap > 0 || P.slide || P.roll > 0 || (holds += dt) < .22) return;
   if (P.swing > 0 || P.st < 14) return; P.hl = P.ct > 0 ? Math.min(3, (P.hl || 0) + 1) : 0; P.mash = 1; if (!slash()) melee();
 }
 function melee() {
-  if (P.strike && counter()) return;
   if (P.st >= 8 && !P.roll && (P.swing <= 0 || (P.hard > 1 && P.hitDone && P.swing > .5))) { const e = airborne(2.6 + mele().r); if (e) return away(e); }
   if (P.roll > 0) { P.ask = 1; return; }
   if (P.swing > 0) return early();
@@ -942,6 +914,13 @@ function melee() {
   const go = stride(P.look);
   P.v.x += Math.sin(P.a) * go;
   P.v.z += Math.cos(P.a) * go;
+  fram_();
+}
+// the parry pushed him back out of reach: an ordinary blow just after it, if he asks for one, takes him in to whoever it was
+function fram_() {
+  const e = P.blk?.e; if (!e || e.st === 'dead' || G.t - (P.parT ?? -9) > 1.4) return;
+  const dx = e.p.x - P.p.x, dz = e.p.z - P.p.z, d = Math.hypot(dx, dz) || 1; if (d > 4.6 + e.rad || Math.abs(e.p.y - P.p.y) > 1.5 || rayWalls(P.p.x, P.p.y + 1, P.p.z, e.p.x, e.p.y + 1, e.p.z) < 1) return;
+  const v = clamp((d - .95 - e.rad) * 7, 0, 18); P.a = Math.atan2(dx, dz); P.v.x = dx / d * v; P.v.z = dz / d * v;
 }
 // come from behind and nobody hears a thing
 const prey = () => enemies.find(e => !['hund', 'ra', 'stins', 'mas'].includes(e.kind) && e.st === 'idle' && !e.lurk && !e.own && !e.frozen && e.det < 1 && e.p.distanceTo(P.p) < 1.75 && Math.abs(angd(e.a, Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z))) > 1.7 && !cut(e) && rayWalls(P.p.x, P.p.y + 1, P.p.z, e.p.x, e.p.y + 1, e.p.z) === 1);
@@ -971,7 +950,7 @@ export function press(k) {
   if ((k === 'crouch' || k === 'roll') && P.tung > TUNG - .14) return rollOut(P.tungV); // a hair late is in time
   if (k === 'attack' && P.jump && !(G.aiming && hasGun())) return smash();
   if (k === 'attack' && P.jump?.k === 'lina') return; // the bat is what he hangs in
-  if (k === 'attack' && P.leap > 0 && P.glid?.k === 'krok' && !P.glid.ole) return; // he has not met the row yet: the blow back comes by itself
+  if (k === 'attack' && P.leap > 0 && P.glid?.k === 'krok' && !P.glid.ole) return; // he has not met the row yet
   if (k === 'attack' && (P.salva || (P.leap > 0 && P.glid?.k in EGNA && !P.glid.down))) return; // up there he does it himself
   if (k === 'attack' && P.leap > 0 && P.how !== 'dive' && !G.aiming) {
     if (P.leap < .55 || (P.blk && !P.blk.hit)) return;
@@ -1141,7 +1120,6 @@ function bada(pv, ty, cy, sy, rm) {
 function breath() { P.st = Math.min(100, P.st + 20); P.winded = false; P.shine = 1; }
 function begun() {
   P.hard = 0;
-  P.strike = null;
   P.from = P.p.clone();
   P.thud = false;
   P.slide = P.swing = P.roll = P.n = P.ask = 0;
@@ -1231,8 +1209,7 @@ function evade() {
       if (e.miss >= (e.mini || e.boss ? TIRED + varje(e) : 3)) P.tire = e; /* also in the middle of one of the long ones: the last parry is what does it */
     }
   }
-  const mitt = last && P.blk && raTakt(e) && e.n + 1 < e.mv.length; /* in the middle of a row to a beat nothing stops the tune: your blow back comes after the last one */
-  P.strike = last && !mitt && !bakat(P.glid) && (!loaded() || P.glid?.k === 'krok') /* the rounds he just got are for the next time */ && !G.rmb ? e : null;
+  const mitt = last && P.blk && raTakt(e) && e.n + 1 < e.mv.length; /* in the middle of a row to a beat nothing stops the tune */
   if (P.blk) { P.ed = 0; P.leapT = .62; P.la = P.glid ? P.glid.a : away; } else if (last) {
     const s = e.st;
     parry(e);
@@ -1266,10 +1243,9 @@ function clash(e) {
   can('parry');
   G.slag = 1;
   const b = P.blk, a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z);
-  P.par = e.n && P.parE === e ? (P.par || 0) + 1 : 1;
   if (e.kind === 'polis') e.lj = Math.max(e.lj || 0, 1.6); /* the parry turned him away: that is your opening and not his reason to spin round */
   if (raTakt(e)) { if (MORSE.includes(e.mv)) sfx('morse', 0, e.mv[e.n] > '9'); if (!MORSE.includes(e.mv) || e.n + 1 >= e.mv.length) sfx(e.kind === 'vagnvakt' ? 'pip' : 'not', 0, e.mv[e.n], e.n, e.n + 1 >= e.mv.length); }
-  P.parE = e; /* so many in a row without a miss: the blow back is harder for it */ b.hit = b.t;
+  P.parT = G.t; /* when he last caught one */ b.hit = b.t;
   P.leap = Math.max(P.leap, .6);
   e.slam = true;
   if (e.boss && boss.stage === 2) met(e, boss);
@@ -1527,7 +1503,6 @@ function updLeap(dt, m, sp) {
   } // only if he is out of the picture
   if (P.leap >= 1) {
     P.leap = P.hop = 0;
-    if (duck && P.strike) counter();
     sfx('step');
     if (dive) burst(P.p.clone().setY(P.p.y + .08), 6, DUST, 1.8, .1, 1.2, .5, 3);
   }
@@ -1879,7 +1854,7 @@ function smash() {
 }
 // at a run: off the ground with the bat behind his head, and down on whoever is in front
 const LUNGE = .6; function lunge() {
-  if (!P.sprint || P.strike || P.jump || P.leap > 0 || P.roll > 0 || P.slide || P.swing > 0 || P.st < 14) return false;
+  if (!P.sprint || P.jump || P.leap > 0 || P.roll > 0 || P.slide || P.swing > 0 || P.st < 14) return false;
   const dir = Math.atan2(P.v.x, P.v.z);
   let e = null, b = 9;
   for (const q of enemies) {
@@ -2448,11 +2423,10 @@ function updPlayer(dt) {
       if (slaDwellers(2.35 + M.r + (Q ? Q.r : 0) + .4, (Q ? Q.arc : P.sweep ? 1.9 : P.combo === 3 ? .7 : 1.25) + M.arc, (Q ? Q.d : slagD()) * force() * M.d * (P.hard ? 1.5 : 1))) any = 1;
       if (!any) alarm(P.p.x + Math.sin(P.a) * 1.6, P.p.z + Math.cos(P.a) * 1.6);
       hitLiving(2.1 + M.r + (Q ? Q.r : 0), (Q ? Q.arc : P.combo === 3 ? .7 : 1.1) + M.arc);
-      const back = P.hard === 1 && !P.move;
       const last = !P.hard && !P.move && P.combo === 3;
-      if (any) hitstop = back ? .13 : P.hard ? .09 : last ? .12 : P.sweep ? .05 : .08;
+      if (any) hitstop = P.hard ? .09 : last ? .12 : P.sweep ? .05 : .08;
       if (any && !P.hard) { shake = Math.max(shake, last ? .26 : .12); if (last) sfx('tung'); }
-      if (any && P.hard) { sfx(back ? 'tung' : 'thud'); shake = Math.max(shake, back ? .34 : .22); }
+      if (any && P.hard) { sfx('thud'); shake = Math.max(shake, .22); }
     }
     if (P.swing >= 1) { P.swing = P.hard = P.sweep = P.lift = 0; P.move = P.look = null; P.ct = LINK; if (P.ask) { if (P.n || P.rhy) melee(); P.ask = 0; } }
   }
@@ -2525,7 +2499,7 @@ function updPlayer(dt) {
   cam.position.x += (R() - .5) * shake * .25;
   cam.position.y += (R() - .5) * shake * .25;
   cam.rotation.set(pt - P.high * .16, yaw, 0, 'YXZ');
-  const fv0 = lerp(P.leap > 0 && P.leap < .55 && P.how === 'duck' ? 56 : P.slide ? 72 : P.spark ? 62 + 14 * clamp(P.spark.v / TOPP, 0, 1) : sprint ? 67 : 62, P.gun === 'pilbage' ? 50 - 9 * (P.draw || 0) : P.gun === 'studsare' ? lerp(46, 13, G.kikar) : 46, P.aim) - 13 * (1 - (G.sakta ?? 1)) - 7 * (G.hv || 0) - 6 * (G.slag = Math.max(0, (G.slag || 0) - dt * 3.5)), fv = lerp(fv0, clamp(114.6 * Math.atan(.6 * Math.max(1, need / Math.max(1, P.dist))), 62, 82) - 3 * G.slag, rm); /* no room to go back: a wider picture instead */ if (Math.abs(cam.fov - fv) > .1) { cam.fov = lerp(cam.fov, fv, Math.min(1, dt * 9)); cam.updateProjectionMatrix(); } {
+  const fv0 = lerp(P.leap > 0 && P.leap < .55 && P.how === 'duck' ? 56 : P.slide ? 72 : P.spark ? 62 + 14 * clamp(P.spark.v / TOPP, 0, 1) : sprint ? 67 : 62, P.gun === 'pilbage' ? 50 - 9 * (P.draw || 0) : P.gun === 'studsare' ? lerp(46, 13, G.kikar) : 46, P.aim) - 13 * (1 - (G.sakta ?? 1)) - 6 * (G.slag = Math.max(0, (G.slag || 0) - dt * 3.5)), fv = lerp(fv0, clamp(114.6 * Math.atan(.6 * Math.max(1, need / Math.max(1, P.dist))), 62, 82) - 3 * G.slag, rm); /* no room to go back: a wider picture instead */ if (Math.abs(cam.fov - fv) > .1) { cam.fov = lerp(cam.fov, fv, Math.min(1, dt * 9)); cam.updateProjectionMatrix(); } {
     const q = storeZone(P.p.x, P.p.z, P.p.y);
     if (q) cam.position.y = Math.min(cam.position.y, storeCeil(q, P.p.x, P.p.z) - .25, q === 'coop' ? storeCeil(q, cam.position.x, cam.position.z) - .25 : 9);
     else {
@@ -3881,7 +3855,6 @@ export const isFree2 = (x, z, y, m = .45) => {
   return Math.hypot(p.x - x, p.z - z) < m;
 };
 const TMP = new THREE.Color(), TMPV = $V(), FWD = $V();
-const HEAVY = .5; // how much slower still
 export function step(dt) {
   const real = dt;
   if (updWheel(dt)) return;
@@ -3923,9 +3896,6 @@ export function step(dt) {
     audio.rate = Math.min(audio.rate, lerp(.5, 1, (k - .2) / .8));
   }
   G.real = real; // the boar's last charge (sista.js)
-  // the blow after a perfect parry: he winds up at speed, and just as it goes in the world is heavy for a moment, for both of them alike
-  G.hv = clamp((G.hv || 0) + (G.mode === 'play' && P.hard === 1 && !P.move && P.swing > .24 && P.swing < .6 ? 11 : -5) * real, 0, 1);
-  { const h = G.hv * G.hv * (3 - 2 * G.hv), k = lerp(1, HEAVY, h); pd *= k; dt *= k; audio.rate *= lerp(1, .8, h); }
   if (G.mode === 'play' || G.mode === 'end') {
     G.stats.time += dt;
     updPlayer(pd);

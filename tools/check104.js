@@ -1,4 +1,4 @@
-// In-page check of the row of trolleys coming straight at you: he takes it with the club, whatever he has in his other hand, and strikes back by himself. Nobody goes over the row and shoots.
+// In-page check of the row of trolleys coming straight at you: he takes it with the club, whatever he has in his other hand, and does not strike back by himself. Nobody goes over the row and shoots.
 (() => {
   const G = __blod, P = G.P, S = () => G.S, o = {}, bad = []; G.manual = true; G.films = false; const X = -40, Z = 20;
   const step = e => { for (const q of G.enemies) if (q !== e) q.p.set(9000, 0, 9000); G.step(1 / 60); };
@@ -11,8 +11,8 @@
     const r = { way, clip, shots: P.glid?.shots || 0, left, hits, took: +(hp - e.hp).toFixed(1), mine, down, me: P.hp, sec: +((t - did) / 60).toFixed(1) }; if (!did) bad.push('BAD never came ' + [gun, how]); if (P.hp < 12) bad.push('BAD hurt ' + [gun, how, P.hp]); if (swung || rel) bad.push('BAD busy in the air ' + [gun, swung, rel]); for (let i = 0; i < 50; i++) step(e); if (P.leap || P.salva || Math.abs(P.r.body.rotation.x) > .2 || Math.abs(P.r.body.rotation.z) > .2) bad.push('BAD stays like that ' + [gun, how]); return r;
   };
   for (const how of ['rush', 'X']) {
-    for (const [g, n] of [['revolver', 6], ['shotgun', 2], ['smg', 24], ['armborst', 1], ['spikpistol', 20], ['magnum', 6], ['studsare', 4]]) for (const eq of ['bat', g]) { const r = go(g, n, eq, how, eq === 'bat'); o[g + ' ' + how + ' ' + (eq === 'bat')] = Object.values(r).join(); if (r.way !== 'krok' || r.shots || !r.down || r.took <= 0) bad.push('BAD row ' + [g, how, eq, JSON.stringify(r)]); }
-    for (const [g, eq] of [[null, 'bat'], ['revolver', 'bat'], ['revolver', 'revolver'], ['shotgun', 'shotgun']]) { const r = go(g, 0, eq, how, false); o['tom ' + g + ' ' + eq + ' ' + how] = Object.values(r).join(); if (r.way !== 'krok' || r.shots || !r.down || !r.mine || r.took <= 0) bad.push('BAD club ' + [g, how, eq, JSON.stringify(r)]); }
+    for (const [g, n] of [['revolver', 6], ['shotgun', 2], ['smg', 24], ['armborst', 1], ['spikpistol', 20], ['magnum', 6], ['studsare', 4]]) for (const eq of ['bat', g]) { const r = go(g, n, eq, how, eq === 'bat'); o[g + ' ' + how + ' ' + (eq === 'bat')] = Object.values(r).join(); if (r.way !== 'krok' || r.shots || !r.down || (eq !== 'bat' && r.mine)) bad.push('BAD row ' + [g, how, eq, JSON.stringify(r)]); }
+    for (const [g, eq] of [[null, 'bat'], ['revolver', 'bat'], ['revolver', 'revolver'], ['shotgun', 'shotgun']]) { const r = go(g, 0, eq, how, false); o['tom ' + g + ' ' + eq + ' ' + how] = Object.values(r).join(); if (r.way !== 'krok' || r.shots || !r.down || r.mine) bad.push('BAD club ' + [g, how, eq, JSON.stringify(r)]); }
   }
   G.begin(false); G.manual = false; localStorage.clear(); return JSON.stringify({ bad, ...o });
 })()

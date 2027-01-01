@@ -87,7 +87,7 @@ const IN = 35; export const chefWaits = () => !e && !G.S.q.chef && !G.hunt && !G
 export function updChef(lights) {
   if (chefWaits()) start(); if (!e || e.st === 'dead') return; const f = e.r.head;
   if (!e.fas && e.hp <= e.max / 2) e.vill ??= G.t; const brad = G.t - (e.vill ?? G.t) > .7; // he waits for a good moment, but not for long: whoever hammers away would otherwise have him down before it came
-  if (!e.fas && !e.own && !e.only && e.hp > 0 && e.hp <= e.max / 2 && (e.st === 'chase' || (brad && (e.st === 'stun' || e.st === 'wind'))) && G.mode === 'play' && !P.dead && !e.dying && !(e.kneel > 0) && !(e.tired > 0) && !(P.leap > 0) && !(P.swing > 0 && !brad) && !P.strike && !P.tire && !P.grab) { if (G.manual && !G.films) klar(e); else morker(e); }
+  if (!e.fas && !e.own && !e.only && e.hp > 0 && e.hp <= e.max / 2 && (e.st === 'chase' || (brad && (e.st === 'stun' || e.st === 'wind'))) && G.mode === 'play' && !P.dead && !e.dying && !(e.kneel > 0) && !(e.tired > 0) && !(P.leap > 0) && !(P.swing > 0 && !brad) && !P.tire && !P.grab) { if (G.manual && !G.films) klar(e); else morker(e); }
   const w = e.st === 'wind' ? Math.min(1, e.t / e.wind) : e.st === 'swing' ? .7 : 0, k = .17 + .13 * w + (G.svart ? .05 : 0) + Math.random() * .015; if (e.brutal) return; /* torn out: they shine no more, not on him anyway */ e.ogon?.forEach(s => s.scale.setScalar(k));
   if (!shop(e.p) || !e.r.root.visible) return; const l = lights[4]; f.getWorldPosition(l.position); l.position.x += Math.sin(e.a) * .5; l.position.z += Math.cos(e.a) * .5; l.color.setHex(0xff2a14); l.intensity = (.35 + 1.5 * w) * (1 - .8 * (G.svart || 0)); // a little of it falls on what he has in front of him
 }

@@ -10,7 +10,7 @@ const R = Math.random, DOWN = 3.2, RING = .3, STEEL = [2.2, 2.8, 3.6]; // second
 export const need = () => 5; // the same as for all the others (TIRED in game.js)
 export function rise(e, B, first) {
   const kvar = !first ? 0 : e.matt && e.kneel > 0 && !G.brutal?.() ? 4 : Math.min(4, e.miss || 0); // the marks over his life are what you have worked for, and they stay. Was he already on his knees for them, one more parry puts him there again
-  Object.assign(B, { stage: 2, act: null, twice: 0, intro: 2.2, cd: .8, sum: 2, due: 0, thrown: 0 }); e.kneel = e.tired = e.open = e.miss = 0; e.ex = kvar; e.need = 5; e.hurry = 1; P.strike = P.tire = null; e.lvl = 1; if (!first) return; tell(B, 'Då kör jag väl själv.'); wave(e.p.x, e.p.y, e.p.z, 12, 0); G.cam.fov += 9;
+  Object.assign(B, { stage: 2, act: null, twice: 0, intro: 2.2, cd: .8, sum: 2, due: 0, thrown: 0 }); e.kneel = e.tired = e.open = e.miss = 0; e.ex = kvar; e.need = 5; e.hurry = 1; P.tire = null; e.lvl = 1; if (!first) return; tell(B, 'Då kör jag väl själv.'); wave(e.p.x, e.p.y, e.p.z, 12, 0); G.cam.fov += 9;
   for (const x of enemies) if (x.st !== 'dead' && !x.boss) { x.st = 'dead'; x.t = 0; } const at = k => e.p.clone().setY(e.p.y + k); burst(at(2), 60, '#30323a', 7, .3, 4, 1.6, 1); burst(at(2), 40, '#ff5020', 7, .1, 6, 1, 6); burst(at(.2), 40, '#8a8c94', 9, .16, 1.5, .9, 3); sfx('roar'); sfx('bell'); G.quake(1); for (const k of ['korv', 'korv', 'ammo', 'ammo', 'ammo', 'ammo']) drop(k, e.p);
 }
 // what is left of a hit on him, or nothing at all: then he has met it

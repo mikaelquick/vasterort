@@ -25,7 +25,7 @@ export const sjalv = () => { if (P.dead || P.grab || G.mode !== 'play' || !mott(
 const losa = []; // what has been in his hands: gone from the street when the next one or another game begins, if the film was cut short
 export const stadaLosa = () => { for (const o of losa) if (o.parent === G.scene) o.removeFromParent(); losa.length = 0; };
 export function brutal(e) {
-  const to = rum(e); if (to === null) return false; fram(e, to); stadaLosa(); e.matt = 0; e.mv = null; if (e.boss) { const B = G.getBoss(); if (B) { B.act = null; B.crit = 1; } } else { e.st = 'stun'; e.t = 1; } P.strike = P.tire = P.beat = null; P.look = P.move = null; P.crouch = false; P.eat = P.rel = P.hop = P.slide = P.leap = P.roll = 0; P.jump = P.glid = P.blk = null; P.salva = false; e.rush = e.leap = false; e.snap = e.slam = false;
+  const to = rum(e); if (to === null) return false; fram(e, to); stadaLosa(); e.matt = 0; e.mv = null; if (e.boss) { const B = G.getBoss(); if (B) { B.act = null; B.crit = 1; } } else { e.st = 'stun'; e.t = 1; } P.tire = P.beat = null; P.look = P.move = null; P.crouch = false; P.eat = P.rel = P.hop = P.slide = P.leap = P.roll = 0; P.jump = P.glid = P.blk = null; P.salva = false; e.rush = e.leap = false; e.snap = e.slam = false;
   const las = P.lock === e; spela(e, FILM[e.kind], () => { slut(e); if (las && e.st !== 'dead') P.lock = e; }, 99); const F = film(); F.to = to; F.t = F.t0 = .16; F.shake = .5; G.slag = 1; sfx('tung'); return true;
 }
 // back in the game: what it cost him, and he gets up again, further off and in a worse temper

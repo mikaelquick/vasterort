@@ -30,13 +30,13 @@ export const rows = {
   skyffel: [['skopa', 'ned', 'klyv'], ['lans', 'bas', 'skopa'], ['sving', 'skopa', 'klyv'], ['kap', 'bak', 'lans'], ['bas', 'flik', 'runt'], ['lans', 'skopa', 'virvel']]
 };
 // after a perfect parry (null: the old one from the hip), and on the run: from the near side, from the far side
-const HEAVY = [null, 'klyv', 'hjul', 'bas', 'golf', 'runt'], RUN = [['kap', 'bas', 'skar', 'sving'], ['ned', 'bak', 'flik', 'skarb']], TWO = new Set(['klyv', 'bas', 'golf']), SPIN = { runt: 1, virvel: -1 };
+const RUN = [['kap', 'bas', 'skar', 'sving'], ['ned', 'bak', 'flik', 'skarb']], TWO = new Set(['klyv', 'bas', 'golf']), SPIN = { runt: 1, virvel: -1 };
 export const hugger = k => !!HUGG[k], rund = k => SPIN[k] || 0, far = k => k === 'lans' ? 4.6 : 3;
 let row = null, was = null, wob = [0, 0, 0]; const old = {};
 const some = (l, k) => { let i; do i = Math.random() * l.length | 0; while (l.length > 1 && i === old[k]); old[k] = i; return l[i]; }, loose = () => { wob = wob.map(() => Math.random() * 2 - 1); }; // never quite the same twice
 // n: which blow in the row. The first one decides what the others are
 export function look(n, kind = 'bat') { loose(); if (n === 1 || !row) { const l = rows[kind], q = l.filter(r => r !== row && r !== was); was = row; row = q[Math.random() * q.length | 0]; } return row[n - 1]; }
-export const heavy = () => { loose(); return some(HEAVY, 'h'); }, running = far => { loose(); return some(RUN[+far], 'r' + +far); };
+export const running = far => { loose(); return some(RUN[+far], 'r' + +far); };
 // which way it goes through whoever is hit, for his body to answer: to the side, and up or down
 export const path = k => { const M = HUGG[k]; if (!M) return null; const [w, h, m = w] = M, u = m[3] - h[3]; return { side: Math.sign(h[1] - w[1]), up: Math.abs(u) > .9 ? Math.sign(u) : 0 }; };
 const L = (a, b, t) => a + (b - a) * t, C = t => Math.max(0, Math.min(1, t)), S = t => (t = C(t)) * t * (3 - 2 * t);
