@@ -2,6 +2,7 @@
 // the wings and the two walls that meet in a corner at the back are of wood with blue neon, the roof leans up towards the customers on white ribs, and round it stand blue stools and pink signs for ice cream. Korv-Göte stands inside.
 import * as THREE from 'three';
 import { rng, tex, penOf, shade } from './textures.js';
+import { addLean, addTop } from './rorelse.js';
 const INK = '#17131f', ONE = [1, 1, 1], TAU = Math.PI * 2, X0 = -4.2, Z0 = -59.2; // OpenStreetMap has it at .5, -63.5; Mikael, who knows the place, wants it nearer the fountain and the metro and clear of the way in to Coop
 // u to the right (east) and v towards the customer (south)
 const at = (u, v) => [X0 + u, Z0 + v], roof = (u, v) => 3.3 + v * .17;
@@ -74,7 +75,9 @@ export function buildGrillen(W, scene, B, Batch, addSeg, addCircle) {
   for (const d of [0, .62]) { const [u, v] = on(4, 2.2 + d, .36); box('dark', u, .48, v, .5, .96, .5, ang(P[4], P[5]), [.8, .8, .95]); box('dark', u, .99, v, .54, .07, .54, ang(P[4], P[5]), [1.2, 1.2, 1.35]); addCircle(...at(u, v), .3, 1); }
   { const [u, v] = on(4, .7, .5), n = nrm(P[4], P[5]); box('metal', ...(q => [q[0], 2.12, q[1]])(on(4, .7, .4)), .03, .03, .9, ang(P[4], P[5]), [.9, .9, .9], .35); pic('flag', u, 1.92, v, .62, .46, [n[1], -n[0]], 0, true); }
   // solid all round, and full inside so that nobody is ever put in there
-  for (let i = 0; i < 7; i++) addSeg(...at(...P[i]), ...at(...P[(i + 1) % 7]), -.5, 3.5); addCircle(X0, Z0 - .6, 2.2, 3.5);
+  for (let i = 0; i < 7; i++) addSeg(...at(...P[i]), ...at(...P[(i + 1) % 7]), -.5, Math.min(3.5, roof(...P[i]), roof(...P[(i + 1) % 7]))); addCircle(X0, Z0 - .6, 2.2, 2.8); // no higher than the roof: he walks about on that, as it leans
+  addLean('grillen', EAVE.map(p => at(...p)), (x, z) => roof(x - X0, z - Z0) + .15);
+  { const Q = [[-.9, -.6], [.9, -.6], [.9, .6], [-.9, .6]].map(([a, b]) => { const c = Math.cos(F), s = Math.sin(F); return at(-.6 + a * c + b * s, -.6 - a * s + b * c); }), y = roof(-.6, -.6); Q.forEach((a, i) => addSeg(...a, ...Q[(i + 1) % 4], y, y + .8)); addTop('flakt', Q, y + .875, true); } // the fan up there
   { const [x, z] = at(0, 3.8); W.lamps.push({ x, y: 2.5, z, c: 0xffdcae, i: 11, f: 0 }); } W.korv = GOTE;
   const m = G.mesh(new THREE.MeshLambertMaterial({ map: T.map, emissive: 0xffffff, emissiveMap: T.glow, emissiveIntensity: .9 }), true); m.name = 'grillen'; scene.add(m, glow.mesh(new THREE.MeshBasicMaterial({ vertexColors: true }), false));
 }

@@ -80,7 +80,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/windows.js`, `dwellers.js` | Skyltfönster med gardiner, plank och jalusier, och de krossade med en död där inne, som går att skjuta och slå (slagen testas av `/check118.js`, skotten av `/check128.js`) |
 | `src/mark.js` | Marken gata för gata: släta plattor, gatsten i bågar och ljusa band |
 | `src/pajala.js` | Pajalagatan och Åhléns efter Street View: skärmtakens färger och lampor, bänkar, blomlådor, stenklot och Åhléns skyltfönster (testas av `/check56.js`) |
-| `src/rorelse.js` | Skärmtaken man kan klättra upp på (håll F vid kanten) och räckena man kan åka nerför: var de är och när de går att nå. Också fontänernas kanter, de platta taken, marknadstälten (`addTent`, man går på duken i dess form, testas av `/check181.js`) och var man kan stå på ett räcke |
+| `src/rorelse.js` | Skärmtaken man kan klättra upp på (håll F vid kanten) och räckena man kan åka nerför: var de är och när de går att nå. Också fontänernas kanter, de platta taken, marknadstälten, V-Grillens lutande tak (`addTent`, man går på duken i dess form, testas av `/check181.js`) och var man kan stå på ett räcke |
 | `src/scener.js` | Händelser som verkar slumpade men är planerade: när Butikschefen är död samlas tio där uppe och kommer nerför rulltrappan när du är på väg ut |
 | `src/prat.js` | Allt folk säger: egna samtal för var och en i butikerna, gemensamma för varje sorts person och de beväpnades. En rad är ett samtal, lätt att fylla på |
 | `src/taget.js` | Tåget som inte är i trafik: är man ensam på perrongen en stund rullar det in, dörrarna öppnas och tolv kliver av |
