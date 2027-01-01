@@ -47,32 +47,45 @@ export function frunFilm(F, dt) {
   return [at(L(8.4, 7.2, q), F.side * 2.3, .55), at(L(.5, 2.6, q), 0, L(1, 1.7, q)), 46];
 }
 // ---- the axe. It belongs to her whole body and not to a hand: which way it points round her, up or down, how high and how far out she holds it, which way the edge is turned, how far to the side, and where on the shaft the left hand is
-const REST = [2.72, -.4, .6, .1, 0, -.3, .3], ROW = {
-  y: { u: [0, 2.35, 1.5, .02, 0, 0, .42], m: [0, -.2, 1, .42, 0, 0, .42], b: [0, -.44, .68, .46, 0, 0, .42] },
-  G: { u: [0, 2.75, 1.62, -.12, 0, 0, .42], m: [0, -.22, 1, .46, 0, 0, .42], b: [0, -.5, .62, .5, 0, 0, .42] },
+const REST = [-2.85, -.5, .76, .06, 0, -.37, .3], ROW = {
+  y: { u: [0, 2.3, 1.7, .22, 0, 0, .42], m: [0, -.2, 1, .42, 0, 0, .42], b: [0, -.44, .68, .46, 0, 0, .42] },
+  G: { u: [0, 2.6, 1.74, .26, 0, 0, .42], m: [0, -.22, 1, .46, 0, 0, .42], b: [0, -.5, .62, .5, 0, 0, .42] },
   x: { u: [-1.5, .02, .98, .3, PI / 2, 0, .4], m: [0, 0, .98, .46, PI / 2, 0, .4], b: [1.1, -.05, .95, .4, PI / 2, 0, .4] },
   w: { u: [-1.5, .02, .98, .3, PI / 2, 0, .4], m: [0, 0, .98, .46, PI / 2, 0, .4], b: [1.1, .1, 1, .4, PI / 2, 0, .4] },
   l: { u: [1.35, .3, 1.08, .26, -PI / 2, 0, .4], m: [0, 0, 1, .46, -PI / 2, 0, .4], b: [-1.2, .15, 1, .34, -PI / 2, 0, .4] }, m: { u: [-1.35, .3, 1.08, .26, PI / 2, 0, .4], m: [0, 0, 1, .46, PI / 2, 0, .4], b: [1.2, .15, 1, .34, PI / 2, 0, .4] },
-  s: { u: [-2.7, -.42, .55, .12, PI, -.3, .36], m: [-.12, .02, .85, .44, PI, 0, .4], b: [.3, 1.35, 1.35, .3, PI, 0, .4] },
+  s: { u: [-2.7, -.5, .72, .12, PI, -.3, .36], m: [-.12, .02, .85, .44, PI, 0, .4], b: [.3, 1.35, 1.35, .3, PI, 0, .4] },
   p: { u: [1.5, .3, 1.05, .2, 0, -.42, .85], m: [1.5, .3, 1.12, .66, 0, -.42, .85], b: [1.5, .3, 1.1, .6, 0, -.42, .85] },
   c: { u: [-1.35, .28, 1.2, .24, PI / 2, 0, .42], m: [.02, -.08, 1.05, .62, PI / 2, 0, .42], b: [.12, -.12, 1, .02, PI / 2, 0, .42] }
 }, FELL = [.5, .02, .06, .5, PI / 2, -.4, .3], HEAD = 1.42;
-const Q0 = new THREE.Quaternion(), Q1 = new THREE.Quaternion(), QA = new THREE.Quaternion(), QM = new THREE.Quaternion(), X = V(1), Y = V(0, 1), Z = V(0, 0, 1), C = V(), T = V(), INV = new THREE.Matrix4(), tip = V();
+const QA = new THREE.Quaternion(), QM = new THREE.Quaternion(), X = V(1), Y = V(0, 1), Z = V(0, 0, 1), C = V(), T = V(), INV = new THREE.Matrix4(), tip = V();
 const turn = (q, o) => q.setFromAxisAngle(Y, o[0]).multiply(QA.setFromAxisAngle(X, -o[1])).multiply(QA.setFromAxisAngle(Z, o[4]));
-const place = (o, q, k) => { turn(Q1, o); q.q.slerp(Q1, k); const s = Math.sin(o[0]), c = Math.cos(o[0]); q.p.lerp(C.set(s * o[3] + o[5], o[2], c * o[3]), k); q.l += (o[6] - q.l) * k; };
+// from one way of holding it to another. Each number for itself, so that the axe goes round in front of her or past her right side, and never the short way through her back
+const satt = (q, o) => { for (let i = 0; i < 7; i++) q.s[i] = o[i]; ror(q); }, ror = q => { const o = q.s; turn(q.q, o); q.p.set(Math.sin(o[0]) * o[3] + o[5], o[2], Math.cos(o[0]) * o[3]); q.l = o[6]; }, place = (o, q, k) => { for (let i = 0; i < 7; i++) q.s[i] += (o[i] - q.s[i]) * k; ror(q); };
 // a nod and a little down in the knees; taken back before the next picture, or it would grow
 const sjunk = (r, k) => { r.bk = (r.bk || 0) + k; r.head.rotation.x += k * .5; r.body.position.y -= k * .06; for (const l of [r.lL, r.lR]) { l.rotation.x -= k * .35; l.f.rotation.x += k * .7; } };
+// the axe is never inside her. Her body is four cones and a ball that follow her as she bends and turns (to: how far along d a point of the axe has to go to be outside), and the axe is moved out in front of her, or out to the side when it is behind her
+const KON = [['torso', .03, .2, .6, .25], ['body', -.53, .29, .03, .19], ['lL', -.45, .09, 0, .11], ['lR', -.45, .09, 0, .11], ['fL', -.42, .07, 0, .09], ['fR', -.42, .07, 0, .09]], PKT = [[.1, 1.42], [-.33, 1.05], [-.33, 1.4], [-.33, 1.7], [-.44, 1.42]], MAT = KON.map(() => new THREE.Matrix4()), HM = new THREE.Matrix4(), DIR = V(), PT = V(), LP = V(), LR = V(), KOLL = .06; for (let z = -.15; z < 1.5; z += .09) PKT.push([0, z]);
+const del = (r, n) => n === 'fL' ? r.lL.f : n === 'fR' ? r.lR.f : r[n], ut2 = (x, z, dx, dz, R) => { const a = dx * dx + dz * dz, b = x * dx + z * dz, c = x * x + z * z - R * R, d = b * b - a * c; return a < 1e-4 || d <= 0 || (c >= 0 && b > 0) ? 0 : (-b + Math.sqrt(d)) / a * Math.min(1, (R - Math.abs(x * dz - z * dx) / Math.sqrt(a)) / .09); }; // also when it is behind her: she throws herself forward and would run past it
+function utanfor(e, q, ax, dt) {
+  const r = e.r; r.root.updateWorldMatrix(true, true); INV.copy(r.root.matrixWorld).invert(); KON.forEach((k, i) => MAT[i].multiplyMatrices(INV, del(r, k[0]).matrixWorld).invert()); HM.multiplyMatrices(INV, r.head.matrixWorld).invert();
+  const k = sm((Math.abs(q.s[0]) - 1.7) / .7); DIR.set(-k, 0, 1 - k).normalize(); let t = 0;
+  for (let n = 0; n < 3; n++) { let m = 0; for (const [y, z] of PKT) { PT.set(0, y, z).applyQuaternion(ax.quaternion).add(ax.position).addScaledVector(DIR, t); KON.forEach((o, i) => { LP.copy(PT).applyMatrix4(MAT[i]); if (LP.y < o[1] - .03 || LP.y > o[3] + .03) return; LR.copy(DIR).transformDirection(MAT[i]); m = Math.max(m, ut2(LP.x, LP.z, LR.x, LR.z, o[2] + (o[4] - o[2]) * (LP.y - o[1]) / (o[3] - o[1]) + KOLL)); });
+    LP.copy(PT).applyMatrix4(HM); LP.y -= .14; const h = .16 + KOLL, d = h * h - LP.y * LP.y; if (d > 0) { LR.copy(DIR).transformDirection(HM); m = Math.max(m, ut2(LP.x, LP.z, LR.x, LR.z, Math.sqrt(d))); } } t += m; if (m < .004) break; }
+  q.o ||= V(); q.o.lerp(C.copy(DIR).multiplyScalar(Math.min(1, t)), t > q.o.length() ? 1 : 1 - Math.exp(-dt * 12)); ax.position.add(q.o);
+}
+// where on the shaft a hand can hold: where it should, or as near that as the arm is long. The right one never above the left
+const grepp = (r, ax, arm, l, s) => { arm.getWorldPosition(LP); ax.worldToLocal(LP); const h = .68 * .68 - LP.x * LP.x - LP.y * LP.y, k = h > 0 ? Math.sqrt(h) : 0; return Math.max(s < 0 ? -.1 : .12, Math.min(s < 0 ? .55 : .9, Math.max(LP.z - k, Math.min(LP.z + k, l)))); };
 export function yxan(e, dt, speed = 0) {
-  const r = e.r, ax = r.rad, bo = e.bock || 0; if (e.pull > 0) dra(e, dt); if (!ax) return; const st = e.st, now = st === 'wind' || st === 'swing' ? e.mv?.[e.n] : '', B = ROW[now], low = st === 'dead' || e.kneel > 0 || st === 'held', q = r.yx ||= { q: turn(new THREE.Quaternion(), REST), p: V(REST[5], REST[2], -.1), l: .3, q0: new THREE.Quaternion(), p0: V(), both: 0 }; if (!Number.isFinite(q.p.y)) r.yx = null;
+  const r = e.r, ax = r.rad, bo = e.bock || 0; if (e.pull > 0) dra(e, dt); if (!ax) return; const st = e.st, now = st === 'wind' || st === 'swing' ? e.mv?.[e.n] : '', B = ROW[now], low = st === 'dead' || e.kneel > 0 || st === 'held', q = r.yx ||= { s: [...REST], s0: [...REST], q: new THREE.Quaternion(), p: V(), l: .3, both: 0 }; if (!Number.isFinite(q.p.y)) r.yx = null;
   // the last of a row goes down in the ground whether it hit anything or not, unless it hit you
   if ((now === 'y' || now === 'G') && st === 'swing' && e.boom && !e.done && !e.blk && !e.fastnat && e.n + 1 >= e.mv.length) { e.fastnat = 1; e.fast = now === 'G' ? 1.9 : 1.25; e.tug = 0; e.open = Math.max(e.open || 0, e.fast + .45); } if (st === 'wind') e.fastnat = 0;
-  const key = B ? st + e.n + e.mv : ''; if (key !== q.key) { q.key = key; q.q0.copy(q.q); q.p0.copy(q.p); }
-  if (e.kar > G.t) place(ROW.x.m, q, 1); /* he hangs in the shaft, see egna.js */ else if (B && st === 'swing') { const h = BLOWS[now].hit, z = Math.min(1, e.t / h), by = 1 - (1 - sm((e.t - h) / .26)) ** 1.4; if (e.t < h) { q.q.copy(q.q0); q.p.copy(q.p0); place(B.m, q, now === 'x' || now === 'w' ? sm(z * 3) : z ** 1.6); } else if (!(now === 'x' && e.mv[e.n + 1] === 'x')) { turn(q.q, B.m); q.p.set(Math.sin(B.m[0]) * B.m[3] + B.m[5], B.m[2], Math.cos(B.m[0]) * B.m[3]); if (e.blk) place(B.u, q, by * .4); else place(B.b, q, by); if (e.fast > 0) q.q.multiply(QM.setFromAxisAngle(X, Math.sin(G.t * 50) * .012)); } }
+  const key = B ? st + e.n + e.mv : ''; if (key !== q.key) { q.key = key; q.s0 = [...q.s]; } let skak = 0;
+  if (e.kar > G.t) place(ROW.x.m, q, 1); /* he hangs in the shaft, see egna.js */ else if (B && st === 'swing') { const h = BLOWS[now].hit, z = Math.min(1, e.t / h), by = 1 - (1 - sm((e.t - h) / .26)) ** 1.4; if (e.t < h) { satt(q, q.s0); place(B.m, q, now === 'x' || now === 'w' ? sm(z * 3) : z ** 1.6); } else if (!(now === 'x' && e.mv[e.n + 1] === 'x')) { satt(q, B.m); if (e.blk) place(B.u, q, by * .4); else place(B.b, q, by); if (e.fast > 0) skak = Math.sin(G.t * 50) * .012; } }
   else if (B && now === 'x' && e.n) place(B.m, q, 1); else place(B ? B.u : low ? FELL : REST, q, 1 - Math.exp(-dt * (B ? 5 + 7 * Math.min(1, e.t / e.wind) : 9)));
-  ax.position.copy(q.p); ax.quaternion.copy(q.q); if (B && st === 'wind' && e.snap && now !== 'x') ax.quaternion.multiply(QM.setFromAxisAngle(X, Math.sin(e.t * 46) * .012));
-  // both hands on the shaft when she strikes, only the right one while it drags after her
+  ax.position.copy(q.p); ax.quaternion.copy(q.q); if (skak) ax.quaternion.multiply(QM.setFromAxisAngle(X, skak)); if (B && st === 'wind' && e.snap && now !== 'x') ax.quaternion.multiply(QM.setFromAxisAngle(X, Math.sin(e.t * 46) * .012));
   q.both = Math.max(0, Math.min(1, q.both + (B ? dt * 8 : -dt * 4))); if (!B && !low && !now) { r.torso.rotation.x = L(r.torso.rotation.x, .2 + bo * .3, .7); if (bo) sjunk(r, bo); r.torso.rotation.y = L(r.torso.rotation.y, -.28, .7); r.torso.rotation.z = L(r.torso.rotation.z, -.08, .7); }
-  if (!low) { r.root.updateWorldMatrix(true, true); INV.copy(r.torso.matrixWorld).invert(); for (const [arm, s, w, l] of [[r.aR, -1, 1, 0], [r.aL, 1, sm(q.both), q.l]]) if (w > .01) { T.set(0, 0, l).applyQuaternion(ax.quaternion).add(ax.position).applyMatrix4(r.root.matrixWorld).applyMatrix4(INV); reach(arm, T, s, w); } }
+  if ((!low || st === 'stun') && !(e.kar > G.t)) utanfor(e, q, ax, dt); // both hands on the shaft when she strikes, only the right one while it drags after her
+  if (!low) { r.root.updateWorldMatrix(true, true); INV.copy(r.torso.matrixWorld).invert(); for (const [arm, s, w, l] of [[r.aR, -1, 1, 0], [r.aL, 1, sm(q.both), q.l]]) if (w > .01) { T.set(0, 0, grepp(r, ax, arm, l, s)).applyQuaternion(ax.quaternion).add(ax.position).applyMatrix4(r.root.matrixWorld).applyMatrix4(INV); reach(arm, T, s, w); } }
   // iron against asphalt
   const drag = (!B && !low && speed > .6) || (now === 's' && st === 'wind') || (now === 's' && st === 'swing' && e.t < BLOWS.s.hit * .6), d = e.p.distanceTo(P.p); if (drag && d < 40 && r.root.visible) { r.root.updateWorldMatrix(true, true); tip.set(0, -.12, HEAD); ax.localToWorld(tip); const hot = now === 's' ? 3 : 1; if (R() < dt * (hot * 26)) burst(tip.setY(groundY(tip.x, tip.z, e.p.y) + .06), hot, [4, 2.3, .6], hot * 1.6, .035, 2.2, .4, 9); if ((q.sl = (q.sl || 0) - dt) < 0) { q.sl = hot > 1 ? .13 : .34; sfx('gfDrag', d * .5 + (hot > 1 ? 0 : 3)); } }
   if (e.yr > 0) { e.yr -= dt; const w = Math.min(1, e.yr * 1.5); r.body.rotation.z += Math.sin(G.t * 5.2) * .16 * w; r.torso.rotation.y += Math.sin(G.t * 3.7) * .3 * w; r.head.rotation.z += Math.sin(G.t * 6.1) * .3 * w; }

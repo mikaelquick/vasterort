@@ -59,6 +59,7 @@ import { buildPorten, gomma, slappUt, porten, updPorten, portDor, broken, nyPort
 import { galt } from './galt.js';
 import { buildGalt, gomGalt, svin, galta, stamp as stampa, slut } from './vildsvin.js';
 import { reser, gratis, sista, sistaSlag, sistaSkott } from './sista.js';
+import { hana, hanar, updHan, hanState } from './hanskratt.js';
 import { buildFrun, gomFru, frun, frunHome, frunState, nyFrun, slappFru, updFrun, yxan, snurrig, yr, drar } from './grannfrun.js';
 import { styra, updBilar, hemBilar, lanaBilar, bilar, duckar, skallar, skalle, HUV } from './styrelsen.js';
 import { buildVagnar, updVagnar, calmVagnar, vagnar, vakta, kick as kickCart } from './vagnvakt.js';
@@ -491,14 +492,14 @@ export function hurtPlayer(d, from) {
   if (P.hp <= 0) {
     P.hp = 0;
     P.dead = .01;
-    fallen(by);
+    fallen(by); const ler = hana(by, from);
     sfx('death');
     G.stats.deaths++;
     const l = Math.floor(S.kr / 3);
     S.kr -= l;
     hem();
-    ui.death(l);
     const game = S;
+    if (ler) setTimeout(() => { if (S === game && P.dead) ui.death(l); }, 2300); else ui.death(l); /* he is laughing: that is seen first */
     setTimeout(() => {
       if (S !== game) return; /* another game was begun meanwhile */ toTotem();
       spawnAll();
@@ -506,7 +507,7 @@ export function hurtPlayer(d, from) {
       ui.deathOff();
       sfx('bell');
       setTimeout(() => { if (S === game) { welcome(); } }, 450); /* first he stands there again */
-    }, 3600);
+    }, ler ? 4300 : 3600);
   }
 }
 // over the trolleys he shoots by himself: AT is who he shoots at, from where he is in the air and not from the camera
@@ -3156,11 +3157,12 @@ function updEnemies(dt) {
     if (e.blk) { if (!swing) e.blk = false; else if (swing > .3) swing = .3 - (swing - .3) * .35; } /* stopped, and thrown back the way it came */ lighten(e);
     animate(e.r, { e, gap: e.gap > G.t, kil: P.blk?.e === e && P.blk.st === 'kil', buck: e.buck, speed: Math.hypot(speed, e.lat), dt, wind: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) || (e.kind === 'polis' && e.rush) ? 0 : wind, swing: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) ? 0 : swing, combo: 3, aim: e.gun && !e.kast && (e.st === 'wind' || e.st === 'swing' || e.st === 'chase'), two: (e.gun && !e.kast) || e.boss, tired: e.tired > 0 ? Math.min(1, ((e.tiredT || 2) - e.tired) * 5, e.tired * 5) : e.andas > 0 && !wind && !swing ? Math.min(.8, (e.andasT - e.andas) * 4, e.andas * 4) : 0, gang: e.gang, zombie: !(e.tired > 0 || e.andas > 0) && (['gast', 'ra', 'skrik', 'blind', 'jatte', 'polis', 'krypa', 'mossa'].includes(e.kind) || ((e.kind === 'rulla' || e.kind === 'spark') && !e.har)) && e.st !== 'rush', hurt: (e.st === 'stun' && !(e.tired > 0)) || (e.foe && e.lag > 0) || e.st === 'held' || e.st === 'scream' ? 1 : 0, kneel: e.kneel > 0 && !(e.tired > 0) });
     if (raRow(e) && e.kind !== 'galt') { raPose(e, dt); weigh(e, dt, Math.hypot(speed, e.lat)); }
-    satsa(e, dt);
+    satsa(e, dt); hanar(e);
     if (e.kind === 'vagnvakt') vakta(e, dt);
     if (e.kind === 'styrelsen') styra(e, dt);
     if (e.kind === 'grannfru') yxan(e, dt, Math.hypot(speed, e.lat));
     if (e.kind === 'galt') galta(e, dt, Math.hypot(speed, e.lat));
+    hanar(e, 1);
     if (SORTER[e.kind]) sortDress(e, dt); else if (e.fall > 0) trampad(e, dt);
   } losaStep(full); updPlates(dt); danger = hot; G.hot = hot;
   // holding your breath while they look for you
@@ -3917,7 +3919,7 @@ export function step(dt) {
   if (G.mode === 'play' || G.mode === 'end') {
     G.stats.time += dt;
     updPlayer(pd);
-    updEnemies(dt);
+    updHan(dt); updEnemies(dt);
     updHunt(dt);
     updWave(dt);
     updScene(dt);
@@ -3991,4 +3993,4 @@ G.layRails = () => {
   for (const R of allRails()) if (!R.back && !R.loop) for (let k = 1; k < R.p.length; k++) { const a = R.p[k - 1], b = R.p[k]; if (Math.hypot(b[0] - a[0], b[2] - a[2]) < .15 || !(thin(R, k, 1) || thin(R, k, -1))) continue; const y = Math.min(a[1], b[1]); addSeg(a[0], a[2], b[0], b[2], y - 1.4 - Math.abs(a[1] - b[1]), y - .12, false).rack = 1; }
   trimTops(allSegs());
 };
-Object.assign(G, { LINOR, skugga, updPicks, tju, lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, bossTip, TIPS: BOSSTIPS, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
+Object.assign(G, { hanState, LINOR, skugga, updPicks, tju, lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, bossTip, TIPS: BOSSTIPS, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
