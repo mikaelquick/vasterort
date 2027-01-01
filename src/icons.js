@@ -31,6 +31,7 @@ const P = {
   door: [['#a8623a', 'M14 4h36v56H14z'], [GOLD, 'M41 30a4 4 0 1 0 .1 0z'], ['#7a4426', 'M20 10h24v14H20z']], bag: [['~' + W, 'M22 20v-9h20v9'], [BLUE, 'M5 19h54v37H5z'], [W, 'M14 19h5v37h-5zM45 19h5v37h-5z']],
   safe: [['#7c8698', 'M6 6h52v48H6zM11 54h9v6h-9zM44 54h9v6h-9z'], ['#4c5568', 'M12 12h40v36H12z'], [GOLD, 'M32 20a10 10 0 1 0 .1 0z'], [INK, 'M31 22h2v8h-2z']],
   run: [[W, 'M39 3a6 6 0 1 0 .1 0z'], ['~' + W, 'M36 19l-9 16 11 8-3 16M27 35L20 48 6 50M34 21l-14 1-7 10M36 21l9 10 11-3']],
+  spark: [['~' + W, 'M20 8h16M28 8l6 40M34 48H12'], [W, 'M10 46a7 7 0 1 0 .1 0zM48 46a7 7 0 1 0 .1 0z'], ['~' + W, 'M34 48h14']], av: [[W, 'M30 4a6 6 0 1 0 .1 0z'], ['~' + W, 'M30 18v18M18 24h24M30 36l-8 18M30 36l8 18M52 20v30M45 43l7 8 7-8']],
   jump: [[W, 'M34 3a6 6 0 1 0 .1 0z'], ['~' + W, 'M33 18v14l12 4-3 9M33 32l-12 3 2 10M18 10l15 11 15-11M16 58h32']], vault: [[W, 'M46 6a6 6 0 1 0 .1 0z'], ['~' + W, 'M42 19L26 23 8 18M26 23L10 30M42 19l-4 18'], [RED, 'M12 40h40v18H12z']], wall: [['#8d5a44', 'M46 3h12v58H46z'], [W, 'M17 8a6 6 0 1 0 .1 0z'], ['~' + W, 'M20 23l8 14 12-6M28 37l1 13 12 3M20 23L8 32M21 24l14-5']],
   rail: [[RED, 'M2 30l60 27v6L2 36z'], [W, 'M33 3a6 6 0 1 0 .1 0z'], ['~' + W, 'M31 18l-3 14 9 6 1 9M28 32l-9 1 1 6M8 16l22 5 20-9']], climb: [['#8d5a44', 'M2 6h30v11H2z'], [W, 'M44 18a6 6 0 1 0 .1 0z'], ['~' + W, 'M43 32v13l-6 7 2 9M43 45l7 7-1 9M43 33L31 24l-3-9M44 33l-6-11-2-7']],
   slide: [[W, 'M13 14a6 6 0 1 0 .1 0z'], ['~' + W, 'M16 28l12 16 28 6M28 44l12-10 10 8M16 28L6 42M4 58h56']], roll: [['~' + W, 'M50 32a18 18 0 1 1-8-15'], [W, 'M36 6l20 8-15 14z']],
@@ -62,6 +63,6 @@ export function row(l, h, el = document.createElement('span')) { el.className ||
 // onto the canvas over the game: y is the middle, a is 0 for left, .5 for centred, 1 for right
 export function put(g, l, x, y, h, a = .5, gap = h * .18) { const s = split(l).map(icon), w = s.reduce((n, c) => n + wide(c, h) + gap, -gap); x -= w * a; for (const c of s) { const q = wide(c, h); g.drawImage(c, x, y - h / 2, q, h); x += q + gap; } return w; }
 // what E does here
-export const doing = l => l.startsWith('Prata') || l.startsWith('Tala med sp') ? 'talk' : ({ 'Öppna kassaskåpet': 'safe', 'Fäll tyst': 'skull', 'Öppna väskan': 'bag', 'Ta piller': 'korv', 'Byt tillhygge': 'swap', 'Tala med apotekaren': 'aid', 'Handla hos Korv-Göte': 'korv kr' })[l] || 'talk';
+export const doing = l => l.startsWith('Prata') || l.startsWith('Tala med sp') ? 'talk' : ({ 'Öppna kassaskåpet': 'safe', 'Fäll tyst': 'skull', 'Öppna väskan': 'bag', 'Ta elsparkcykeln': 'spark', 'Kliv av': 'av', 'Ta piller': 'korv', 'Byt tillhygge': 'swap', 'Tala med apotekaren': 'aid', 'Handla hos Korv-Göte': 'korv kr' })[l] || 'talk';
 // for the checks: true for anything that would come out as a plain word
 export const wordy = n => !isPic(n) && !P[n] && !/^(k:|m:)/.test(n) && !(n.startsWith('no:') ? !wordy(n.slice(3)) : /^[+×-]?\d+$/.test(n));

@@ -106,7 +106,8 @@ import { around, lane, blocked } from './around.js';
 import { brutal, sjalv, matt, varje, TID, genast, stadaLosa } from './brutal.js';
 import { announce, filmDue, film, updFilm, skipFilm, forget, lastWords } from './film.js';
 import { themes, FLOCKS } from './areas.js';
-import { trampad, basket, losaStep, clearLosa, losa } from './fler.js';
+import { trampad, basket, losaStep, clearLosa, losa, slapp } from './fler.js';
+import { rulla, staPa, narSpark, hoppa, ta as taSpark, av as avSpark, TOPP } from './spark.js';
 import { PACE, gait } from './looks.js';
 import { andas, programmen, rita } from './andas.js';
 import { awake, alla, FLAG, fraga, vack, sov } from './igen.js';
@@ -476,7 +477,7 @@ export function hurtPlayer(d, from) {
   if (by && raRow(by)) slog(by);
   tipHit(by);
   P.inv = .75;
-  P.hurt = 1;
+  P.hurt = 1; if (P.spark) avSpark('flyg');
   shake = .35;
   sfx('hurt');
   burst(P.p.clone().setY(P.p.y + 1.2), 12, BLOOD);
@@ -911,7 +912,7 @@ function away(e) {
 // the button held down with something to hit with: as if he clicked, blow after blow with no wait between them, and as quick as for whoever clicks in time. Only the harder blows are for the one who does
 let holds = 0; function held(dt) {
   if (!G.lmb && !G.keys.KeyJ) { holds = P.hl = 0; return; }
-  if (G.aiming || P.dead || P.grab || P.eat || P.jump || P.leap > 0 || P.slide || P.roll > 0 || P.strike || (holds += dt) < .22) return;
+  if (P.spark || G.aiming || P.dead || P.grab || P.eat || P.jump || P.leap > 0 || P.slide || P.roll > 0 || P.strike || (holds += dt) < .22) return;
   if (P.swing > 0 || P.st < 14) return; P.hl = P.ct > 0 ? Math.min(3, (P.hl || 0) + 1) : 0; P.mash = 1; if (!slash()) melee();
 }
 function melee() {
@@ -958,7 +959,7 @@ function updGrab(dt) {
 function use() { const n = G.near; if (n) { n.fn(); G.near = null; } }
 export function press(k) {
   if (G.mode !== 'play' || P.dead || wheel()) return;
-  if (P.grab) return;
+  if (P.grab) return; if (P.spark) return k === 'jump' ? hoppa() : k === 'use' ? avSpark() : undefined; // both hands on the handlebars
   if (k.startsWith('pick ')) return equip(k.slice(5));
   if (k === 'next' || k === 'prev') {
     const l = SLOTS.filter(owned), i = l.indexOf(P.eq), n = l[i < 0 ? 0 : (i + (k === 'next' ? 1 : -1) + l.length) % l.length];
@@ -2307,9 +2308,10 @@ export function look(dx, dy) {
 function updPlayer(dt) {
   const k = G.keys, act = G.mode === 'play' && !P.dead && !P.grab, m = act ? moveDir() : $V(), moving = m.lengthSq() > .1;
   for (const L of LINOR) if (L.on && P.jump?.L !== L) L.on = 0; /* whatever took him from it */
+  if (P.spark) { if (P.dead || P.grab) avSpark('flyg'); else if (P.room || P.roof || P.jump || !['out', 'gang', 'gst'].includes(zoneOf(P.p)) || !calmed()) avSpark(); } // out of doors only, and never against a boss
   if (P.dead || P.grab) { P.leap = P.hop = 0; P.jump = null; }
   P.dip = Math.max(0, (P.dip || 0) - dt * 4); P.tung = Math.max(0, (P.tung || 0) - dt); if (P.tung) P.dip = Math.max(P.dip, Math.min(1, P.tung * 3.2));
-  G.aiming = act && hasGun() && (G.rmb || G.aimT || (P.leap > 0 && P.gunUp)) && !P.eat && !P.roll && !P.swing;
+  G.aiming = act && !P.spark && hasGun() && (G.rmb || G.aimT || (P.leap > 0 && P.gunUp)) && !P.eat && !P.roll && !P.swing;
   P.light = lerp(P.light || 0, lightAt(P.p), Math.min(1, dt * 6));
   if (act) {
     const q = 2.1 * dt;
@@ -2326,7 +2328,7 @@ function updPlayer(dt) {
       P.pitch = lerp(P.pitch, clamp(Math.atan2(e.p.y + e.h * .62 - cam.position.y, d + 3), -.6, .6), dt * 6);
     }
   }
-  const sprint = act && (k.ShiftLeft || k.ShiftRight) && moving && !P.winded && !G.aiming && !P.crouch && !P.slide;
+  const sprint = act && (k.ShiftLeft || k.ShiftRight) && moving && !P.winded && !G.aiming && !P.crouch && !P.slide && !P.spark;
   let sp = P.crouch ? 2.5 : G.aiming ? 2.7 : sprint ? 8.4 : 5.1;
   P.flow = sprint ? Math.max(0, (P.flow || 0) - dt * 2.6) : 0;
   if (P.flow > sp) sp = P.flow; /* speed from a jump, a slide or a rail runs out slowly */ if (P.swing <= 0) P.sweep = 0;
@@ -2340,7 +2342,8 @@ function updPlayer(dt) {
     const x = m.x, z = m.z;
     if (solid(P.p.x + x * .9, P.p.z + z * .9, .42, 0) && !vault(Math.atan2(x, z), 1.1) && calmed() && !P.room && (kant(x, z) || ledgeAt(P.p.x, P.p.z, P.p.y, x, z)?.lip)) jump();
   }
-  if (P.jump) updJump(dt, m);
+  if (P.spark) rulla(dt, act);
+  else if (P.jump) updJump(dt, m);
   else if (P.roll > 0) {
     P.roll += dt / (P.park ? .62 : .48);
     const s = P.park ? P.park * (1 - P.roll * .2) : 10.5 * (1 - P.roll * .45);
@@ -2351,16 +2354,16 @@ function updPlayer(dt) {
   else if (P.slide > 0) updSlide(dt, m, moving);
   else { const c = 1 - Math.exp(-dt * 11); P.v.x = lerp(P.v.x, m.x * sp, c); P.v.z = lerp(P.v.z, m.z * sp, c); }
   if (P.roll <= 0 && P.swing <= 0 && !P.dead) {
-    const ta = ['vault', 'grind', 'pole', 'bal'].includes(P.jump?.k) ? P.jump.a : P.jump?.k === 'climb' ? Math.atan2(-P.jump.e.n[0], -P.jump.e.n[1]) : sikt() ? P.yaw + Math.PI : P.jump && Math.hypot(P.v.x, P.v.z) > 1 ? Math.atan2(P.v.x, P.v.z) : P.leap > 0 && !(P.how !== 'dive' && moving && P.go > .3) ? !P.leapAt ? P.a : Math.atan2(P.leapAt.p.x - P.p.x, P.leapAt.p.z - P.p.z) : P.lock ? Math.atan2(P.lock.p.x - P.p.x, P.lock.p.z - P.p.z) : P.slide ? P.sa : moving ? Math.atan2(m.x, m.z) : P.a;
+    const ta = P.spark ? P.spark.a : ['vault', 'grind', 'pole', 'bal'].includes(P.jump?.k) ? P.jump.a : P.jump?.k === 'climb' ? Math.atan2(-P.jump.e.n[0], -P.jump.e.n[1]) : sikt() ? P.yaw + Math.PI : P.jump && Math.hypot(P.v.x, P.v.z) > 1 ? Math.atan2(P.v.x, P.v.z) : P.leap > 0 && !(P.how !== 'dive' && moving && P.go > .3) ? !P.leapAt ? P.a : Math.atan2(P.leapAt.p.x - P.p.x, P.leapAt.p.z - P.p.z) : P.lock ? Math.atan2(P.lock.p.x - P.p.x, P.lock.p.z - P.p.z) : P.slide ? P.sa : moving ? Math.atan2(m.x, m.z) : P.a;
     P.a += angd(P.a, ta) * Math.min(1, dt * (sikt() ? 22 : 12));
   }
   if (P.grab) updGrab(dt);
   if (P.dead) { P.slide = 0; P.v.set(0, 0, 0); P.dead = Math.min(1, P.dead + dt * 1.6); }
   const bx = P.p.x, bz = P.p.z;
   P.p.high = P.roof ? P.p.y : 0;
-  P.p.me = 1; if (['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) { P.p.x += P.v.x * dt; P.p.z += P.v.z * dt; } else glida(P.p, P.v.x * dt, P.v.z * dt, .42, false, boss ? 1 : 0, P.jump?.k === 'jump' && P.roof ? P.hop : P.jump && !P.roof && (P.jump.over || (P.hop > 2.6 && !overPit(P.p.x, P.p.z))) ? P.hop : 0); /* the rails stop him, the dead get through them */ if (!['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) {
+  P.p.me = 1; if (['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) { P.p.x += P.v.x * dt; P.p.z += P.v.z * dt; } else glida(P.p, P.v.x * dt, P.v.z * dt, .42, false, boss ? 1 : 0, P.spark ? P.hop || 0 : P.jump?.k === 'jump' && P.roof ? P.hop : P.jump && !P.roof && (P.jump.over || (P.hop > 2.6 && !overPit(P.p.x, P.p.z))) ? P.hop : 0); /* the rails stop him, the dead get through them */ if (!['vault', 'grind', 'climb', 'pole', 'bal'].includes(P.jump?.k)) {
     /* from a roof he flies over what stands in the street: only what is as high as he is stops him, see nerom() */ const j = P.jump; if (j && P.hop > 2.6 && !overPit(P.p.x, P.p.z)) j.over = 1; if (j?.over && !P.roof) nerom(dt, j);
-    collide(P.p, .42, false, boss ? 1 : 0, j && (P.roof ? j.k === 'jump' : j.over) ? P.hop : 0);
+    collide(P.p, .42, false, boss ? 1 : 0, P.spark ? P.hop || 0 : j && (P.roof ? j.k === 'jump' : j.over) ? P.hop : 0);
   }
   if ((P.roof || P.hop > 2.6 || P.jump?.over) && !['climb', 'grind', 'lina'].includes(P.jump?.k)) { const h = (P.jump?.y ?? P.p.y + (P.hop || 0)) + .3, bare = (x, z) => inBuilding(x, z) && roofAt(x, z, h) === null; if (bare(P.p.x, P.p.z) && !bare(bx, bz)) { P.p.x = bx; P.p.z = bz; } } // a house with no roof to stand on: its wall goes on upwards
   if (P.roof && !P.jump && !sprint && !(P.leap > 0) && !(P.roll > 0) && !(P.slide > 0) && !(P.hop > 0) && !k.KeyF && pahus(bx, bz, P.p.y + .1)) { // walking he stops at the edge and stands there and looks. Running, jumping or with F he goes over it
@@ -2385,7 +2388,7 @@ function updPlayer(dt) {
   } else P.p.y = lerp(P.p.y, gy, Math.min(1, dt * 18));
   if (P.jump && Math.abs(py - P.p.y) > .7) P.ch = (P.ch || 0) + py - P.p.y; /* the camera goes up and down with him, not before */ const speed = Math.hypot(P.v.x, P.v.z);
   P.sf = (P.sf || 0) + speed * dt;
-  if (P.sf > (sprint ? 2.5 : 1.8) && !P.roll && !P.slide && !P.leap && !P.jump) {
+  if (P.sf > (sprint ? 2.5 : 1.8) && !P.roll && !P.slide && !P.leap && !P.jump && !P.spark) {
     P.sf = 0;
     if (!P.crouch) { sfx('step'); if (!sprint) hear(P.p, 4.5, .16); }
     if (sprint) { burst(P.p.clone().setY(P.p.y + .08), 3, DUST, 1.2, .08, .8, .5, 2); hear(P.p, 11, .4); noise(3.5); }
@@ -2460,10 +2463,10 @@ function updPlayer(dt) {
     for (const m of P.up.tråd) m.visible = wood && S.q.spik > 1;
   } P.up.damp[0].visible = !!S.q.damp;
   if (!owned(P.eq)) P.eq = P.was || 'bat';
-  const swing = P.swing > 0, gun = !swing && (G.aiming || P.salva || P.rel > 0 || P.kick > 0 || P.eq === P.gun);
+  const swing = P.swing > 0, gun = !swing && !P.spark && (G.aiming || P.salva || P.rel > 0 || P.kick > 0 || P.eq === P.gun);
   P.out = gun;
   const inR = hasGun();
-  for (const g in GUN) P.w[g].visible = inR && P.gun === g;
+  for (const g in GUN) P.w[g].visible = inR && P.gun === g && !P.spark;
   P.prop = go(P.prop || 0, (G.aiming && !longGun(P.gun)) || (P.rel > 0 && hold.out <= 0 && !swing) ? 1 : 0, dt / .18);
   updHands(dt);
   updReload(dt);
@@ -2475,7 +2478,8 @@ function updPlayer(dt) {
   P.r.root.position.y += P.hop || 0;
   P.r.root.rotation.y = P.a - (((P.look || P.move) === 'varv' || rund(P.look)) && P.swing > 0 ? (q => q * q * (3 - 2 * q))(clamp(P.look ? ((rund(P.look) ? beatAt(P.swing, landAt(), 1) : P.swing) - .04) / .42 : (P.swing - .12) / .66, 0, 1)) * TAU * (rund(P.look) || 1) : 0) + (P.leap > 0 ? whirl(P.glid) : 0);
   const flat = P.how === 'dive';
-  animate(P.r, { hop: P.hop || 0, ev: P.leap > 0 && !flat ? P.leap : 0, evk: P.ev, evb: P.guard = P.leap > 0 && !flat && P.how === 'duck' ? P.glid ? glid() : P.blk ? guard() : null : null, dive: P.leap > 0 && flat ? P.leap : 0, to: P.leap > 0 ? angd(P.a, P.la) : 0, speed: P.leap > 0 ? flat ? 0 : speed * P.go : P.jump && !P.jump.wall ? 0 : speed, air: P.jump?.air || P.jump, t: G.t, dip: P.dip, dt, eat: P.eat, gurn: P.eat ? Math.min(1, P.eat * 9, (1 - P.eat) * 9) : 0, idle: P.still = speed < .1 && !P.eat && !P.crouch && !G.aiming && !P.swing && !P.roll && !P.dead && !P.grab && !(P.leap > 0) && !P.jump && !P.rel ? Math.min(1, (P.still || 0) + dt * .6) : 0, crouch: P.crouch && !P.grab, aim: pipa() || P.salva || !!P.grab, two: P.grab ? true : longGun(P.gun) && (pipa() || P.salva), left: 1, armed: inR, prop: P.prop, over: hold.over, rk: P.rk, bow, spin: P.spin > 0 ? Math.min(1, P.spin * 8, (.55 - P.spin) * 12) : 0, slide: P.slide > 0, rel: P.rel > 0 ? 1 - P.rel / P.relT : 0, pitch: P.salva ? down(P.glid) - P.kick * .25 : -P.pitch - .1 - P.kick * .25, swing: P.swing, move: P.swing > 0 ? P.look || P.move : null, hard: P.look === 'haka' ? 2 : P.hard, land: landAt(), on: !!P.ask, runs: P.sweep, combo: hold.drew ? 3 : P.combo, roll: P.roll, park: P.park, dead: P.dead, hurt: P.hurt * .4 });
+  animate(P.r, { hop: P.hop || 0, ev: P.leap > 0 && !flat ? P.leap : 0, evk: P.ev, evb: P.guard = P.leap > 0 && !flat && P.how === 'duck' ? P.glid ? glid() : P.blk ? guard() : null : null, dive: P.leap > 0 && flat ? P.leap : 0, to: P.leap > 0 ? angd(P.a, P.la) : 0, speed: P.spark ? 0 : P.leap > 0 ? flat ? 0 : speed * P.go : P.jump && !P.jump.wall ? 0 : speed, air: P.jump?.air || P.jump, t: G.t, dip: P.dip, dt, eat: P.eat, gurn: P.eat ? Math.min(1, P.eat * 9, (1 - P.eat) * 9) : 0, idle: P.still = speed < .1 && !P.spark && !P.eat && !P.crouch && !G.aiming && !P.swing && !P.roll && !P.dead && !P.grab && !(P.leap > 0) && !P.jump && !P.rel ? Math.min(1, (P.still || 0) + dt * .6) : 0, crouch: P.crouch && !P.grab, aim: pipa() || P.salva || !!P.grab, two: P.grab ? true : longGun(P.gun) && (pipa() || P.salva), left: 1, armed: inR, prop: P.prop, over: hold.over, rk: P.rk, bow, spin: P.spin > 0 ? Math.min(1, P.spin * 8, (.55 - P.spin) * 12) : 0, slide: P.slide > 0, rel: P.rel > 0 ? 1 - P.rel / P.relT : 0, pitch: P.salva ? down(P.glid) - P.kick * .25 : -P.pitch - .1 - P.kick * .25, swing: P.swing, move: P.swing > 0 ? P.look || P.move : null, hard: P.look === 'haka' ? 2 : P.hard, land: landAt(), on: !!P.ask, runs: P.sweep, combo: hold.drew ? 3 : P.combo, roll: P.roll, park: P.park, dead: P.dead, hurt: P.hurt * .4 });
+  if (P.spark) staPa(dt);
   carry();
   showBow(dt, bow);
   kjol();
@@ -2487,7 +2491,7 @@ function updPlayer(dt) {
   {
     const g = P.leap > 0 && P.glid && !P.glid.small && P.glid, q = W.sikt.value;
     q.set(P.p.x, P.p.y + 1.1 + (P.hop || 0), P.p.z, lerp(q.w, g && P.leapAt && (P.leapAt.mini || P.leapAt.boss) ? 3 : 0, Math.min(1, dt * 9)));
-  } const yaw = P.yaw + P.co, cy = Math.cos(yaw), sy = Math.sin(yaw), pt = lerp(P.pitch, -.13, rm), cp = Math.cos(pt), wide = (G.wide = Math.max(0, (G.wide || 0) - dt / 1.5)) && Math.min(1, G.wide * 2.2) * (1 - P.aim), near = P.near = lerp(P.near || 0, P.eat && P.eat < .85 ? speed < 1 ? 1 : .35 : 0, Math.min(1, dt * 6)), D0 = lerp(P.kb = lerp(P.kb ?? 5, P.slide ? 4.4 : P.crouch ? 4 : P.lock?.boss ? 6.4 : lerp(5, 6.4, G.big || 0), Math.min(1, dt * 7)), 2.7, P.aim) * (1 - .42 * near) * (1 - .93 * (G.kikar = P.gun === 'studsare' && G.aiming && !(P.rel > 0) ? clamp((P.aim - .55) / .4, 0, 1) * (P.kik = clamp((P.kik ?? G.set.kik) + (G.set.kik ? dt : -dt) * 7, 0, 1)) : (P.kik = G.set.kik, 0))) + 4 * wide, sh = lerp(P.sh = lerp(P.sh ?? .45, P.lock ? 1.15 : .45, Math.min(1, dt * 8)), .95, P.aim) * (1 - G.kikar) + wide * .9, pv = $V(P.p.x, P.p.y + (P.ch = lerp(P.ch || 0, P.jump ? P.hop * .55 + Math.max(0, P.hop - 2.6) * .45 /* high up along a wall it goes all the way with him */ + ((P.jump.down ?? P.jump.g ?? -99) - P.p.y > FALL ? clamp(P.hop - .8, 0, 1.8) * .45 : 0) : P.leap > 0 && P.glid?.k === 'surf' ? P.hop * .4 : P.leap > 0 && (P.glid?.k === 'arm' || P.glid?.k === 'horn') ? P.hop * .5 : 0, Math.min(1, dt * 10))) + lerp(1.72, 1.62, P.aim) - Math.max(P.r.cr || 0, (P.r.sl || 0) * 1.5) * .45, P.p.z);
+  } const yaw = P.yaw + P.co, cy = Math.cos(yaw), sy = Math.sin(yaw), pt = lerp(P.pitch, -.13, rm), cp = Math.cos(pt), wide = (G.wide = Math.max(0, (G.wide || 0) - dt / 1.5)) && Math.min(1, G.wide * 2.2) * (1 - P.aim), near = P.near = lerp(P.near || 0, P.eat && P.eat < .85 ? speed < 1 ? 1 : .35 : 0, Math.min(1, dt * 6)), D0 = lerp(P.kb = lerp(P.kb ?? 5, P.spark ? 5.6 : P.slide ? 4.4 : P.crouch ? 4 : P.lock?.boss ? 6.4 : lerp(5, 6.4, G.big || 0), Math.min(1, dt * 7)), 2.7, P.aim) * (1 - .42 * near) * (1 - .93 * (G.kikar = P.gun === 'studsare' && G.aiming && !(P.rel > 0) ? clamp((P.aim - .55) / .4, 0, 1) * (P.kik = clamp((P.kik ?? G.set.kik) + (G.set.kik ? dt : -dt) * 7, 0, 1)) : (P.kik = G.set.kik, 0))) + 4 * wide, sh = lerp(P.sh = lerp(P.sh ?? .45, P.lock ? 1.15 : .45, Math.min(1, dt * 8)), .95, P.aim) * (1 - G.kikar) + wide * .9, pv = $V(P.p.x, P.p.y + (P.ch = lerp(P.ch || 0, P.jump ? P.hop * .55 + Math.max(0, P.hop - 2.6) * .45 /* high up along a wall it goes all the way with him */ + ((P.jump.down ?? P.jump.g ?? -99) - P.p.y > FALL ? clamp(P.hop - .8, 0, 1.8) * .45 : 0) : P.leap > 0 && P.glid?.k === 'surf' ? P.hop * .4 : P.leap > 0 && (P.glid?.k === 'arm' || P.glid?.k === 'horn') ? P.hop * .5 : 0, Math.min(1, dt * 10))) + lerp(1.72, 1.62, P.aim) - Math.max(P.r.cr || 0, (P.r.sl || 0) * 1.5) * .45, P.p.z);
   let f = rayWalls(pv.x, pv.y, pv.z, pv.x + cy * (sh + .3), pv.y, pv.z - sy * (sh + .3), true);
   const s2 = Math.max(0, sh * f - .02);
   pv.x += cy * s2;
@@ -2521,7 +2525,7 @@ function updPlayer(dt) {
   cam.position.x += (R() - .5) * shake * .25;
   cam.position.y += (R() - .5) * shake * .25;
   cam.rotation.set(pt - P.high * .16, yaw, 0, 'YXZ');
-  const fv0 = lerp(P.leap > 0 && P.leap < .55 && P.how === 'duck' ? 56 : P.slide ? 72 : sprint ? 67 : 62, P.gun === 'pilbage' ? 50 - 9 * (P.draw || 0) : P.gun === 'studsare' ? lerp(46, 13, G.kikar) : 46, P.aim) - 13 * (1 - (G.sakta ?? 1)) - 7 * (G.hv || 0) - 6 * (G.slag = Math.max(0, (G.slag || 0) - dt * 3.5)), fv = lerp(fv0, clamp(114.6 * Math.atan(.6 * Math.max(1, need / Math.max(1, P.dist))), 62, 82) - 3 * G.slag, rm); /* no room to go back: a wider picture instead */ if (Math.abs(cam.fov - fv) > .1) { cam.fov = lerp(cam.fov, fv, Math.min(1, dt * 9)); cam.updateProjectionMatrix(); } {
+  const fv0 = lerp(P.leap > 0 && P.leap < .55 && P.how === 'duck' ? 56 : P.slide ? 72 : P.spark ? 62 + 14 * clamp(P.spark.v / TOPP, 0, 1) : sprint ? 67 : 62, P.gun === 'pilbage' ? 50 - 9 * (P.draw || 0) : P.gun === 'studsare' ? lerp(46, 13, G.kikar) : 46, P.aim) - 13 * (1 - (G.sakta ?? 1)) - 7 * (G.hv || 0) - 6 * (G.slag = Math.max(0, (G.slag || 0) - dt * 3.5)), fv = lerp(fv0, clamp(114.6 * Math.atan(.6 * Math.max(1, need / Math.max(1, P.dist))), 62, 82) - 3 * G.slag, rm); /* no room to go back: a wider picture instead */ if (Math.abs(cam.fov - fv) > .1) { cam.fov = lerp(cam.fov, fv, Math.min(1, dt * 9)); cam.updateProjectionMatrix(); } {
     const q = storeZone(P.p.x, P.p.z, P.p.y);
     if (q) cam.position.y = Math.min(cam.position.y, storeCeil(q, P.p.x, P.p.z) - .25, q === 'coop' ? storeCeil(q, cam.position.x, cam.position.z) - .25 : 9);
     else {
@@ -2541,6 +2545,7 @@ function updPlayer(dt) {
   }
   if (act && !G.aiming) G.near = sore() || G.near;
   if (act && !G.aiming && !P.roll && !P.swing) { const e = prey(); if (e) G.near = { label: 'Fäll tyst', fn: () => grab(e) }; }
+  if (P.spark) G.near = P.spark.t < 3 && act ? { label: 'Kliv av', fn: avSpark } : null; else if (act && !G.aiming && !P.jump && !P.roof && !P.room && calmed()) G.near ||= narSpark();
 }
 
 // ------------------------------------------------------------------ enemies
@@ -2659,6 +2664,7 @@ function freeze(e) {
 function rot(e) { const t = G.stats.time - e.died - BODY; if (t > SINK) drop_(e); else if (t > 0) e.r.root.position.y = e.p.y - t * .4; }
 export function spawnAll() {
   endDuel();
+  avSpark('bort');
   clearLosa();
   clearPlates();
   calmVagnar();
@@ -3997,4 +4003,4 @@ G.layRails = () => {
   for (const R of allRails()) if (!R.back && !R.loop) for (let k = 1; k < R.p.length; k++) { const a = R.p[k - 1], b = R.p[k]; if (Math.hypot(b[0] - a[0], b[2] - a[2]) < .15 || !(thin(R, k, 1) || thin(R, k, -1))) continue; const y = Math.min(a[1], b[1]); addSeg(a[0], a[2], b[0], b[2], y - 1.4 - Math.abs(a[1] - b[1]), y - .12, false).rack = 1; }
   trimTops(allSegs());
 };
-Object.assign(G, { hanState, LINOR, skugga, updPicks, tju, lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, bossTip, sistaTips, sist, SISTA, TIPS: BOSSTIPS, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
+Object.assign(G, { spark: { ta: taSpark, av: avSpark, nar: narSpark, slapp }, hear, hanState, LINOR, skugga, updPicks, tju, lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, raBegin, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, tear, eyes, redness, yieldNow, gabbing, bossTip, sistaTips, sist, SISTA, TIPS: BOSSTIPS, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });

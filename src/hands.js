@@ -14,7 +14,7 @@ const go = (a, b, d) => a < b ? Math.min(b, a + d) : Math.max(b, a - d);
 export const putAway = () => { hold.out = hold.back = 1; hold.wait = .15; };
 // before he is drawn: where should it be
 export function updHands(dt) {
-  const h = hold, hit = P.swing > 0, long = longGun(P.gun) && (G.aiming || P.salva || (P.gun === 'pilbage' && P.rel > 0)); /* the bow takes two to load as well */ h.wait = long ? .45 : Math.max(0, h.wait - dt); if (!hit) h.drew = false; else if (h.out > .5 && h.back > .5) h.drew = true;
+  const h = hold, hit = P.swing > 0, long = P.spark || longGun(P.gun) && (G.aiming || P.salva || (P.gun === 'pilbage' && P.rel > 0)); /* the bow takes two to load as well */ h.wait = long ? .45 : Math.max(0, h.wait - dt); if (!hit) h.drew = false; else if (h.out > .5 && h.back > .5) h.drew = true;
   const pill = P.eat > 0 && P.eat < .9, busy = !hit && (pill || !!P.grab), up = !hit && (h.wait > 0 || pill || (busy && h.out > .5 && h.back > .5)); if (h.out <= 0) h.back = up ? 1 : 0; else h.back = go(h.back, up ? 1 : busy ? 0 : h.back, dt / .16);
   h.out = go(h.out, up || busy ? 1 : 0, dt / (hit ? .07 : h.back > .5 ? .3 : .16)); h.over = hit ? 0 : Math.sin(h.out * Math.PI) * h.back;
 }
