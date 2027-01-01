@@ -1640,6 +1640,8 @@ function startSlide() {
   hear(P.p, 9, .3);
 }
 // F is the key for getting about: a jump, over a car or a bench if there is one in the way, along a wall while you hold it, and off the wall if you press it again. C or space in the air is a slide or a roll as he lands
+// how high the ceiling of the shops by Coop is over his feet, or null when he is not in there. It is high enough to jump as in the street everywhere but at the low end of the passage in from Solursgången
+const butikTak = () => { const q = storeZone(P.p.x, P.p.z, P.p.y); return q ? storeCeil(q, P.p.x, P.p.z) - P.p.y : null; }, lagt = () => { const h = P.room ? null : butikTak(); return h === null ? isLow() : h < 3.2; };
 const isLow = () => !!(P.room || storeZone(P.p.x, P.p.z, P.p.y) || (P.p.y - sank(P.p.x, P.p.z) < -2 && !onHill(P.p.x, P.p.z) && !onPit(P.p.x, P.p.z))), solid = (x, z, r, air) => {
   const q = $V(x, P.p.y, z);
   q.me = 1;
@@ -1663,10 +1665,10 @@ function jump() {
   if (!long && upOnRail(a, on)) return;
   if (!railAt(P.p.x, P.p.z, P.p.y + .6, Math.sin(a) * 6, Math.cos(a) * 6, calmed()) && vault(a, 1.7)) return; /* along a rail: up on it, not over it */ const max = long ? 10.5 : on ? Math.max(v, 5.1) : 0;
   P.st -= ORK * 8;
-  const high = !long && !isLow() && (!max || coming(P.p) || quaking());
+  const high = !long && !lagt() && (butikTak() ?? 9) > 3.6 && (!max || coming(P.p) || quaking());
   if (max) { P.v.x = Math.sin(a) * max; P.v.z = Math.cos(a) * max; }
   trick(long ? 'long' : 'jump');
-  P.jump = { k: 'jump', t: 0, max, vy: isLow() ? 3.4 : long ? 4.7 : high ? 8 : 5.5, tung: high ? 21 : 15, /* on the spot, or with the ground on its way: well over it, and down again as soon as from any other jump, or the second wave takes him */ wt: 0, no: 0, kicks: 0, wall: 0 };
+  P.jump = { k: 'jump', t: 0, max, vy: lagt() ? 3.4 : long ? 4.7 : high ? 8 : 5.5, tung: high ? 21 : 15, /* on the spot, or with the ground on its way: well over it, and down again as soon as from any other jump, or the second wave takes him */ wt: 0, no: 0, kicks: 0, wall: 0 };
   sfx('swing');
   burst(P.p.clone().setY(P.p.y + .08), 5, DUST, 1.6, .08, 1, .5, 3);
 }
@@ -1991,8 +1993,8 @@ function updJump(dt, m) {
     P.v.z = lerp(P.v.z, m.z * s, c);
     j.vy -= (j.smash ? 42 : j.tung || 15) * dt;
   }
-  P.hop = Math.min(Math.max(isLow() ? .7 : 2.6, P.hop, j.top ? j.top - P.p.y : 0), P.hop + j.vy * dt + Math.max(0, vy0 - j.vy) * (dt - 1 / 60) / 2 /* as high on a slow computer as on a quick one */);
-  { const o = overHead(P.p.x, P.p.z, P.p.y + P.hop - j.vy * dt) - 1.85 - P.p.y; if (P.hop > o && o > .4) { P.hop = o; j.vy = Math.min(j.vy, 0); j.upp = 0; } } // a canopy over his head
+  P.hop = Math.min(Math.max(lagt() ? .7 : 2.6, P.hop, j.top ? j.top - P.p.y : 0), P.hop + j.vy * dt + Math.max(0, vy0 - j.vy) * (dt - 1 / 60) / 2 /* as high on a slow computer as on a quick one */);
+  { const o = Math.min(overHead(P.p.x, P.p.z, P.p.y + P.hop - j.vy * dt) - P.p.y, butikTak() ?? 99) - 1.85; if (P.hop > o && o > .4) { P.hop = o; j.vy = Math.min(j.vy, 0); j.upp = 0; } } // a canopy over his head
   j.hi = Math.max(j.hi || 0, P.hop);
   if (P.hop <= 0) land();
 }
