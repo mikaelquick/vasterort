@@ -1,0 +1,11 @@
+// Polisen's three: his truncheon, then his cap with the top of him in it, then his head, and he does not get up from that; the next one of him is whole. And the third is the end of Skogsrået too
+(() => {
+  const G = __blod, P = G.P, o = {}, bad = []; localStorage.clear(); G.manual = true; G.films = false; let e;
+  const st = (n = 1) => { for (let i = 0; i < n; i++) { P.hp = 12; for (const q of G.enemies) if (q !== e) q.p.set(9000, 0, 9000); G.step(1 / 60); } }, on = q => q.scale.x > .5 ? 1 : 0, har = () => [e.r.brott ? 0 : 1, on(e.r.hatt), on(e.r.skalle), on(e.r.head), on(e.r.halsM)].join('');
+  const ny = k => { G.begin(false); G.S.q.met = 1; G.keys = {}; P.p.set(-36, 0, 20); P.v.set(0, 0, 0); e = G.spawn(k, -36, 17, { raw: 1 }); e.a = 0; e.see = true; e.last = P.p.clone(); };
+  const en = i => { let arm = 0, n = 0; e.hp = e.max; P.leap = 0; P.beat = null; e.st = 'chase'; P.tire = e; for (let k = 0; k < 90 && G.mode !== 'film'; k++) st(); if (G.mode !== 'film') bad.push('BAD does not begin ' + e.kind + i); while (G.mode === 'film' && n++ < 900) { st(); const F = G.film(); if (F?.hander && F.t > .5) for (const h of [P.r.hand, P.r.handL]) { const w = h.getWorldPosition(new P.p.constructor()); arm = Math.max(arm, Math.min(...F.hander.map(q => q.distanceTo(w)))); } } return arm; };
+  ny('polis'); const l = [har()]; for (let i = 0; i < 3; i++) { const arm = en(i); l.push(har() + (e.st === 'dead' ? ' dead' : '')); (o.arm ||= []).push(arm.toFixed(2)); if (arm > .35) bad.push('BAD his hands are not there ' + i + ' ' + arm.toFixed(2)); if (!G.isFree(P.p.x, P.p.z, .2)) bad.push('BAD stuck ' + i); if (e.st !== 'dead') st(60); }
+  o.polis = l.join('|'); if (o.polis !== '11010|01010|00110|00101 dead') bad.push('BAD what is left of him ' + o.polis); ny('polis'); if (har() !== '11010' || Math.abs(e.r.head.position.y - .72) > .01) bad.push('BAD the next one is not whole ' + har());
+  ny('ra'); o.ra = []; for (let i = 0; i < 3; i++) { en(i); o.ra.push(e.st === 'dead' ? 'dead' : 'lives'); if (e.st !== 'dead') st(60); } if (o.ra.join() !== 'lives,lives,dead') bad.push('BAD Skogsrået ' + o.ra);
+  G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify({ bad, ...o });
+})()
