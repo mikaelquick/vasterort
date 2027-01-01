@@ -47,7 +47,7 @@ import { drawLaga, tint } from './lagahus.js';
 import { TAR, rim, buildTaken } from './taken.js';
 import { addRoof, addTent, addTop, addSlope, overHead, roofCorners } from './rorelse.js';
 import { planEntre, buildEntre, entreY, VITT } from './entre.js';
-import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRoof } from './coophuset.js';
+import { COOP, LOW, buildCoop, coopFacades, coopFront, coopRim, coopRoof, coopSigns } from './coophuset.js';
 import { tegY } from './tegel.js';
 import { bioY, buildBio } from './fontanen.js';
 import { tjuY, gardGaps, buildTju } from './tjugosju.js';
@@ -249,7 +249,7 @@ export async function buildWorld(scene) {
     });
     if (ruin) continue;
     if (b.tile) hip(P, b.h, Math.min(5, 2 * area / per * .46), b.s === 'log' ? 1.9 : 2.8, b.s === 'log' ? 'planks' : b.id === 83854 ? 'teal' /* the nursery school behind the long house has a green roof */ : 'rooftile');
-    else if (b.id !== TRAPPAN) { if (b.h < 12 && !NOTOP.includes(b.id)) addTop(b.id, P, b.h); flat('rooftar', P, b.h - .3, .2, TAR[b.id] || [1, 1, 1]); P.forEach((a, i) => { const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]); if (len > .8) B('concrete').box((a[0] + q[0]) / 2, b.h, (a[1] + q[1]) / 2, len + .3, .35, .4, -Math.atan2(q[1] - a[1], q[0] - a[0]), rim(b.id)); }); }
+    else if (b.id !== TRAPPAN) { if (b.h < 12 && !NOTOP.includes(b.id)) addTop(b.id, P, b.h); flat('rooftar', P, b.h - .3, .2, TAR[b.id] || [1, 1, 1]); P.forEach((a, i) => { const q = P[(i + 1) % P.length], len = Math.hypot(q[0] - a[0], q[1] - a[1]); const [o0, o1] = b.id === COOP ? coopRim(i, len) : [0, len], f = (o0 + o1) / 2 / len; if (o1 - o0 > .8) B('concrete').box(a[0] + (q[0] - a[0]) * f, b.h, a[1] + (q[1] - a[1]) * f, o1 - o0 + .3, .35, .4, -Math.atan2(q[1] - a[1], q[0] - a[0]), rim(b.id)); }); }
     if (b.s.startsWith('tower') && b.h > 25) { const cx = P.reduce((s, p) => s + p[0], 0) / P.length, cz = P.reduce((s, p) => s + p[1], 0) / P.length; B('concrete').box(cx, b.h + 1.4, cz, 6, 3, 5, .78, [.6, .55, .5]); B('concrete').box(cx + 1, b.h + 5, cz, .12, 6, .12, 0, [.2, .2, .2]); }
   }
   await andas();
@@ -365,7 +365,7 @@ export async function buildWorld(scene) {
     W.signs.push({ k: 'kawa', x: 126.6, z: 50, nx: -.7146, nz: -.6995, w: 2.6, out: 0 }); // it lies in the passage through Kfem; the sign hangs on the glass between the corner and Kicks
     // the big ones on the upper storey
     const big = (id, x, z, y, w, logo, o = {}) => signOn(id, x, z, y, w, '', { logo, em: .6, off: .3, ...o });
-    /* the corner by the fountain, after Mikael's photograph: from the corner and in, on both sides of it */ big(77704, 14.1, -65.7, 8.45, 5, 'sats'); big(77704, 8.9, -70.7, 8.45, 5.6, 'apotekica'); big(77704, 14.4, -65.4, 4.75, 4.6, 'waynesv', { off: 2.36 }); big(77704, 10.6, -69, 4.75, 4.2, 'hemkopr', { off: 2.36 }); big(77704, 7.4, -72.2, 4.75, 3.2, 'coop', { off: 2.36 }); big(77704, 20.1, -65.8, 8.45, 5, 'sats'); big(77704, 19.8, -65.5, 4.75, 4.6, 'waynesv', { off: 2.36 }); big(77704, 23.6, -69.1, 4.75, 4.2, 'hemkopr', { off: 2.36 }); big(63800, -13.5, -63.6, 3.45, 4.6, 'espresso'); big(77704, -8.7, -158.9, 4.9, 4.2, 'hemkopr'); big(77704, -4.2, -154.6, 4.95, 3.8, 'coop'); big(77704, -24.5, -103, 7.6, 5, 'polisr'); big(77712, 45, -36, 6.6, 6, 'kappahl'); big(77712, 60, -78, 6.5, 8, 'systembolaget'); big(77712, 82, -8, 6.5, 6, 'systembolaget');
+    /* the corner by the fountain, after Mikael's photograph: from the corner and in, on both sides of it */ big(77704, 14.1, -65.7, 8.45, 5, 'sats'); big(77704, 8.9, -70.7, 8.45, 5.6, 'apotekica'); big(77704, 14.4, -65.4, 4.75, 4.6, 'waynesv', { off: 2.36 }); big(77704, 10.6, -69, 4.75, 4.2, 'hemkopr', { off: 2.36 }); big(77704, 7.4, -72.2, 4.75, 3.2, 'coop', { off: 2.36 }); big(77704, 20.1, -65.8, 8.45, 5, 'sats'); big(77704, 19.8, -65.5, 4.75, 4.6, 'waynesv', { off: 2.36 }); big(77704, 23.6, -69.1, 4.75, 4.2, 'hemkopr', { off: 2.36 }); big(63800, -13.5, -63.6, 3.45, 4.6, 'espresso'); big(77704, -8.7, -158.9, 4.9, 4.2, 'hemkopr'); big(77704, -4.2, -154.6, 4.95, 3.8, 'coop'); coopSigns(byId[COOP].p, { sign, B, nrm }); big(77712, 45, -36, 6.6, 6, 'kappahl'); big(77712, 60, -78, 6.5, 8, 'systembolaget'); big(77712, 82, -8, 6.5, 6, 'systembolaget');
     signOn(68190, 142.7, 21, 6.9, 10, '', { logo: 'mcdBig', em: .7, off: .25 }); signOn(63794, 63, 95, 15.6, 3.6, '', { logo: 'sb', em: .5, off: .25 }); big(63968, 140, 42, 9, 7, 'jysk'); big(63968, 96, 82, 9, 7, 'stadium'); big(63968, 132, 143, 7, 4, 'hm'); big(63968, 114, 148, 5.5, 5, 'stadium'); big(63968, 106.6, 140.6, 5.5, 2.4, 'hm'); big(63968, 80, 114, 5.4, 4, 'kicks'); }
   for (const f of [0, Math.PI]) { const m = sign(W.mast[0] + Math.sin(-.79 + f) * 1.1, 17.2, W.mast[1] + Math.cos(-.79 + f) * 1.1, -.79 + f, 9, '', { logo: 'neon', neon: '#ffffff' }).material; m.color.set(1.9, 1.5, 1.5); m.side = 0; }
   { const { s, nx, nz } = signOn(63968, 168, 104, 11, 12, '', { logo: 'neon', neon: '#ffffff' }); s.material.color.set(1.8, 1.4, 1.4); s.position.x += nz * VITT; s.position.z -= nx * VITT; } // out on the corner that hangs over the entrance
