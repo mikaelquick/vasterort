@@ -9,6 +9,7 @@ import { calm as calmGround, wave as eld } from './vagor.js';
 import { crush, mow } from './tyngd.js';
 import { dropSpecial } from './specials.js';
 import { duelStep, ground, hot, hush, rise, talk, warn } from './stinsen.js';
+import { PAUS, dags, galen, galna, slut } from './galen.js';
 import { huntWon } from './hunt.js';
 import { impact, over as leapt } from './svep.js';
 import { raAim, raAll, raAngry, raArc, raBegin, raDmg, raGreedy, raHit, raNext, raReach, raStep, raSwing, raTurn, raWind } from './skogsra.js';
@@ -34,7 +35,7 @@ export function startBoss() {
   if (S.q.st2) { rise(e, boss); e.hp = e.max / 2; } // he goes on from where he was
 }
 // half beaten he sends the others away and does it himself
-export function alone(e) { S.q.st2 = 1; if (boss.train) { scene.remove(boss.train.m, boss.train.r); boss.train = null; } rise(e, boss, true); G.save(); }
+export function alone(e) { S.q.st2 = 1; if (boss.train) { scene.remove(boss.train.m, boss.train.r); boss.train = null; } rise(e, boss, true); boss.film = 2; G.save(); }
 // his blows with the spade
 function spade(e, dt, d, to) {
   const B = boss;
@@ -63,16 +64,16 @@ function spade(e, dt, d, to) {
     if (!P.dead && raNext(e, d, P)) B.act = 'wind';
     else {
       B.act = null;
-      B.cd = (.7 + R() * .6 + (e.mv.length > 1 ? .4 : 0)) * (raAngry(e) ? .65 : .85);
+      B.cd = (B.stage === 2 ? .5 + R() * .35 : .62 + R() * .35) * PAUS[galen(B)]; /* hardly any pause: what you get to breathe in is a calm row (VILA in skogsra.js) */
       pusta(e, d);
       if (e.andas > 0) B.cd = Math.max(B.cd, e.andas + .3);
     }
   }
   return [v, 0, q];
 }
-export function endBoss() { if (boss) { hush(boss); calmGround(); if (boss.train) scene.remove(boss.train.m, boss.train.r); } boss = null; G.boss = null; G.rage = 0; }
-function mkTrain(e) {
-  const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z) + (R() - .5) * .3, g = new THREE.Group(), b = new Batch(), c = [.35, .95, .6];
+export function endBoss() { if (boss) { slut(); hush(boss); if (boss.train2) scene.remove(boss.train2.m, boss.train2.r); calmGround(); if (boss.train) scene.remove(boss.train.m, boss.train.r); } boss = null; G.boss = null; G.rage = 0; }
+function mkTrain(e, a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z) + (R() - .5) * .3) {
+  const g = new THREE.Group(), b = new Batch(), c = [.35, .95, .6];
   for (let i = 0; i < 3; i++) {
     const z = -i * 11;
     b.box(0, 1.9, z, 2.7, 2.7, 10.4, 0, c);
@@ -91,21 +92,24 @@ function mkTrain(e) {
   r.position.set(o.x, .05, o.z);
   r.rotation.y = a;
   scene.add(g, r);
-  boss.train = { m: g, r, o, d: $V(Math.sin(a), 0, Math.cos(a)), t: 0 };
+  boss.train = { m: g, r, o, d: $V(Math.sin(a), 0, Math.cos(a)), a, t: 0 };
   sfx('train');
 }
 export function updBoss(e, dt, d, to) {
   const B = boss;
   G.boss = e;
   if (!B) return [0, 0, 0];
+  galna(e, B, dt);
+  dags(e, B);
+  if (G.mode === 'film') return [0, 0, 0];
   talk(e, B, dt);
   hot(e, B, dt);
   warn(e, B);
   if (d > 60 && !B.act) { const [x, z] = place(-52, -26, 2); e.p.set(x, 0, z); }
   if (B.intro > 0) { B.intro -= dt; e.a += angd(e.a, to) * dt * 3; return [0, B.intro > 1 ? .8 : 0, 0]; }
   B.ph = e.hp < e.max * .66 ? 2 : e.hp < e.max * .83 ? 1 : 0;
-  if (B.train) {
-    const T = B.train;
+  for (const k of ['train', 'train2']) if (B[k]) {
+    const T = B[k];
     T.t += dt;
     T.r.material.opacity = T.t < 1.3 ? .15 + .3 * Math.abs(Math.sin(T.t * 9)) : .1;
     if (T.t > 1.3) {
@@ -115,16 +119,17 @@ export function updBoss(e, dt, d, to) {
       const r = P.p.clone().sub(T.o), al = r.dot(T.d), si = Math.abs(r.x * T.d.z - r.z * T.d.x);
       if (si < 1.75 && al < s + 5.5 && al > s - 28) hurtPlayer(4, P.p.clone().add($V(T.d.z, 0, -T.d.x)));
       quake(.25);
-      if (s > 90) { scene.remove(T.m, T.r); B.train = null; }
+      if (s > 90) { scene.remove(T.m, T.r); B[k] = null; }
     }
   }
+  if (galen(B) > 2 && B.train?.t > 1.7 && !B.train.par) { const T = B.train; T.par = 1; mkTrain(e, T.a + (R() < .5 ? 1 : -1) * Math.PI / 2); B.train2 = B.train; B.train2.par = 1; B.train = T; } /* at the end there are two of them, and the other one crosses */
   if (B.twice > 0 && (B.twice -= dt) <= 0) eld(e.p.x, e.p.y, e.p.z, 14, 2);
   if (e.kneel > 0) { B.twice = 0; e.kneel -= dt; return [0, 0, 0]; } if (B.act === 'swing' || B.act === 'wind') return spade(e, dt, d, to);
   if (B.act === 'cast') {
     e.t += dt;
-    if (e.t > (B.kind === 'train' ? 2.9 : 1.6)) {
+    if (e.t > (B.kind === 'train' ? galen(B) > 2 ? 4.5 : 2.9 : 1.6)) {
       B.act = null;
-      B.cd = 2.6 - B.ph * .4;
+      B.cd = B.stage === 2 ? .6 : 1.4 - B.ph * .3;
       if (B.kind === 'train' && B.stage === 1) { e.kneel = 3; ui.toast('bat f.stins !'); }
     }
     if (B.kind !== 'train') return [0, .9, 0];

@@ -1,4 +1,4 @@
-// What is done to Grannfrun: her axe lies on the ground and is never in whoever does it to her, all three times. And none of the great ones but Stinsen stops to get his breath back after every row somebody gets away from: o.ut, rows and pants
+// What is done to Grannfrun: her axe lies on the ground and is never in whoever does it to her, all three times. And none of the great ones stops to get his breath back after every row somebody gets away from: o.ut, rows and pants
 (() => {
   const G = __blod, P = G.P, bad = [], o = { yxa: [], ut: {} }, X = -36, Z = 20; localStorage.clear(); G.manual = true;
   const A = P.p.clone(), near = e => { let m = 9; e.r.root.updateMatrixWorld(true); P.r.root.updateMatrixWorld(true); const L = [[P.r.body, -.4, .1], [P.r.torso, 0, .5], [P.r.lL.f, -.4, 0], [P.r.lR.f, -.4, 0], [P.r.head, 0, .2]]; for (let z = -.14; z < 1.7; z += .06) for (const [q, a, b] of L) { A.set(0, z > 1.1 ? -.2 : 0, z); e.r.rad.localToWorld(A); q.worldToLocal(A); m = Math.min(m, Math.hypot(A.x, A.z, A.y - Math.max(a, Math.min(b, A.y)))); } return m; };
@@ -9,6 +9,6 @@ for(;t<60*60;t++){for(const q of G.enemies)if(q!==e)q.p.set(9000,0,9000);P.hp=12
 const B=k==='stins'?G.getBoss():null,st=B?B.act:e.st;if((st==='wind'||st==='swing')&&e.mv+e.n!==key){if(e.n===0&&st==='wind'){rows++;len+=e.mv.length}key=e.mv+e.n;lock=0}if(st==='chase')key='';
 G.keys={};const to=Math.atan2(e.p.x-P.p.x,e.p.z-P.p.z);P.yaw=to+Math.PI;if((st==='wind'||st==='swing')&&!lock&&!e.done&&G.eta(e)<.34&&!P.roll){G.keys[rows%2?'KeyD':'KeyA']=true;G.press('roll');lock=1}
 G.step(1/60);P.inv=Math.max(P.inv,.05);if(e.andas>0&&!was)pant++;was=e.andas>0;const kn=e.tired>0||e.kneel>0;if(kn&&!wk)knee++;wk=kn;if(was||kn||e.fast>0)safe++;if(G.mode==='talk')G.ui.click()}
-if(k!=='stins'&&pant>rows*.55)bad.push('BAD pants all the time '+k+' '+pant+'/'+rows);if(!pant)bad.push('BAD never out of breath '+k);o.ut[k]=`rader ${rows} snitt ${(len/rows).toFixed(1)} stön ${pant} knä ${knee} stilla ${Math.round(safe/t*100)}%`;G.endBoss()}
+if(pant>rows*.55)bad.push('BAD pants all the time '+k+' '+pant+'/'+rows);if(!pant)bad.push('BAD never out of breath '+k);o.ut[k]=`rader ${rows} snitt ${(len/rows).toFixed(1)} stön ${pant} knä ${knee} stilla ${Math.round(safe/t*100)}%`;G.endBoss()}
   G.begin(false); G.films = undefined; G.manual = false; localStorage.clear(); return JSON.stringify({ bad, ...o });
 })()

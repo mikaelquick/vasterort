@@ -103,6 +103,7 @@ import { MELEE, mele, meleeKind, meleeMesh, dress as wear, layAll, buildMelee, m
 import { SORTER, MAKE, HEM, born, risen, fell, sortStep, leapY, dress as sortDress, shielded, under_, kasta, updPlates, clearPlates } from './sorter.js';
 import { updMini, muzzle, RUNDOR } from './minigun.js';
 import { around, lane, blocked } from './around.js';
+import { ryck } from './galen.js';
 import { boss, startBoss, endBoss, updBoss, alone, win } from './stinsstrid.js';
 import { brutal, sjalv, matt, varje, TID, genast, stadaLosa } from './brutal.js';
 import { announce, filmDue, film, updFilm, skipFilm, forget, lastWords } from './film.js';
@@ -2464,8 +2465,9 @@ function updPlayer(dt) {
   P.aim = lerp(P.aim, P.leap > 0 && P.how !== 'step' && P.leap < (P.how === 'duck' ? .55 : .9) ? .2 : sikt() ? 1 : 0, Math.min(1, dt * (P.how === 'duck' && P.leap > 0 ? 7 : 12)));
   P.co = lerp(P.co || 0, P.leap > 0 && P.how === 'duck' && (P.ramT > 0 || P.leap < .7) && !sikt() ? P.glid?.sid !== undefined ? 0 : P.cy : 0, Math.min(1, dt * 7));
   {
-    const g = P.leap > 0 && P.glid && !P.glid.small && P.glid, q = W.sikt.value;
-    q.set(P.p.x, P.p.y + 1.1 + (P.hop || 0), P.p.z, lerp(q.w, g && P.leapAt && (P.leapAt.mini || P.leapAt.boss) ? 3 : 0, Math.min(1, dt * 9)));
+    const g = P.leap > 0 && P.glid && !P.glid.small && P.glid, q = W.sikt.value, h = W.siktB.value, b = boss?.e || enemies.find(e => e.mini && !e.gom && e.st !== 'dead' && e.st !== 'idle' && e.p.distanceTo(P.p) < 24); /* no tree between you and the one you are fighting, nor in front of yourself */
+    if (b) h.set(b.p.x, b.p.y + b.h * .55, b.p.z, h.w); h.w = lerp(h.w, b && b.st !== 'dead' ? b.h * .5 + .5 : 0, Math.min(1, dt * 6));
+    q.set(P.p.x, P.p.y + 1.1 + (P.hop || 0), P.p.z, lerp(q.w, g && P.leapAt && (P.leapAt.mini || P.leapAt.boss) ? 3 : b ? 1.5 : 0, Math.min(1, dt * 9)));
   } const yaw = P.yaw + P.co, cy = Math.cos(yaw), sy = Math.sin(yaw), pt = lerp(P.pitch, -.13, rm), cp = Math.cos(pt), wide = (G.wide = Math.max(0, (G.wide || 0) - dt / 1.5)) && Math.min(1, G.wide * 2.2) * (1 - P.aim), near = P.near = lerp(P.near || 0, P.eat && P.eat < .85 ? speed < 1 ? 1 : .35 : 0, Math.min(1, dt * 6)), D0 = lerp(P.kb = lerp(P.kb ?? 5, P.spark ? 5.6 : P.slide ? 4.4 : P.crouch ? 4 : P.lock?.boss ? 6.4 : lerp(5, 6.4, G.big || 0), Math.min(1, dt * 7)), 2.7, P.aim) * (1 - .42 * near) * (1 - .93 * (G.kikar = P.gun === 'studsare' && G.aiming && !(P.rel > 0) ? clamp((P.aim - .55) / .4, 0, 1) * (P.kik = clamp((P.kik ?? G.set.kik) + (G.set.kik ? dt : -dt) * 7, 0, 1)) : (P.kik = G.set.kik, 0))) + 4 * wide, sh = lerp(P.sh = lerp(P.sh ?? .45, P.lock ? 1.15 : .45, Math.min(1, dt * 8)), .95, P.aim) * (1 - G.kikar) + wide * .9, pv = $V(P.p.x, P.p.y + (P.ch = lerp(P.ch || 0, P.jump ? P.hop * .55 + Math.max(0, P.hop - 2.6) * .45 /* high up along a wall it goes all the way with him */ + ((P.jump.down ?? P.jump.g ?? -99) - P.p.y > FALL ? clamp(P.hop - .8, 0, 1.8) * .45 : 0) : P.leap > 0 && P.glid?.k === 'surf' ? P.hop * .4 : P.leap > 0 && (P.glid?.k === 'arm' || P.glid?.k === 'horn') ? P.hop * .5 : 0, Math.min(1, dt * 10))) + lerp(1.72, 1.62, P.aim) - Math.max(P.r.cr || 0, (P.r.sl || 0) * 1.5) * .45, P.p.z);
   let f = rayWalls(pv.x, pv.y, pv.z, pv.x + cy * (sh + .3), pv.y, pv.z - sy * (sh + .3), true);
   const s2 = Math.max(0, sh * f - .02);
@@ -3138,7 +3140,7 @@ function updEnemies(dt) {
     e.r.root.position.copy(e.p).y += hopE(e, dt) + (raRow(e) ? raLift(e) : 0) + leapY(e) - (e.upp > 0 ? 1.75 * Math.min(1, e.upp -= dt) ** 2 : 0);
     e.r.root.rotation.y = e.a + raSpin(e);
     if (e.blk) { if (!swing) e.blk = false; else if (swing > .3) swing = .3 - (swing - .3) * .35; } /* stopped, and thrown back the way it came */ lighten(e);
-    animate(e.r, { e, gap: e.gap > G.t, kil: P.blk?.e === e && P.blk.st === 'kil', buck: e.buck, speed: Math.hypot(speed, e.lat), dt, wind: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) || (e.kind === 'polis' && e.rush) ? 0 : wind, swing: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) ? 0 : swing, combo: 3, aim: e.gun && !e.kast && (e.st === 'wind' || e.st === 'swing' || e.st === 'chase'), two: (e.gun && !e.kast) || e.boss, tired: e.tired > 0 ? Math.min(1, ((e.tiredT || 2) - e.tired) * 5, e.tired * 5) : e.andas > 0 && !wind && !swing ? Math.min(.8, (e.andasT - e.andas) * 4, e.andas * 4) : 0, gang: e.gang, zombie: !(e.tired > 0 || e.andas > 0) && (['gast', 'ra', 'skrik', 'blind', 'jatte', 'polis', 'krypa', 'mossa'].includes(e.kind) || ((e.kind === 'rulla' || e.kind === 'spark') && !e.har)) && e.st !== 'rush', hurt: (e.st === 'stun' && !(e.tired > 0)) || (e.foe && e.lag > 0) || e.st === 'held' || e.st === 'scream' ? 1 : 0, kneel: e.kneel > 0 && !(e.tired > 0) });
+    animate(e.r, { e, gap: e.gap > G.t, kil: P.blk?.e === e && P.blk.st === 'kil', buck: e.buck, speed: Math.hypot(speed, e.lat), dt, wind: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) || (e.kind === 'polis' && e.rush) ? 0 : wind, swing: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) ? 0 : swing, combo: 3, aim: e.gun && !e.kast && (e.st === 'wind' || e.st === 'swing' || e.st === 'chase'), two: (e.gun && !e.kast) || e.boss, tired: e.tired > 0 ? Math.min(1, ((e.tiredT || 2) - e.tired) * 5, e.tired * 5) : e.andas > 0 && !wind && !swing ? Math.min(.8, (e.andasT - e.andas) * 4, e.andas * 4) : 0, gang: e.gang, zombie: !(e.tired > 0 || e.andas > 0) && (['gast', 'ra', 'skrik', 'blind', 'jatte', 'polis', 'krypa', 'mossa'].includes(e.kind) || ((e.kind === 'rulla' || e.kind === 'spark') && !e.har)) && e.st !== 'rush', hurt: (e.st === 'stun' && !(e.tired > 0)) || (e.foe && e.lag > 0) || e.st === 'held' || e.st === 'scream' ? 1 : 0, kneel: e.kneel > 0 && !(e.tired > 0) }); if (e.boss && boss) ryck(e, boss, dt);
     if (raRow(e) && e.kind !== 'galt') { raPose(e, dt); weigh(e, dt, Math.hypot(speed, e.lat)); }
     satsa(e, dt); hanar(e);
     if (e.kind === 'vagnvakt') vakta(e, dt);
@@ -3167,14 +3169,14 @@ function updShots(dt) { for (let i = shots.length - 1; i >= 0; i--) { const s = 
 // ------------------------------------------------------------------ what the great ones share (the last fight itself is in stinsstrid.js)
 export const quake = v => { shake = Math.max(shake, v); };
 export const hold_ = v => { hitstop = Math.max(hitstop, v); }, sfx_ = (...a) => sfx(...a);
-// You need not be perfect. Whoever gets away from a whole row by rolling, jumping or stepping aside has worn him out just as well: he stands and pants, bullets bite, and Stinsen holds his staff down. The third time (Stinsen with the others about him: the fifth) he has to rest his hands on his knees
+// You need not be perfect. Whoever gets away from a whole row by rolling, jumping or stepping aside has worn him out just as well: he stands and pants, bullets bite, and Stinsen holds his staff down. The third time he has to rest his hands on his knees
 const SLIT = 8; export function pusta(e, d) {
-  if (!(e.mini || e.boss) || e.kind === 'galt' && e.gom || e.only || e.tog || e.par || P.dead || d > 10 || e.kneel > 0 || e.tired > 0) return;
-  if (!e.boss && (e.slit = (e.slit || 0) + e.mv.length) < SLIT) return; /* it takes some blows, not some rows: a short one alone wears nobody out. Only Stinsen needs it after every row: it is then that his staff is down */
+  if (!(e.mini || e.boss) || e.kind === 'galt' && e.gom || e.only || (e.tog && !e.boss) || e.par || P.dead || d > 10 || e.kneel > 0 || e.tired > 0) return;
+  if ((e.slit = (e.slit || 0) + e.mv.length) < (e.boss ? 5 : SLIT)) return; /* it takes some blows, not some rows: a short one alone wears nobody out. Stinsen hardly stops between his rows, so whoever never parries has to get at him here, also when one of the blows did land */
   e.slit = 0;
   e.andas = e.andasT = raAngry(e) ? 1.25 : 1.5;
   sfx('pant', 2);
-  if ((e.und = (e.und || 0) + 1) < (e.boss && boss.stage !== 2 ? 5 : 3)) return;
+  if ((e.und = (e.und || 0) + 1) < 3) return;
   e.und = 0;
   e.andas = 0;
   if (e.boss) boss.crit = 0;
@@ -3787,7 +3789,7 @@ export function render(dt) {
   u.uT.value = G.t % 100;
   u.hurt.value = P.hurt;
   u.slow.value = G.sm || 0;
-  u.expo.value = 1.06 + 1.15 * Math.min(1, (G.ind || 0) * 1.4) * (1 - .55 * (G.bo || 0)) * (1 - .6 * (G.svart || 0)) + .8 * (G.rm || 0);
+  u.expo.value = 1.06 + 1.15 * Math.min(1, (G.ind || 0) * 1.4) * (1 - .55 * (G.bo || 0)) * (1 - .6 * (G.svart || 0)) - .5 * (G.svart || 0) * (1 - (G.ind || 0)) + .8 * (G.rm || 0);
   u.lum.value = G.set.lum;
   u.gold.value = P.gold ? P.gold * P.gold : 0;
   u.low.value = G.mode === 'play' && P.hp <= 4 ? 1 : 0;
