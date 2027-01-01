@@ -158,5 +158,11 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/baronen.js` | Restaurang Baron vid Kirunaplan efter foton: fasaden, uteserveringen, puben och den arga gubben, som gestikulerar tyst och skriker när man pratar med honom |
 | `src/logos.js` | Butiksskyltar ritade efter de riktiga, med positioner från OpenStreetMap (fanprojekt utan koppling till butikerna; varumärkena tillhör sina ägare) |
 | `tools/extract-map.mjs` | Gör `data/map.json` av OpenStreetMap-data (`data/osm-raw.json`, ingår inte i repot) |
+| `src/andas.js` | Korta pauser under laddningen, så att webbläsaren hinner svara |
+| `src/faren.js` | De sju fåren av ljus betong, efter närbilder i Street View |
+| `src/foton.js` | Butiksfronter målade efter foton |
+| `src/omvag.js` | En zombie som jagar och har sprungit in i väggar en stund letar upp en väg runt (testas av `/check168.js`) |
+| `src/tjugosju.js` | Vittangigatan 27 och 25: trapphuset, tunneln med skog och backe (testas av `/check169.js`) |
+| `tools/prov.mjs` | `node tools/prov.mjs` visar vilka prov som hör till det som ändrats, `node tools/prov.mjs grannfrun.js axe` för en fil eller ett ord |
 
 Kartdata © OpenStreetMaps bidragsgivare, ODbL. Typsnitt: League Spartan, Yellowtail, Barlow (fria licenser via Fontsource). 3D: three.js (MIT).
