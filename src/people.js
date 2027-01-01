@@ -5,6 +5,7 @@ import { human, figure, retire, animate, SKINS } from './characters.js';
 import { ROOMS, roomWorld } from './rooms.js';
 import { addCircle, collide, shove } from './world.js';
 import { OWN, KINDS, TIP, planTalk, all } from './prat.js';
+import { sistaTips } from './bosstips.js';
 import { seat } from './baronen.js';
 import { G, scene, inter, enemies, P, ui, manner } from './game.js';
 import { glad, festive } from './fest.js';
@@ -23,7 +24,7 @@ export const folkLines = all().flat().map(l => Array.isArray(l) ? l[1] : l);
 export const folk = [];
 let n = 0;
 // each of them has things only they say, and nothing comes twice until everything has been said. Outside the door it is about being outside every other time
-function chat(f) { const L = f.talk ||= f.skin === 'arg' ? KINDS.arg : [...(f.staff && TIP[f.R.logo] || []), ...planTalk(OWN[f.R.logo + ':' + f.k], f.staff ? 'staff' : f.skin, f.i)], out = f.at === 'out' && (f.outs = (f.outs || 0) + 1) % 2; G.with = f; const joy = G.S.q.win && (f.joy = (f.joy || 0) + 1) % 2, l = joy ? KINDS.fest[(f.i * 5 + (f.joy >> 1)) % KINDS.fest.length] : out ? KINDS.out[(f.i * 2 + (f.outs >> 1)) % KINDS.out.length] : L[(f.said = (f.said ?? -1) + 1) % L.length]; ui.talk(f.staff ? 'BITRÄDET' : 'FOLK', l); }
+function chat(f) { const S = f.staff && f.skin !== 'arg' && sistaTips(f); if (S) { G.with = f; return ui.talk('BITRÄDET', S); } const L = f.talk ||= f.skin === 'arg' ? KINDS.arg : [...(f.staff && TIP[f.R.logo] || []), ...planTalk(OWN[f.R.logo + ':' + f.k], f.staff ? 'staff' : f.skin, f.i)], out = f.at === 'out' && (f.outs = (f.outs || 0) + 1) % 2; G.with = f; const joy = G.S.q.win && (f.joy = (f.joy || 0) + 1) % 2, l = joy ? KINDS.fest[(f.i * 5 + (f.joy >> 1)) % KINDS.fest.length] : out ? KINDS.out[(f.i * 2 + (f.outs >> 1)) % KINDS.out.length] : L[(f.said = (f.said ?? -1) + 1) % L.length]; ui.talk(f.staff ? 'BITRÄDET' : 'FOLK', l); }
 // in and out: round the counter and the shelves, through the door. now: is there at once, for when nobody was looking
 export const way = f => { const R = f.R, v = f.home[1]; if (f.vag) return f.vag.map(p => roomWorld(R, ...p)); return [[0, 1.2], ...(f.staff ? [[.1, 4], [.1, 5.35]] : v > 3 ? [[0, 3.6]] : [])].map(p => roomWorld(R, ...p)); };
 export function stroll(f, out, now) {
