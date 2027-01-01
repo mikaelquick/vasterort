@@ -7,7 +7,7 @@ import { wellWay, aisleWay, gateWay, passWay, storeZone, storeLocal, storeWorld,
 import { rng } from './textures.js';
 import { inCar, lures, attract, clearLures, updLures, alarm, cars, buildCars } from './lures.js';
 import { buildChef, endChef, chefDead, patrol, nav, updChef, chef } from './chef.js';
-import { rise, meets, met, struck, duelStep, ground, talk, hush, hot, warn } from './stinsen.js';
+import { meets, met, struck } from './stinsen.js';
 import { metroZone, metroCeil, metroSpots, T as SPAR } from './metro.js';
 import { LANES } from './sparrhall.js';
 import { korWay } from './dack.js';
@@ -15,7 +15,7 @@ import { ROOMS, roomAt, roomWorld, roomLocal, moveRooms, mend, headroom } from '
 import { buildDwellers, updDwellers, dwellers, slaDwellers } from './dwellers.js';
 import { updOdd, clearOdd, odd, sendMan, sendCart } from './tillfallen.js';
 import { buildWild, updWild, clearWild, startle, wild, sendRat, land as gullsAt, warmWild, coolWild } from './wild.js';
-import { updDay, DAWN, lightOf } from './dygn.js';
+import { updDay, lightOf } from './dygn.js';
 import { shotAt, hitLiving, updFlags, yieldNow, sore, angry } from './flag.js';
 import { updGab, gabbing } from './gab.js';
 import { buildLiv, updLiv, lugnt } from './liv.js';
@@ -53,7 +53,7 @@ import { satsa, satsSteg, SATS } from './satsa.js';
 import { slog, lugna, LUGN, raBegin, raGreedy, raAngry, raTakt, TAKT, MORSE, HELD, raNext, raRest, raDmg, raReach, raWind, raTurn, raLift, raFly, raPose, raHit, raAll, raStep, raGround, VILA, raRow, raArc, raAim, raHop, raSpin, raSwing, raHeavy, BLOWS, MOVES, WILD, longArm, jumpOf, JT } from './skogsra.js';
 import { lighten, weigh, jolt, missed, stuck, mow, crush, fooled, bulk } from './tyngd.js';
 import { buildSvep, updSvep, impact, over as leapt, NOW, SEE, glimt } from './svep.js';
-import { wave as eld, buildVagor, updVagor, coming, calm as calmGround, vagor, varning } from './vagor.js';
+import { buildVagor, updVagor, coming, vagor, varning } from './vagor.js';
 import { buildBow, updBow, clearBow, stance, showBow, arrows } from './bage.js';
 import { buildPorten, gomma, slappUt, porten, updPorten, portDor, broken, nyPort } from './porten.js';
 import { galt } from './galt.js';
@@ -66,7 +66,7 @@ import { buildVagnar, updVagnar, calmVagnar, vagnar, vakta, kick as kickCart } f
 import { updWave, clearWave, startWave, hidden, wave, shotHeard, callsNow } from './wave.js';
 import { updReload, buildReload, clearReload, loose } from './reload.js';
 import { updHands, carry, hold, putAway, longGun } from './hands.js';
-import { startHunt, updHunt, huntWon } from './hunt.js';
+import { startHunt, updHunt } from './hunt.js';
 import { startTraning, endTraning, pressed, scored, moved, KAPITEL, ROPEN, klar } from './traning.js';
 import { arkCeil } from './arkaden.js';
 import { parkWay } from './park.js';
@@ -103,6 +103,7 @@ import { MELEE, mele, meleeKind, meleeMesh, dress as wear, layAll, buildMelee, m
 import { SORTER, MAKE, HEM, born, risen, fell, sortStep, leapY, dress as sortDress, shielded, under_, kasta, updPlates, clearPlates } from './sorter.js';
 import { updMini, muzzle, RUNDOR } from './minigun.js';
 import { around, lane, blocked } from './around.js';
+import { boss, startBoss, endBoss, updBoss, alone, win } from './stinsstrid.js';
 import { brutal, sjalv, matt, varje, TID, genast, stadaLosa } from './brutal.js';
 import { announce, filmDue, film, updFilm, skipFilm, forget, lastWords } from './film.js';
 import { themes, FLOCKS } from './areas.js';
@@ -119,7 +120,7 @@ export const G = { mode: 'title', t: 0, keys: {}, set: { sens: 1, px: 900, vol: 
 const FRESH = () => ({ q: {}, hpMax: 12, kr: 0, ammo: 0, clip: 6, shells: 0, sclip: 2, korv: 1, totem: 0, relics: {}, dead: {}, mclip: 24, kclip: 30, bclip: 1, pilar: 0, nclip: 20, spikar: 0, sexa: 6, grova: 0, lclip: 4, kulor: 0, hclip: 8, pclip: 1, gclip: 120, gband: 999 });
 const HEMI = 2.7;
 let rt_, moon, S = G.S = FRESH(), scene, cam, ren, comp, fin, W, sky, sun, hemi, lights = [], P, enemies = [], shots = [], picks = [], chests = [], inter = [],
-  boss = null, parts, fx = [], hitstop = 0, shake = 0, danger = 0;
+  parts, fx = [], hitstop = 0, shake = 0;
 
 export async function init(canvas) {
   lamps();
@@ -2722,7 +2723,7 @@ function hurtE(e, d, from, crit, by) {
   scored(e, by);
   if (P.slide > 0 && by === 'gun') can('glid');
   if (e.boss || e.mini) e.struck = (e.struck || 0) + 1;
-  if (e.boss && boss.stage === 1 && e.hp <= e.max / 2) { e.hp = e.max / 2; return alone(e); }
+  if (e.boss && boss.stage === 1 && e.hp <= e.max / 2 && !(e.brutal > 2) /* without a head there is no second half */) { e.hp = e.max / 2; return alone(e); }
   e.fl = 1;
   e.bar = 4;
   const y = e.p.y + e.h * (crit ? .85 : .6), pt = e.p.clone().setY(y);
@@ -3146,7 +3147,7 @@ function updEnemies(dt) {
     if (e.kind === 'galt') galta(e, dt, Math.hypot(speed, e.lat));
     hanar(e, 1);
     if (SORTER[e.kind]) sortDress(e, dt); else if (e.fall > 0) trampad(e, dt);
-  } losaStep(full); updPlates(dt); danger = hot; G.hot = hot;
+  } losaStep(full); updPlates(dt); G.hot = hot;
   // holding your breath while they look for you
   if (P.room && G.mode === 'play' && (beat -= dt) < 0) {
     const n = enemies.reduce((m, e) => e.st !== 'dead' && (e.st !== 'idle' || e.srch > 0) ? Math.min(m, e.p.distanceTo(P.p)) : m, 99);
@@ -3163,31 +3164,11 @@ function updShots(dt) { for (let i = shots.length - 1; i >= 0; i--) { const s = 
   if (mate) { hurtE(mate, s.dmg * 2, a, false, 'shot'); scene.remove(s.m); shots.splice(i, 1); continue; }
   if (hit) hurtPlayer(s.dmg, a); if (hit || w < 1 || s.t < 0 || b.y < groundY(b.x, b.z, a.y)) { if (!hit) burst(a, 5, DUST, 2, .06); scene.remove(s.m); shots.splice(i, 1); } } }
 
-// ------------------------------------------------------------------ boss: Stinsen
-let bossLight; const square = [[-97, -47], [-58, -92], [-14, -48], [-31, 2], [8, 40], [-2, 60], [-20, 44], [-44, 46], [-60, 26], [-54, 12], [-80, -12]];
+// ------------------------------------------------------------------ what the great ones share (the last fight itself is in stinsstrid.js)
 export const quake = v => { shake = Math.max(shake, v); };
-export function startBoss() {
-  endBoss();
-  for (const e of [...enemies]) if (!e.frozen) drop_(e);
-  const open = (x, z) => [0, 1, 2, 3, 4, 5, 6, 7].every(i => isFree2(x + Math.cos(i * .785) * 3.4, z + Math.sin(i * .785) * 3.4)) && rayWalls(P.p.x, 1.6, P.p.z, x, 1.6, z) === 1, tries = Array.from({ length: 48 }, (_, i) => {
-    const a = i * 2.4, d = 11 + i % 5 * 2;
-    return [P.p.x + Math.cos(a) * d, P.p.z + Math.sin(a) * d];
-  }), [x, z] = tries.find(q => open(...q)) || place(P.p.x - 6, P.p.z - 15, 1.4), e = spawn('stins', x, z, { raw: 1, boss: 1 });
-  boss = { e, stage: 1, intro: 3.2, cd: 2.5, train: null, ph: 0, sum: 0 };
-  e.st = 'chase';
-  e.det = 1;
-  sfx('roar');
-  sfx('bell');
-  announce(e);
-  G.rage = 1;
-  shake = 1;
-  if (S.q.st2) { rise(e, boss); e.hp = e.max / 2; } // he goes on from where he was
-}
-// half beaten he sends the others away and does it himself
-function alone(e) { S.q.st2 = 1; if (boss.train) { scene.remove(boss.train.m, boss.train.r); boss.train = null; } rise(e, boss, true); G.save(); }
 export const hold_ = v => { hitstop = Math.max(hitstop, v); }, sfx_ = (...a) => sfx(...a);
 // You need not be perfect. Whoever gets away from a whole row by rolling, jumping or stepping aside has worn him out just as well: he stands and pants, bullets bite, and Stinsen holds his staff down. The third time (Stinsen with the others about him: the fifth) he has to rest his hands on his knees
-const SLIT = 8; function pusta(e, d) {
+const SLIT = 8; export function pusta(e, d) {
   if (!(e.mini || e.boss) || e.kind === 'galt' && e.gom || e.only || e.tog || e.par || P.dead || d > 10 || e.kneel > 0 || e.tired > 0) return;
   if (!e.boss && (e.slit = (e.slit || 0) + e.mv.length) < SLIT) return; /* it takes some blows, not some rows: a short one alone wears nobody out. Only Stinsen needs it after every row: it is then that his staff is down */
   e.slit = 0;
@@ -3198,150 +3179,6 @@ const SLIT = 8; function pusta(e, d) {
   e.andas = 0;
   if (e.boss) boss.crit = 0;
   tire(e);
-}
-// his blows with the spade
-function spade(e, dt, d, to) {
-  const B = boss;
-  e.t += dt;
-  mow(e);
-  if (B.act === 'wind') {
-    const q = Math.min(1, e.t / e.wind), v = raWind(e, d);
-    e.a += (P.beat === e || !raTurn(e) ? 0 : 1) * angd(e.a, to) * Math.min(1, dt * 4 * (1 - q * .6));
-    if (q >= 1) { B.act = 'swing'; e.t = 0; e.done = false; raSwing(e, d); }
-    return [v, q, 0];
-  }
-  if (snart(e)) e.t = Math.min(e.t, raHit(e) - .001);
-  const v = raStep(e, d), q = Math.min(1, e.t / raAll(e));
-  if (raAim(e) && P.beat !== e) e.a += angd(e.a, to) * Math.min(1, dt * 7);
-  if (e.t >= raHit(e)) {
-    slam(e);
-    if (!e.done) {
-      e.done = true;
-      impact(e, d);
-      crush(e);
-      ground(e, B);
-      if (d < raReach(e) && Math.abs(angd(e.a, to)) < raArc(e) && Math.abs(P.p.y - e.p.y) < 2 && !leapt(e, P.p, P.hop)) hurtPlayer(Math.min(raDmg(e), B.stage === 2 ? 3 : 9), e.p);
-    }
-  } /* more of them, so each one a little less */
-  if (q >= 1) {
-    if (!P.dead && raNext(e, d, P)) B.act = 'wind';
-    else {
-      B.act = null;
-      B.cd = (.7 + R() * .6 + (e.mv.length > 1 ? .4 : 0)) * (raAngry(e) ? .65 : .85);
-      pusta(e, d);
-      if (e.andas > 0) B.cd = Math.max(B.cd, e.andas + .3);
-    }
-  }
-  return [v, 0, q];
-}
-function endBoss() { if (boss) { hush(boss); calmGround(); if (boss.train) scene.remove(boss.train.m, boss.train.r); } boss = null; G.boss = null; G.rage = 0; }
-function mkTrain(e) {
-  const a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z) + (R() - .5) * .3, g = new THREE.Group(), b = new Batch(), c = [.35, .95, .6];
-  for (let i = 0; i < 3; i++) {
-    const z = -i * 11;
-    b.box(0, 1.9, z, 2.7, 2.7, 10.4, 0, c);
-    b.box(0, 3.35, z, 2.3, .3, 10, 0, [.2, .6, .4]);
-    for (let k = -4; k <= 4; k++) b.box(0, 2.25, z + k * 1.1, 2.76, .9, .8, 0, [1, 1, .55]);
-  }
-  b.box(0, 2.3, 5.25, 2.2, 1, .1, 0, [1, 1, .6]);
-  for (const s of [-.9, .9]) b.box(s, 1, 5.25, .35, .3, .1, 0, [3, 3, 2]);
-  const m = b.mesh(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false }), false);
-  m.receiveShadow = false;
-  g.add(m);
-  g.rotation.y = a;
-  g.visible = false;
-  const o = P.p.clone(),
-    r = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 110).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: new THREE.Color(.3, 2, 1), transparent: true, opacity: .2, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 }));
-  r.position.set(o.x, .05, o.z);
-  r.rotation.y = a;
-  scene.add(g, r);
-  boss.train = { m: g, r, o, d: $V(Math.sin(a), 0, Math.cos(a)), t: 0 };
-  sfx('train');
-}
-function updBoss(e, dt, d, to) {
-  const B = boss;
-  G.boss = e;
-  if (!B) return [0, 0, 0];
-  talk(e, B, dt);
-  hot(e, B, dt);
-  warn(e, B);
-  if (d > 60 && !B.act) { const [x, z] = place(-52, -26, 2); e.p.set(x, 0, z); }
-  if (B.intro > 0) { B.intro -= dt; e.a += angd(e.a, to) * dt * 3; return [0, B.intro > 1 ? .8 : 0, 0]; }
-  B.ph = e.hp < e.max * .66 ? 2 : e.hp < e.max * .83 ? 1 : 0;
-  danger = 1;
-  if (B.train) {
-    const T = B.train;
-    T.t += dt;
-    T.r.material.opacity = T.t < 1.3 ? .15 + .3 * Math.abs(Math.sin(T.t * 9)) : .1;
-    if (T.t > 1.3) {
-      T.m.visible = true;
-      const s = -62 + (T.t - 1.3) * 52;
-      T.m.position.copy(T.o).addScaledVector(T.d, s);
-      const r = P.p.clone().sub(T.o), al = r.dot(T.d), si = Math.abs(r.x * T.d.z - r.z * T.d.x);
-      if (si < 1.75 && al < s + 5.5 && al > s - 28) hurtPlayer(4, P.p.clone().add($V(T.d.z, 0, -T.d.x)));
-      shake = Math.max(shake, .25);
-      if (s > 90) { scene.remove(T.m, T.r); B.train = null; }
-    }
-  }
-  if (B.twice > 0 && (B.twice -= dt) <= 0) eld(e.p.x, e.p.y, e.p.z, 14, 2);
-  if (e.kneel > 0) { B.twice = 0; e.kneel -= dt; return [0, 0, 0]; } if (B.act === 'swing' || B.act === 'wind') return spade(e, dt, d, to);
-  if (B.act === 'cast') {
-    e.t += dt;
-    if (e.t > (B.kind === 'train' ? 2.9 : 1.6)) {
-      B.act = null;
-      B.cd = 2.6 - B.ph * .4;
-      if (B.kind === 'train' && B.stage === 1) { e.kneel = 3; ui.toast('bat f.stins !'); }
-    }
-    if (B.kind !== 'train') return [0, .9, 0];
-    e.a += angd(e.a, to) * Math.min(1, dt * 5);
-    return [d > e.rng * .9 ? 2.6 : 0, e.t < .9 ? .9 : 0, 0];
-  }
-  if (B.stage === 2) return duelStep(e, dt, d, to, B, () => cast(e, d));
-  if (B.sum < B.ph) { B.sum = B.ph; sfx('bell'); quake(.6); } // he gets angrier and faster, but calls nobody: it is only the two of you
-  raGreedy(e, d, P, B);
-  e.t0 ??= G.stats.time;
-  B.cd -= dt;
-  e.a += angd(e.a, to + (e.stuck > 0 ? e.side : 0)) * Math.min(1, dt * 5);
-  if (e.lj > 0) e.lj -= dt;
-  if (B.cd < .3 && d > e.rng + .8 && d < 10 && !(e.lj > 0) && Math.abs(angd(e.a, to)) < .5) {
-    raBegin(e, d, (B.far = !B.far) ? 'H' : 'N');
-    B.act = 'wind';
-    return [0, 0, 0];
-  }
-  if (d < e.rng && B.cd < .5 && (B.sw || 0) < 5) { e.hurry = B.ph; raBegin(e, d); B.sw = (B.sw || 0) + e.mv.length; B.act = 'wind'; return [0, 0, 0]; }
-  if (B.cd <= 0 && d < 20) return cast(e, d);
-  return [d > e.rng * .8 ? (e.sp + B.ph * .8) * (d > 12 ? 1.7 : 1) : 0, 0, 0];
-}
-// nothing on the ground to stand and wait for: he stamps, and now and then he calls the train and comes walking while it does
-function cast(e, d) {
-  const B = boss;
-  B.sw = 0;
-  if ((B.n = (B.n || 0) + 1) % 3 && d < 10) { raBegin(e, d, 'M'); B.act = 'wind'; return [0, 0, 0]; }
-  if (B.n % 3 && B.stage === 1) { B.cd = .6; return [e.sp * 1.7, 0, 0]; }
-  e.t = 0; B.act = 'cast'; B.kind = 'train'; mkTrain(e); ui.toast('train ! run'); return [0, 0, 0];
-}
-function win() {
-  const e = boss.e;
-  if (G.hunt) { endBoss(); e.boss = 0; sfx('roar'); shake = 1; huntWon(); return; }
-  S.q.win = 1;
-  S.q.igen = 0;
-  G.save();
-  G.nyss = vunnit();
-  const p = e.p.clone();
-  endBoss();
-  if (!S.q.minigun) dropSpecial('minigun', p, SPECIAL.minigun);
-  { const q = picks.find(q => q.k === 'minigun'); if (q) { q.mine = .5; q.m.visible = false; } } /* his at once, before the credits */ G.dawnT = 1;
-  S.clock = DAWN;
-  for (const s of SPOTS) if (!S.dead[s.id]) S.dead[s.id] = [+s.x.toFixed(1), +s.z.toFixed(1), 0, s.y];
-  G.save();
-  for (const x of enemies) if (x.st !== 'dead') { x.st = 'dead'; x.t = 0; }
-  sfx('roar');
-  shake = 1;
-  for (let i = 0; i < 5; i++) setTimeout(() => {
-    burst(p.clone().setY(p.y + 1 + i * .5), 40, i % 2 ? '#ffb050' : BONE, 9, .16, 9, 1.4, 6);
-    sfx('burst');
-  }, i * 260);
-  const mine = S, show = () => { if (S !== mine || G.hunt) return; /* he has begun another game meanwhile */ if (G.mode !== 'play') return void setTimeout(show, 400); sfx('relic'); ui.ending(G.stats); }; setTimeout(show, 5200);
 }
 
 // ------------------------------------------------------------------ pickups, chests, quests
@@ -3393,7 +3230,7 @@ function drop(k, p, still) {
   scene.add(m);
   picks.push({ k, m, v: still ? $V() : $V((R() - .5) * 4, 3 + R() * 2, (R() - .5) * 4), t: 0 });
 }
-const SPECIAL = { halvauto: () => weapon.halvauto(), studsare: () => weapon.studsare(), magnum: () => weapon.magnum(), spikpistol: () => weapon.spikpistol(), armborst: () => weapon.armborst(), smg: () => weapon.smg(), gevar: () => weapon.gevar(), minigun: () => weapon.minigun() };
+export const SPECIAL = { halvauto: () => weapon.halvauto(), studsare: () => weapon.studsare(), magnum: () => weapon.magnum(), spikpistol: () => weapon.spikpistol(), armborst: () => weapon.armborst(), smg: () => weapon.smg(), gevar: () => weapon.gevar(), minigun: () => weapon.minigun() };
 function take(q) {
   if (q.special) {
     S.q[q.k] = 1;
@@ -3680,7 +3517,7 @@ export function objective() {
 // ------------------------------------------------------------------ save, loop
 // into another body in the middle of a game. In the boss hunt and the training only the looks change, the town does not
 // beaten once: the antlered one is let out, for good. And he always has his minigun, whether he begins with it or is chosen on the way
-const vunnit = () => {
+export const vunnit = () => {
   if (G.set.vunnit) return false;
   G.set.vunnit = 1;
   G.keep?.();
@@ -3958,7 +3795,7 @@ export function render(dt) {
   comp.render(dt);
 }
 
-export { picks, pickMesh, scene, P, W, inter, enemies, burst, muffle, outer, hurtE, noise, hear, spawn, drop, drop_, ui };
+export { S, SPOTS, $V, angd, snart, slam, tire, picks, pickMesh, scene, P, W, inter, enemies, burst, muffle, outer, hurtE, noise, hear, spawn, drop, drop_, ui };
 // every rail in the town, see racken.js. Asked for when everything stands where it shall
 G.layRails = () => {
   const q = $V(), at = (x, z, y, r) => { q.set(x, y, z); collide(q, r); return Math.hypot(q.x - x, q.z - z); };

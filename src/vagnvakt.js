@@ -35,6 +35,8 @@ const ROW = {
   9: { u: [-1.25, -.1, .7, .3], m: [-.1, .12, .84, .58], b: [.55, 1.35, 1.35, .42] }, W: { u: [-1.95, .02, .84, .4], m: [0, 0, .8, .54], b: [1.5, .02, .84, .4] }, Z: { u: [-2, 0, .82, .4], m: [0, .02, .82, .54], b: [1.35, .12, .92, .38] } };
 // the last trolleys of the row have left it: gone for a while, and then he has picked up new ones
 export function sling(e) { e.slung = G.t + 1.7; e.nsl = e.fas ? 3 : 1; }
+// while something is done to him (brutal.js) the row rolls round behind him, where nobody stands
+export function undan(e, dt) { const r = e.r, row = r.row ||= [-PI, 0, .79, .66], to = [row[0] > 0 ? 2.75 : -2.75, 0, .79, .8], k = 1 - Math.exp(-dt * 16); for (let i = 0; i < 4; i++) row[i] += (to[i] - row[i]) * k; r.rad.position.set(Math.sin(row[0]) * row[3], row[2], Math.cos(row[0]) * row[3]); r.rad.quaternion.setFromAxisAngle(UP, row[0]); r.dirty = true; }
 export function vakta(e, dt) {
   const r = e.r, st = e.st, now = st === 'wind' || st === 'swing' ? e.mv?.[e.n] : '', ram = (now === 'X' || !!e.rush) && st !== 'chase', under = G.t < (e.ridden || 0) /* somebody walks on him */, front = ram || under || st === 'rush', B = front ? null : ROW[now], low = e.kneel > 0 || st === 'held' || st === 'dead', row = r.row ||= [-PI, 0, .79, .66];
   // half beaten: every trolley near him comes rolling and the row grows. Once, and he does nothing else meanwhile

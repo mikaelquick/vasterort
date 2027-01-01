@@ -67,7 +67,7 @@ npm run dev      # http://localhost:5174
 npm run build    # writes dist/index.html
 ```
 
-Detailed developer notes, in Swedish, are in [UTVECKLING.md](UTVECKLING.md).
+Detailed developer notes are in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ---
 

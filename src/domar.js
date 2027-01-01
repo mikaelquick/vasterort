@@ -3,7 +3,7 @@
 // boss: head pitch, yaw, roll, chest pitch, yaw, roll, arms thrown out, turned round, pushed back, sunk. kam: angle, distance, height, what height it looks at, width of the picture, how far forward it looks.
 // 'in': faster and faster until it hits. slow: from, to, how much of the time is left. What sits in him stays there (sitt), and a wound (sar) as well
 import * as THREE from 'three';
-import { weapon, vagnrad, part, rosett, lossHuvud, lossMossa, lossHalsduk, lossOgon, lossOron, lossChef, lossFru, lossPolis, lossHatt } from './characters.js';
+import { weapon, part, rosett, lossHuvud, lossMossa, lossHalsduk, lossOgon, lossOron, lossChef, lossFru, lossPolis, lossHatt, lossSkarm, lossVagn, lossStins } from './characters.js';
 import { bete } from './galt.js';
 import { sfx_ as sfx } from './game.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = (a, b, q) => a + (b - a) * q;
@@ -65,13 +65,6 @@ export const DOM = {
     hander: [[.4, 1.72, c => [-1, 1].map(k => c.w(c.hv, k * .15, .12, .02))], [1.72, 2.8, c => [-1, 1].map(k => c.w(c.F.prop, k * .15, 0, .12))]],
     kam: [[0, [1.2, 5.4, 1.5, 1.3, 54, .6]], [.6, [1.05, 4.4, 1.7, 1.5, 48, .7]], [1.3, [.95, 3.8, 1.8, 1.55, 45, .7]], [1.72, [.95, 3.7, 1.7, 1.7, 45, .7]], [2, [1, 5.2, 1.5, 1.8, 54, .9]], [2.75, [1.05, 5.8, 1.6, 1.4, 54, 1.4]]],
     hugg: [[.45, 'grab'], [.85, 'ryck', (r, c) => c.hv, 0, 0], [1.28, 'ryck', (r, c) => c.hv, 0, 0], [1.73, 'dod', r => r.halsM], [1.95, 'ryck', r => r.halsM], [2.15, 'ryck', r => r.halsM]] },
-  // Vagnvakten: his own row of trolleys, out and round, and into his chest. Twice, the second time over the top of him
-  vagnvakt: { end: 3.1, slow: [[1.33, 1.41, .3], [2.05, 2.18, .18]], tag: r => r.rad, prop: () => vagnrad(), size: 1.72, slapp: .4, grepp: null,
-    vapen: [[.4, c => c.eget], [.72, [.4, -2.1, 1.36, ...mot(-.3, 1, 0, 1)]], [1.05, [4.6, -.3, 1.36, -1, 0, 0]], [1.36, [3.1, 0, 1.36, -1, 0, 0], 'in'], [1.7, [4.7, 0, 1.36, -1, 0, 0]], [2.08, [2.75, 0, 1.36, ...mot(-1, 0, .16, 1)], 'in'], [2.35, [2.45, 0, 1.36, ...mot(-1, 0, .3, 1)]], [2.8, [2.9, 0, 1.36, -1, 0, 0]]],
-    gubbe: [[.35, [-.25, -1.7, 0, -1.6, .2, .4]], [.4, c => c.bakom(.55, .2, .4)], [2.45, c => c.bakom(.55, .25, .5)], [2.85, c => { const q = c.bakom(1, 0, 0); q[0] = Math.max(q[0], c.F.ned); return q; }]],
-    boss: [[.4, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [1.35, [-.1, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [1.45, [.6, 0, 0, -.6, 0, 0, .9, 0, .35, 0], 'ut'], [1.95, [.1, 0, 0, .1, 0, 0, .1, 0, .3, 0]], [2.07, [0, 0, 0, 0, 0, 0, .2, 0, .3, 0]], [2.2, [-.7, .1, .1, -1.5, 0, .1, 1.3, 0, .8, .1], 'ut'], [2.6, [-.4, .2, .1, -1.35, 0, .1, .8, 0, .8, .1]], [3.1, [.1, 0, 0, 0, 0, 0, .2, 0, .6, 0]]],
-    kam: [[0, [1.2, 6, 1.7, 1.5, 54, .5]], [.6, [1.1, 7.4, 1.8, 1.3, 56, 1]], [1.36, [1.15, 6.4, 1.2, 1.3, 50, 1.6]], [1.7, [1.05, 7.6, 1.3, 1.3, 54, 2]], [2.12, [1.15, 5.8, 1.1, 1.3, 48, 1.3]], [3.1, [.5, 7.6, 2.1, 1.5, 62, 1.8]]],
-    hugg: [[.4, 'grab'], [.55, 'vagn'], [1.1, 'vagn'], [1.36, 'slag', r => r.torso], [1.8, 'vagn'], [2.08, 'dod', r => r.torso]], sar: r => [r.torso, .02, .4, .2, .13] },
   // the board: up on his knee, both hands in the hair of one of the outer heads, a foot against his chest, once, twice, and it comes off with all that hung in it. The next time the other one
   styrelsen: { end: 3, sida: 1, dolj: true, slang: 1, fram: [.34, .6, 1.2, 3.3, 2.1, .02, .33], slow: [[1.74, 1.9, .16]], tag: (r, s) => s < 0 ? r.headR : r.headL, prop: s => lossHuvud(s), size: 2.05, slapp: 1.76,
     vapen: [[1.76, HUVET], [1.98, sid(2.5, .5, 3.05, .35, .1, 1)], [2.35, sid(3, .3, 2.6, .1, .3, 1)], [2.7, sid(3.1, .2, 1.3, .2, .1, 1)], [3, sid(3.1, .2, 1.45, 0, .1, 1)]],
@@ -128,13 +121,6 @@ export const DOM = {
     boss: DRAGEN, hander: [[.4, 1.32, c => [-1, 1].map(k => c.w(c.r.duk, k * .12, -.24, -.02))], [1.32, 2.2, c => [c.w(c.F.prop, 0, 0, -.02), c.w(c.F.prop, 0, 0, -.3)]]],
     kam: DRAGKAM, hugg: [[.44, 'grab'], [.78, 'ryck', r => r.torso, .6, .2], [1.32, 'ben', (r, c) => c.tagg]] },
   // and when there is nothing left to take: his staff out of his hand and down through his foot, so that he is nailed there. Then a knee in his face
-  stins3: { end: 3.35, slow: [[1.33, 1.46, .2], [2.13, 2.24, .2]], tag: r => r.staff, prop: () => weapon.spade(), size: 2.35, slapp: .8, grepp: [-.06, .16],
-    vapen: [[.4, c => c.eget], [.8, [1.2, -1.9, 1.3, ...mot(-.3, .4, .8, 1)]], [1.15, [1.12, -.62, 2.35, ...mot(.1, -.12, 1, 1)]], [1.38, [1, -.36, 1.34, ...mot(.08, -.06, 1, 1)], 'in'], [3.35, [1, -.36, 1.34, ...mot(.08, -.06, 1, 1)]]],
-    gubbe: [[.35, [.9, -1.6, 0, -.9, .2, .3]], [.8, [1.5, -2, 0, -.7, .1, -.4]], [1.15, [1.62, -.75, .55, -.2, .4, -.3], 'ut'], [1.38, [1.62, -.72, 0, -.2, .45, .5], 'in'], [1.62, [1.75, -.7, 0, -.2, .2, .1]], [1.88, [2.6, .05, 0, 0, .5, .4]], [2.17, [1.78, .05, 1.35, 0, 1, -.1], 'in'], [2.36, [1.95, .05, 1.35, 0, .8, -.2]]],
-    boss: [[.4, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], [.78, [.1, .3, 0, .1, .4, .1, 0, 0, 0, 0]], [.9, [-.2, -.2, 0, -.15, 0, 0, .4, 0, 0, 0]], [1.36, [.1, 0, 0, 0, 0, 0, .1, 0, 0, 0]], [1.46, [-.7, 0, 0, -.5, 0, .1, .9, 0, 0, 0], 'ut'], [1.95, [.2, 0, 0, .3, 0, 0, .2, 0, 0, .05]], [2.15, [.2, 0, 0, .35, 0, 0, .1, 0, 0, .05]], [2.26, [-1, .2, .2, -.55, .1, .1, 1, 0, .1, 0], 'ut'], [2.9, [.1, .1, .1, .1, 0, 0, .2, 0, .1, 0]]],
-    hander: [[2, 2.2, c => [-1, 1].map(s => c.w(c.r.head, s * .16, .28, .02))]], hopp: [2.38, 2.95, 0], bort: 1.6,
-    kam: [[0, [1.2, 6.4, 1.8, 1.8, 54, .5]], [.6, [1.25, 6, 1.6, 1.5, 52, .8]], [1.15, [1, 6.6, 1.3, 1.9, 54, 1]], [1.4, [1, 5, .8, 1.3, 46, 1.1]], [1.8, [1.15, 6.4, 1.4, 1.8, 52, 1.2]], [2.17, [1.15, 5.2, 1.6, 2.2, 46, 1.3]], [2.65, [1.1, 7.4, 1.8, 2.2, 56, 1.4]], [3.35, [.5, 7.6, 2.2, 1.7, 62, 1.5]]],
-    hugg: [[.4, 'grab'], [.8, 'ben', r => r.hand], [1.38, 'dod', r => r.lR.f, -.42], [2.17, 'dod', r => r.head]], sar: r => [r.head, .04, .12, .14, .08] },
   // Vildsvinet: a foot on his snout, both hands round one of the tusks, once, twice, and off it comes. You laugh with it in your hand and let it fall, and both feet have been on the ground all the time. The next time the other one
   galt: { end: 2.05, slow: [[1.26, 1.36, .3]], sida: 1, tag: (r, s) => r[s > 0 ? 'tuskL' : 'tuskR'], prop: s => bete(s), size: 1.14, slapp: 1.3, grepp: [.05, .2], dolj: true, slang: 1,
     vapen: [[1.3, c => c.eget], [1.5, c => [3.45, c.s * .5, 1.75, ...mot(.3, 0, 1, 1)]], [2.05, c => [3.35, c.s * .45, 1.5, ...mot(.1, 0, 1, 1)]]],
@@ -151,5 +137,14 @@ export const DOM = {
     kam: [[0, [1.1, 5.6, 1.4, 1.2, 52, 2.2]], [.7, [1, 5.2, 1, 1.4, 50, 2.3]], [1, [.95, 4, 1.1, 1.1, 44, 2.1]], [1.5, [1, 4.6, 1.2, 1.1, 48, 2.3]], [2.1, [1.05, 5.8, 1.3, 1.2, 52, 2.5]]],
     hugg: [[.95, 'dod', r => r.head, .3, .62], [1.4, 'slag', r => r.head, .3, .62]] },
 };
+// Stinsen the third time: his head, like Polisen's, only that he is a head taller, so everything happens a bit further out. The line is closed
+const langre = (l, k) => l.map(([t, v, ...m]) => [t, c => { const q = [...(typeof v === 'function' ? v(c) : v)]; q[0] *= k; return q; }, ...m]);
+DOM.stins3 = { ...DOM.polis3, prop: () => lossStins(), size: 2.35, fram: [.1, .8, 1.42, 3.9, 2.9, .2, .2], /* beside him, so that you see who is laughing */ gubbe: langre(DOM.polis3.gubbe, 1.16), boss: DOM.polis3.boss.map(([t, v, ...m]) => [t, c => { const q = [...(typeof v === 'function' ? v(c) : v)]; q[6] = Math.min(q[6], .1); if (t > 2.5) q[3] = -.1; return q; }, ...m]) /* his arms stay down: in one hand he has the staff, and it went right through you */, vapen: [DOM.polis3.vapen[0], ...langre(DOM.polis3.vapen.slice(1), 1.16)] };
+// Vagnvakten: his trolleys roll off behind him and cannot help him. First his cap, and it was on so tight that the top of his head comes along, then both thumbs in the eyes, and at last his head, cracked one way and then all the way round the other
+const LOCKET = c => { if (c.F.lost && c.sist) return c.sist; const p = c.pt(c.r.head, 0, .27, 0), q = c.pt(c.r.head, 0, 1.27, 0), d = q.map((v, i) => v - p[i]), n = Math.hypot(...d) || 1; return c.sist = [...p, ...d.map(v => v / n)]; };
+DOM.vagnvakt = { ...DOM.polis2, tag: r => r.lock, prop: () => lossSkarm(), size: 1.72, vapen: [[1.32, LOCKET], ...DOM.polis2.vapen.slice(1)], hander: [[.4, 1.32, c => [-1, 1].map(k => c.w(c.r.head, k * .17, .27, .02))], [1.32, 2.2, c => [-1, 1].map(k => c.w(c.F.prop, k * .15, 0, 0))]] };
+DOM.vagnvakt2 = { ...DOM.polis2, tag: r => r.ogon, prop: () => lossOgon('#ffd020'), size: 1.72, lost: r => r.halor.scale.setScalar(1), vapen: [[1.32, c => c.eget], [1.52, [3, -.1, 2.1, ...mot(.2, 0, 1, 1)], 'ut'], [2.1, [2.95, 0, 1.7, ...mot(-.1, 0, 1, 1)]]],
+  hander: [[.4, 1.32, c => [-1, 1].map(k => c.w(c.r.head, k * .075, .165, .2))], [1.32, 2.2, c => [-1, 1].map(k => c.w(c.F.prop, k * .03, 0, 0))]], hugg: [[.44, 'grab'], [.78, 'ryck', r => r.head, .158, .15], [1.02, 'ryck', r => r.head, .158, .15], [1.32, 'ben', r => r.head, .158, .15]] };
+DOM.vagnvakt3 = { ...DOM.polis3, prop: () => lossVagn(), size: 1.72, drag: [[.65, [0, 0, 0, 0]], [.88, c => [0, c.s * 1.1, 0, 0], 'in'], [1, c => [0, c.s * .9, 0, 0]], ...DOM.polis3.drag.slice(2)], hugg: [[.4, 'grab'], [.88, 'ryck', (r, c) => c.hv, 0, 0], ...DOM.polis3.hugg.slice(2)] };
 // a wound that stays: dark and wet, a hole with an edge
 export const saret = (parent, x, y, z, r) => { const g = part(new THREE.Group(), 0, 0, 0, b => { b.geom(new THREE.IcosahedronGeometry(r, 1).scale(1, .8, .35), null, [.34, .02, .02]); b.geom(new THREE.IcosahedronGeometry(r * .6, 1).scale(1, .7, .5).translate(0, 0, r * .12), null, [.07, 0, .005]); for (let i = 0; i < 3; i++) b.box((i - 1) * r * .5, -r * (1 + i % 2 * .5), r * .08, r * .22, r * 1.5, r * .12, 0, [.34, .02, .02]); }); g.position.set(x, y, z); parent.add(g); return g; };
