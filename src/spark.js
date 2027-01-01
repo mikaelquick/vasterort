@@ -2,15 +2,15 @@
 // How it rides is here; what the scooter looks like, how one stands on it and the ones that lie about are in fler.js. P.spark is his while he rides: a where it points, v how fast, w how fast it turns
 import { G, P, enemies, burst, hurtE, sfx_ as sfx, hold_ } from './game.js';
 import { groundY } from './world.js';
-import { losa, slapp, rida, nySpark, HEM3 } from './fler.js';
+import { losa, slapp, rida, nySpark, HEM3, rensat } from './fler.js';
 import { motor } from './audio.js';
 export const TOPP = 16; // nearly twice as fast as he runs
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), L = (a, b, t) => a + (b - a) * t, turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), DUST = '#8a7a68';
-let m = null, lagda = null; // the one he stands on, and the game in which the town already has its two lying about
+let m = null, lagda = null, nar = -1; // the one he stands on, and in which game, and after which clearing, the two were parked
 export const fri = () => !!G.set.vunnit && !G.hunt;
-// when the town sleeps nobody rides any more: they lie where he used to
-function lagg() { const S = G.S; if (lagda === S || !fri() || !S.q.win || S.q.igen) return; lagda = S; HEM3.spark.forEach(([x, z], i) => slapp({ x: x + 1.2, y: groundY(x + 1.2, z, 0), z }, i * 2 + .7, 0, 0, 0, 1)); }
-export const narSpark = () => { if (!fri()) return null; lagg(); let b = null, d = 2.4; for (const q of losa) if (q.kind === 'spark' && q.lie >= 1 && Math.abs(q.p.y - P.p.y) < 1.2) { const l = Math.hypot(q.p.x - P.p.x, q.p.z - P.p.z); if (l < d) { d = l; b = q; } } return b && { label: 'Ta elsparkcykeln', fn: () => ta(b) }; };
+// two of them are always parked where he comes riding, in every game, and they are back whenever the street has been cleared (he died, rested or woke the town)
+export function lagg() { const S = G.S; if (!fri() || (lagda === S && nar === rensat)) return; lagda = S; nar = rensat; for (let i = losa.length - 1; i >= 0; i--) if (losa[i].hem) { losa[i].m.removeFromParent(); losa.splice(i, 1); } HEM3.spark.forEach(([x, z], i) => { const y = groundY(x + 1.2, z, 0), q = slapp({ x: x + 1.2, y, z }, i * 2 + .7, 0, 0, 0, 1); q.hem = q.still = 1; q.m.rotation.set(0, q.a, .1); }); }
+export const narSpark = () => { if (!fri()) return null; let b = null, d = 2.4; for (const q of losa) if (q.kind === 'spark' && q.lie >= 1 && Math.abs(q.p.y - P.p.y) < 1.2) { const l = Math.hypot(q.p.x - P.p.x, q.p.z - P.p.z); if (l < d) { d = l; b = q; } } return b && { label: 'Ta elsparkcykeln', fn: () => ta(b) }; };
 export function ta(q) {
   const i = losa.indexOf(q); if (i < 0 || P.roof || P.room || P.jump || P.leap > 0) return; q.m.removeFromParent(); losa.splice(i, 1);
   P.spark = { a: P.yaw + Math.PI, v: 2, w: 0, lut: 0, k: 0, vy: 0, t: 0, n: 0 }; P.v.set(0, 0, 0); P.a = P.spark.a; P.crouch = false; P.slide = P.roll = P.eat = P.rel = P.swing = P.hard = 0; P.look = P.move = P.lock = P.next = null; G.aimT = false; sfx('klang', 5); sfx('swing');

@@ -27,14 +27,15 @@ export const MAKE3 = {
 export const born3 = e => { e.fall = 0; if (e.r.rull) { e.har = 1; e.rad = .58; e.r.rull.scale.setScalar(1); } if (e.r.sko) { e.har = 1; e.only = 'rush'; e.r.sko.scale.setScalar(1); } e.fas = R() * 6; };
 // ---- things that come loose: they fly, land on their side and are gone after a while
 const loose = [], shape = {}; const thing = k => { shape[k] ||= k === 'rulla' ? part(new THREE.Group(), 0, 0, 0, walker) : part(new THREE.Group(), 0, 0, 0, scooter, LAMP); return shape[k].clone(); };
-export const losa = loose, clearLosa = () => { for (const q of loose) scene.remove(q.m); loose.length = 0; };
+export let rensat = 0; // how many times the street has been cleared
+export const losa = loose, clearLosa = () => { rensat++; for (const q of loose) scene.remove(q.m); loose.length = 0; };
 export function losaStep(dt) {
   for (let i = loose.length - 1; i >= 0; i--) { const q = loose[i]; q.t += dt; if (q.t > 16 && !(q.kind === 'spark' && G.set.vunnit) /* whoever has won may want it, see spark.js */) { q.m.position.y -= dt * .4; if (q.t > 18) { scene.remove(q.m); loose.splice(i, 1); } continue; } if (q.still) continue;
     const x = q.p.x, z = q.p.z; q.p.x += q.v.x * dt; q.p.z += q.v.z * dt; collide(q.p, .35, false, 0); if (Math.hypot(q.p.x - x, q.p.z - z) < Math.hypot(q.v.x, q.v.z) * dt * .4) { q.v.x *= -.3; q.v.z *= -.3; } q.v.y -= 15 * dt; q.p.y += q.v.y * dt; const g = groundY(q.p.x, q.p.z, q.p.y + .5) + .02; q.lie = Math.min(1, q.lie + dt * 3.2);
     if (q.p.y <= g) { if (q.v.y < -2) { sfx('klang', q.p.distanceTo(P.p) * .5); burst(q.p, 5, SPARKS, 3, .03, 2, .3, 6); } q.p.y = g; q.v.y = q.v.y < -2 ? -q.v.y * .25 : 0; const k = Math.exp(-dt * 3.5); q.v.x *= k; q.v.z *= k; q.a += q.w * dt; q.w *= k; if (q.lie >= 1 && Math.hypot(q.v.x, q.v.z) < .15) q.still = 1; } else q.a += q.w * dt;
     q.m.position.copy(q.p); q.m.position.y += .22 * S(q.lie); q.m.rotation.set(0, q.a, q.s * 1.5 * S(q.lie), 'YXZ'); }
 }
-function lose(e, x, z, up) { if (!e.har) return; e.har = 0; const o = e.kind === 'rulla' ? e.r.rull : e.r.sko; o.scale.setScalar(.001); if (e.kind === 'rulla') e.rad = .4; else { e.only = null; e.rush = false; } if (loose.length > 5) { scene.remove(loose[0].m); loose.shift(); } const m = thing(e.kind); m.position.copy(e.p); m.rotation.y = e.a; scene.add(m); loose.push({ m, p: e.p.clone(), v: V(x, up, z), a: e.a, w: (R() < .5 ? -1 : 1) * (2 + R() * 3), s: R() < .5 ? -1 : 1, lie: 0, t: 0, kind: e.kind }); }
+function lose(e, x, z, up) { if (!e.har) return; e.har = 0; const o = e.kind === 'rulla' ? e.r.rull : e.r.sko; o.scale.setScalar(.001); if (e.kind === 'rulla') e.rad = .4; else { e.only = null; e.rush = false; } if (loose.length > 5) { const i = Math.max(0, loose.findIndex(q => !q.hem)); scene.remove(loose[i].m); loose.splice(i, 1); } const m = thing(e.kind); m.position.copy(e.p); m.rotation.y = e.a; scene.add(m); loose.push({ m, p: e.p.clone(), v: V(x, up, z), a: e.a, w: (R() < .5 ? -1 : 1) * (2 + R() * 3), s: R() < .5 ? -1 : 1, lie: 0, t: 0, kind: e.kind }); }
 // the scooter let go of by whoever rode it, or lying there from the start
 export const nySpark = () => thing('spark'); export function slapp(p, a, x, up, z, lie) { const m = nySpark(), q = { m, p: V(p.x, p.y, p.z), v: V(x, up, z), a, w: lie ? 0 : 1, s: 1, lie, t: 0, kind: 'spark' }; m.position.copy(q.p); m.rotation.y = a; scene.add(m); loose.push(q); return q; }
 // flat on the ground for a while. Whatever you do then counts double
