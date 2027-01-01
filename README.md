@@ -135,6 +135,7 @@ Ett Zelda-likt 3D-äventyr i ett förbannat Vällingby centrum, med 90-talets tr
 | `src/sparrhall.js` | Spärrhallen efter foto: hög hall med svart stål, spärrarna och de blå tavlorna |
 | `src/klotter.js` | Små rader som folk skrivit på väggarna med penna eller krita, och Gabbes stora målning på stenmuren vid parkeringen, mitt emot dörren till Tegelhögen. Sätter också upp de två i `src/malningar.js` |
 | `src/malningar.js` | Två stora målningar till av vänner, var och en med egen stil: Niclas i krom, liten, på baksidan av Trappan, Hampus i grön skrivstil på den mörka gaveln vid pergolan i nordost (testas av `/check117.js`) |
+| `src/malningar2.js` | Två små målningar till av vänner: Danne i serietidningsstil på gården med soptunnorna vid (59, 169), Stefan som en randig slinga i 70-talsfärger på betongen vid tunneln (-133, -86) (testas av `/check117.js`) |
 | `src/dack.js` | Parkeringen under bussarna, mellan gångtunneln och perrongen |
 | `src/perrong.js` | Perrongerna i tunnelbanan efter foton: mittspåret, pelarna, skyltarna, klottret och trapphuset av glas mot Lyckselevägen. Längst ner i trapporna är gallret nerdraget, och bakom det syns den lilla biljetthallen (testas av `/check48.js`) |
 | `src/arevagen.js` | Årevägen ner mot Grimsta: backen, granitmuren, avspärrningen vid foten, parkeringen och hallen med Willys, Lidl och Clas Ohlson. Trappan upp från Vilhelminagatan och Matmissionen (testas av `/check93.js`) |
