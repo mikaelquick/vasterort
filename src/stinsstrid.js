@@ -1,7 +1,7 @@
 // The last fight: how Stinsen arrives, his blows with the spade, the stamp and the train he calls, and what happens when he falls. How he fights when half of him is left is in stinsen.js, his rows of blows in skogsra.js.
 // boss is null when he is not there. Only this file sets it; everybody else reads it
 import * as THREE from 'three';
-import { vila } from './niva.js';
+import { HOGST, niva, vila } from './niva.js';
 import { $V, G, P, S, SPECIAL, SPOTS, angd, burst, drop_, enemies, hurtPlayer, isFree2, picks, pusta, quake, scene, slam, snart, spawn, vunnit } from './game.js';
 import { Batch, place, rayWalls } from './world.js';
 import { DAWN } from './dygn.js';
@@ -165,7 +165,7 @@ export function win() {
   S.q.igen = 0;
   G.save();
   G.nyss = vunnit();
-  G.nyniva = G.klarat();
+  G.nyniva = niva() === HOGST ? 2 : G.nyss ? 1 : 0; // what the last page tells: that he beat the hardest, or that he may choose from now on
   const p = e.p.clone();
   endBoss();
   if (!S.q.minigun) dropSpecial('minigun', p, SPECIAL.minigun);
