@@ -12,20 +12,24 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z), sm = t => { t = Math.min(1, M
 const LINES = ['Hallå? Lever du?', ['AMINA', 'Tyvärr, tydligen.'], [ME, 'Hur fick ni det här numret?'], 'Tyst. Alla sju är döda.', ['AMINA', 'Nu vaknar något värre.'], 'Kom tillbaka till oss. Fort.', [ME, 'Får jag hämta andan först?'], ['AMINA', 'Nej. Spring, din snigel.']];
 export const callLines = LINES;
 const ENSAM = ['Hallå? Lever du?', [ME, 'Saknar du mig?'], 'Nej. Alla sju är döda.', 'Nu vaknar något värre.', 'Kom tillbaka hit. Fort.', [ME, 'Får jag hämta andan först?'], 'Nej. Spring, din snigel.']; // you are one of them, so there is only one to ring (vem.js)
+// and once, for ever, when he has the elk rifle: which key takes its telescopic sight off. Whoever has pressed it already is not rung
+const LUPP = ['Hallå? Har du grannfruns älgstudsare?', [ME, 'Hon behöver den inte längre.'], ['AMINA', 'Ser du dåligt i kikarsiktet?'], 'Tryck k:Z så tar du bort det.', ['AMINA', 'k:Z en gång till, så är det tillbaka.'], [ME, 'Hur vet ni vad jag har för vapen?'], 'Vi ser allt. Hej då.'], LUPP1 = ['Hallå? Har du grannfruns älgstudsare?', [ME, 'Hon behöver den inte längre.'], 'Tryck k:Z så tar du bort kikarsiktet.', 'k:Z en gång till, så är det tillbaka.', [ME, 'Hur vet du vad jag har för vapen?'], 'Jag ser allt. Hej då.'];
+export const luppLines = [...LUPP, ...LUPP1], luppDue = () => !G.hunt && !G.boss && !G.getBoss() && !!G.S.q.studsare && !G.set.lupp && !callDue() && !girls().some(n => n.fest);
+const due = () => C?.lupp ? luppDue() : callDue();
 let C = null, phone = null, wait = 9; // C: t since it began to ring, st: ring, talk, end; ear: how far up the hand is, open: how far the page is torn
 export const eyes = new THREE.PerspectiveCamera(38, 1, .1, 400); // the second eye, over at theirs
 export const call = () => C;
 const girls = () => G.npcs.slice(0, 2).filter(n => !kvar() || n.who === kvar()), home = () => W.totems[0], far = () => Math.hypot(P.p.x - home().x, P.p.z - home().z);
 export const callOff = () => { if (!C) return; if (phone) phone.visible = false; if (C.st === 'talk') ui.closeTalk(); C = null; P.ear = 0; G.cam.clearViewOffset(); };
-const calm = () => !P.dead && !P.grab && !P.eat && !P.roll && !P.slide && !(P.leap > 0) && !P.jump && !P.swing && !G.aiming && !(P.rel > 0) && !enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && e.p.distanceTo(P.p) < 16);
+const calm = () => !P.dead && !P.grab && !P.spark && !P.eat && !P.roll && !P.slide && !(P.leap > 0) && !P.jump && !P.swing && !G.aiming && !(P.rel > 0) && !enemies.some(e => e.st !== 'dead' && e.st !== 'idle' && e.p.distanceTo(P.p) < 16);
 export const callDue = () => { const q = G.S.q; return !G.hunt && !G.boss && !G.getBoss() && (q.ready || alla()) && !q.ringt && !q.st2 && !q.win; };
 // rings when it is quiet around him, and after the first signal he answers by himself. Nothing to choose
 export function updCall(dt) {
-  if (C) return run(dt); if (G.mode !== 'play' || !callDue() || (G.manual && !G.calls)) { wait = 9; return; } if ((wait -= dt) > 0) return; wait = .5; if (far() < 25 || !calm()) return; C = { st: 'ring', t: 0, n: 0, ear: 0, open: 0 };
+  if (C) return run(dt); if (G.mode !== 'play' || !(callDue() || luppDue()) || (G.manual && !G.calls)) { wait = 9; return; } if ((wait -= dt) > 0) return; wait = .5; if (far() < 25 || !calm()) return; C = { st: 'ring', t: 0, n: 0, ear: 0, open: 0, lupp: !callDue() };
 }
-export const answer = () => { if (C?.st === 'ring' && calm()) { C.st = 'lift'; C.t = 0; G.S.q.ringt = 1; G.save(); G.keys = {}; G.rmb = G.lmb = G.aimT = false; P.crouch = false; P.v.set(0, 0, 0); } };
+export const answer = () => { if (C?.st === 'ring' && calm()) { C.st = 'lift'; C.t = 0; if (C.lupp) { G.set.lupp = 1; G.keep?.(); } else { G.S.q.ringt = 1; G.save(); } G.keys = {}; G.rmb = G.lmb = G.aimT = false; P.crouch = false; P.v.set(0, 0, 0); } };
 function run(dt) {
-  C.t += dt; if (C.st === 'ring') { if (!callDue() || G.mode === 'talk') return callOff(); if (G.mode !== 'play') return; if (C.t > C.n * 1.5) { C.n++; sfx('ring'); } if (C.t > .9) answer(); return; }
+  C.t += dt; if (C.st === 'ring') { if (!due() || G.mode === 'talk') return callOff(); if (G.mode !== 'play') return; if (C.t > C.n * 1.5) { C.n++; sfx('ring'); } if (C.t > .9) answer(); return; }
   if (P.dead || (C.st !== 'lift' && !['talk', 'call'].includes(G.mode))) return callOff();
   if (C.st === 'lift') { G.mode = 'call'; C.ear = go(C.ear, 1, dt / .5); if (C.ear >= 1 && C.t > .62) { sfx('blip'); C.st = 'talk'; C.t = 0; begin(); } }
   else if (C.st === 'talk') { C.open = go(C.open, 1, dt / .55); if (G.mode === 'call') { C.st = 'end'; C.t = 0; sfx('blop'); } }
@@ -37,7 +41,7 @@ function begin() {
   const c = G.cam.position; C.a0 = Math.atan2(c.x - P.p.x, c.z - P.p.z); C.p0 = c.clone(); C.q0 = G.cam.quaternion.clone(); C.f0 = G.cam.fov; let best = -1; for (const k of [.75, .5, 1, .3, 1.3, 0, -.3, 1.6, -.6]) { const a = P.a + k, f = rayWalls(P.p.x, P.p.y + 1.6, P.p.z, P.p.x + Math.sin(a) * 2.6, P.p.y + 1.6, P.p.z + Math.cos(a) * 2.6, true); if (f > best + .02) { best = f; C.a1 = a; } if (f >= 1) break; } C.r1 = Math.max(.8, 2.45 * best - .15);
   const [g] = girls(), h = home(); if (!phone) { phone = new THREE.Group(); const b = (w, y, z, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, y, .022), new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: .25 })); m.position.z = z; phone.add(m); }; b(.085, .17, 0, '#e8447a'); b(.068, .13, .008, '#bfe8ff'); phone.position.set(0, -.09, .05); } g.r.hand.add(phone); phone.visible = true;
   const one = mitt(h), mx = one ? one.x : (h.x + h.x2) / 2, mz = one ? one.z : (h.z + h.z2) / 2, a = Math.atan2(h.sx - h.x, h.sz - h.z); C.m = V(mx, groundY(mx, mz), mz); C.ga = a; for (const n of girls()) n.gab = null;
-  ui.talk('GUNILLA', one ? ENSAM : LINES, () => { G.mode = 'call'; });
+  ui.talk('GUNILLA', C.lupp ? one ? LUPP1 : LUPP : one ? ENSAM : LINES, () => { G.mode = 'call'; });
 }
 // his body: the club under the arm, the gun hanging in the right hand, the left hand at the ear the whole time
 function body(dt) {

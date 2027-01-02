@@ -9,6 +9,7 @@ import { HINGE, deadHead, deerSnout, liveHead, mooseHorns, penHead } from './dra
 import { ANGRY } from './baronen.js';
 import { LOOKS, walk } from './looks.js';
 import { HJALTE } from './hiphop.js';
+import { rak, mjuk, stolpPose, rallPose, trixPose, valvPose } from './trick.js';
 
 const c = h => new THREE.Color(h).toArray();
 const mat = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, map: sketch() });
@@ -466,11 +467,7 @@ export function animate(r, s) {
     }
     if (!a && w < .03) { r.air = r.al = r.body.rotation.z = 0; }
   }
-  if (r.air > .01 && r.ak === 'pole') { // both hands round the post, the body flung out from it, legs together
-    const w = r.air, m = r.aw || r.pm || 1; r.pm = m; r.poled = 1; r.body.rotation.z = -m * .85 * w; r.body.position.y += .1 * w; r.torso.rotation.set(L(r.torso.rotation.x, .1, w), 0, -m * .2 * w); r.head.rotation.z = m * .55 * w; r.head.rotation.y = m * .25 * w;
-    for (const [l, x, k] of [[r.lR, -.55, .35], [r.lL, -.3, .5]]) { l.rotation.x = L(l.rotation.x, x, w); l.rotation.z = -m * .22 * w; l.f.rotation.x = L(l.f.rotation.x, k, w); }
-    for (const [q, k] of [[r.aR, 1], [r.aL, -1]]) { q.rotation.set(L(q.rotation.x, k === m ? -2.75 : -2.35, w), 0, L(q.rotation.z, k * .22, w)); q.f.rotation.x = L(q.f.rotation.x, -.25, w); }
-  } else if (r.poled) { r.poled = 0; r.torso.rotation.z = r.head.rotation.z = r.head.rotation.y = r.lR.rotation.z = r.lL.rotation.z = r.body.rotation.z = 0; }
+  rak(r); stolpPose(r, s); // trick.js
   if (r.air > .01 && r.ak === 'lina') { // hanging in the bat over a string of bulbs: both arms straight up, the legs swept back by the speed, pulled up over a canopy
     const w = r.air, a = s.air?.k === 'lina' ? s.air : r.lina || {}, f = Math.min(1, (a.fart || 0) / 12), u = a.tuck || 0, b = Math.sin(s.t * 5) * .07; r.lina = a; r.hang = 1; r.body.rotation.x = L(0, .1 + f * .3, w) * (1 - u); r.body.rotation.z = b * w; r.torso.rotation.set(L(r.torso.rotation.x, -.06, w), 0, 0); r.head.rotation.x = L(r.head.rotation.x, -.3, w);
     for (const [l, k] of [[r.lR, 1], [r.lL, -1]]) { l.rotation.x = L(l.rotation.x, L(.12 + f * .25 + k * (.14 + b), -1.5, u), w); l.f.rotation.x = L(l.f.rotation.x, L(.4 + k * .15, 2, u), w); }
@@ -481,11 +478,7 @@ export function animate(r, s) {
     if (!s.aim && !s.swing) for (const [p, k] of [[r.aR, 1], [r.aL, -1]]) { p.rotation.set(L(p.rotation.x, c * k * .7 - .3, w), 0, L(p.rotation.z, -k * -.75, w)); p.f.rotation.x = L(p.f.rotation.x, -.5, w); }
   }
   if (s.dip) { const d = Math.sin(Math.min(1, s.dip) * Math.PI * .8) * .22; r.body.position.y -= d * .5; for (const l of [r.lR, r.lL]) { l.rotation.x -= d * 1.6; l.f.rotation.x += d * 3; } }
-  if (r.spun) { r.spun = 0; r.body.rotation.y = 0; }
-  if (r.air > .01 && r.ak === 'grind') { // side on, low, arms out for balance, as on a board
-    const w = r.air, b = Math.sin(s.t * 9) * .12; r.spun = 1; r.body.rotation.y = 1.15 * w; r.body.rotation.z = b * .3 * w; /* both soles on top of the rail: how far each leg reaches down decides how much it bends, the front one further where it slopes */ const A = -r.lR.f.position.y, B = .5, E = (A + B) * .8, dy = s.air?.dy ?? r.dy ?? 0; r.dy = dy; r.body.position.y = L(r.body.position.y, E - r.lR.position.y, w); for (const [l, z, m] of [[r.lR, -.34, 1], [r.lL, .34, -1]]) { const e = Math.min((A + B) * .995, Math.max(.45, (E - dy * m * .4) / .94)), x = Math.acos(Math.min(1, Math.max(-1, (A * A + e * e - B * B) / (2 * A * e)))), k = Math.PI - Math.acos(Math.min(1, Math.max(-1, (A * A + B * B - e * e) / (2 * A * B)))); l.rotation.x = L(l.rotation.x, -x, w); l.rotation.z = z * w; l.f.rotation.x = L(l.f.rotation.x, k, w); } r.torso.rotation.x = L(r.torso.rotation.x, .32, w); r.head.rotation.y = -.95 * w; r.railed = 1;
-    if (!s.aim && !s.swing) for (const [q, z] of [[r.aR, -1.35 + b], [r.aL, 1.35 + b]]) { q.rotation.set(L(q.rotation.x, -.2, w), 0, L(q.rotation.z, z, w)); q.f.rotation.x = L(q.f.rotation.x, -.3, w); }
-  } else if (r.railed) { r.railed = 0; r.lR.rotation.z = r.lL.rotation.z = r.head.rotation.y = r.body.rotation.z = 0; }
+  valvPose(r, s); rallPose(r, s); trixPose(r, s); // over things, on a rail, and the tricks: trick.js
   if (r.air > .01 && r.ak === 'bal') { // upright on a rail: one foot before the other, the arms out, swaying a little
     const w = r.air, a = s.air?.k === 'bal' ? s.air : r.bal || {}, v = Math.min(1, Math.abs(a.v || 0) / 3), t = a.step || 0, b = Math.sin(s.t * 3.1) * .09 + Math.sin(s.t * 5.3) * .05; r.bal = a; r.body.rotation.z = b * .5 * w; r.body.position.y = L(r.body.position.y, .93, w); r.torso.rotation.set(L(r.torso.rotation.x, .06, w), 0, -b * w); r.head.rotation.x = L(r.head.rotation.x, .22, w); r.head.rotation.z = -b * .4 * w;
     for (const [l, k, x] of [[r.lR, 0, .16], [r.lL, Math.PI, -.12]]) { const q = Math.sin(t + k), c = Math.max(0, Math.cos(t + k)); l.rotation.x = L(l.rotation.x, L(x, -q * .5, v), w); l.rotation.z = L(l.rotation.z, k ? .09 : -.09, w); l.f.rotation.x = L(l.f.rotation.x, L(.12, .12 + c * .75, v), w); }
@@ -502,7 +495,7 @@ export function animate(r, s) {
   if (r.sl > .01 && !s.roll) { const q = r.sl; r.body.position.y = L(r.body.position.y, .36, q); r.lR.rotation.x = L(r.lR.rotation.x, -.5, q); r.lR.f.rotation.x = L(r.lR.f.rotation.x, .1, q); r.lL.rotation.x = L(r.lL.rotation.x, -1.05, q); r.lL.f.rotation.x = L(r.lL.f.rotation.x, 1.75, q); r.torso.rotation.x = L(r.torso.rotation.x, .42, q); r.head.rotation.x = L(r.head.rotation.x, .3, q); if (!s.two && !s.rel && !(s.left && (s.swing || s.prop))) { r.aL.rotation.set(L(lx, .95, q), 0, L(lz, .75, q)); r.aL.f.rotation.x = L(lf, -.1, q); } }
   if (s.eat) { // over the shoulder so that you see it: up from the pocket, in with it, chew, swallow
     const q = s.eat, S = (a, b) => { const t = Math.min(1, Math.max(0, (q - a) / (b - a))); return t * t * (3 - 2 * t); }, on = S(0, .16) * (1 - S(.84, 1)), t = on * (s.speed > 1 ? .7 : 1), up = S(.16, .42), gulp = Math.sin(S(.74, .9) * Math.PI);
-    if (s.speed < 1) { r.body.rotation.y = -1.05 * on; r.spun = 1; } r.torso.rotation.y = L(r.torso.rotation.y, -.75, t); r.head.rotation.set(L(r.head.rotation.x, -.3 * S(.3, .48) * (1 - S(.56, .66)) - gulp * .25, on), L(r.head.rotation.y, -.85, t), Math.sin(q * 60) * .05 * S(.58, .62) * on);
+    r.body.rotation.y = r.ey = L(s.eat < .05 ? 0 : r.ey || 0, s.speed < 1 ? -1.05 * on : 0, Math.min(1, s.dt * 14)); r.spun = 1; /* side on while he stands, and straight again when he walks off with it */ r.torso.rotation.y = L(r.torso.rotation.y, -.75, t); r.head.rotation.set(L(r.head.rotation.x, -.3 * S(.3, .48) * (1 - S(.56, .66)) - gulp * .25, on), L(r.head.rotation.y, -.85, t), Math.sin(q * 60) * .05 * S(.58, .62) * on);
     MOUTH.set(0, .043, .2 - .035 * S(.42, .5)).applyEuler(r.head.rotation).add(r.head.position); MOUTH.lerpVectors(POCKET, MOUTH, up); reach(r.aL, MOUTH, 1, on * (1 - S(.6, .78)));
   }
   if (s.ear > 0) { // two fingers on the thing in his left ear, elbow out, head bent towards it
@@ -513,4 +506,5 @@ export function animate(r, s) {
   }
   { const low = s.roll || dv || s.ev || r.dodged ? above(r, s.hop || 0) : 0; const was = r.up || 0, go = low > was ? Math.min((low - was) * Math.min(1, s.dt * 40), (r.uv || 0) + s.dt * 2.1) : L(was, low, k) - was; r.uv = Math.max(0, go); /* a big body needs much all at once: it takes a picture or two to get going */ r.up = s.dead ? 0 : was + go; if (r.up < .002) r.up = 0; r.body.position.y += r.up; }
   if (s.dead) { r.root.rotation.x = -s.dead * 1.5; r.body.position.y = L(.95, .8, s.dead); r.aR.rotation.z = -s.dead * 1.3; r.aL.rotation.z = s.dead * 1.3; } else r.root.rotation.x = 0;
+  mjuk(r, s); // trick.js
 }
