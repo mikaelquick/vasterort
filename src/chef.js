@@ -29,14 +29,15 @@ export function blackout(on) {
 // the same man out in the open, for the boss hunt: no dark shop round him
 export function chefHunt(x, z) { endChef(); e = spawn('chef', x, z, { raw: 1 }); ogon(e); return e; }
 const shop = p => G.zoneOf(p) === 'coop';
-function start() { if (e) return; sfx('pa'); blackout(true); seg.on = grille.visible = true; spot.c = KALL; const [x, z] = storeWorld(...DISK); e = spawn('chef', x, z, { raw: 1, zone: 'coop' }); e.a = Math.atan2(storeWorld(...FRAM)[0] - x, storeWorld(...FRAM)[1] - z); e.st = 'chase'; e.last = P.p.clone(); e.home.set(...at3(FRAM)); e.disk = 1; e.own = vantar; ogon(e); setTimeout(() => sfx('door'), 700); }
+function start() { if (e) return; sfx('pa'); blackout(true); seg.on = grille.visible = true; spot.c = KALL; const [x, z] = storeWorld(...DISK); e = spawn('chef', x, z, { raw: 1, zone: 'coop' }); e.a = Math.atan2(storeWorld(...FRAM)[0] - x, storeWorld(...FRAM)[1] - z); e.st = 'chase'; e.last = P.p.clone(); e.home.set(...at3(FRAM)); e.disk = 1; e.own = vantar; ogon(e); if (unseen(e)) { e.gone = 1; e.r.root.visible = false; } setTimeout(() => sfx('door'), 700); }
 export function endChef() { if (e && enemies.includes(e) && e.st !== 'dead') drop_(e); e = null; if (seg) seg.on = grille.visible = false; G.svart = 0; blackout(false); }
-// ---- behind the counter: chop, chop, chop, and a breath. Sparks fly, so that he can be seen from far off
+// ---- behind the counter: chop, chop, chop, and a breath. Until he has made his entrance he is only heard (e.gone: not drawn, cannot be hit), so that it comes as a surprise.
+// Whoever comes back after that sees him from far off, and the sparks
 const at3 = ([u, v]) => { const [x, z] = storeWorld(u, v); return [x, DEEP, z]; };
 function vantar(e, dt, d) {
-  const l = storeLocal(P.p.x, P.p.z), near = shop(P.p) && P.p.y < DEEP + 1.5 && G.mode === 'play' && !P.dead; e.cd = 1; e.last = P.p.clone(); e.hack = (e.hack ?? 1) - dt; e.r.head.rotation.x = .3;
-  if (e.hack < 0) { e.hn = ((e.hn || 0) + 1) % 4; e.hack = e.hn ? .4 : 1.5; const [x, y, z] = at3([DISK[0], 41.5]); burst(V(x, y + 1.2, z), 8, [4, 2.8, 1.2], 4, .03, 3, .4, 7); sfx('klang', 3 + d * .6); }
-  if ((near && (l[0] > 44.6 || d < 10.5)) || e.hp < e.max) { if (unseen(e)) { e.own = null; announce(e, true); } else { e.kl = 0; e.own = kliver; } }
+  const l = storeLocal(P.p.x, P.p.z), near = shop(P.p) && P.p.y < DEEP + 1.5 && G.mode === 'play' && !P.dead; e.cd = 1; e.last = P.p.clone(); e.hack = (e.hack ?? 1) - dt; e.r.head.rotation.x = .3; if (unseen(e)) e.gone = 1;
+  if (e.hack < 0) { e.hn = ((e.hn || 0) + 1) % 4; e.hack = e.hn ? .4 : 1.5; const [x, y, z] = at3([DISK[0], 41.5]); if (!e.gone) burst(V(x, y + 1.2, z), 8, [4, 2.8, 1.2], 4, .03, 3, .4, 7); sfx('klang', 3 + d * .6); }
+  if ((near && (l[0] > 44.6 || d < 10.5)) || e.hp < e.max) { if (e.gone) announce(e, true); /* start() in film.js lets him out */ else { e.kl = 0; e.own = kliver; } }
   return [0, 0, 0];
 }
 // up on the counter, over it and down on the floor. k: how far he has come

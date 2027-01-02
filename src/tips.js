@@ -34,7 +34,7 @@ export function tipDue(dt) { if (ror > 0 && G.mode === 'play' && (ror -= dt) <= 
 export const tipHome = () => { if (!due?.dead) return false; if (!wanted()) { due = null; return false; } start(); return true; };
 export function tipsOff() { due = null; ror = 0; if (T) close(); }
 // ---- the stage
-const star = { m: null }, gold = { m: null }; let bat = null;
+const star = { m: null }, gold = { m: null }; let bat = null, gun = null;
 function start() {
   const { e: by, kind, dead } = due, [mv, way] = SHOW[kind], k = KIND[kind], [x, z] = PLACE.at, y = groundY(x, z), near = BLOWS[mv].near || (kind === 'ra' ? 2.5 : k.rng * (k.boss ? .72 : .62)), s = Math.sin(PLACE.turn), c = Math.cos(PLACE.turn); due = null;
   const r = bodyOf(kind), h = figure('tips:' + skin(), () => human(SKINS[skin()])); bat = P.w.bat.clone(true); bat.visible = true; h.handL.add(bat); r.pose = null; r.mix = 0;
@@ -46,18 +46,18 @@ function start() {
 }
 // the same bubble, but only him in it
 function startRor() {
-  const h = figure('tips:' + skin(), () => human(SKINS[skin()])); bat = P.w.bat.clone(true); bat.visible = true; h.handL.add(bat); bat.rotation.set(-.15, 0, 0); T = { ror: borja(), h, line: '' }; h.root.visible = false; scene.add(h.root); still(); $('#tips').classList.add('on'); keysOf(); sfx('blop'); rorTips(0);
+  const h = figure('tips:' + skin(), () => human(SKINS[skin()])); bat = P.w.bat.clone(true); bat.visible = true; h.handL.add(bat); bat.rotation.set(-.15, 0, 0); gun = P.w.shotgun.clone(true); gun.visible = false; h.hand.add(gun); T = { ror: borja(), h, line: '' }; h.root.visible = false; scene.add(h.root); still(); $('#tips').classList.add('on'); keysOf(); sfx('blop'); rorTips(0);
 }
 const keysOf = () => $('#tips .key').replaceChildren(row(STEG[T.ror.i].keys, 54));
 function rorTips(dt) {
-  const R = T.ror, { d, say: l } = vidare(R, dt), { h } = T, [x, y, z] = plats(R); if (l) say(l === 'go' ? R.i < STEG.length - 1 ? NASTA : SIST : l);
-  h.root.position.set(x, y + R.hop, z); h.root.rotation.y = BANA.a; animate(h, { speed: R.air ? 0 : R.v, dt: d, left: 1, idle: 0, hop: R.hop, air: R.air ? { k: 'jump', vy: R.vy, wall: 0 } : null, slide: R.slide > 0, dip: R.dip }); h.dirty = true; talkers(dt); $('#tips .key').className = 'key' + (R.key === 2 ? ' down' : R.key ? ' now' : '');
+  const R = T.ror, { d, say: l } = vidare(R, dt), { h } = T, [x, y, z] = plats(R), g = R.did && STEG[R.i].k === 'swap'; gun.visible = g; bat.visible = !g; if (l) say(l === 'go' ? R.i < STEG.length - 1 ? NASTA : SIST : l);
+  h.root.position.set(x, y + R.hop, z); h.root.rotation.y = BANA.a; animate(h, { speed: R.air ? 0 : R.v, dt: d, left: 1, idle: 0, hop: R.hop, air: R.air ? { k: 'jump', vy: R.vy, wall: 0 } : null, slide: R.slide > 0, dip: R.dip, armed: g, aim: g, two: g }); h.dirty = true; talkers(dt); $('#tips .key').className = 'key' + (R.key === 2 ? ' down' : R.key ? ' now' : '');
 }
 function rorKey() { const R = T.ror; if (!R.ready) return; sfx('click'); if (R.i < STEG.length - 1) { T.ror = borja(R.i + 1); keysOf(); return rorTips(0); } close(); G.set.ror = 1; G.keep?.(); P.inv = Math.max(P.inv, 1.2); }
 const still = () => { G.mode = 'tips'; G.keys = {}; G.rmb = G.lmb = G.aimT = false; P.v.set(0, 0, 0); P.hurt = 0; flash(P.r, 0, 0); P.lock = null; $('#toast').classList.remove('on'); };
 // k: one of the lines above, or a line of its own
 function say(k) { if (T.line === k) return; T.line = k; const q = SAY[k] || k, who = den(q[0]), l = q[1]; ui.write($('#tips p'), l); $('#tips').style.setProperty('--tail', mitt(W.totems[0]) ? '38%' : who === 'AMINA' ? '49%' : '27%'); /* at the one who speaks */ G.say = { who, to: 'DU', i: (G.say?.i ?? 0) + 1, t: G.t, len: l.split(' ').length / 5.5 + .5 }; }
-function close() { if (T.ror) { const { h } = T; h.handL.remove(bat); h.root.removeFromParent(); h.root.visible = true; retire(h); T = null; G.say = null; $('#tips').classList.remove('on'); if (G.mode === 'tips') G.mode = 'play'; return; } const { r, h } = T; h.handL.remove(bat); for (const o of [r.root, h.root, star.m, gold.m]) { o.removeFromParent(); o.visible = true; } star.m.visible = gold.m.visible = false; retire(r); retire(h); T = null; G.say = null; $('#tips').classList.remove('on'); if (G.mode === 'tips') G.mode = 'play'; }
+function close() { if (T.ror) { const { h } = T; h.handL.remove(bat); h.hand.remove(gun); h.root.removeFromParent(); h.root.visible = true; retire(h); T = null; G.say = null; $('#tips').classList.remove('on'); if (G.mode === 'tips') G.mode = 'play'; return; } const { r, h } = T; h.handL.remove(bat); for (const o of [r.root, h.root, star.m, gold.m]) { o.removeFromParent(); o.visible = true; } star.m.visible = gold.m.visible = false; retire(r); retire(h); T = null; G.say = null; $('#tips').classList.remove('on'); if (G.mode === 'tips') G.mode = 'play'; }
 // space, but only when they have shown it once. He gets a moment to himself before the next blow
 export function tipKey() {
   if (T?.ror) return rorKey();
