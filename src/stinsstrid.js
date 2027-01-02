@@ -15,6 +15,7 @@ import { impact, over as leapt } from './svep.js';
 import { raAim, raAll, raAngry, raArc, raBegin, raDmg, raGreedy, raHit, raNext, raReach, raStep, raSwing, raTurn, raWind } from './skogsra.js';
 import { sfx } from './audio.js';
 import { ui } from './ui.js';
+const ROP = .9; // how long he waves for the train
 const R = Math.random, BONE = '#c9bd98';
 export let boss = null;
 export function startBoss() {
@@ -24,7 +25,7 @@ export function startBoss() {
     const a = i * 2.4, d = 11 + i % 5 * 2;
     return [P.p.x + Math.cos(a) * d, P.p.z + Math.sin(a) * d];
   }), [x, z] = tries.find(q => open(...q)) || place(P.p.x - 6, P.p.z - 15, 1.4), e = spawn('stins', x, z, { raw: 1, boss: 1 });
-  boss = { e, stage: 1, intro: 3.2, cd: 2.5, train: null, ph: 0, sum: 0 };
+  boss = { e, stage: 1, intro: 3.2, cd: .5, train: null, ph: 0, sum: 0 };
   e.st = 'chase';
   e.det = 1;
   sfx('roar');
@@ -124,15 +125,10 @@ export function updBoss(e, dt, d, to) {
   }
   if (galen(B) > 2 && B.train?.t > 1.7 && !B.train.par) { const T = B.train; T.par = 1; mkTrain(e, T.a + (R() < .5 ? 1 : -1) * Math.PI / 2); B.train2 = B.train; B.train2.par = 1; B.train = T; } /* at the end there are two of them, and the other one crosses */
   if (B.twice > 0 && (B.twice -= dt) <= 0) eld(e.p.x, e.p.y, e.p.z, 14, 2);
-  if (e.kneel > 0) { B.twice = 0; e.kneel -= dt; return [0, 0, 0]; } if (B.act === 'swing' || B.act === 'wind') return spade(e, dt, d, to);
+  if (e.kneel > 0) { B.twice = 0; e.kneel -= dt; if (!e.only) B.cd = Math.min(B.cd, .3); /* up again and straight at you: he has had his rest */ return [0, 0, 0]; } if (B.act === 'swing' || B.act === 'wind') return spade(e, dt, d, to);
   if (B.act === 'cast') {
     e.t += dt;
-    if (e.t > (B.kind === 'train' ? galen(B) > 2 ? 4.5 : 2.9 : 1.6)) {
-      B.act = null;
-      B.cd = B.stage === 2 ? .6 : 1.4 - B.ph * .3;
-      if (B.kind === 'train' && B.stage === 1) { e.kneel = 3; ui.toast('bat f.stins !'); }
-    }
-    if (B.kind !== 'train') return [0, .9, 0];
+    if (e.t > ROP) { B.act = null; B.cd = .1; e.svar = Math.max(e.svar || 0, 2); } /* he only waves it in, and fights while it runs. The next row is a calm one: there is a train to get out of the way of as well */
     e.a += angd(e.a, to) * Math.min(1, dt * 5);
     return [d > e.rng * .9 ? 2.6 : 0, e.t < .9 ? .9 : 0, 0];
   }

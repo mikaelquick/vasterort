@@ -26,6 +26,18 @@ export function ryck(e, B, dt) {
   const g = galen(B), r = e.r; if (!g || e.kneel > 0) return; e.ryT = (e.ryT ?? 1) - dt; if (e.ryT < 0) { e.ryT = (.5 + R() * 1.6) / g; e.ry = [(R() - .5) * .5, (R() - .5) * .8, (R() < .5 ? -1 : 1) * (.2 + R() * .3)]; e.ryK = 1; }
   e.ryK = Math.max(0, (e.ryK || 0) - dt * 5); const k = e.ryK * (.5 + g * .2); if (k) { r.head.rotation.x += e.ry[0] * k; r.head.rotation.y += e.ry[1] * k; r.head.rotation.z += e.ry[2] * k; } if (r.jaw) r.jaw.rotation.x = Math.max(r.jaw.rotation.x, .07 * g + .1 * k); r.dirty = true;
 }
+// he never just stands there. Whenever no blow is on its way (he has arrived, he waves for the train, he has got up, you are out of his reach) he laughs at you, shakes his fists or calls you to him, each in turn. And he strains when he lifts the staff to stamp
+export function hets(e, B, dt) {
+  if (G.mode !== 'play' || P.grab) { e.hetW = 0; return; } /* the films have him to themselves */
+  const r = e.r, near = Math.hypot(P.p.x - e.p.x, P.p.z - e.p.z) < e.rng + 1, M = B.act === 'wind' && e.mv?.[e.n] === 'M', on = !P.dead && !e.only && !e.dying && !(e.kneel > 0) && !(e.andas > 0) && (B.intro > 0 || B.act === 'cast' || B.act === 'roar' || (!B.act && !(B.stage === 2 && near && B.cd < .5))); // his guard is not hidden: it tells you that he will meet your blow
+  if (on && !(e.hetW > 0)) { e.hetT = 0; e.hetN = B.act === 'cast' ? 1 : ((e.hetN ?? -1) + 1) % 3; } e.hetW = Math.max(0, Math.min(1, (e.hetW || 0) + (on ? dt : -dt * 1.6) / .16)); e.hetT = (e.hetT || 0) + dt;
+  if (on && e.hetT > .3 && !(e.hetS > G.t)) { e.hetS = G.t + 5; sfx(e.hetN === 1 ? 'growl' : 'hastins', 3); }
+  if (M) { const q = Math.min(1, e.t / e.wind); r.head.rotation.x -= .3 * q; r.head.rotation.z += Math.sin(G.t * 47) * .06 * q; if (r.jaw) r.jaw.rotation.x = Math.max(r.jaw.rotation.x, .6 * q); r.dirty = true; }
+  const w = S(e.hetW); if (!w || (B.act && B.act !== 'cast' && B.act !== 'roar')) return; const t = e.hetT, n = B.act === 'roar' || B.intro > 1.2 ? 1 : e.hetN, ha = Math.abs(Math.sin(t * 9)), v = Math.sin(t * 11), arm = (a, x, z, f) => { a.rotation.set(L(a.rotation.x, x, w), L(a.rotation.y, 0, w), L(a.rotation.z, z, w)); a.f.rotation.set(L(a.f.rotation.x, f, w), L(a.f.rotation.y, 0, w), L(a.f.rotation.z, 0, w)); };
+  const [tx, hx, jaw] = n === 0 ? [-.24 + .12 * ha, -.35 + .16 * ha, .15 + .5 * ha] : n === 1 ? [.12 + .1 * v, -.2, .7] : [.22, -.15 + .1 * ha, .2 + .25 * ha];
+  if (n === 0) { arm(r.aR, -.45 - .12 * ha, -.95, -.5); arm(r.aL, -.45 - .12 * ha, .95, -.5); } else if (n === 1) { arm(r.aR, -2.5 + .45 * v, -.35, -.6); arm(r.aL, -2.5 - .45 * v, .35, -.6); } else { arm(r.aR, -.4, -.7, -.4); arm(r.aL, -1.45, .15, -.3 - 1.3 * ha); }
+  r.torso.rotation.x = L(r.torso.rotation.x, tx, w); r.torso.rotation.y += .12 * Math.sin(t * 5) * w; r.head.rotation.x = L(r.head.rotation.x, hx, w); r.head.rotation.z += .12 * Math.sin(t * 7) * w; if (r.jaw) r.jaw.rotation.x = L(r.jaw.rotation.x, jaw, w); r.dirty = true;
+}
 // ---- the two times it happens in front of you. n 2: every light in the square goes out, and there are only two eyes, until he has cracked. n 3: he laughs, and does not stop
 const T = { 2: [.7, 1.8, 3.3], 3: [0, 0, 2.7] };
 export function dags(e, B) {
