@@ -21,7 +21,7 @@ export function steg(e, d, to, speed, dt, free) {
     if (e.cd > .2 && d < 5) { e.lat = turn(e, 1.1, 1.3) * (wild ? 2.4 : 1.8); return Math.max(-1.2, Math.min(2.6, (d - 2.1) * 1.8)); } /* near enough for you to hit him */ return speed * (d > 4.6 ? 1.35 : 1) * (e.greedy && P.eat ? 1.75 : 1) /* a pill: now he is in a hurry */; // on his own legs all the time, so that you never lose sight of him
   }
   if (k === 'polis') { if (behind && d < 4.6 && e.cd < 1.2 && !(e.lj > 0)) { /* round on his heel, all the way to you, and what kept you safe from the charge does not count any more */ raBegin(e, d, wild ? 'EaP' : 'E'); e.vand = true; e.wind = .62; e.lj = 2.4; if (P.beat === e) { P.beat = null; P.inv = Math.min(P.inv, .1); } } return speed; }
-  if (k === 'vagnvakt') { if (e.cd > .5 && d < 6.5) { e.lat = turn(e, 1.4, 1.6) * 1.6; return -3.4; } return speed; }
+  if (k === 'vagnvakt') { if (e.cd > .25 && d < 5) { e.lat = turn(e, 1, 1.2) * (wild ? 2.8 : 2.2); return d < 3.2 ? -2 : 0; } /* round you, near enough to be hit, and never off for a rest */ return speed * (d > 3.3 ? 1.4 : 1); }
   if (k === 'styrelsen') return gang(e, d, speed, dt);
   if (k === 'grannfru' && e.cd > .5 && d < 4.4) { e.lat = turn(e, 1.2, 1.4) * 1.5; return -2.2; } // the axe needs room
   if (k === 'galt' && e.cd > .25 && d < 7.5) { e.lat = turn(e, 1, 1.3) * (wild ? 3.6 : 2.6); return d < 4.4 ? -3 : d > 6 ? 1 : 0; } // round you, sideways, with his mouth towards you

@@ -3072,7 +3072,7 @@ function updEnemies(dt) {
         raBegin(e, d, raAngry(e) && R() < .5 ? 'sy' : 's');
         e.lj = 5;
       } // the axe after her, and up with it when she is there
-      if (e.kind === 'vagnvakt' && e.st === 'chase' && !apart && e.see && d > e.rng + .8 && d < 7 && e.cd <= 0 && !(e.lj > 0) && lane(e.p, P.p, e.rad + .1, 1.4)) raBegin(e, d, 'X'); // from a few steps away he comes with the row in front of him
+      if (e.kind === 'vagnvakt' && e.st === 'chase' && !apart && e.see && d > e.rng /* no gap between this and his blows, or whoever backs off at the right speed is never struck at */ && d < 7 && e.cd <= 0 && !(e.lj > 0) && lane(e.p, P.p, e.rad + .1, 1.4)) raBegin(e, d, 'X'); // from a few steps away he comes with the row in front of him
       if ((e.kind === 'jatte' || e.kind === 'polis' || (e.kind === 'vagnvakt' && d > 7) || (e.kind === 'galt' && d > 6.2 && !(e.lj > 0))) && e.st === 'chase' && !apart && (!e.only || e.only === 'rush') && e.see && d > 4.5 && d < (e.kind !== 'jatte' ? 26 : 17) && e.cd <= 0 && lane(e.p, P.p, e.rad + .1, 1.4)) {
         e.st = 'wind';
         e.t = 0;
@@ -3104,7 +3104,7 @@ function updEnemies(dt) {
       if (e.kind !== 'spark') mow(e);
       if (e.t > (e.kind !== 'jatte' ? 1.9 : 1.5)) { if (!again(e, d)) {
         e.st = 'chase';
-        e.cd = e.kind === 'vagnvakt' ? 1.9 : e.kind !== 'polis' ? 3 : e.hp < e.max / 2 ? 1.6 : 2;
+        e.cd = e.kind === 'vagnvakt' ? .6 : e.kind !== 'polis' ? 3 : e.hp < e.max / 2 ? 1.6 : 2;
       } } // hurt, the policeman hardly rests between charges
     }
     else if (e.st === 'swing') {
@@ -3165,8 +3165,8 @@ function updEnemies(dt) {
     const wall = collide(e.p, e.rad, e.boss, e.st === 'idle' && !(e.srch > 0) && (ez === 'out') === !e.zone ? 2 : 1, e.kind === 'plank' && e.leap ? .9 : 0) && speed > 1 && Math.hypot(e.p.x - ox, e.p.z - oz) < speed * dt * (e.st === 'rush' ? .88 : .45);
     if (wall && e.st === 'rush') {
       e.st = 'stun';
-      e.t = e.kneel = 2.8;
-      e.cd = 2;
+      e.t = e.kneel = e.kind === 'vagnvakt' ? 1.8 : 2.8;
+      e.cd = e.kind === 'vagnvakt' ? .4 : 2;
       e.runs = 0;
       shake = Math.max(shake, .7 / (1 + d * .1));
       sfx('thud', d * .5);
@@ -3212,7 +3212,7 @@ const SLIT = 8, HAN = .8; export function pusta(e, d) {
   if (!(e.mini || e.boss) || e.kind === 'galt' && e.gom || e.only || (e.tog && !e.boss) || e.par || P.dead || d > 10 || e.kneel > 0 || e.tired > 0) return;
   if ((e.slit = (e.slit || 0) + e.mv.length) < (e.boss ? 5 : SLIT)) return; /* it takes some blows, not some rows: a short one alone wears nobody out. Stinsen hardly stops between his rows, so whoever never parries has to get at him here, also when one of the blows did land */
   e.slit = 0;
-  e.andas = e.andasT = e.boss ? HAN : raAngry(e) ? 1.25 : 1.5;
+  e.andas = e.andasT = e.boss ? HAN : (raAngry(e) ? 1.25 : 1.5) * (e.kind === 'vagnvakt' ? .7 : 1);
   if (e.boss) return; /* Stinsen is never out of breath: he laughs at you with his arms wide, and that is when you get at him (hets in galen.js) */
   sfx('pant', 2);
   if ((e.und = (e.und || 0) + 1) < 3) return;
