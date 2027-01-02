@@ -3,7 +3,7 @@
 // boss: head pitch, yaw, roll, chest pitch, yaw, roll, arms thrown out, turned round, pushed back, sunk. kam: angle, distance, height, what height it looks at, width of the picture, how far forward it looks.
 // 'in': faster and faster until it hits. slow: from, to, how much of the time is left. What sits in him stays there (sitt), and a wound (sar) as well
 import * as THREE from 'three';
-import { weapon, part, rosett, lossHuvud, lossMossa, lossHalsduk, lossOgon, lossOron, lossChef, lossFru, lossPolis, lossHatt, lossSkarm, lossVagn, lossStins } from './characters.js';
+import { weapon, part, rosett, lossHuvud, lossMossa, lossHalsduk, lossOgon, lossOron, lossChef, lossFru, lossPolis, lossHatt, lossSkarm, lossVagn, lossStins, lossRa } from './characters.js';
 import { bete } from './galt.js';
 import { sfx_ as sfx } from './game.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), L = (a, b, q) => a + (b - a) * q;
@@ -143,6 +143,8 @@ const langre = (l, k) => l.map(([t, v, ...m]) => [t, c => { const q = [...(typeo
 DOM.stins3 = { ...DOM.stins, egen: 1 /* something new of his, not one of those that lie there already */, tag: r => r.ogon, prop: () => lossOgon('#ff3010'), fram: [.3, .6, 1.6, 3.7, 2.9, .1], lost: (r, o) => { r.halor.scale.setScalar(1); r.glod?.forEach((s, i) => { o.add(s); s.position.set(i ? .06 : -.06, -.03, i ? -.305 : -.235); s.scale.setScalar(.2); }); },
   hander: [[.4, 1.32, c => [-1, 1].map(k => c.w(c.r.head, k * .075, .165, .2))], [1.32, 2.2, c => [-1, 1].map(k => c.w(c.F.prop, k * .03, 0, 0))]], hugg: [[.44, 'grab'], [.78, 'ryck', r => r.head, .158, .15], [1.02, 'ryck', r => r.head, .158, .15], [1.32, 'ben', r => r.head, .158, .15]] };
 DOM.stins4 = { ...DOM.polis3, prop: () => lossStins(), size: 2.35, fram: [.1, .8, 1.42, 3.9, 2.9, .2, .2], /* beside him, so that you see who is laughing */ gubbe: langre(DOM.polis3.gubbe, 1.16), boss: DOM.polis3.boss.map(([t, v, ...m]) => [t, c => { const q = [...(typeof v === 'function' ? v(c) : v)]; q[6] = Math.min(q[6], .1); if (t > 2.5) q[3] = -.1; return q; }, ...m]) /* his arms stay down: in one hand he has the staff, and it went right through you */, vapen: [DOM.polis3.vapen[0], ...langre(DOM.polis3.vapen.slice(1), 1.16)] };
+// Skogsrået, when both antlers lie on the stones: his head the same way, and he is a head taller too
+DOM.ra3 = { ...DOM.stins4, prop: () => lossRa(), size: 2.3, boss: DOM.polis3.boss };
 // Vagnvakten: his trolleys roll off behind him and cannot help him. First his cap, and it was on so tight that the top of his head comes along, then both thumbs in the eyes, and at last his head, cracked one way and then all the way round the other
 const LOCKET = c => { if (c.F.lost && c.sist) return c.sist; const p = c.pt(c.r.head, 0, .27, 0), q = c.pt(c.r.head, 0, 1.27, 0), d = q.map((v, i) => v - p[i]), n = Math.hypot(...d) || 1; return c.sist = [...p, ...d.map(v => v / n)]; };
 DOM.vagnvakt = { ...DOM.polis2, tag: r => r.lock, prop: () => lossSkarm(), size: 1.72, vapen: [[1.32, LOCKET], ...DOM.polis2.vapen.slice(1)], hander: [[.4, 1.32, c => [-1, 1].map(k => c.w(c.r.head, k * .17, .27, .02))], [1.32, 2.2, c => [-1, 1].map(k => c.w(c.F.prop, k * .15, 0, 0))]] };

@@ -38,22 +38,22 @@ export function hets(e, B, dt) {
   if (n === 0) { arm(r.aR, -.45 - .12 * ha, -.95, -.5); arm(r.aL, -.45 - .12 * ha, .95, -.5); } else if (n === 1) { arm(r.aR, -2.5 + .45 * v, -.35, -.6); arm(r.aL, -2.5 - .45 * v, .35, -.6); } else { arm(r.aR, -.4, -.7, -.4); arm(r.aL, -1.45, .15, -.3 - 1.3 * ha); }
   r.torso.rotation.x = L(r.torso.rotation.x, tx, w); r.torso.rotation.y += .12 * Math.sin(t * 5) * w; r.head.rotation.x = L(r.head.rotation.x, hx, w); r.head.rotation.z += .12 * Math.sin(t * 7) * w; if (r.jaw) r.jaw.rotation.x = L(r.jaw.rotation.x, jaw, w); r.dirty = true;
 }
-// ---- the two times it happens in front of you. n 2: every light in the square goes out, and there are only two eyes, until he has cracked. n 3: he laughs, and does not stop
-const T = { 2: [.7, 1.8, 3.3], 3: [0, 0, 2.7] };
+// ---- the one time it happens in front of you, at half his life: every light in the square goes out, and there are only two eyes, until he has cracked
+const T = [.7, 1.8, 3.3];
 export function dags(e, B) {
-  const n = B.film; if (!n) return; if (G.manual && !G.films) { B.film = 0; return; }
+  if (!B.film) return; if (G.manual && !G.films) { B.film = 0; return; }
   if (G.mode !== 'play' || P.dead || P.leap > 0 || P.swing > 0 || P.hop > 0 || P.tire || P.grab || e.dying || e.kneel > 0 || (B.act && B.act !== 'roar')) return;
-  B.film = 0; ui.bubble(null); const [A, C, END] = T[n], at = P.p.clone(), c = P.p.clone(); sfx('growl'); if (n === 2) syns(e, 1);
+  B.film = 0; ui.bubble(null); const [A, C, END] = T, at = P.p.clone(), c = P.p.clone(); sfx('growl'); syns(e, 1);
   spela(e, (F, dt) => {
     const t = F.t += dt, r = e.r, one = k => F[k] ? false : (F[k] = 1), q = S((t - C) / .4), to = e.a = Math.atan2(P.p.x - e.p.x, P.p.z - e.p.z), fx = Math.sin(to), fz = Math.cos(to), svag = t < C;
-    if (t < A) G.svart = t > .3 && Math.sin(t * 60) > -.2 ? MORK : 0; else if (svag) { if (one('ut')) sfx('door', 3); G.svart = MORK; } else if (one('in')) { syns(e, n); sfx('roar'); sfx('bell'); if (n === 3) sfx('hastins'); F.shake = 1; burst(huvud(e), 50, [4, 1.3, .25], 8, .08, 5, 1.1, 4); burst(P.p.clone().set(e.p.x, e.p.y + 2.6, e.p.z), 40, '#14100f', 7, .12, 5, 1.2, 6); }
-    if (!svag) G.svart = n === 3 ? SKYM : .25 * (1 - q);
+    if (t < A) G.svart = t > .3 && Math.sin(t * 60) > -.2 ? MORK : 0; else if (svag) { if (one('ut')) sfx('door', 3); G.svart = MORK; } else if (one('in')) { syns(e, 2); sfx('roar'); sfx('bell'); F.shake = 1; burst(huvud(e), 50, [4, 1.3, .25], 8, .08, 5, 1.1, 4); burst(P.p.clone().set(e.p.x, e.p.y + 2.6, e.p.z), 40, '#14100f', 7, .12, 5, 1.2, 6); }
+    if (!svag) G.svart = .25 * (1 - q);
     P.a = to + Math.PI; P.r.root.rotation.y = P.a; animate(P.r, { speed: 0, dt, idle: 1 }); P.r.root.visible = false; /* the camera stands where you do */
-    r.root.visible = true; r.root.position.copy(e.p); r.root.rotation.y = e.a; const ha = n === 3 ? Math.max(0, Math.sin(t * 17)) : 0; animate(r, { speed: 0, dt, jaw: svag ? .1 : n === 3 ? .25 + .4 * ha : .75 * (1 - S((t - C - .9) / .5)), combo: 3 });
-    const ner = svag ? S(t / .7) : 1 - q, hack = Math.floor(t * 9), sl = Math.sin(hack * 12.9) * .5; r.torso.rotation.x = .42 * ner - .22 * (1 - ner); r.head.rotation.x = -.5 * ner - .3 * (1 - ner) + .14 * ha; r.head.rotation.z = sl * (svag ? .9 : n === 3 ? .7 : .2); r.head.rotation.y = svag ? Math.sin(hack * 7.3) * .3 : 0; /* not smoothly: in jerks, like a clock with something in it */ if (svag && hack !== F.h) { F.h = hack; if (hack % 3 === 0) sfx('klang', 6); }
-    const k = OGA[svag ? 1 : n] * (svag ? 1 + .9 * S((t - A) / (C - A || 1)) : 1.2) * (1 + R() * .1); if (!(e.brutal > 2)) for (const s of e.ogon) s.scale.setScalar(k); r.dirty = true; r.root.updateMatrixWorld(true); r.head.getWorldPosition(at); if (!svag && R() < dt * 40) burst(at, 1, [4, 1.3, .25], 2.5, .07, 3, .9, -1);
-    F.shake = Math.max(0, (F.shake || 0) - dt * 1.2); const j = () => (R() - .5) * F.shake * .4, u = (t - C) / (END - C), d = t < A ? 4.6 : svag ? L(3.2, 2.5, (t - A) / (C - A)) : n === 3 ? L(3, 4.6, S(u)) : L(4.2, 5.4, S(u)), sx = fz * F.side, sz = -fx * F.side, s = svag ? .5 : 1.5;
+    r.root.visible = true; r.root.position.copy(e.p); r.root.rotation.y = e.a; animate(r, { speed: 0, dt, jaw: svag ? .1 : .75 * (1 - S((t - C - .9) / .5)), combo: 3 });
+    const ner = svag ? S(t / .7) : 1 - q, hack = Math.floor(t * 9), sl = Math.sin(hack * 12.9) * .5; r.torso.rotation.x = .42 * ner - .22 * (1 - ner); r.head.rotation.x = -.5 * ner - .3 * (1 - ner); r.head.rotation.z = sl * (svag ? .9 : .2); r.head.rotation.y = svag ? Math.sin(hack * 7.3) * .3 : 0; /* not smoothly: in jerks, like a clock with something in it */ if (svag && hack !== F.h) { F.h = hack; if (hack % 3 === 0) sfx('klang', 6); }
+    const k = OGA[svag ? 1 : 2] * (svag ? 1 + .9 * S((t - A) / (C - A || 1)) : 1.2) * (1 + R() * .1); if (!(e.brutal > 2)) for (const s of e.ogon) s.scale.setScalar(k); r.dirty = true; r.root.updateMatrixWorld(true); r.head.getWorldPosition(at); if (!svag && R() < dt * 40) burst(at, 1, [4, 1.3, .25], 2.5, .07, 3, .9, -1);
+    F.shake = Math.max(0, (F.shake || 0) - dt * 1.2); const j = () => (R() - .5) * F.shake * .4, u = (t - C) / (END - C), d = t < A ? 4.6 : svag ? L(3.2, 2.5, (t - A) / (C - A)) : L(4.2, 5.4, S(u)), sx = fz * F.side, sz = -fx * F.side, s = svag ? .5 : 1.5;
     c.set(at.x + fx * d + sx * s, at.y - (svag ? .75 : 1.7), at.z + fz * d + sz * s); at.y += svag ? .3 : -.1; const o = clear(at, c); o.x += j(); o.y = Math.max(o.y + j(), groundY(o.x, o.z, e.p.y) + .25); look(o, at, F.side * (svag ? .03 : .1)); lens(svag ? 40 : 52); return t < END;
-  }, () => { syns(e, n); P.r.root.visible = true; P.inv = Math.max(P.inv, 1); lens(62); hold_(.05); if (n === 3) { B.act = 'roar'; e.t = .85; e.done = false; e.lvl = 2; } else { B.act = null; B.intro = .05; B.cd = .1; } }, .5);
+  }, () => { syns(e, 2); P.r.root.visible = true; P.inv = Math.max(P.inv, 1); lens(62); hold_(.05); B.act = null; B.intro = .05; B.cd = .1; }, .5);
 }
 export const slut = () => { G.svart = 0; };

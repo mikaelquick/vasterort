@@ -30,7 +30,7 @@ const loose = [], shape = {}; const thing = k => { shape[k] ||= k === 'rulla' ? 
 export let rensat = 0; // how many times the street has been cleared
 export const losa = loose, clearLosa = () => { rensat++; for (const q of loose) scene.remove(q.m); loose.length = 0; };
 export function losaStep(dt) {
-  for (let i = loose.length - 1; i >= 0; i--) { const q = loose[i]; q.t += dt; if (q.t > 16 && !(q.kind === 'spark' && G.set.vunnit) /* whoever has won may want it, see spark.js */) { q.m.position.y -= dt * .4; if (q.t > 18) { scene.remove(q.m); loose.splice(i, 1); } continue; } if (q.still) continue;
+  for (let i = loose.length - 1; i >= 0; i--) { const q = loose[i]; q.t += dt; if (q.t > 16 && q.kind !== 'spark' /* somebody may want it, see spark.js */) { q.m.position.y -= dt * .4; if (q.t > 18) { scene.remove(q.m); loose.splice(i, 1); } continue; } if (q.still) continue;
     const x = q.p.x, z = q.p.z; q.p.x += q.v.x * dt; q.p.z += q.v.z * dt; collide(q.p, .35, false, 0); if (Math.hypot(q.p.x - x, q.p.z - z) < Math.hypot(q.v.x, q.v.z) * dt * .4) { q.v.x *= -.3; q.v.z *= -.3; } q.v.y -= 15 * dt; q.p.y += q.v.y * dt; const g = groundY(q.p.x, q.p.z, q.p.y + .5) + .02; q.lie = Math.min(1, q.lie + dt * 3.2);
     if (q.p.y <= g) { if (q.v.y < -2) { sfx('klang', q.p.distanceTo(P.p) * .5); burst(q.p, 5, SPARKS, 3, .03, 2, .3, 6); } q.p.y = g; q.v.y = q.v.y < -2 ? -q.v.y * .25 : 0; const k = Math.exp(-dt * 3.5); q.v.x *= k; q.v.z *= k; q.a += q.w * dt; q.w *= k; if (q.lie >= 1 && Math.hypot(q.v.x, q.v.z) < .15) q.still = 1; } else q.a += q.w * dt;
     q.m.position.copy(q.p); q.m.position.y += .22 * S(q.lie); q.m.rotation.set(0, q.a, q.s * 1.5 * S(q.lie), 'YXZ'); }

@@ -1,6 +1,7 @@
 // The last fight: how Stinsen arrives, his blows with the spade, the stamp and the train he calls, and what happens when he falls. How he fights when half of him is left is in stinsen.js, his rows of blows in skogsra.js.
 // boss is null when he is not there. Only this file sets it; everybody else reads it
 import * as THREE from 'three';
+import { vila } from './niva.js';
 import { $V, G, P, S, SPECIAL, SPOTS, angd, burst, drop_, enemies, hurtPlayer, isFree2, picks, pusta, quake, scene, slam, snart, spawn, vunnit } from './game.js';
 import { Batch, place, rayWalls } from './world.js';
 import { DAWN } from './dygn.js';
@@ -30,13 +31,14 @@ export function startBoss() {
   e.det = 1;
   sfx('roar');
   sfx('bell');
+  if (!S.q.st2 && !G.hunt) S.q.f_stins = 0; // the last fight always begins with his entrance over the roof, not only the first time; Space skips it
   announce(e);
   G.rage = 1;
   quake(1);
   if (S.q.st2) { rise(e, boss); e.hp = e.max / 2; } // he goes on from where he was
 }
 // half beaten he sends the others away and does it himself
-export function alone(e) { S.q.st2 = 1; if (boss.train) { scene.remove(boss.train.m, boss.train.r); boss.train = null; } rise(e, boss, true); boss.film = 2; G.save(); }
+export function alone(e) { S.q.st2 = 1; if (boss.train) { scene.remove(boss.train.m, boss.train.r); boss.train = null; } rise(e, boss, true); boss.film = 1; G.save(); }
 // his blows with the spade
 function spade(e, dt, d, to) {
   const B = boss;
@@ -65,7 +67,7 @@ function spade(e, dt, d, to) {
     if (!P.dead && raNext(e, d, P)) B.act = 'wind';
     else {
       B.act = null;
-      B.cd = (B.stage === 2 ? .3 + R() * .15 : .5 + R() * .15) * PAUS[galen(B)]; /* no pause at all: what you get to breathe in is a calm row (VILA in skogsra.js) */
+      B.cd = (B.stage === 2 ? .3 + R() * .15 : .5 + R() * .15) * PAUS[galen(B)] * vila(); /* no pause at all: what you get to breathe in is a calm row (VILA in skogsra.js) */
       pusta(e, d);
       if (e.andas > 0) B.cd = Math.max(B.cd, e.andas + .1);
     }
@@ -163,6 +165,7 @@ export function win() {
   S.q.igen = 0;
   G.save();
   G.nyss = vunnit();
+  G.nyniva = G.klarat();
   const p = e.p.clone();
   endBoss();
   if (!S.q.minigun) dropSpecial('minigun', p, SPECIAL.minigun);

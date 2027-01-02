@@ -1,7 +1,8 @@
 // Two more friends who were here, in hands nobody else has used. Danne: letters cut out of a comic, yellow with red dots, in front of a blue bang, and the rest in a balloon.
 // Stefan: one broad stripe in four colours that bends itself into letters, as on a van from 1976, runs on under the name and ends in an arrow.
+// Erik: out of an old computer game. Square green letters with a side of their own, built of blocks, a little monster on each side and the rest on the line where the score would be.
 // where: the middle, which way the wall looks, how wide
-export const DANNE = [58.6, -1.04, 169.15, -1, 0, 2.6], STEFAN = [-133.23, -2.4, -85.6, .7086, -.7057, 2.7];
+export const DANNE = [58.6, -1.04, 169.15, -1, 0, 2.6], STEFAN = [-133.23, -2.4, -85.6, .7086, -.7057, 2.7], ERIK = [158.285, 1.55, -31.22, .68, .7332, 2.7];
 const INK = '#17101c';
 export function danne(g) {
   let s = 91; const r = () => (s = s * 16807 % 2147483647) / 2147483647; g.lineJoin = 'round'; g.lineCap = 'round'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
@@ -31,4 +32,20 @@ export function stefan(g) {
   for (const [k, c] of [[1, '#c8321f'], [.72, '#f0812a'], [.46, '#f8c64a'], [.2, '#1f8f88']]) { g.fillStyle = c; g.beginPath(); g.moveTo(152 - 104 * k, 372); g.lineTo(152, 372 - 58 * k); g.lineTo(152, 372 + 58 * k); g.closePath(); g.fill(); }
   // the rest with a soft brush, over the end of the stripe
   g.save(); g.translate(560, 458); g.rotate(-.05); g.textAlign = 'center'; g.font = '400 128px Yellowtail'; g.lineJoin = 'round'; g.lineWidth = 20; g.strokeStyle = '#2a1420'; g.strokeText('was here', 0, 0); g.fillStyle = '#f8f0dc'; g.fillText('was here', 0, 0); g.restore();
+}
+// one character per pixel, five wide
+const PIX = { e: ['#####', '##...', '##...', '####.', '##...', '##...', '#####'], r: ['####.', '##.##', '##.##', '####.', '###..', '##.##', '##.##'], i: ['####', '.##.', '.##.', '.##.', '.##.', '.##.', '####'], k: ['##.##', '##.##', '####.', '###..', '####.', '##.##', '##.##'] };
+const SMALL = { W: ['#...#', '#...#', '#.#.#', '##.##', '#...#'], A: ['.###.', '#...#', '#####', '#...#', '#...#'], S: ['.####', '#....', '.###.', '....#', '####.'], H: ['#...#', '#...#', '#####', '#...#', '#...#'], E: ['#####', '#....', '####.', '#....', '#####'], R: ['####.', '#...#', '####.', '#..#.', '#...#'] };
+const MONSTER = ['..#.....#..', '...#...#...', '..#######..', '.##.###.##.', '###########', '#.#######.#', '#.#.....#.#', '...##.##...'];
+export function erik(g) {
+  const grid = (rows, x, y, s, f) => rows.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') f(x + i * s, y + j * s, s, j, i); })), S = 30, X0 = 185, Y0 = 104, word = f => { let x = X0; for (const c of 'erik') { grid(PIX[c], x, Y0, S, f); x += (PIX[c][0].length + 1) * S - 10; } };
+  const box = (c, d) => (x, y, s) => { g.fillStyle = c; g.fillRect(x - d, y - d, s + d * 2, s + d * 2); };
+  // the edge round all of it, then the side, going down to the right in steps as pixels do
+  for (let d = 30; d >= 0; d -= 6) word((x, y, s) => box('#0b1a14', 13)(x + d, y + d, s)); for (let d = 30; d > 0; d -= 6) word((x, y, s) => box(d > 18 ? '#0f5a3c' : '#178052', 0)(x + d, y + d, s));
+  // the front: four greens in bands, light at the top, each block with a lit corner
+  word((x, y, s, j) => { g.fillStyle = ['#eaffb0', '#c8f76a', '#9dea4a', '#9dea4a', '#62d048', '#3db64c', '#2a9a50'][j]; g.fillRect(x, y, s, s); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, s, 5); g.fillRect(x, y, 5, s); g.fillStyle = 'rgba(0,40,20,.28)'; g.fillRect(x, y + s - 5, s, 5); g.fillRect(x + s - 5, y, 5, s); });
+  // a monster on each side, the right one with its legs the other way
+  for (const [x, c] of [[12, '#ff5a8a'], [882, '#ffb02e']]) { grid(MONSTER, x, 150, 12, box('#0b1a14', 8)); grid(MONSTER, x, 150, 12, (a, b, s) => { g.fillStyle = c; g.fillRect(a, b, s, s); }); }
+  // and the rest, white on black blocks
+  const small = f => { let x = 262; for (const c of 'WAS HERE') { if (c === ' ') { x += 42; continue; } grid(SMALL[c], x, 400, 11, f); x += 66; } }; small(box('#0b1a14', 10)); small((x, y, s) => { g.fillStyle = '#fdfbe8'; g.fillRect(x, y, s, s); });
 }
