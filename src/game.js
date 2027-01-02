@@ -84,6 +84,8 @@ import { buildAuras, updAuras } from './aura.js';
 import { LINOR, HANG, linaAt, onLina } from './lina.js';
 import { platsen, tillRutan, motGlaset } from './glas.js';
 import { hangtid, gor, piruett, updTrix, over } from './trick.js';
+import { hoj, laggTrangt, smalt, lagst, nyckel } from './trangt.js';
+import { TRANGT } from '../data/trangt.js';
 import { roofs, LOW, roofAt, pahus, udda, overHead, ledgeAt, railAt, railBy, seatAt, nextRail, turned, trimTops, allTops, onRail, allRails, moreRails } from './rorelse.js';
 import { findRails, findSeats } from './racken.js';
 import { respekt, watches, ring } from './respekt.js';
@@ -1614,7 +1616,7 @@ const CHAIN = 2.6; function trick(k) {
 function gjort(k) { trick(k); moved('trick'); }
 function stil(k) {
   const j = P.jump; if (G.aiming || (k !== 'crouch' && k !== 'roll')) return false;
-  if (j.k === 'grind' && !j.in && j.lift === undefined) { if (k === 'roll') { if (G.keys.KeyA || G.keys.KeyD) return piruett(gjort); P.sida = -(P.sida || 1); sfx('step'); railSfx('parry'); trick('byt'); } else { j.lag = j.lag ? 0 : 1; if (j.lag) trick('lag'); } return true; }
+  if (j.k === 'grind' && !j.in && j.lift === undefined) { if (k === 'roll') { if ((G.keys.KeyA || G.keys.KeyD) && !j.vo && !(j.tak < 1.95)) return piruett(gjort); vand(); } else { j.lag = j.lag ? 0 : 1; if (j.lag) trick('lag'); } return true; }
   if (j.k === 'grind') return gor(k === 'roll' ? 'volt' : 'grepp', gjort);
   if (!j.fri || !calmed() || hangtid(j) < .55) return false; if (!gor(k === 'roll' ? 'volt' : 'grepp', gjort)) return false; if (k === 'crouch') { P.next = k; P.nextT = G.t; } return true;
 }
@@ -2090,6 +2092,7 @@ function updGrind(dt, j) {
   P.v.x = (r.x + j.ox * k - P.p.x) / dt;
   P.v.z = (r.z + j.oz * k - P.p.z) / dt;
   j.y = r.y + j.oy * k;
+  { /* a wall close beside it, or something low over it: see trangt.js */ const g = smalt(j.R, j.s, j.v); j.vo = g.o; j.vd = g.d; j.tak = g.h; if (g.o && j.lift === undefined && R() < dt * 26) burst($V(r.x + r.dz * g.o * g.d, r.y + 1.25, r.z - r.dx * g.o * g.d), 2, [3.4, 2, .5], 2.2, .025, 2, .3, 6); }
   if (j.R.loop) {
     /* round and round: the view turns with him, so that forward stays forward, but where you look yourself it stays. He goes on until you say so: a step out with A or D, a jump with F the way you steer or look, S to brake, or when the speed is gone */
     const out = utat(j, r, moveDir()), still = G.t - (P.sag ?? -9) > .9;
@@ -2103,7 +2106,7 @@ function updGrind(dt, j) {
   if (j.lift !== undefined) {
     /* off the rail and over it: he follows it through the air and comes down on it again, unless he steers to the side */
     const m = moveDir();
-    if (j.vu < RAILUP - 3 && (j.R.loop ? utat(j, r, m) > .6 : Math.abs(m.x * r.dz - m.z * r.dx) > .75)) { j.y += j.lift; return offRail(clamp(j.vu, .5, 4)); }
+    if (j.vu < (j.up || RAILUP) - 3 && (j.R.loop ? utat(j, r, m) > .6 : sidled(j, r, m) > .75)) { j.y += j.lift; return offRail(clamp(j.vu, .5, 4)); }
     j.vu -= 15 * dt;
     j.lift += (j.vu - r.dy * j.v) * dt;
     j.air.vy = j.vu;
@@ -2125,16 +2128,21 @@ function updGrind(dt, j) {
 // off the rail with the speed he has, a little to the side if you steer
 // F on a rail: up in the air and down on the same rail, as on a board. If there is too little of it left, or he steers to the side, he jumps off it instead
 const RAILUP = 6.6;
+// how much he steers off to the side of a rail. In towards a wall he cannot
+const sidled = (j, r, m) => { const k = m.x * r.dz - m.z * r.dx; return j.vo && k * j.vo > 0 ? 0 : Math.abs(k); };
+const vand = () => { P.sida = -(P.sida || 1); sfx('step'); railSfx('parry'); trick('byt'); };
 function hopRail() {
   const j = P.jump, r = onRail(j.R, j.s), e = onRail(j.R, j.R.l), m = moveDir(), left = j.R.loop ? 99 : j.R.l - j.s, dy = left > 1 ? (e.y - r.y) / left : 0;
   let v = j.v;
   const far = () => v * (RAILUP - dy * v) / 7.5;
+  /* no higher than there is room for under what lies over it */ const tak = lagst(j.R, j.s, j.v * .95), up = Math.min(RAILUP, Math.sqrt(30 * Math.max(0, tak - 1.95)));
   while (far() > left - 1.8 && v > Math.max(6, j.v * .78)) v -= .25; /* never braked hard in the air: rather off the end of it at full speed */
-  if (j.R.loop ? utat(j, r, m) > .5 : far() > left - 1.8 || Math.abs(m.x * r.dz - m.z * r.dx) > .6) return offRail(5.2);
+  if (j.R.loop ? utat(j, r, m) > .5 : far() > left - 1.8 || sidled(j, r, m) > .6) return offRail(Math.max(3.1, Math.min(5.2, up)));
+  if (up < 2.4) return vand(); /* not even a hop: then he turns round instead */
   j.v = v;
   j.lift = .01;
-  j.vu = RAILUP;
-  j.air = { k: 'jump', vy: RAILUP, wall: 0, ral: 1 }; P.trn = 0;
+  j.vu = j.up = up;
+  j.air = { k: 'jump', vy: up, wall: 0, ral: 1 }; P.trn = 0;
   sfx('swing');
 }
 // he is put down beside the rail at once, but neither he nor the view is seen to leap there: they glide after
@@ -3835,10 +3843,11 @@ G.layRails = () => {
     const d = at(x, z, y, .26);
     q.high = 0;
     return d < .02;
-  } }, L).filter(([p]) => { const i = p.length >> 1, a = p[i - 1], b = p[i], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, z = (a[2] + b[2]) / 2, l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return !nearWall(x + (b[2] - a[2]) / l * .05, z - (b[0] - a[0]) / l * .05, y + .5, y + 1.2, .12); }) /* the sill under a wall of glass is no rail */, W.fountains, W.entreRails, seats);
+  } }, L).filter(([p]) => { const i = p.length >> 1, a = p[i - 1], b = p[i], x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, z = (a[2] + b[2]) / 2, l = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1; return !nearWall(x + (b[2] - a[2]) / l * .05, z - (b[0] - a[0]) / l * .05, y + .5, y + 1.2, .12); }) /* the sill under a wall of glass is no rail */.filter(([p]) => hoj(p)), W.fountains, W.entreRails, seats);
+  laggTrangt(allRails());
   // a rail that nothing stopped him at gets something that does. Only him, see collide
-  const thin = (R, k, s) => { const a = R.p[k - 1], b = R.p[k], l = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = (b[2] - a[2]) / l * s, nz = -(b[0] - a[0]) / l * s, x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2, y = (a[1] + b[1]) / 2; q.set(x + nx * .9, 0, z + nz * .9); q.y = groundY(q.x, q.z, y - .9); if (y - q.y < .35 || y - q.y > 1.75) return false; for (let i = 0; i < 15; i++) { q.x -= nx * .12; q.z -= nz * .12; collide(q, .42); } return (q.x - x) * nx + (q.z - z) * nz < -.1; };
+  const thin = (R, k, s) => { const a = R.p[k - 1], b = R.p[k], l = Math.hypot(b[0] - a[0], b[2] - a[2]), nx = (b[2] - a[2]) / l * s, nz = -(b[0] - a[0]) / l * s, x = (a[0] + b[0]) / 2, z = (a[2] + b[2]) / 2, y = (a[1] + b[1]) / 2 - (R.hoj || 0); q.set(x + nx * .9, 0, z + nz * .9); q.y = groundY(q.x, q.z, y - .9); if (y - q.y < .35 || y - q.y > 1.75) return false; for (let i = 0; i < 15; i++) { q.x -= nx * .12; q.z -= nz * .12; collide(q, .42); } return (q.x - x) * nx + (q.z - z) * nz < -.1; };
   for (const R of allRails()) if (!R.back && !R.loop) for (let k = 1; k < R.p.length; k++) { const a = R.p[k - 1], b = R.p[k]; if (Math.hypot(b[0] - a[0], b[2] - a[2]) < .15 || !(thin(R, k, 1) || thin(R, k, -1))) continue; const y = Math.min(a[1], b[1]); addSeg(a[0], a[2], b[0], b[2], y - 1.4 - Math.abs(a[1] - b[1]), y - .12, false).rack = 1; }
   trimTops(allSegs());
 };
-Object.assign(G, { spawnAll, tire, raBegin, VILA, spark: { ta: taSpark, av: avSpark, nar: narSpark, slapp }, hear, hanState, LINOR, skugga, updPicks, tju, lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, luppLines, luppDue, tear, eyes, redness, yieldNow, gabbing, bossTip, sistaTips, sist, SISTA, TIPS: BOSSTIPS, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
+Object.assign(G, { spawnAll, tire, raBegin, VILA, spark: { ta: taSpark, av: avSpark, nar: narSpark, slapp }, hear, hanState, LINOR, skugga, updPicks, tju, lugn: LUGN, onRail, allTops, kant, TAKT, MORSE, segs: allSegs, nearWall, animate, spelat, visaAntal, frun: frunState, slappFru, inView, thick, tips, visaRor, tipKey, tipLines, learnt, tipAt: PLACE, slappUt, portDor, portHal: broken, bilar, HUV, skallar, hemBilar, lanaBilar, inBuilding, losa, vack, sov, fraga, awake, alertE, emptied, bulk, varning, fest, hugger, rows, startTraning, KAPITEL, ROPEN, klar, endBoss: () => endBoss(), NOW, SEE, glimt, eta, collide, hallZone, hallState, hallAt, hallUv, HALLSHOPS, hallNow: () => moveHall(scene, P.p, true), WILD, arrows, vagor, vagnar, met, stock, quake, odd, sendMan, sendCart, clearOdd, wildNoise: startle, angry, callsNow, nyckel, TRANGT, FLOCKS, noise, wave, ostAt, ostFall, BLOWS, MOVES, HELD, wayOf, dod, hurt: hurtPlayer, raHit, roofs, roofAt, allRails, scene_, coopScene, trainScene, train_, storeLocal, fire, hillY, drop, inside, edge, FENCE, backWorld, onHill, call, callDue, answer, callLines, luppLines, luppDue, tear, eyes, redness, yieldNow, gabbing, bossTip, sistaTips, sist, SISTA, TIPS: BOSSTIPS, KT, KOL, PIT, onPit, kirAt, walkY, onRoad, trenchLocal, wild, sendRat, gullsAt, lightOf, isFree, garOpen: OPEN, garWorld, garLocal, garZone, gangWorld, gangLocal, gangZone, folkLines: [...folkLines, ...walkLines], stroll, roomLocal, MELEE, meleeSpots, film, skipFilm, announce, pic, arms, GUN, SLOTS, speaker, SKINS, wheel, owned, equip, objective, shots, spawn, shoot, folk, dwellers, stairWorld, cars, chef, lures, alarm, attract, trenchWorld, SCRIBBLES, duel, startDuel, walk: isFree2, inCar, free: (x, z) => !inCar(x, z) && isFree(x, z, .44), step, render, enemies, inter, chests, startBoss, press, getBoss: () => boss, stream, ROOMS, roomWorld, roomAt, zoneOf, storeWorld, storeZone, KIND, hurtE, groundY, rayWalls, picks, look, toTotem });
