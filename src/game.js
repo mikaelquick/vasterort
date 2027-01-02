@@ -116,6 +116,7 @@ import { trampad, basket, losaStep, clearLosa, losa, slapp } from './fler.js';
 import { rulla, staPa, lagg, narSpark, hoppa, ta as taSpark, av as avSpark, TOPP } from './spark.js';
 import { PACE, gait } from './looks.js';
 import { andas, programmen, rita } from './andas.js';
+import * as nivaer from './nivaer.js';
 import { awake, alla, FLAG, fraga, vack, sov } from './igen.js';
 
 const $V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k,
@@ -205,7 +206,7 @@ export async function init(canvas) {
   sun.shadow.autoUpdate = false; // shadows are redrawn every other picture, more seldom on a slow computer
   G.setLevel = () => {
     const l = G.set.gfx || G.set.auto;
-    if (l === G.level) return;
+    if (!nivaer.ready(l) || l === G.level) return;
     G.level = l;
     G.far = [0, 45, 80, 125][l];
     rt.samples = [0, 0, 2, 4][l];
@@ -224,6 +225,8 @@ export async function init(canvas) {
     sharp([1, 2, 4, 8][l]);
   };
   G.resize = resize;
+  G.waiting = nivaer.waiting;
+  G.rest = nivaer.rest;
   rhythm();
   await andas('portar');
   buildFx();
@@ -288,9 +291,9 @@ async function warm() {
   });
   { let t = performance.now(); for (const q of pics) { ren.initTexture(q); if (performance.now() - t > 60) { await andas('bilder'); t = performance.now(); } } }
   cam.position.copy(P.p).y += 2;
-  // the coarser levels have fewer lamps, and so shaders of their own: made the first time they were needed they froze the picture for a quarter of a second, just when it was slow already (takt.js)
-  { const g = G.set.gfx, now = G.level, all = []; for (let l = 1; l <= now; l++) all.push(l); const to = l => { G.set.gfx = l; G.level = 0; G.setLevel(); }; for (const l of all) { to(l); ren.setRenderTarget(rt_()); ren.compile(scene, cam); ren.setRenderTarget(null); await andas('bestalld'); }
-    await programmen(ren); for (const l of all) { to(l); await rita(ren, scene, () => comp.render(.016), l === 1 ? 150 : 600); performance.mark('niva' + l); } for (const p of ren.info.programs) p.getUniforms(); /* those that nothing was drawn with: the card is asked about them now and not when they are first seen */ G.set.gfx = g; G.level = now; } /* the coarsest first: what it draws the card has got for the others too */ G.unloaded = unload(ren, scene); for (const o of off) o.frustumCulled = true; for (const o of hid) o.visible = false; for (const e of figs) drop_(e); dropPeople(); dropWalkers(); coolWild(); scene.remove(T); still(scene, W.out); keepShadows(ren, scene, sun, [W.out, shop3d]);
+  // the programs of the level he is going to play with, and everything drawn once with them. The other levels: nivaer.js
+  nivaer.first(G.level, ren, scene, cam, lights, rt_); await andas('bestalld'); await programmen(ren); await rita(ren, scene, () => comp.render(.016), 150); performance.mark('ritat');
+  for (const p of ren.info.programs) p.getUniforms(); /* those that nothing was drawn with: the card is asked about them now and not when they are first seen */ G.unloaded = unload(ren, scene); for (const o of off) o.frustumCulled = true; for (const o of hid) o.visible = false; for (const e of figs) drop_(e); dropPeople(); dropWalkers(); coolWild(); scene.remove(T); still(scene, W.out); keepShadows(ren, scene, sun, [W.out, shop3d]);
 }
 // if the computer cannot keep up, the picture gets coarser instead of jerky: takt.js
 // how sharp the ground is far off along the street: dear on a small graphics card. The pictures are there already, so only the card is told
@@ -3818,6 +3821,7 @@ function half(draw, at_ = eyes.position) {
   W.cullSmall(P.p, G.far);
 }
 export function render(dt) {
+  nivaer.after();
   const u = fin.uniforms;
   u.uT.value = G.t % 100;
   u.hurt.value = P.hurt;

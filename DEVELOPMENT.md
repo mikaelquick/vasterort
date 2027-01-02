@@ -238,7 +238,8 @@ Run `fetch('/check.js').then(r => r.text()).then(eval)` in the console on the de
 | `src/baronen.js` | Restaurang Baron at Kirunaplan after photos: the front, the outdoor seating, the pub and the angry old man, who gestures silently and shouts when you talk to him |
 | `src/logos.js` | Shop signs drawn after the real ones, with positions from OpenStreetMap (a fan project with no connection to the shops; the trademarks belong to their owners) |
 | `tools/extract-map.mjs` | Makes `data/map.json` from OpenStreetMap data (`data/osm-raw.json`, not in the repo) |
-| `src/andas.js` | Short pauses during loading, so that the browser has time to answer |
+| `src/andas.js` | Short pauses during loading, so that the browser has time to answer, and the bar on the loading screen with what is being done just now (`VAG`, `framsteg`, tested by `/check207.js`) |
+| `src/nivaer.js` | The three levels of graphics need programs of their own on the graphics card. Only the level he begins with is made while the game loads, which halved the first visit; the others are made one at a time when they are needed, and nobody is moved to a level before it is ready (tested by `/check207.js`) |
 | `src/faren.js` | The seven sheep of light concrete, after close-ups in Street View |
 | `src/foton.js` | Shop fronts painted after photos |
 | `src/omvag.js` | A zombie that is chasing and has run into walls for a while looks for a way round (tested by `/check168.js`) |

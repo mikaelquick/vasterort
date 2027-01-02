@@ -10,7 +10,7 @@ function put(i) { G.set.steg = i; if (!own()) G.set.auto = STEPS[i][0]; G.cap = 
 export function begin(anew) { if (anew) { G.set.steg = 0; G.set.auto = 3; for (const k in fell) delete fell[k]; still = false; } else if (G.set.steg < 0) G.set.steg = own() ? 0 : [0, 4, 2, 0][G.set.auto] || 0; /* saved before there were steps */ sum = n = late = worst = good = 0; rest = 1; wait = 45; tried = -1; from = null; put(Math.min(last(), Math.max(0, G.set.steg | 0))); }
 export function pace(dt, calm = true) {
   if (dt > 1.5) { sum = n = late = worst = 0; rest = .6; return; } // the window was hidden
-  if (rest > 0) { rest -= dt; return; } sum += dt; n++; worst = Math.max(worst, dt); if (dt > .021) late++; if (sum < 1.2 || n < 6) return;
+  if (G.waiting?.()) { sum = n = late = worst = 0; return; } /* the level he was given is still being made (nivaer.js) */ if (rest > 0) { rest -= dt; return; } sum += dt; n++; worst = Math.max(worst, dt); if (dt > .021) late++; if (sum < 1.2 || n < 6) return;
   const ms = (sum - worst) / (n - 1) * 1000, bad = late / n > .16 && ms > 17.6, i = G.set.steg, len = sum; sum = n = late = worst = 0; if (still) return;
   if (bad) { good = 0; if (tried >= 0 && i <= tried) { fell[i] = (fell[i] || 0) + 1; wait *= 2; } tried = -1;
     if (from && i - from.i >= 2 && ms < 40 && ms > from.ms * .92) { still = true; put(from.i); from = null; return G.keep?.(); } // coarser made nothing better, so it is something else that holds it back: a screen that shows thirty pictures a second, or a battery being saved

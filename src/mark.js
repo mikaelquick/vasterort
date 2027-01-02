@@ -25,7 +25,7 @@ function arcs(at, w, h, k, seed, wrap, pale) {
   const [c, g] = page(Math.round(w * k), Math.round(h * k)), r = rng(seed), p = penOf(g, r, .8), s = .172, far = Math.hypot(w, h), all = []; g.fillStyle = '#36363c'; g.fillRect(0, 0, c.width, c.height);
   for (const [i, [x, y]] of at.entries()) for (const a of wrap ? [-1, 0, 1] : [0]) for (const b of [-1, 0, 1]) all.push([x + a * w, y + b * h, i, a, b]);
   for (const [i, [cx, cy]] of at.entries()) for (let n = 0; n * s < far; n++) { const R = n * s, m = Math.max(1, Math.round(TAU * R / .185)), hue = pale && pale(R); for (let j = 0; j < m; j++) {
-    const a = (j + (n % 2) * .5) / m * TAU, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R; if (y < -.2 && !wrap && (x < -.3 || x > w + .3)) continue; let near = 1; for (const q of all) if ((q[2] !== i || q[3] || q[4]) && Math.hypot(q[0] - x, q[1] - y) < R - .06) { near = 0; break; } if (!near) continue; if (!wrap && (x < -.2 || x > w + .2)) continue;
+    const a = (j + (n % 2) * .5) / m * TAU, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R; if (y < -.2 && !wrap && (x < -.3 || x > w + .3)) continue; let near = 1; const lim = R > .06 ? (R - .06) ** 2 : 0; for (const q of all) if ((q[2] !== i || q[3] || q[4]) && (q[0] - x) ** 2 + (q[1] - y) ** 2 < lim) { near = 0; break; } if (!near) continue; if (!wrap && (x < -.2 || x > w + .2)) continue;
     const X = wrap ? (x % w + w) % w : x, Y = (y % h + h) % h, o = r(), sd = r() * 1e6, base = shade(hue ? ['#d9cfbd', '#e0d7c6', '#cfc4b2'][r() * 3 | 0] : o < .02 ? '#9a9890' : TONES[r() * 6 | 0], (hue ? .92 : .88) + r() * .2), W = (m > 1 ? TAU * R / m : .19) - .02;
     for (const dx of wrap && X < .25 ? [0, w] : wrap && X > w - .25 ? [0, -w] : [0]) for (const dy of Y < .25 ? [0, h] : Y > h - .25 ? [0, -h] : [0]) { const z = rng(sd), px = (X + dx) * k, py = (Y + dy) * k; stone(g, z, px, py, W * k, (s - .021) * k, base, a + Math.PI / 2 + (o > .96 ? (z() - .5) * .3 : 0), 1.2); wear(g, p, z, px, py, .16 * k, base); if (z() < .035) moss(p, z, px + .1 * k, py + .1 * k, 8); }
   } }
@@ -47,7 +47,7 @@ const vannas = () => slabs(VAN, 190, 322, [[0, VAN, .627, .625, ['#6d7274', '#66
 // ten metres before it repeats, both ways: fields of rust between bands of grey
 let slab; export const slabTex = () => slab ||= tex(slabs(STEP, 128, 355, [[0, 1, .5, .5, PALE, 1], [1, 5, .5, .5, ROSE, 1], [5, 6, .5, .5, DARK, 1], [6, STEP, .5, .5, ROSE, 1]], (x, y) => y < 1 ? PALE[(x * 7 | 0) % 3] : y > 5 && y < 6 && x > 1 ? DARK[(x * 5 | 0) % 3] : null));
 export const LAT = [10.9, 19.4]; // the grid of the paving circles, see world.js
-export const arcTex = () => tex(arcs([[0, 0], [5.45, 9.7]], ...LAT, 188, 333, true));
+let arc; export const arcTex = () => arc ||= tex(arcs([[0, 0], [5.45, 9.7]], ...LAT, 188, 333, true)); // once: every level of graphics asks for it (nivaer.js)
 const swing = () => arcs([[-1.4, 0], [VBG + 1.4, SWING / 2]], VBG, SWING, 188, 344, false, R => (R > 5.9 && R < 6.85) || (R > 2.2 && R < 2.75));
 export function buildMark(W, scene) {
   const map = { paj: pajala(), van: vannas(), vbg: swing() }, geo = {};

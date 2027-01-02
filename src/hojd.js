@@ -55,7 +55,7 @@ export const sank = (x, z) => { if (up && inVag(x, z)) return vag(x, z); if (!up
 
 // how high each house stands: at the level of its door, or on the lowest ground it touches
 const TALL = [14051, 63917, 63916], LIFT = new Map(), inside = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
-const wallAt = (P, x, z) => { let m = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], u = b[0] - a[0], v = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1))); m = Math.min(m, Math.hypot(a[0] + u * t - x, a[1] + v * t - z)); } return m; };
+const wallAt = (P, x, z) => { let m = 1e9; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], u = b[0] - a[0], v = b[1] - a[1], t = Math.min(1, Math.max(0, ((x - a[0]) * u + (z - a[1]) * v) / (u * u + v * v || 1))), p = a[0] + u * t - x, q = a[1] + v * t - z; m = Math.min(m, p * p + q * q); } return Math.sqrt(m); }; // not hypot: it is asked some hundred thousand times while the town is built
 export const roofLift = id => LIFT.get(id)?.y || 0;
 // behind the long house the ground falls nine metres in thirty-five, and one sees it through the gate at number 25. It starts from the wall of the house, at the level it stands on, and ends a little over the flat ground of the town
 const BAK = [[-79.3, 147.9], [-95.8, 124.7], [-103.6, 112.2], [-113.4, 96.8], [-151.2, 61.6], [-181, 45.2]];
