@@ -2717,7 +2717,7 @@ function hurtE(e, d, from, crit, by) {
   if (by === 'stick') { /* in the middle of a dodge: just so much, however he stands */ } else if (e.boss && boss.stage === 2) { const k = meets(e, boss, by); if (!k) return; d *= k; } else {
     if (e.kneel > 0) d *= 2;
     else if (e.open > 0) d *= 1.5;
-    else if (e.andas > 0) d *= 1.2;
+    else if (e.andas > 0) d *= e.boss ? 3.5 /* as in meets() for the second half */ : 1.2;
     else if (by === 'gun' && (e.boss || (e.mini && e.kind !== 'chef' && e.st !== 'idle'))) {
       d *= .5;
       burst(e.p.clone().setY(e.p.y + e.h * .7), 6, [2.4, 2.2, 1.8], 5, .03, 2, .25, 6);
@@ -2728,7 +2728,7 @@ function hurtE(e, d, from, crit, by) {
   scored(e, by);
   if (P.slide > 0 && by === 'gun') can('glid');
   if (e.boss || e.mini) e.struck = (e.struck || 0) + 1;
-  if (e.boss && boss.stage === 1 && e.hp <= e.max / 2 && !(e.brutal > 2) /* without a head there is no second half */) { e.hp = e.max / 2; return alone(e); }
+  if (e.boss && boss.stage === 1 && e.hp <= e.max / 2 && !(e.brutal > 3) /* without a head there is no second half */) { e.hp = e.max / 2; return alone(e); }
   e.fl = 1;
   e.bar = 4;
   const y = e.p.y + e.h * (crit ? .85 : .6), pt = e.p.clone().setY(y);
@@ -3143,7 +3143,7 @@ function updEnemies(dt) {
     e.r.root.position.copy(e.p).y += hopE(e, dt) + (raRow(e) ? raLift(e) : 0) + leapY(e) - (e.upp > 0 ? 1.75 * Math.min(1, e.upp -= dt) ** 2 : 0);
     e.r.root.rotation.y = e.a + raSpin(e);
     if (e.blk) { if (!swing) e.blk = false; else if (swing > .3) swing = .3 - (swing - .3) * .35; } /* stopped, and thrown back the way it came */ lighten(e);
-    animate(e.r, { e, gap: e.gap > G.t, kil: P.blk?.e === e && P.blk.st === 'kil', buck: e.buck, speed: Math.hypot(speed, e.lat), dt, wind: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) || (e.kind === 'polis' && e.rush) ? 0 : wind, swing: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) ? 0 : swing, combo: 3, aim: e.gun && !e.kast && (e.st === 'wind' || e.st === 'swing' || e.st === 'chase'), two: (e.gun && !e.kast) || e.boss, tired: e.tired > 0 ? Math.min(1, ((e.tiredT || 2) - e.tired) * 5, e.tired * 5) : e.andas > 0 && !wind && !swing ? Math.min(.8, (e.andasT - e.andas) * 4, e.andas * 4) : 0, gang: e.gang, zombie: !(e.tired > 0 || e.andas > 0) && (['gast', 'ra', 'skrik', 'blind', 'jatte', 'polis', 'krypa', 'mossa'].includes(e.kind) || ((e.kind === 'rulla' || e.kind === 'spark') && !e.har)) && e.st !== 'rush', hurt: (e.st === 'stun' && !(e.tired > 0)) || (e.foe && e.lag > 0) || e.st === 'held' || e.st === 'scream' ? 1 : 0, kneel: e.kneel > 0 && !(e.tired > 0) }); if (e.boss && boss) ryck(e, boss, dt);
+    animate(e.r, { e, gap: e.gap > G.t, kil: P.blk?.e === e && P.blk.st === 'kil', buck: e.buck, speed: Math.hypot(speed, e.lat), dt, wind: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) || (e.kind === 'polis' && e.rush) ? 0 : wind, swing: (e.gun && !e.kast) || e.kind === 'ra' || longArm(e) ? 0 : swing, combo: 3, aim: e.gun && !e.kast && (e.st === 'wind' || e.st === 'swing' || e.st === 'chase'), two: (e.gun && !e.kast) || e.boss, tired: e.tired > 0 ? Math.min(1, ((e.tiredT || 2) - e.tired) * 5, e.tired * 5) : e.andas > 0 && !e.boss && !wind && !swing ? Math.min(.8, (e.andasT - e.andas) * 4, e.andas * 4) : 0, gang: e.gang, zombie: !(e.tired > 0 || e.andas > 0) && (['gast', 'ra', 'skrik', 'blind', 'jatte', 'polis', 'krypa', 'mossa'].includes(e.kind) || ((e.kind === 'rulla' || e.kind === 'spark') && !e.har)) && e.st !== 'rush', hurt: (e.st === 'stun' && !(e.tired > 0)) || (e.foe && e.lag > 0) || e.st === 'held' || e.st === 'scream' ? 1 : 0, kneel: e.kneel > 0 && !(e.tired > 0) }); if (e.boss && boss) ryck(e, boss, dt);
     if (raRow(e) && e.kind !== 'galt') { raPose(e, dt); weigh(e, dt, Math.hypot(speed, e.lat)); } if (e.boss && boss) hets(e, boss, dt);
     satsa(e, dt); hanar(e);
     if (e.kind === 'vagnvakt') vakta(e, dt);
@@ -3173,16 +3173,16 @@ function updShots(dt) { for (let i = shots.length - 1; i >= 0; i--) { const s = 
 export const quake = v => { shake = Math.max(shake, v); };
 export const hold_ = v => { hitstop = Math.max(hitstop, v); }, sfx_ = (...a) => sfx(...a);
 // You need not be perfect. Whoever gets away from a whole row by rolling, jumping or stepping aside has worn him out just as well: he stands and pants, bullets bite, and Stinsen holds his staff down. The third time he has to rest his hands on his knees
-const SLIT = 8; export function pusta(e, d) {
+const SLIT = 8, HAN = .8; export function pusta(e, d) {
   if (!(e.mini || e.boss) || e.kind === 'galt' && e.gom || e.only || (e.tog && !e.boss) || e.par || P.dead || d > 10 || e.kneel > 0 || e.tired > 0) return;
   if ((e.slit = (e.slit || 0) + e.mv.length) < (e.boss ? 5 : SLIT)) return; /* it takes some blows, not some rows: a short one alone wears nobody out. Stinsen hardly stops between his rows, so whoever never parries has to get at him here, also when one of the blows did land */
   e.slit = 0;
-  e.andas = e.andasT = raAngry(e) ? 1.25 : 1.5;
+  e.andas = e.andasT = e.boss ? HAN : raAngry(e) ? 1.25 : 1.5;
+  if (e.boss) return; /* Stinsen is never out of breath: he laughs at you with his arms wide, and that is when you get at him (hets in galen.js) */
   sfx('pant', 2);
   if ((e.und = (e.und || 0) + 1) < 3) return;
   e.und = 0;
   e.andas = 0;
-  if (e.boss) boss.crit = 0;
   tire(e);
 }
 

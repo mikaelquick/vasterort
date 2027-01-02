@@ -15,7 +15,7 @@ import { impact, over as leapt } from './svep.js';
 import { raAim, raAll, raAngry, raArc, raBegin, raDmg, raGreedy, raHit, raNext, raReach, raStep, raSwing, raTurn, raWind } from './skogsra.js';
 import { sfx } from './audio.js';
 import { ui } from './ui.js';
-const ROP = .9; // how long he waves for the train
+const ROP = .6; // how long he waves for the train
 const R = Math.random, BONE = '#c9bd98';
 export let boss = null;
 export function startBoss() {
@@ -65,9 +65,9 @@ function spade(e, dt, d, to) {
     if (!P.dead && raNext(e, d, P)) B.act = 'wind';
     else {
       B.act = null;
-      B.cd = (B.stage === 2 ? .5 + R() * .35 : .62 + R() * .35) * PAUS[galen(B)]; /* hardly any pause: what you get to breathe in is a calm row (VILA in skogsra.js) */
+      B.cd = (B.stage === 2 ? .3 + R() * .15 : .5 + R() * .15) * PAUS[galen(B)]; /* no pause at all: what you get to breathe in is a calm row (VILA in skogsra.js) */
       pusta(e, d);
-      if (e.andas > 0) B.cd = Math.max(B.cd, e.andas + .3);
+      if (e.andas > 0) B.cd = Math.max(B.cd, e.andas + .1);
     }
   }
   return [v, 0, q];

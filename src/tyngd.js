@@ -23,7 +23,7 @@ export function weigh(e, dt, speed = 0) {
     else { if (w.foot < 2) { w.foot = 2; if (air) w.v.dip += e.kind === 'stins' ? 1 : 4; if (raGround(e) && e.kind !== 'stins') w.v.dip += 2.2; } const o = Math.max(0, 1 - (e.t - hit) / .45); if (e.blk) { T.lean = -.26 * o; T.fwd = -.2 * o; T.nod = -.2 * o; } else { T.fwd = .24 * h * o; T.lean = (raGround(e) ? .26 : .17) * h * o; T.dip = .1 * h * o; T.twist = -s * .3 * o; } w.tired = raHeavy(e) ? 2.2 : 1.2; k = 95; c = 9; }
     if (e.fast > 0) { T.lean = -.12; T.fwd = -.24; T.dip = .16; k = 80; c = 10; } // both feet against the ground and pull
   } else { w.foot = 0; if (w.tired > 0 && e.st !== 'dead' && !(e.tired > 0)) { w.tired -= dt; const q = Math.min(1, w.tired), b = Math.sin(G.t * 7.5); T.lean = q * (.07 + .035 * b); T.dip = q * (.03 - .012 * b); T.nod = q * (.12 - .07 * b); } if (st === 'rush') { T.lean = .16; T.dip = .05; } }
-  if (e.kind === 'stins' && st === 'swing') { T.lean = 0; T.dip = 0; T.fwd *= .5; } /* his staff is so long that it would go into the ground */
+  if (e.kind === 'stins' && st === 'swing') { T.lean = 0; T.dip = 0; T.fwd *= now === '#' ? 0 : .5; } /* his staff is so long that it would go into the ground */
   if (st !== 'swing' && st !== 'wind') w.foot = 0; if (st === 'wind') w.foot = 0;
   const f = HEFT[e.kind] || 1, n = dt > .02 ? 2 : 1, s = dt / n; for (const i of KEYS) for (let j = 0; j < n; j++) { w.v[i] += ((T[i] - w.x[i]) * k * f - w.v[i] * c * Math.sqrt(f)) * s; w.x[i] = lim(w.x[i] + w.v[i] * s, CH[i] * (TAR[e.kind] ? 1.2 : 1)); }
   // a heavy man is heard when he walks
@@ -38,7 +38,7 @@ export function jolt(e, from, d, by) {
   w.v.lean -= f * k * 1.5; w.v.roll += s * k * 1.7; w.v.fwd -= f * k * 1.1; w.v.side -= s * k * 1.1; w.v.nod -= k * 1.8 * (f > 0 ? 1 : -1); { const b = by === 'gun' ? null : path(P.look); w.v.twist += (b ? -b.side : P.combo === 2 ? 1 : -1) * k * 1.6; if (b?.up > 0) { w.v.dip -= k * .8; w.v.nod -= k * 1.6; } else if (b?.up < 0) { w.v.dip += k * .9; w.v.nod += k * 2.4; } } /* the way the blow went */ if (big) { w.v.dip += 2; burst(e.p.clone().setY(e.p.y + .08), 16, DUST, 3.6, .11, 1.4, .6, 3); }
 }
 // ---- he misses
-const TUGS = [.82, .42], stands = e => 'PTHDOBdyL'.includes(blowOf(e)), at = (e, l = e.rad + 1.3) => e.p.clone().set(e.p.x + Math.sin(e.a) * l, e.p.y + .1, e.p.z + Math.cos(e.a) * l);
+const TUGS = [.82, .42], stands = e => 'PTHDOBdyLY'.includes(blowOf(e)), at = (e, l = e.rad + 1.3) => e.p.clone().set(e.p.x + Math.sin(e.a) * l, e.p.y + .1, e.p.z + Math.cos(e.a) * l);
 // end: it was the last of the row. The last boss only shows it in his body, his fight has a clock of its own
 export function missed(e, way, x, end, sit) {
   const w = body(e), k = blowOf(e); if (!raRow(e) || !k || e.st === 'dead') return; w.v.lean += 2.2; w.v.fwd += 1.6; if (!end || e.boss) return;
