@@ -33,7 +33,7 @@ Run `fetch('/check.js').then(r => r.text()).then(eval)` in the console on the de
 - `/check7.js` the runner, the guard, the gulls, and shots that hit their own
 - `/check8.js` slide, weapon wheel, reloading, the women, gestures and objective markers
 - `/check9.js` slow motion, the shop menu with pictures, the shadows in the windows, the ruins and the aura
-- `/check10.js` the police boss, the SMG, the weapons of the bosses and the weapons on the map
+- `/check10.js` the police boss, the SMG, the weapons of the bosses and where the weapons are
 - `/check11.js` the leap backwards, the jump away from bullets, the flip and the spin past bosses
 - `/check12.js` the pills
 - `/check13.js` ducking and the tired bosses
